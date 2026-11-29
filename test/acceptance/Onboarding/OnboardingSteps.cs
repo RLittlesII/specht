@@ -1,4 +1,6 @@
 using AwesomeAssertions;
+using Markdig;
+using Markdig.Syntax;
 using Reqnroll;
 using Specht.Evaluation;
 using Specht.Model;
@@ -16,8 +18,11 @@ namespace Specht.Acceptance.Onboarding;
 /// whose findings span many rules and carry an identifier or none. What "that execution" found is the engine's run over the
 /// same tree in process, which the check's determinism makes the launched run's (C-1); that the command calls the check once
 /// is pinned in process by <c>OnboardCommandIntegrationTests</c>, and here each finding of the run is printed once. A rule's
-/// definition is the page the version the run reports ships for its id (A-2). The steps of B-003, B-007, B-010 and B-014 to
-/// B-019, item 0386's, stay unbound and pending.
+/// definition is the page the version the run reports ships for its id (A-2). Item 0386 binds B-003, B-007, B-010 and B-014
+/// to B-019: the file is read at the path the request typed, resolved from the directory the tool was launched in, which is
+/// the root unless a scenario names another; a file's findings are the lines of its fenced blocks that hold findings and
+/// nothing else, read with Markdig. The file system refuses a write to a path that is a directory, to one whose directory
+/// would be a file, and to a read-only file, each refused on every platform the tool runs on.
 /// </summary>
 [Binding]
 [Scope(Feature = "The onboarding report")]
@@ -32,6 +37,13 @@ public sealed class OnboardingSteps
         BaselineTree.Write(Tree);
         var violations = Expected.Violations;
         violations.Should().Contain(static violation => violation.Identifier != null).And.Contain(static violation => violation.Identifier == null);
+    }
+
+    [Given("a repository root whose check reports findings")]
+    public void GivenARootWhoseCheckReportsFindings()
+    {
+        BaselineTree.Write(Tree);
+        Expected.Violations.Should().NotBeEmpty();
     }
 
     [Given("a repository root whose check reports findings under multiple rules")]
@@ -52,6 +64,7 @@ public sealed class OnboardingSteps
     }
 
     [Given("a repository root whose check reports no findings")]
+    [Given("the check reports no findings")]
     public void GivenNoFindings() => Expected.Violations.Should().BeEmpty();
 
     [Given("the manifest has been removed from the root")]
@@ -60,9 +73,59 @@ public sealed class OnboardingSteps
     [Given("the manifest has been replaced with one that is not valid")]
     public void GivenAnInvalidManifest() => Tree.WriteRaw(SpechtTree.ManifestPath, "{ \"sections\": ");
 
+    [Given("a file an earlier run wrote at the report's path")]
+    public void GivenAnEarlierFile()
+    {
+        _earlier = string.Concat(Enumerable.Repeat("an earlier run's longer report\n", 50));
+        File.WriteAllText(OutputFile, _earlier);
+    }
+
+    [Given("no file at the report's path")]
+    public void GivenNoFileAtThePath() => File.Exists(OutputFile).Should().BeFalse();
+
+    [Given("the file system refuses a write to that path")]
+    public void GivenTheWriteIsRefused()
+    {
+        if (File.Exists(OutputFile))
+        {
+            File.SetAttributes(OutputFile, FileAttributes.ReadOnly);
+            return;
+        }
+
+        _output = "blocker/onboarding.md";
+        File.WriteAllText(Path.Combine(WorkingDirectory, "blocker"), "a file, not a directory\n");
+    }
+
+    [Given("a root other than the working directory")]
+    public void GivenAnotherWorkingDirectory()
+    {
+        BaselineTree.Write(Tree);
+        _workingDirectory = Directory.CreateDirectory(Path.Combine(Tree.Root, "work")).FullName;
+    }
+
     [When("an onboarding report is requested")]
     [When("an onboarding report is requested with a path for its file")]
-    public void WhenRequested() => _result = AcceptanceTool.Launch(Tree.Root, "onboard", "--output", OutputPath);
+    [When("an onboarding report is requested with that path")]
+    public void WhenRequested() => _result = AcceptanceTool.Launch(WorkingDirectory, "onboard", "--output", _output);
+
+    [When("an onboarding report is requested with a path the file system refuses to write")]
+    public void WhenRequestedWithARefusedPath()
+    {
+        Directory.CreateDirectory(OutputFile);
+        WhenRequested();
+    }
+
+    [When("an onboarding report is requested with a path under directories that do not exist")]
+    public void WhenRequestedUnderNewDirectories()
+    {
+        _output = "reports/new/onboarding.md";
+        Directory.Exists(Path.Combine(WorkingDirectory, "reports")).Should().BeFalse();
+        WhenRequested();
+    }
+
+    [When("an onboarding report is requested for that root with a relative path for its file")]
+    public void WhenRequestedForThatRoot() =>
+        _result = AcceptanceTool.Launch(WorkingDirectory, "onboard", "--root", Tree.Root, "--output", _output);
 
     [When("an onboarding report is requested without a path for its file")]
     public void WhenRequestedWithoutAPath() => _result = AcceptanceTool.Launch(Tree.Root, "onboard");
@@ -194,11 +257,78 @@ public sealed class OnboardingSteps
         _result.Stdout.Should().BeEmpty();
     }
 
+    [Then("a Markdown report is written at that path")]
+    [Then("the report is written at that path")]
+    [Then("the report is written at that path under the working directory")]
+    public void ThenTheFileIsWritten()
+    {
+        _result.ExitCode.Should().Be(0, _result.Stderr);
+        File.Exists(OutputFile).Should().BeTrue(_result.Stderr);
+        File.Exists(Path.Combine(Tree.Root, _output)).Should().Be(_workingDirectory is null);
+    }
+
+    [Then("the terminal report and the file contain the same complete set of findings from the check")]
+    public void ThenTheFileHoldsTheTerminalsFindings()
+    {
+        var findings = Expected.Violations.Select(static violation => violation.ToString()).ToList();
+        var printed = Lines.Where(findings.Contains).ToList();
+        var blocks = Markdown.Parse(File.ReadAllText(OutputFile)).Descendants<FencedCodeBlock>()
+            .Select(static block => block.Lines.ToString().ReplaceLineEndings("\n").Split('\n'))
+            .Where(lines => lines.Any(findings.Contains))
+            .ToList();
+        blocks.Should().AllSatisfy(lines => lines.Should().OnlyContain(line => findings.Contains(line)));
+        printed.Should().BeEquivalentTo(findings);
+        blocks.SelectMany(static lines => lines).Should().Equal(printed);
+    }
+
+    [Then("the reason the file could not be written is written to standard error")]
+    public void ThenTheWriteReasonIsOnStandardError()
+    {
+        var stderr = _result.Stderr.Trim();
+        stderr.Should().StartWith("specht: ").And.Contain($"'{_output}'").And.NotContain("\n").And.NotContain(Tree.Root);
+    }
+
+    [Then("those directories are created")]
+    public void ThenTheDirectoriesAreCreated() =>
+        Directory.Exists(Path.Combine(WorkingDirectory, "reports", "new")).Should().BeTrue(_result.Stderr);
+
+    [Then("none of those directories is created")]
+    public void ThenNoDirectoryIsCreated() => Directory.Exists(Path.Combine(WorkingDirectory, "reports")).Should().BeFalse(_result.Stderr);
+
+    [Then("the file holds only this run's report")]
+    public void ThenTheFileHoldsOnlyThisRun()
+    {
+        _result.ExitCode.Should().Be(0, _result.Stderr);
+        File.ReadAllText(OutputFile).Should().NotBe(_earlier);
+        var fresh = AcceptanceTool.Launch(WorkingDirectory, "onboard", "--output", "fresh.md");
+        fresh.ExitCode.Should().Be(0, fresh.Stderr);
+        File.ReadAllText(OutputFile).Should().Be(File.ReadAllText(Path.Combine(WorkingDirectory, "fresh.md")));
+    }
+
+    [Then("no file is left at that path")]
+    [Then("the path holds no file")]
+    public void ThenNoFileIsLeft() => File.Exists(OutputFile).Should().BeFalse("exit {0}; stderr: {1}", _result.ExitCode, _result.Stderr);
+
+    [Then("the path holds that earlier file, unchanged")]
+    public void ThenTheEarlierFileIsUnchanged()
+    {
+        _result.ExitCode.Should().Be(4, _result.Stderr);
+        File.ReadAllText(OutputFile).Should().Be(_earlier);
+    }
+
     [Then("the command exits with code {int}")]
     public void ThenTheExitCode(int code) => _result.ExitCode.Should().Be(code, _result.Stderr);
 
     [AfterScenario]
-    public void DisposeTree() => _tree?.Dispose();
+    public void DisposeTree()
+    {
+        if (_tree is not null && File.Exists(OutputFile))
+        {
+            File.SetAttributes(OutputFile, FileAttributes.Normal);
+        }
+
+        _tree?.Dispose();
+    }
 
     private SpechtTree Tree => _tree ?? throw new InvalidOperationException("No repository root was prepared.");
 
@@ -215,6 +345,10 @@ public sealed class OnboardingSteps
         }
     }
 
+    private string WorkingDirectory => _workingDirectory ?? Tree.Root;
+
+    private string OutputFile => Path.Combine(WorkingDirectory, _output);
+
     private string Stdout => _result.Stdout.ReplaceLineEndings("\n");
 
     private string[] Lines => Stdout.Split('\n');
@@ -226,6 +360,12 @@ public sealed class OnboardingSteps
     private const string UsageLine = "specht onboard [--root <dir>] --output <path>";
 
     private SpechtTree? _tree;
+
+    private string _output = OutputPath;
+
+    private string? _workingDirectory;
+
+    private string? _earlier;
 
     private (string Stdout, string Stderr, int ExitCode) _result;
 }
