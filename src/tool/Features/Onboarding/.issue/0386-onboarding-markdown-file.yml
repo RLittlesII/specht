@@ -2,7 +2,7 @@ id: "0386"
 type: task
 title: Write the onboarding report as Markdown at `--output`
 
-status: ready-for-architecture
+status: ready-for-implementation
 
 risk: 2
 
@@ -26,7 +26,7 @@ claims:
   - B-019
 
 created: "2026-11-06"
-updated: "2026-11-27"
+updated: "2026-11-29"
 closed: null
 
 summary: |
@@ -85,6 +85,16 @@ decisions:
     resolution of OQ-6 (decision 0006), answering "Accept (a)": a refused
     write keeps an earlier file exactly as it was and never leaves a partial
     one.
+  - |
+    2026-11-29, implementer: designed on the repository owner's "Start 0386
+    design". Spec § 6 and § 7 give the Markdown document's shape,
+    `OnboardingReport.Markdown()` beside `TerminalLines()` over the one check
+    result (C-1), and the new `OnboardingFileStore` over the check's
+    `SpechtReportStore`, reused for B-014 to B-018, with the earlier bytes put
+    back on a refused write (B-019). A refusal is exit `4` before stdout
+    (B-010); exit `0` only after the write (B-007). Rejected: a temporary
+    sibling file moved over the path (C-3, and platform-dependent on a
+    read-only file). No open question raised.
 
 out_of_scope:
   - "The command and the terminal report — 0385."
