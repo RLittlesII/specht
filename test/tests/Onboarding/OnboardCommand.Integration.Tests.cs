@@ -1,4 +1,8 @@
+using System.IO.Abstractions;
+using System.IO.Abstractions.TestingHelpers;
 using AwesomeAssertions;
+using Markdig;
+using Markdig.Syntax;
 using Microsoft.Extensions.DependencyInjection;
 using Specht.Composition;
 using Specht.Evaluation;
@@ -14,8 +18,11 @@ namespace Specht.Tests.Onboarding;
 
 /// <summary>
 /// <c>specht onboard</c> through Spectre's command tester, its registrations <see cref="OnboardingRegistration"/>'s
-/// (<c>0001-F15</c> B-001, B-008, B-009, B-011 to B-013; C-1, C-2): the real engine's check over a synthetic tree on disk,
-/// wrapped to count its calls and keep the report it returned, and standard error read through the command's injected writer.
+/// (<c>0001-F15</c> B-001, B-003, B-007 to B-019; C-1 to C-3): the real engine's check over a synthetic tree on disk, wrapped
+/// to count its calls and keep the report it returned, and standard error read through the command's injected writer. The
+/// command's own file system, which resolves the root and writes the file at <c>--output</c>, is a
+/// <see cref="MockFileSystem"/> whose current directory is the test's working directory, so a relative <c>--output</c>
+/// lands where the test can see it and nothing is written to disk.
 /// </summary>
 [Trait("Tier", "Integration")]
 public sealed class OnboardCommandIntegrationTests
@@ -31,7 +38,7 @@ public sealed class OnboardCommandIntegrationTests
         using var errors = new StringWriter();
 
         // When
-        var result = Onboard((root, source) =>
+        var result = Onboard(WorkingDirectoryFileSystem(), (root, source) =>
         {
             calls++;
             returned = EngineServices.Check().Run(root, source);
@@ -55,7 +62,219 @@ public sealed class OnboardCommandIntegrationTests
         OnboardFault fault, bool output, int code, string reason)
     {
         // Given
+        using var tree = FaultyTree(fault);
+        string[] args = ["onboard", "--root", RootArgument(tree, fault), .. output ? new[] { "--output", "onboarding.md" } : []];
+        using var errors = new StringWriter();
+
+        // When
+        var result = Onboard(WorkingDirectoryFileSystem(), static (root, source) => EngineServices.Check().Run(root, source), errors, args);
+
+        // Then
+        result.ExitCode.Should().Be(code);
+        result.Output.Should().BeEmpty();
+        var stderr = errors.ToString().Trim();
+        stderr.Should().StartWith(reason).And.NotContain("\n");
+    }
+
+    [Fact]
+    public void ATreeWithFindings_WhenOnboardedWithAnOutputPath_ShouldWriteAMarkdownFileWhoseFindingsAreTheOnesTheTerminalPrints()
+    {
+        // Given
         using var tree = new SpechtTree();
+        BaselineTree.Write(tree);
+        SpechtReport? returned = null;
+        var fileSystem = WorkingDirectoryFileSystem();
+        using var errors = new StringWriter();
+
+        // When
+        var result = Onboard(fileSystem, (root, source) => returned = EngineServices.Check().Run(root, source), errors,
+            "onboard", "--root", tree.Root, "--output", "onboarding.md");
+
+        // Then
+        result.ExitCode.Should().Be(0, errors.ToString());
+        var findings = returned!.Violations.Select(static violation => violation.ToString()).ToList();
+        findings.Should().NotBeEmpty();
+        var printed = result.Output.ReplaceLineEndings("\n").Split('\n').Where(findings.Contains).ToList();
+        var written = fileSystem.Path.GetFullPath("onboarding.md");
+        fileSystem.File.Exists(written).Should().BeTrue();
+        var filed = FencedFindings(fileSystem.File.ReadAllText(written), findings);
+        printed.Should().BeEquivalentTo(findings);
+        filed.Should().Equal(printed);
+    }
+
+    [Theory]
+    [ClassData(typeof(OnboardCheckResults))]
+    public void ATree_WhenOnboardedWithAnOutputPath_ShouldWriteTheFileAndExitZeroWhateverTheCheckFound(string because, bool findings)
+    {
+        // Given
+        using var tree = new SpechtTree();
+        if (findings)
+        {
+            BaselineTree.Write(tree);
+        }
+
+        var fileSystem = WorkingDirectoryFileSystem();
+        using var errors = new StringWriter();
+
+        // When
+        var result = Onboard(fileSystem, static (root, source) => EngineServices.Check().Run(root, source), errors,
+            "onboard", "--root", tree.Root, "--output", "onboarding.md");
+
+        // Then
+        fileSystem.File.Exists(fileSystem.Path.GetFullPath("onboarding.md")).Should().BeTrue(because + "; stderr: " + errors);
+        result.ExitCode.Should().Be(0, because);
+    }
+
+    [Theory]
+    [ClassData(typeof(OnboardRefusals))]
+    public void AnOutputPathTheFileSystemRefuses_WhenOnboarded_ShouldWriteOnlyThatReasonOnStandardErrorNothingOnStandardOutputAndExitFour(
+        OnboardRefusal refusal, string output)
+    {
+        // Given
+        using var tree = new SpechtTree();
+        BaselineTree.Write(tree);
+        var fileSystem = WorkingDirectoryFileSystem();
+        Refuse(fileSystem, refusal, output);
+        using var errors = new StringWriter();
+
+        // When
+        var result = Onboard(fileSystem, static (root, source) => EngineServices.Check().Run(root, source), errors,
+            "onboard", "--root", tree.Root, "--output", output);
+
+        // Then
+        result.ExitCode.Should().Be(4, "{0}; stderr: {1}", refusal, errors);
+        result.Output.Should().BeEmpty();
+        errors.ToString().Trim().Should().Be($"specht: '{output}' could not be written.");
+    }
+
+    [Theory]
+    [ClassData(typeof(OnboardRefusals))]
+    public void AnOutputPathTheFileSystemRefuses_WhenOnboarded_ShouldLeaveEveryFileAsItWas(OnboardRefusal refusal, string output)
+    {
+        // Given
+        using var tree = new SpechtTree();
+        BaselineTree.Write(tree);
+        var fileSystem = WorkingDirectoryFileSystem();
+        Refuse(fileSystem, refusal, output);
+        var before = Snapshot(fileSystem);
+        using var errors = new StringWriter();
+
+        // When
+        var result = Onboard(fileSystem, static (root, source) => EngineServices.Check().Run(root, source), errors,
+            "onboard", "--root", tree.Root, "--output", output);
+
+        // Then
+        result.ExitCode.Should().Be(4, "{0}; stderr: {1}", refusal, errors);
+        Snapshot(fileSystem).Should().BeEquivalentTo(before, "{0}", refusal);
+    }
+
+    [Fact]
+    public void AnOutputPathUnderDirectoriesThatDoNotExist_WhenOnboarded_ShouldCreateThemAndWriteTheFile()
+    {
+        // Given
+        using var tree = new SpechtTree();
+        BaselineTree.Write(tree);
+        var fileSystem = WorkingDirectoryFileSystem();
+        var directory = fileSystem.Path.GetFullPath(fileSystem.Path.Combine("reports", "new"));
+        fileSystem.Directory.Exists(directory).Should().BeFalse();
+        using var errors = new StringWriter();
+
+        // When
+        var result = Onboard(fileSystem, static (root, source) => EngineServices.Check().Run(root, source), errors,
+            "onboard", "--root", tree.Root, "--output", "reports/new/onboarding.md");
+
+        // Then
+        result.ExitCode.Should().Be(0, errors.ToString());
+        fileSystem.Directory.Exists(directory).Should().BeTrue();
+        fileSystem.File.Exists(fileSystem.Path.Combine(directory, "onboarding.md")).Should().BeTrue();
+    }
+
+    [Fact]
+    public void AnOutputPathHoldingAnEarlierRunsFile_WhenOnboarded_ShouldHoldOnlyThisRunsReport()
+    {
+        // Given
+        using var tree = new SpechtTree();
+        BaselineTree.Write(tree);
+        SpechtReport? returned = null;
+        var fileSystem = WorkingDirectoryFileSystem();
+        var written = fileSystem.Path.GetFullPath("onboarding.md");
+        fileSystem.File.WriteAllText(written, string.Concat(Enumerable.Repeat("an earlier run's longer report\n", 5000)));
+        using var errors = new StringWriter();
+
+        // When
+        var result = Onboard(fileSystem, (root, source) => returned = EngineServices.Check().Run(root, source), errors,
+            "onboard", "--root", tree.Root, "--output", "onboarding.md");
+
+        // Then
+        result.ExitCode.Should().Be(0, errors.ToString());
+        fileSystem.File.Exists(written).Should().BeTrue();
+        fileSystem.File.ReadAllText(written).Should().Be(new OnboardingReportMapper(EngineServices.Versions()).Map(returned!).Markdown());
+    }
+
+    [Fact]
+    public void ARelativeOutputPath_WhenOnboardedWithARootOtherThanTheWorkingDirectory_ShouldWriteTheFileUnderTheWorkingDirectory()
+    {
+        // Given
+        using var tree = new SpechtTree();
+        BaselineTree.Write(tree);
+        var fileSystem = WorkingDirectoryFileSystem();
+        var written = fileSystem.Path.GetFullPath("onboarding.md");
+        var underRoot = fileSystem.Path.Combine(tree.Root, "onboarding.md");
+        underRoot.Should().NotBe(written);
+        using var errors = new StringWriter();
+
+        // When
+        var result = Onboard(fileSystem, static (root, source) => EngineServices.Check().Run(root, source), errors,
+            "onboard", "--root", tree.Root, "--output", "onboarding.md");
+
+        // Then
+        result.ExitCode.Should().Be(0, errors.ToString());
+        fileSystem.File.Exists(written).Should().BeTrue();
+        fileSystem.File.Exists(underRoot).Should().BeFalse();
+    }
+
+    [Theory]
+    [ClassData(typeof(OnboardRunFailures))]
+    public void AnOutputPathHoldingAnEarlierRunsFile_WhenARequestCannotRun_ShouldLeaveNoFileThere(OnboardFault fault, int code)
+    {
+        // Given
+        using var tree = FaultyTree(fault);
+        var fileSystem = WorkingDirectoryFileSystem();
+        var written = fileSystem.Path.GetFullPath("onboarding.md");
+        fileSystem.File.WriteAllText(written, "an earlier run's report\n");
+        using var errors = new StringWriter();
+
+        // When
+        var result = Onboard(fileSystem, static (root, source) => EngineServices.Check().Run(root, source), errors,
+            "onboard", "--root", RootArgument(tree, fault), "--output", "onboarding.md");
+
+        // Then
+        result.ExitCode.Should().Be(code, errors.ToString());
+        fileSystem.File.Exists(written).Should().BeFalse("a request that exits {0} leaves no file", code);
+    }
+
+    [Theory]
+    [ClassData(typeof(OnboardRunFailures))]
+    public void AnOutputPathUnderDirectoriesThatDoNotExist_WhenARequestCannotRun_ShouldCreateNoneOfThem(OnboardFault fault, int code)
+    {
+        // Given
+        using var tree = FaultyTree(fault);
+        var fileSystem = WorkingDirectoryFileSystem();
+        var directory = fileSystem.Path.GetFullPath("reports");
+        using var errors = new StringWriter();
+
+        // When
+        var result = Onboard(fileSystem, static (root, source) => EngineServices.Check().Run(root, source), errors,
+            "onboard", "--root", RootArgument(tree, fault), "--output", "reports/new/onboarding.md");
+
+        // Then
+        result.ExitCode.Should().Be(code, errors.ToString());
+        fileSystem.Directory.Exists(directory).Should().BeFalse("a request that exits {0} creates no directory", code);
+    }
+
+    private static SpechtTree FaultyTree(OnboardFault fault)
+    {
+        var tree = new SpechtTree();
         BaselineTree.Write(tree);
         var manifest = Path.Combine(tree.Root, SpechtTree.ManifestPath);
         if (fault == OnboardFault.NoManifest)
@@ -68,23 +287,58 @@ public sealed class OnboardCommandIntegrationTests
             File.WriteAllText(manifest, "{ \"sections\": ");
         }
 
-        string[] args =
-            ["onboard", "--root", fault == OnboardFault.MissingRoot ? "does-not-exist" : tree.Root, .. output ? new[] { "--output", "onboarding.md" } : []];
-        using var errors = new StringWriter();
-
-        // When
-        var result = Onboard(static (root, source) => EngineServices.Check().Run(root, source), errors, args);
-
-        // Then
-        result.ExitCode.Should().Be(code);
-        result.Output.Should().BeEmpty();
-        var stderr = errors.ToString().Trim();
-        stderr.Should().StartWith(reason).And.NotContain("\n");
+        return tree;
     }
 
-    private static CommandAppResult Onboard(Func<string, SchemaSourceSelection?, SpechtReport> run, TextWriter errors, params string[] args)
+    private static string RootArgument(SpechtTree tree, OnboardFault fault) => fault == OnboardFault.MissingRoot ? "does-not-exist" : tree.Root;
+
+    private static void Refuse(MockFileSystem fileSystem, OnboardRefusal refusal, string output)
     {
-        var services = new ServiceCollection().AddSpechtEngine();
+        switch (refusal)
+        {
+            case OnboardRefusal.DirectoryAtPath:
+                fileSystem.Directory.CreateDirectory(fileSystem.Path.GetFullPath(output));
+                break;
+            case OnboardRefusal.FileAsParent:
+                fileSystem.File.WriteAllText(fileSystem.Path.GetFullPath(fileSystem.Path.GetDirectoryName(output)!), "a file, not a directory\n");
+                break;
+            case OnboardRefusal.ReadOnlyFile:
+                var path = fileSystem.Path.GetFullPath(output);
+                fileSystem.File.WriteAllText(path, "an earlier run's report\n");
+                fileSystem.File.SetAttributes(path, FileAttributes.ReadOnly);
+                break;
+            case OnboardRefusal.EmptyPath:
+                break;
+        }
+    }
+
+    private static Dictionary<string, string> Snapshot(MockFileSystem fileSystem) =>
+        fileSystem.AllFiles.ToDictionary(static path => path, path => Convert.ToHexString(fileSystem.File.ReadAllBytes(path)), StringComparer.Ordinal);
+
+    private static List<string> FencedFindings(string markdown, IReadOnlyCollection<string> findings)
+    {
+        var blocks = Markdown.Parse(markdown).Descendants<FencedCodeBlock>()
+            .Select(static block => block.Lines.ToString().ReplaceLineEndings("\n").Split('\n'))
+            .Where(lines => lines.Any(findings.Contains))
+            .ToList();
+        blocks.Should().AllSatisfy(lines => lines.Should().OnlyContain(line => findings.Contains(line)));
+        return [.. blocks.SelectMany(static lines => lines)];
+    }
+
+    private static MockFileSystem WorkingDirectoryFileSystem()
+    {
+        var workingDirectory = Directory.GetCurrentDirectory();
+        var fileSystem = new MockFileSystem(new Dictionary<string, MockFileData>(), workingDirectory);
+        fileSystem.Directory.CreateDirectory(workingDirectory);
+        return fileSystem;
+    }
+
+    private static CommandAppResult Onboard(
+        IFileSystem fileSystem, Func<string, SchemaSourceSelection?, SpechtReport> run, TextWriter errors, params string[] args)
+    {
+        var services = new ServiceCollection();
+        services.AddSingleton(fileSystem);
+        services.AddSpechtEngine();
         services.AddSingleton(run);
         services.AddSingleton(errors);
         services.AddOnboarding();

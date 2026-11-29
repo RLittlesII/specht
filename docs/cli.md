@@ -313,14 +313,15 @@ specht onboard [--root <DIR>] --output <PATH>
 
 Runs the check once, as `specht` would, and explains every finding it reports.
 The check's own output and exit code are unchanged; this is a separate command.
-`--output` names a Markdown report file, which this version requires but does
-not write yet: only the terminal report is printed.
+`--output` names a Markdown report file, which holds the same report: its
+directories are created, an existing file is replaced, and a relative path
+resolves from the working directory, not the root.
 
-| Option            | Value    | Default               | Does                                                    |
-| ----------------- | -------- | --------------------- | ------------------------------------------------------- |
-| `--root <DIR>`    | `<DIR>`  | The working directory | Selects the repository to check.                        |
-| `--output <PATH>` | `<PATH>` | Required              | Names the Markdown report file; no file is written yet. |
-| `-h, --help`      | none     | Off                   | Prints command help.                                    |
+| Option            | Value    | Default               | Does                                                                |
+| ----------------- | -------- | --------------------- | ------------------------------------------------------------------- |
+| `--root <DIR>`    | `<DIR>`  | The working directory | Selects the repository to check.                                    |
+| `--output <PATH>` | `<PATH>` | Required              | Writes the Markdown report file, relative to the working directory. |
+| `-h, --help`      | none     | Off                   | Prints command help.                                                |
 
 **Stdout.** For each rule with findings, in rule-id order: a heading
 `<rule id>: <count> findings`, `1 finding` for one, the rule's page as `--explain` prints it, from
@@ -329,10 +330,13 @@ prints it. Then `findings by rule:`, one `<rule id>: <count>` line per rule,
 and `total: <count>`. A clean check prints `no findings were reported` and
 `total: 0`. Paths are relative to the root.
 
-**Exit codes.** `0` whatever the check found; `2` without `--output`, for a
-missing root or a missing manifest; `3` for an invalid manifest. A failure
-writes one line to stderr and nothing to stdout. Without `--output` the line is
-the usage, reported before the root and the manifest are read.
+**Exit codes.** `0` once the file is written, whatever the check found; `2`
+without `--output`, for a missing root or a missing manifest; `3` for an invalid
+manifest; `4` when the file system refuses the write, which leaves the path as
+it was. A failure writes one line to stderr and nothing to stdout. Without
+`--output` the line is the usage, reported before the root and the manifest are
+read. A request that exits `2` or `3` with `--output` removes an earlier file
+there and creates no directory.
 
 ```sh
 specht onboard --root . --output onboarding.md
