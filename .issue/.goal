@@ -33,3 +33,58 @@
 0313
 # Local documentation remedy for outside report #639 and setup points in #651.
 0449
+
+0.10.0
+# Analyzer adoption for consumers, from outside reports #639, #640, #651 and
+# #667. Parent 0451 is a container and is not listed.
+# #640, implementation evidence from current compilation.
+0450
+# #651, analysis policy agreements.
+0452
+0455
+0456
+0457
+# #651, consumer manifest inputs to the analyzer.
+0453
+0454
+# #667, folder boundaries within one assembly.
+0458
+
+0.11.0
+# CLI, CI and manifest correctness.
+# CI and mirror reliability.
+0447
+0340
+# Onboarding refusal at --output.
+0462
+# Manifest agreement completion 0001-F5.
+0349
+0350
+# Specification and review hygiene.
+0446
+0314
+# #923, uppercase Snowflake base32.
+0459
+# Stays blocked on 0001-F2 OQ-13.
+0461
+
+0.12.0
+# Structural-check research and test and engine structure.
+# Spikes; none authorizes adoption.
+0308
+0309
+0311
+0315
+0316
+0317
+0318
+0358
+0424
+0141
+0170
+# Refactors under ADR-0027's no-regression guard; 0168 precedes 0144.
+0168
+0144
+0207
+0218
+0342
