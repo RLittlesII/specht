@@ -2,13 +2,13 @@ id: "0384"
 type: feature
 title: The onboarding report
 
-status: done
+status: ready-for-architecture
 
 value: 3
 risk: 2
 
 parent: "0001"
-children: ["0385", "0386"]
+children: ["0385", "0386", "0462"]
 
 depends_on: []
 spikes: []
@@ -35,10 +35,12 @@ claims:
   - B-017
   - B-018
   - B-019
+  - B-020
+  - B-021
 
 created: "2026-11-06"
 updated: "2026-11-30"
-closed: "2026-11-30"
+closed: null
 
 summary: |
   As a repository owner adopting Specht, I want `specht onboard` to explain
@@ -74,6 +76,8 @@ acceptance_criteria:
   - "B-013 — several input failures: only the first, in command-line order (0385)"
   - "B-014 to B-018 — the file written as the check writes `--report` (0386)"
   - "B-019 — a refused write leaves the path as it was (0386)"
+  - "B-020 — a refused removal: the failure's reason, then a line naming the path, on stderr; no stdout; exit 2 or 3 (0462)"
+  - "B-021 — a refused removal leaves the earlier file as it was (0462)"
   - "§ 9 carries a row naming a test for each id above."
 
 decisions:
@@ -107,6 +111,12 @@ decisions:
   - |
     2026-11-27, spec-author: OQ-6 resolved by the repository owner
     (decision 0006); B-019 added and carried by 0386.
+  - |
+    2026-11-30, spec-author: OQ-8 resolved by the repository owner
+    (decision 0009); B-020 and B-021 added and carried by 0462, cut as a
+    child. Reopened from done to ready-for-architecture, its status before
+    it was closed: a Feature item is done only once every claim it lists is
+    delivered.
 
 out_of_scope:
   - "Everything in § 5 of the spec."

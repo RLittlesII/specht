@@ -161,3 +161,28 @@ Feature: The onboarding report
       | before                      | after                        |
       | a file an earlier run wrote | that earlier file, unchanged |
       | no file                     | no file                      |
+
+  @B-020
+  Scenario Outline: A refused removal is named after the input failure
+    Given a file an earlier run wrote at the report's path
+    And the file system refuses to remove that file
+    And <situation>
+    When an onboarding report is requested <request>
+    Then the reason for the failure is written to standard error
+    And a line naming the path that could not be removed follows it on standard error
+    And nothing is written to standard output
+    And the command exits with code <code>
+
+    Examples:
+      | situation                                                 | request                                                  | code |
+      | the manifest has been removed from the root               | with that path                                           | 2    |
+      | the manifest has been replaced with one that is not valid | with that path                                           | 3    |
+      | the check reports findings                                | for a root that does not exist, with a path for its file | 2    |
+
+  @B-021
+  Scenario: A refused removal leaves the earlier file as it was
+    Given a file an earlier run wrote at the report's path
+    And the file system refuses to remove that file
+    And the manifest has been removed from the root
+    When an onboarding report is requested with that path
+    Then that earlier file is unchanged
