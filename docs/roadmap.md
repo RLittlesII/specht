@@ -1,6 +1,6 @@
 ---
 title: Specht roadmap
-description: Selected release outcomes, the agreement work they still need, and the maintenance, research and intake kept outside release promises.
+description: Selected release outcomes, the agreement work they still need, and the holds and themes kept outside release promises.
 type: reference
 ---
 
@@ -49,60 +49,89 @@ The finish line is the selected items and their claim coverage, not closure of
 an epic or the count of its children. Maintenance does not enter this release
 implicitly when a new child is filed.
 
+## 0.10.0 — Analyzer adoption for consumers
+
+A consumer can adopt the analyzer with agreed policy, inputs, evidence and
+boundaries. The release answers outside reports #640, #651 and #667; `0449` in
+0.9.0 answers #639.
+
+| Work                                    | Items                                                                                                                                                                                                                                                                                                                                      |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Implementation evidence, #640           | [0450](../src/analyzers/Reconciliation/.issue/0450-reconcile-implementation-evidence-exports.yml)                                                                                                                                                                                                                                          |
+| Analysis policy, #651                   | [0452](../.issue/0452-specify-unconfigured-analyzer-policy.yml) absent policy, [0455](../.issue/0455-specify-analyzer-claim-lifecycle-inputs.yml) lifecycle vocabulary, [0456](../.issue/0456-specify-test-evidence-runner-opt-out.yml) runner opt-out, [0457](../.issue/0457-specify-undeclared-project-analysis.yml) undeclared projects |
+| Consumer manifest inputs, #651          | [0453](../src/codeanalysis/.issue/0453-map-supplied-schema-input-kinds.yml) schema kinds, [0454](../src/codeanalysis/.issue/0454-honor-consumer-analysis-input-exclusions.yml) exclusions                                                                                                                                                  |
+| Folder boundaries in one assembly, #667 | [0458](../.issue/0458-specify-analyzer-folder-boundaries.yml)                                                                                                                                                                                                                                                                              |
+
+Parent [0451](../src/codeanalysis/.issue/0451-reconcile-analyzer-consumer-adoption-report.yml)
+summarizes #651 and is not on the finish line. Explicit enforcement policy
+stays; a changed boundary is recorded in its agreement first.
+
+## 0.11.0 — CLI, CI and manifest correctness
+
+Annotations, the mirror, the manifest and the command line behave as their
+agreements state.
+
+| Work                                    | Items                                                                                                                                                                             |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CI and mirror reliability               | [0447](../.build/ContinuousIntegration/.issue/0447-annotate-four-digit-specht-rule-ids.yml), [0340](../.github/mirror/.issue/0340-close-a-removed-items-issue-as-not-planned.yml) |
+| Onboarding refusal at `--output`        | [0462](../src/tool/Features/Onboarding/.issue/0462-onboarding-refused-removal.yml)                                                                                                |
+| Manifest agreement completion `0001-F5` | [0349](../src/specht/Manifest/.issue/0349-case-insensitive-rule-level.yml), [0350](../src/specht/Manifest/.issue/0350-by-record-matrix-value.yml)                                 |
+| Specification and review hygiene        | [0446](../.issue/0446-spike-0236-orphan-companions.yml), [0314](../.issue/0314-ask-questions-first-and-feed-the-reviewer-the-report.yml)                                          |
+| Uppercase Snowflake base32, #923        | [0459](../.issue/0459-specify-uppercase-snowflake-base32.yml)                                                                                                                     |
+| Host parse errors                       | [0461](../.issue/0461-parse-errors-exit-255.yml), blocked on `0001-F2` OQ-13                                                                                                      |
+
+`0447` and `0340` share the generated-workflow lane; `0349` and `0350` share
+the `0001-F5` specification.
+
+## 0.12.0 — Structural-check research and test and engine structure
+
+Candidate structural checks have recorded findings, and the test and engine
+structure is simpler with no measured regression.
+
+| Work                              | Items                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| New structural checks             | [0308](../.issue/0308-specify-sibling-spec-link-check.yml) sibling links, [0309](../.issue/0309-specify-test-reference-placement-check.yml) test-reference placement, [0311](../.issue/0311-analyze-amendment-comment-beside-stamp.yml) amendment comments, [0315](../.issue/0315-analyze-then-step-wording-lint.yml) outcomes that cannot fail, [0316](../.issue/0316-analyze-constraint-tracing.yml) constraint tracing, [0317](../.issue/0317-analyze-term-variant-check.yml) terminology, [0318](../.issue/0318-analyze-warning-baseline-or-suppression.yml) warning baselines, [0358](../.issue/0358-stable-code-citations.yml) stable code citations |
+| Mermaid type references           | [0424](../.issue/0424-validate-mermaid-type-references.yml), an investigation still to perform                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| Runtime and configuration choices | [0141](../.issue/0141-rule-settings-from-editorconfig.yml) editorconfig settings, [0170](../.issue/0170-native-aot-and-startup-spike.yml) ahead-of-time publishing                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| Shared test support               | [0168](../.issue/0168-test-support-project.yml), then [0144](../.issue/0144-compose-the-host-through-one-factory.yml); [0207](../.issue/0207-simplify-engine-test-composition.yml) and [0218](../.issue/0218-replace-cross-project-test-references.yml) share test and build files                                                                                                                                                                                                                                                                                                                                                                         |
+| Engine structure                  | [0342](../.issue/0342-make-the-rules-folder-cohesive-by-rule-group.yml)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+
+No spike authorizes adoption. The refactors keep ADR-0027's no-regression guard.
+
 ## Outside reports with local owners
 
 The original reports remain provenance and discussion. Their local records own
 next steps, holds and delivery; the mirror does not adopt or close an unmarked
 outside issue. A report is not declared fixed from a source inspection alone.
 
-| Report                                                                                     | Local owner                                                                                              | Reconciliation                                                                                                                                                                                                                                                                      |
-| ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [#639 — XML binding parsing setup](https://github.com/RLittlesII/specht/issues/639)        | [0449](../src/codeanalysis/.issue/0449-document-consumer-analysis-setup.yml), selected for 0.9.0         | The request permits documentation instead of automatic parse-option changes. Explain documentation parsing and the CS1591 consequence; validate the guidance with a synthetic consumer.                                                                                             |
-| [#640 — required implementation evidence](https://github.com/RLittlesII/specht/issues/640) | [0450](../src/analyzers/Reconciliation/.issue/0450-reconcile-implementation-evidence-exports.yml)        | The current exporter preserves roles on ordinary methods but omits type-level documentation bindings. Agree and deliver a current production-compilation export path; missing links must not count as coverage.                                                                     |
-| [#651 — analyzer adoption](https://github.com/RLittlesII/specht/issues/651)                | [0451](../src/codeanalysis/.issue/0451-reconcile-analyzer-consumer-adoption-report.yml) and its children | `0434` already delivered policy-reader reasons under `0201-F6` B-029. Generic reasons elsewhere remain decision 0008's boundary. `0449` owns documentation; the children own configuration and policy questions. The parent records all nine points and the reporter's corrections. |
-| [#667 — boundaries within one assembly](https://github.com/RLittlesII/specht/issues/667)   | [0458](../.issue/0458-specify-analyzer-folder-boundaries.yml)                                            | Agree import restrictions and confinements under epic `0201`, including their decomposition and configuration ownership. The consumer's provisional table is not a shipped contract.                                                                                                |
-| [#923 — uppercase Snowflake base32](https://github.com/RLittlesII/specht/issues/923)       | [0459](../.issue/0459-specify-uppercase-snowflake-base32.yml)                                            | Agree the opt-in `0001-F19` extension and schema compatibility; preserve numeric value, width, timestamp and existing defaults in both hosts.                                                                                                                                       |
+| Report                                                                                     | Local owner                                                                                                | Reconciliation                                                                                                                                                                                                                                                                      |
+| ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [#639 — XML binding parsing setup](https://github.com/RLittlesII/specht/issues/639)        | [0449](../src/codeanalysis/.issue/0449-document-consumer-analysis-setup.yml), 0.9.0                        | The request permits documentation instead of automatic parse-option changes. Explain documentation parsing and the CS1591 consequence; validate the guidance with a synthetic consumer.                                                                                             |
+| [#640 — required implementation evidence](https://github.com/RLittlesII/specht/issues/640) | [0450](../src/analyzers/Reconciliation/.issue/0450-reconcile-implementation-evidence-exports.yml), 0.10.0  | The current exporter preserves roles on ordinary methods but omits type-level documentation bindings. Agree and deliver a current production-compilation export path; missing links must not count as coverage.                                                                     |
+| [#651 — analyzer adoption](https://github.com/RLittlesII/specht/issues/651)                | [0451](../src/codeanalysis/.issue/0451-reconcile-analyzer-consumer-adoption-report.yml)'s children, 0.10.0 | `0434` already delivered policy-reader reasons under `0201-F6` B-029. Generic reasons elsewhere remain decision 0008's boundary. `0449` owns documentation; the children own configuration and policy questions. The parent records all nine points and the reporter's corrections. |
+| [#667 — boundaries within one assembly](https://github.com/RLittlesII/specht/issues/667)   | [0458](../.issue/0458-specify-analyzer-folder-boundaries.yml), 0.10.0                                      | Agree import restrictions and confinements under epic `0201`, including their decomposition and configuration ownership. The consumer's provisional table is not a shipped contract.                                                                                                |
+| [#923 — uppercase Snowflake base32](https://github.com/RLittlesII/specht/issues/923)       | [0459](../.issue/0459-specify-uppercase-snowflake-base32.yml), 0.11.0                                      | Agree the opt-in `0001-F19` extension and schema compatibility; preserve numeric value, width, timestamp and existing defaults in both hosts.                                                                                                                                       |
 
-The confirmed integration gaps and reported consumer breakage warrant triage;
-this does not silently assign their unresolved implementation to a release.
-After reproduction and agreement, schedule explicit delivery items in the goal
-file.
+## Outside release finish lines
 
-## Maintenance outside release finish lines
+These items stay unscheduled until their hold clears.
 
-These groups keep the backlog navigable without creating release promises or
-storing a second copy of delivery state. Check each linked item before pickup.
-
-| Group                                   | Work                                                                                                                                                                        |
-| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| CI and mirror reliability               | `0447` repairs four-digit rule annotations; `0340` closes removed items' mirrored issues through the existing agreement. Both share the generated-workflow lane.            |
-| Specification and review hygiene        | `0446` clears orphan-companion warnings; `0314` improves the review handoff.                                                                                                |
-| Manifest agreement completion `0001-F5` | `0349` handles rule-level casing; `0350` handles by-record traceability. Sequence the shared specification edits and verify its full coverage before closing parent `0010`. |
-| Shared test support                     | `0168` precedes host-factory cleanup `0144`; `0207` and `0218` require coordination on shared test and build files.                                                         |
-| Engine structure                        | `0342` covers cohesive rule groups; `0439` needs the namespace-layout ruling. Structural stages retain ADR-0027's no-regression guard.                                      |
-| Cold-start memory `0109-F4`             | `0206` retains the negative-feasibility hold until an observer satisfies C-7; benchmark-process allocations are not tool-process peak memory.                               |
+| Item                                                                                   | Hold                                                                                                                                                                                      |
+| -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [0151](../.issue/0151-railway-error-handling.yml)                                      | Awaits the owner's ruling on proposed [ADR-0009](../.spec/adr/0009-input-failures-stay-exceptions-until-a-native-union-can-carry-them.md). No exception-to-value migration is authorized. |
+| [0206](../.performance/benchmarks/Startup/.issue/0206-tool-process-memory-results.yml) | `0109-F4` C-7's negative-feasibility hold, until an observer satisfies it; benchmark-process allocations are not tool-process peak memory.                                                |
+| [0439](../.issue/0439-guard-the-engine-s-namespace-order.yml)                          | Awaits the namespace-layout ruling.                                                                                                                                                       |
 
 Open Feature rollups `0063`, `0293`, `0203`, `0010` and `0384` remain summaries.
 Finishing their last currently open child does not prove every claim in the
 agreement. The report contract `0033` needs its remaining coverage reconciled;
 dependency-update Feature `0072` retains its deferral.
 
-## Research and decisions
-
-| Area                              | Agreement work                                                                                                                                                                                                                                                 |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Analysis policy and integration   | `0452` covers absent policy, `0453` schema kinds, `0454` custom exclusions, `0455` lifecycle vocabulary, `0456` runner opt-out and `0457` undeclared projects. Keep explicit enforcement policy and record any changed boundary in the owning agreement first. |
-| New structural checks             | `0308` covers sibling links; `0309` test-reference placement; `0311` amendment comments; `0315` outcomes that cannot fail; `0316` constraint tracing; `0317` terminology; `0318` warning baselines; `0358` stable code citations.                              |
-| Runtime and configuration choices | `0141` evaluates editorconfig settings; `0170` evaluates AOT. Neither investigation authorizes adoption.                                                                                                                                                       |
-| Expected input failures           | `0151` awaits the owner's ruling on proposed [ADR-0009](../.spec/adr/0009-input-failures-stay-exceptions-until-a-native-union-can-carry-them.md). The research record exists; no exception-to-value migration is authorized.                                   |
-| Mermaid type references           | `0424` remains an investigation to perform. PR #793 filed the item only; it supplied neither the proposed ADR nor experiment evidence.                                                                                                                         |
-
 The wider review surfaces `0228`, presentation `0194`, linting `0101`, guided
 onboarding `0196`, persistent index `0132-F1`, JSON format `0193` and service
 `0324` require their own agreed slices. The Action epic `0142` and code-analysis
-epic `0201` keep their authored deferrals; selected intake investigation does
-not adopt those epics wholesale. Their agreements, rather than a theme's name,
-determine what can be scheduled.
+epic `0201` keep their authored deferrals. Their agreements, rather than a
+theme's name, determine what can be scheduled.
 
 ## Keeping the plan current
 
