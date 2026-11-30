@@ -2,7 +2,7 @@ id: "0385"
 type: task
 title: The `specht onboard` command and the terminal report
 
-status: ready-for-architecture
+status: done
 
 risk: 3
 
@@ -27,8 +27,8 @@ claims:
   - B-013
 
 created: "2026-11-06"
-updated: "2026-11-27"
-closed: null
+updated: "2026-11-29"
+closed: "2026-11-29"
 
 summary: |
   The command `specht onboard [--root <dir>] --output <path>` (decision
@@ -98,6 +98,16 @@ decisions:
     resolution of OQ-4 (decision 0005), selecting "(a) Usage first
     (Recommended)": several input failures report only the first, in
     command-line order.
+  - |
+    2026-11-28, implementer: design written in the spec's § 6 and § 7, on
+    the owner's "Start 0385 design". OQ-7 raised, `--output` typed with no
+    value; it blocks no claim this item carries, as B-009 names an absent
+    `--output`, so the status is `ready-for-implementation`.
+  - |
+    2026-11-28, spec-author: OQ-7 resolved by the repository owner
+    (decision 0007), answering "Accept (a)": `--output` typed with no value
+    is not B-009's case, and the command-line library's parse error stands.
+    § 5 row 6 records the boundary; no claim is added to this item.
 
 out_of_scope:
   - "The Markdown file at `--output` (B-003) — 0386."
