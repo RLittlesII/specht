@@ -2,7 +2,7 @@ id: "0384"
 type: feature
 title: The onboarding report
 
-status: ready-for-architecture
+status: done
 
 value: 3
 risk: 2
@@ -37,8 +37,8 @@ claims:
   - B-019
 
 created: "2026-11-06"
-updated: "2026-11-27"
-closed: null
+updated: "2026-11-30"
+closed: "2026-11-30"
 
 summary: |
   As a repository owner adopting Specht, I want `specht onboard` to explain
