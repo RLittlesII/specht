@@ -253,6 +253,7 @@ public sealed class ReleaseReportingIntegrationTests : IDisposable
         _storage.Requests.Should().NotContain(static request => request.Method == HttpMethod.Post);
     }
 
+    /// <inheritdoc />
     public void Dispose()
     {
         _client.Dispose();

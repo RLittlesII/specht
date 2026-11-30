@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.IO.Abstractions;
 
 namespace Specht.Manifest;
@@ -44,6 +45,10 @@ public sealed class SpechtManifestStore(IFileSystem fileSystem)
 
     /// <summary>Reads unchanged local schema bytes, or null when that file is absent (0001-F7 B-024, B-077).</summary>
     /// <implements epic="0001" feature="F5" claim="B-048" />
+    [SuppressMessage(
+        "Nullability",
+        "RSA0002:Do not return a nullable collection",
+        Justification = "Null reports an absent file, which an empty file is not (0001-F7 B-024, B-077).")]
     public byte[]? ReadFrontmatterSchema(string root, string fileName)
     {
         var path = fileSystem.Path.Combine(Under(root, FrontmatterSchemaFolder), fileName);
@@ -58,6 +63,10 @@ public sealed class SpechtManifestStore(IFileSystem fileSystem)
     /// <summary>Reads a configuration file's unchanged bytes, or null when it is absent (0001-F7 B-005).</summary>
     /// <exception cref="SpechtManifestException"><paramref name="relative"/> is outside the replaceable configuration files.</exception>
     /// <implements epic="0001" feature="F7" claim="B-007" />
+    [SuppressMessage(
+        "Nullability",
+        "RSA0002:Do not return a nullable collection",
+        Justification = "Null reports an absent file, which an empty file is not (0001-F7 B-005).")]
     public byte[]? ReadConfigurationFile(string root, string relative)
     {
         var path = Under(root, Permitted(relative));

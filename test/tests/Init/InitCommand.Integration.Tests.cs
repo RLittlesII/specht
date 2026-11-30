@@ -280,6 +280,7 @@ public sealed class InitCommandIntegrationTests : IDisposable
         Paths().Should().Equal(before, because);
     }
 
+    /// <inheritdoc />
     public void Dispose()
     {
         if (Directory.Exists(_sandbox))

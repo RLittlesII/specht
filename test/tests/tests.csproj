@@ -6,6 +6,10 @@
          generated code raises it, an .editorconfig section does not reach a generated tree, and only the package can fix
          it; drop this when it does. -->
     <NoWarn>$(NoWarn);CS8669</NoWarn>
+    <!-- CS1711: AutoFixtures 11.0.2 documents AutoFixtureBase.g.cs members with a typeparam tag for a type parameter
+         they do not declare, which the compiler checks now that every build generates documentation. Only the
+         package can fix it; drop this when it does. -->
+    <NoWarn>$(NoWarn);CS1711</NoWarn>
     <RootNamespace>Specht.Tests</RootNamespace>
     <AssemblyName>specht.tests</AssemblyName>
     <IsTestProject>true</IsTestProject>

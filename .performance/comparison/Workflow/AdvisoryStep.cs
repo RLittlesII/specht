@@ -9,7 +9,7 @@ namespace Specht.Comparison.Workflow;
 
 /// <summary>
 /// Runs one comparison-owned workflow step so that it always succeeds and always leaves its summary. The step reports each stage it
-/// enters through the action it is given; an unexpected failure is summarised at the last stage entered, else at <paramref name="stage"/>.
+/// enters through the action it is given; an unexpected failure is summarised at the last stage entered, else at the stage <see cref="RunAsync"/> is given.
 /// </summary>
 public static class AdvisoryStep
 {

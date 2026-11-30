@@ -489,6 +489,7 @@ public sealed partial class GherkinVsTestConsumerIntegrationTests(GherkinVsTestC
 
         public Task<ConsumerEvidence> Evidence => _evidence.Value;
 
+        /// <inheritdoc />
         public ValueTask DisposeAsync()
         {
             foreach (var directory in new[] { _consumer, _feed })

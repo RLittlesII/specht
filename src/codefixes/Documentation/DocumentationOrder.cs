@@ -37,6 +37,7 @@ internal sealed class DocumentationOrder : IComparer<string?>
         return changes;
     }
 
+    /// <inheritdoc />
     public int Compare(string? left, string? right)
     {
         if (left is null || right is null)

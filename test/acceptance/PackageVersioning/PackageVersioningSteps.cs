@@ -19,6 +19,7 @@ namespace Specht.Acceptance.PackageVersioning;
 [Scope(Feature = "Package versioning")]
 public sealed class PackageVersioningSteps(PackedTool tool) : IDisposable
 {
+    /// <inheritdoc />
     public void Dispose()
     {
         if (_synthetic is not null)

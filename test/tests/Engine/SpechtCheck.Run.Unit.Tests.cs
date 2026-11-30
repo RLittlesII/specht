@@ -47,8 +47,10 @@ public sealed class SpechtCheckRunUnitTests
     {
         public bool Evaluated { get; private set; }
 
+        /// <inheritdoc />
         public string Id => "SPEC010";
 
+        /// <inheritdoc />
         public IEnumerable<SpechtFinding> Evaluate(SpechtModel model)
         {
             Evaluated = true;

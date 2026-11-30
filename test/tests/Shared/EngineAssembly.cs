@@ -276,34 +276,48 @@ public static class EngineAssembly
             || type.GetFields().Any(handle => metadata.GetFieldDefinition(handle).DecodeSignature(this, null))
             || type.GetMethods().Select(metadata.GetMethodDefinition).Any(method => In(method.DecodeSignature(this, null)) || In(file, method));
 
+        /// <inheritdoc />
         public bool GetArrayType(bool elementType, ArrayShape shape) => elementType;
 
+        /// <inheritdoc />
         public bool GetByReferenceType(bool elementType) => elementType;
 
+        /// <inheritdoc />
         public bool GetFunctionPointerType(MethodSignature<bool> signature) => In(signature);
 
+        /// <inheritdoc />
         public bool GetGenericInstantiation(bool genericType, ImmutableArray<bool> typeArguments) =>
             genericType || typeArguments.Any(static argument => argument);
 
+        /// <inheritdoc />
         public bool GetGenericMethodParameter(object? genericContext, int index) => false;
 
+        /// <inheritdoc />
         public bool GetGenericTypeParameter(object? genericContext, int index) => false;
 
+        /// <inheritdoc />
         public bool GetModifiedType(bool modifier, bool unmodifiedType, bool isRequired) => unmodifiedType;
 
+        /// <inheritdoc />
         public bool GetPinnedType(bool elementType) => elementType;
 
+        /// <inheritdoc />
         public bool GetPointerType(bool elementType) => elementType;
 
+        /// <inheritdoc />
         public bool GetPrimitiveType(PrimitiveTypeCode typeCode) => false;
 
+        /// <inheritdoc />
         public bool GetSZArrayType(bool elementType) => elementType;
 
+        /// <inheritdoc />
         public bool GetTypeFromDefinition(MetadataReader reader, TypeDefinitionHandle handle, byte rawTypeKind) => false;
 
+        /// <inheritdoc />
         public bool GetTypeFromReference(MetadataReader reader, TypeReferenceHandle handle, byte rawTypeKind) =>
             matchesType(TypeName(reader, handle));
 
+        /// <inheritdoc />
         public bool GetTypeFromSpecification(MetadataReader reader, object? genericContext, TypeSpecificationHandle handle, byte rawTypeKind) =>
             reader.GetTypeSpecification(handle).DecodeSignature(this, genericContext);
 

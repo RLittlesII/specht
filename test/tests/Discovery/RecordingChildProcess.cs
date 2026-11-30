@@ -10,6 +10,7 @@ internal sealed class RecordingChildProcess : IChildProcess
 {
     public List<ChildProcessResult?> Results { get; } = [];
 
+    /// <inheritdoc />
     public ChildProcessResult? Run(string fileName, IReadOnlyList<string> arguments, string workingDirectory)
     {
         var result = new ChildProcess().Run(fileName, arguments, workingDirectory);

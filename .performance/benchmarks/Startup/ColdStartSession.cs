@@ -41,6 +41,7 @@ internal sealed class ColdStartSession : IDisposable
     public Task<string> RunAsync(string command, params string[] arguments) =>
         DotNetAsync(command, ["tool", "run", command, "--", .. arguments]);
 
+    /// <inheritdoc />
     public void Dispose()
     {
         if (Directory.Exists(_root))

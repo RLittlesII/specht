@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json.Nodes;
 
 namespace Specht.Rules;
@@ -18,6 +19,10 @@ public sealed record SpechtFinding(string File, int Line, string? Identifier, st
     /// What the rule expected, as the members its family names (<c>0001-F3</c> C-2), or <see langword="null"/> where no
     /// claim names them yet.
     /// </summary>
+    [SuppressMessage(
+        "Nullability",
+        "RSA0002:Do not return a nullable collection",
+        Justification = "Null means no claim names the expected members yet (0001-F3 C-2), which an empty object would contradict.")]
     public JsonObject? Expected { get; init; }
 
     internal Exception? RuleFailure { get; init; }

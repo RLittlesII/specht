@@ -615,10 +615,13 @@ public sealed partial class ManifestSteps
 
     private sealed class WarningRule(string id) : ISpechtRule
     {
+        /// <inheritdoc />
         public string Id => id;
 
+        /// <inheritdoc />
         public SpechtRuleLevel DefaultLevel => SpechtRuleLevel.Warning;
 
+        /// <inheritdoc />
         public IEnumerable<SpechtFinding> Evaluate(SpechtModel model) =>
             model.Features.Select(static feature => new SpechtFinding(feature.RelativePath, 1, null, "A stand-in rule reports this specification."));
     }

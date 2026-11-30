@@ -6,6 +6,7 @@ internal sealed class BindingTextDirectory : IDisposable
 
     public string FullName => _directory.FullName;
 
+    /// <inheritdoc />
     public void Dispose() => _directory.Delete(true);
 
     private readonly DirectoryInfo _directory;

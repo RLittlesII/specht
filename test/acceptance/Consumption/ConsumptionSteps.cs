@@ -15,6 +15,7 @@ namespace Specht.Acceptance.Consumption;
 [Scope(Feature = "Consuming the package")]
 public sealed class ConsumptionSteps : IDisposable
 {
+    /// <inheritdoc />
     public void Dispose()
     {
         if (Directory.Exists(_root))

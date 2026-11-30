@@ -28,8 +28,10 @@ public sealed class TestEvidenceVsTestLogger : ITestLoggerWithParameters
 
     public TestEvidenceVsTestLogger(IFileSystem fileSystem) => _fileSystem = fileSystem;
 
+    /// <inheritdoc />
     public void Initialize(TestLoggerEvents events, string testRunDirectory) => Subscribe(events);
 
+    /// <inheritdoc />
     public void Initialize(TestLoggerEvents events, Dictionary<string, string?> parameters) => Subscribe(events);
 
     private static (string AssemblyName, string? Export) Export(byte[] bytes)

@@ -12,8 +12,10 @@ namespace Specht.Analysis.Policy;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class AnalysisInputAnalyzer : DiagnosticAnalyzer
 {
+    /// <inheritdoc />
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(InputFailure);
 
+    /// <inheritdoc />
     public override void Initialize(AnalysisContext context)
     {
         context.EnableConcurrentExecution();

@@ -12,9 +12,11 @@ namespace Specht.Codefixes.Documentation;
 [Shared]
 public sealed class DocumentationCodeFixProvider : CodeFixProvider
 {
+    /// <inheritdoc />
     public override ImmutableArray<string> FixableDiagnosticIds =>
         ImmutableArray.Create("SPCT0002", "SPCT0003", "SPCT0004", "SPCT0005", "SPCT0006", "SPCT0007", "SPCT0009");
 
+    /// <inheritdoc />
     public override async Task RegisterCodeFixesAsync(CodeFixContext context)
     {
         var document = context.Document;

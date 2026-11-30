@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Specht.Model;
 
@@ -13,5 +14,13 @@ public sealed record GherkinClaimText(
     IReadOnlyList<GherkinClaimTextFinding> Findings,
     IReadOnlyList<string> FeatureTagValues,
     IReadOnlyList<string> EpicTagValues,
+    [SuppressMessage(
+        "Nullability",
+        "RSA0002:Do not return a nullable collection",
+        Justification = "Optional positional parameter: a collection has no constant default, and readers take null as none.")]
     IReadOnlyList<int>? FeatureTagLines = null,
+    [SuppressMessage(
+        "Nullability",
+        "RSA0002:Do not return a nullable collection",
+        Justification = "Optional positional parameter: a collection has no constant default, and readers take null as none.")]
     IReadOnlyList<GherkinClaimScenario>? Scenarios = null);

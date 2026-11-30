@@ -156,6 +156,7 @@ public sealed class CleanCheckoutSteps : IDisposable
         _diagnostics.Select(static diagnostic => diagnostic.Id).Should().BeEmpty();
     }
 
+    /// <inheritdoc />
     public void Dispose() => _tree.Dispose();
 
     private static string SourcePath => Path.Combine(AcceptanceTestEvidence.Root, "test", "Example.cs");

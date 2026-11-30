@@ -437,6 +437,7 @@ internal static class AcceptanceTool
             return (_stdout.ToString(), _stderr.GetAwaiter().GetResult(), _process.ExitCode);
         }
 
+        /// <inheritdoc />
         /// <summary>Ends the process if it still runs.</summary>
         public void Dispose()
         {
@@ -748,6 +749,7 @@ internal static class AcceptanceTool
         /// <param name="version">The version it states.</param>
         public void InstallOnPath(string version) => WriteScript(_pathBin, OnPath, version);
 
+        /// <inheritdoc />
         /// <summary>Deletes the world.</summary>
         public void Dispose()
         {
