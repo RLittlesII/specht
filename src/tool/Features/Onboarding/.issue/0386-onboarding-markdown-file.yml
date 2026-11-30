@@ -2,7 +2,7 @@ id: "0386"
 type: task
 title: Write the onboarding report as Markdown at `--output`
 
-status: ready-for-implementation
+status: done
 
 risk: 2
 
@@ -26,8 +26,8 @@ claims:
   - B-019
 
 created: "2026-11-06"
-updated: "2026-11-29"
-closed: null
+updated: "2026-11-30"
+closed: "2026-11-30"
 
 summary: |
   `specht onboard` writes the report as a Markdown file at the path
