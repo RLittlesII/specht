@@ -12,6 +12,7 @@ using Specht.Tool.Features.Frontmatter;
 using Specht.Tool.Features.Init;
 using Specht.Tool.Features.Manifest;
 using Specht.Tool.Features.Mint;
+using Specht.Tool.Features.Onboarding;
 using Specht.Tool.Features.Rules;
 using Specht.Tool.Features.Schema;
 using Specht.Tool.Features.Trace;
@@ -24,6 +25,7 @@ services.AddSingleton<Func<string, SchemaSourceSelection?, SpechtReport>>(static
 services.AddInit();
 services.AddUpgrade();
 services.AddMint();
+services.AddOnboarding();
 services.AddSingleton<EvidenceReconciler>();
 
 var app = new CommandApp(new TypeRegistrar(services));
@@ -32,7 +34,7 @@ app.Configure(static config =>
 {
     config.SetApplicationVersion(ThisAssembly.AssemblyInformationalVersion)
         .SetHelpProvider(new SpechtHelpProvider(config.Settings));
-    config.AddInit().AddUpgrade().AddSchema().AddFrontmatter().AddRules().AddManifest().AddMint().AddFacts().AddTrace();
+    config.AddInit().AddUpgrade().AddSchema().AddFrontmatter().AddRules().AddManifest().AddMint().AddFacts().AddTrace().AddOnboarding();
     config.AddCommand<EvidenceCommand>("evidence");
 });
 
