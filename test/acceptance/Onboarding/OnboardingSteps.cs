@@ -140,8 +140,8 @@ public sealed class OnboardingSteps
     [When("the check runs without an onboarding report request")]
     public void WhenTheCheckRuns() => _result = AcceptanceTool.Launch(Tree.Root);
 
-    [Then("the check runs once")]
-    public void ThenTheCheckRunsOnce()
+    [Then("the report includes every finding of one run of the check, as many times as that run reports it")]
+    public void ThenEachFindingOfOneRunIsPrintedAsOftenAsItIsReported()
     {
         _result.ExitCode.Should().Be(0, _result.Stderr);
         var lines = Lines;
@@ -151,7 +151,6 @@ public sealed class OnboardingSteps
         }
     }
 
-    [Then("the report includes every finding from that execution")]
     [Then("the report identifies the violation message and evidence that triggered the finding")]
     public void ThenEveryFindingIsPrinted()
     {
@@ -281,8 +280,8 @@ public sealed class OnboardingSteps
         blocks.SelectMany(static lines => lines).Should().Equal(printed);
     }
 
-    [Then("the reason the file could not be written is written to standard error")]
-    public void ThenTheWriteReasonIsOnStandardError()
+    [Then("a line naming the path that could not be written is written to standard error")]
+    public void ThenTheUnwrittenPathIsOnStandardError()
     {
         var stderr = _result.Stderr.Trim();
         stderr.Should().StartWith("specht: ").And.Contain($"'{_output}'").And.NotContain("\n").And.NotContain(Tree.Root);
