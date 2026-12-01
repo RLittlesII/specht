@@ -61,6 +61,14 @@ public sealed class SelfCheckTool(IFileSystem fileSystem, Func<ProcessStartInfo,
         return code != 0 ? code : await run(LocalCommand(workspace, "tool", "run", "specht", "--", "--root", "../.."));
     }
 
+    /// <summary>Runs the installed checker over another tree and returns its exit code (0055-F2 B-021).</summary>
+    /// <param name="root">The repository root the checker was installed under.</param>
+    /// <param name="tree">The directory the checker takes as its root.</param>
+    /// <returns>The checker's exit code.</returns>
+    public Task<int> CheckAsync(string root, string tree) =>
+        run(LocalCommand(fileSystem.Path.Combine(fileSystem.Path.GetFullPath(root), ".artifacts", "self-check"),
+            "tool", "run", "specht", "--", "--root", tree));
+
     private static ProcessStartInfo Command(string directory, params string[] arguments)
     {
         var command = new ProcessStartInfo("dotnet")

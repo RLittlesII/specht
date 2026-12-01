@@ -7,7 +7,7 @@ using AwesomeAssertions;
 
 namespace Specht.Build.Tests;
 
-/// <summary>The working-package boundary and fresh installation policy (0001-F2 B-014, B-046, B-047).</summary>
+/// <summary>The working-package boundary and fresh installation policy (0001-F2 B-014, B-046, B-047), and the check of another tree (0055-F2 B-021).</summary>
 [Trait("Tier", "Unit")]
 public sealed class SelfCheckToolUnitTests
 {
@@ -46,6 +46,31 @@ public sealed class SelfCheckToolUnitTests
         {
             fileSystem.File.Exists("repo/.artifacts/self-check/.config/dotnet-tools.json").Should().BeFalse();
         }
+    }
+
+    [Fact]
+    public async Task AnotherTree_WhenChecked_ShouldRunOnlyTheInstalledCheckerWithThatTreeAsItsRootAndReturnItsCode()
+    {
+        // Given
+        var fileSystem = new MockFileSystem();
+        var tree = fileSystem.Path.GetFullPath("merge-tree");
+        var commands = new List<ProcessStartInfo>();
+        var checker = new SelfCheckTool(fileSystem, command =>
+        {
+            commands.Add(command);
+            return Task.FromResult(1);
+        });
+
+        // When
+        var result = await checker.CheckAsync("repo", tree);
+
+        // Then
+        result.Should().Be(1);
+        var command = commands.Should().ContainSingle().Subject;
+        command.ArgumentList.Should().Equal("tool", "run", "specht", "--", "--root", tree);
+        command.WorkingDirectory.Should().Be(fileSystem.Path.GetFullPath("repo/.artifacts/self-check"));
+        command.Environment["NUGET_PACKAGES"].Should().Be(fileSystem.Path.GetFullPath("repo/.artifacts/self-check/packages"));
+        command.Environment["DOTNET_CLI_HOME"].Should().Be(fileSystem.Path.GetFullPath("repo/.artifacts/self-check/cli-home"));
     }
 
     [Fact]

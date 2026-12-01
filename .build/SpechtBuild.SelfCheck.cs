@@ -3,10 +3,11 @@ using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
 using Serilog;
+using Serilog.Events;
 
 internal partial class SpechtBuild
 {
-    private async Task<int> RunSelfCheckCommandAsync(ProcessStartInfo start)
+    private static async Task<(int Code, string[] Output)> RunCheckerCommandAsync(ProcessStartInfo start, LogEventLevel outputLevel)
     {
         Log.Information("dotnet {Arguments}", string.Join(' ', start.ArgumentList));
         using var process = Process.Start(start) ?? throw new InvalidOperationException("The self-check process did not start.");
@@ -17,17 +18,9 @@ internal partial class SpechtBuild
         var output = (await stdout).TrimEnd('\r', '\n').Split('\n')
             .Where(static line => line.Length > 0)
             .Select(static line => line.TrimEnd('\r')).ToArray();
-        var checking = start.ArgumentList[0] == "tool" && start.ArgumentList[1] == "run";
         foreach (var line in output)
         {
-            if (checking)
-            {
-                Log.Debug("{Line}", line);
-            }
-            else
-            {
-                Log.Information("{Line}", line);
-            }
+            Log.Write(outputLevel, "{Line}", line);
         }
 
         foreach (var line in (await stderr).Split('\n').Where(static line => line.Length > 0))
@@ -35,11 +28,18 @@ internal partial class SpechtBuild
             Log.Warning("{Line}", line.TrimEnd('\r'));
         }
 
+        return (process.ExitCode, output);
+    }
+
+    private async Task<int> RunSelfCheckCommandAsync(ProcessStartInfo start)
+    {
+        var checking = start.ArgumentList[0] == "tool" && start.ArgumentList[1] == "run";
+        var (code, output) = await RunCheckerCommandAsync(start, checking ? LogEventLevel.Debug : LogEventLevel.Information);
         if (checking)
         {
             AnnotateChangedFiles(output);
         }
 
-        return process.ExitCode;
+        return code;
     }
 }
