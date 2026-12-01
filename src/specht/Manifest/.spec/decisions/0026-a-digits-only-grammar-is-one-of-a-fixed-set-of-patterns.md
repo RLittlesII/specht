@@ -45,3 +45,5 @@ owner.
 ## Reversal
 
 None.
+
+Note, 2026-12-01: the repository owner answered OQ-37 the same day, selecting "B-116 set only" (decision 0028), so the set B-116 pins, bare or with both anchors, is the owner's and no longer the author's reading. The sections above are unchanged.
