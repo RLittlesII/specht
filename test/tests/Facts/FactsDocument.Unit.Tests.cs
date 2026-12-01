@@ -20,7 +20,9 @@ namespace Specht.Tests.Facts;
 /// inside a field written as a space. Each lessons-and-deltas entry, a list item's text or a table row's cells, with its line in
 /// line order (B-009), each sign-off row's section, status, reviewer, note and line under the headers the manifest's
 /// <c>tables</c> names or the engine's (B-010), a claims or sign-off section the manifest's <c>roles</c> renames read under
-/// its new title, and a section the manifest's <c>sections</c> does not list leaving only its own member empty (B-016).
+/// its new title, and a section the manifest's <c>sections</c> does not list leaving only its own member empty (B-016);
+/// from schema 0.5.0 the constraints and open questions read under the titles the <c>constraints</c> and
+/// <c>openQuestions</c> roles name, and below it by their number (B-016, C-7, decision 0004).
 /// </summary>
 [Trait("Tier", "Unit")]
 public sealed class FactsDocumentUnitTests
@@ -890,6 +892,50 @@ public sealed class FactsDocumentUnitTests
             .WithManifest(new JsonObject
             {
                 ["schemaVersion"] = "0.2.0",
+                ["sections"] = new JsonArray(listed
+                    .SelectMany(entry => entry == replaced ? entries : [entry])
+                    .Select(static entry => (JsonNode?) entry)
+                    .ToArray()),
+                ["roles"] = JsonNode.Parse(roles),
+            })
+            .WithFeatures(new FeatureSpecFixture()
+                .WithLocation(new SpechtLocationFixture().WithRelativePath("src/first/.spec/README.md"))
+                .WithDocument(new SpechtDocumentFixture()
+                    .WithRelativePath("src/first/.spec/README.md")
+                    .WithSections(titles
+                        .Select(static (title, index) => new SpechtSection(
+                            title,
+                            20 + (10 * index),
+                            ["ID", "Claim", "Source", "Status"],
+                            [["B-001", "It holds.", "the owner", "Active"]],
+                            [24 + (10 * index)]))
+                        .ToArray())));
+
+        // When
+        var specification = JsonNode.Parse(FactsDocument.From(model, NoRecords).ToJson())!["specifications"]!.AsArray().Should().ContainSingle().Which!;
+
+        // Then
+        specification[member].Should().BeOfType<JsonArray>().Which.Select(static entry => entry!["line"]!.GetValue<int>()).Should().Equal(lines);
+    }
+
+    [Theory]
+    [ClassData(typeof(FactsRoleSections))]
+    public void ASectionsEntryUnderAPin_WhenTheDocumentIsMade_ShouldReadTheConstraintsAndOpenQuestionsByTheirRolesFromZeroFiveZeroAndOtherwiseByTheirNumber(
+        string pin,
+        string replaced,
+        string[] entries,
+        string roles,
+        string member,
+        string[] titles,
+        int[] lines)
+    {
+        // Given
+        var listed = ((SpechtModel) new SpechtModelFixture().WithManifest(new JsonObject { ["schemaVersion"] = pin })).Schemas.Structure.Sections;
+        listed.Should().Contain(replaced);
+        SpechtModel model = new SpechtModelFixture()
+            .WithManifest(new JsonObject
+            {
+                ["schemaVersion"] = pin,
                 ["sections"] = new JsonArray(listed
                     .SelectMany(entry => entry == replaced ? entries : [entry])
                     .Select(static entry => (JsonNode?) entry)

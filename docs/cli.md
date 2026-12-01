@@ -576,6 +576,7 @@ Listing reads no schema or specification files and fetches nothing.
 0.3.0
 0.3.1
 0.4.0
+0.5.0
 ```
 
 ## `specht schema pin`
