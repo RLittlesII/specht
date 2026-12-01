@@ -238,6 +238,7 @@ public sealed class MirrorActionIntegrationTests
                 File.Exists(summary) ? await File.ReadAllTextAsync(summary, TestContext.Current.CancellationToken) : string.Empty);
         }
 
+        /// <inheritdoc />
         public void Dispose() => Directory.Delete(_scratch, recursive: true);
 
         private static void MakeExecutable(string path)

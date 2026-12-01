@@ -15,6 +15,7 @@ namespace Specht.Acceptance.Mcp;
 [Scope(Feature = "The MCP host")]
 public sealed class McpPackageSteps(PackedTool tool) : IDisposable
 {
+    /// <inheritdoc />
     public void Dispose()
     {
         if (_root is not null)

@@ -6,6 +6,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <!-- AutoFixtures 10.0.6 emits nullable annotations without a nullable directive. -->
     <NoWarn>$(NoWarn);CS8669</NoWarn>
+    <!-- CS1711: AutoFixtures 11.0.2 documents AutoFixtureBase.g.cs members with a typeparam tag for a type parameter
+         they do not declare, which the compiler checks now that every build generates documentation. Only the
+         package can fix it; drop this when it does. -->
+    <NoWarn>$(NoWarn);CS1711</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="xunit.v3" />

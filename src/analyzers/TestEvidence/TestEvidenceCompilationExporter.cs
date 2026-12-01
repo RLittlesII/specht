@@ -18,6 +18,7 @@ namespace Specht.Analysis.TestEvidence;
 [Generator]
 public sealed class TestEvidenceCompilationExporter : IIncrementalGenerator
 {
+    /// <inheritdoc />
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
         var inputs = context.CompilationProvider

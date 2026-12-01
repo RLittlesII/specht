@@ -967,6 +967,7 @@ public sealed partial class IdGenerationSteps
 
     private sealed class FixedClock(DateTimeOffset[] readings) : IClock
     {
+        /// <inheritdoc />
         public DateTimeOffset GetUtcNow() => readings[Math.Min(_read++, readings.Length - 1)];
 
         private int _read;
@@ -974,6 +975,7 @@ public sealed partial class IdGenerationSteps
 
     private sealed class FixedDraws(int[] draws) : IRandomSource
     {
+        /// <inheritdoc />
         public int Next(int maxExclusive)
         {
             var draw = draws[_drawn++ % draws.Length];

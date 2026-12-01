@@ -12,6 +12,7 @@ internal sealed class DocumentationFixAllProvider : FixAllProvider
     public override IEnumerable<FixAllScope> GetSupportedFixAllScopes() =>
         new[] { FixAllScope.Document, FixAllScope.Project, FixAllScope.Solution };
 
+    /// <inheritdoc />
     public override async Task<CodeAction?> GetFixAsync(FixAllContext context)
     {
         var key = context.CodeActionEquivalenceKey;

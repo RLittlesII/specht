@@ -180,8 +180,11 @@ public sealed class FaultIsolatedRuleUnitTests
 
     private sealed class Rule(string id, Func<IEnumerable<SpechtFinding>> evaluate, SpechtRuleLevel level = SpechtRuleLevel.Error) : ISpechtRule
     {
+        /// <inheritdoc />
         public string Id => id;
+        /// <inheritdoc />
         public SpechtRuleLevel DefaultLevel => level;
+        /// <inheritdoc />
         public IEnumerable<SpechtFinding> Evaluate(SpechtModel model) => evaluate();
     }
 }

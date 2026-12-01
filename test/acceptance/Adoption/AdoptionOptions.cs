@@ -6,9 +6,12 @@ namespace Specht.Acceptance.Adoption;
 
 internal sealed class AdoptionOptions : AnalyzerConfigOptionsProvider
 {
+    /// <inheritdoc />
     public override AnalyzerConfigOptions GlobalOptions => _empty;
+    /// <inheritdoc />
     public override AnalyzerConfigOptions GetOptions(SyntaxTree tree) => _empty;
 
+    /// <inheritdoc />
     public override AnalyzerConfigOptions GetOptions(AdditionalText textFile) => textFile is AdoptionFile file
         ? new AdoptionFileOptions(new Dictionary<string, string>
         {

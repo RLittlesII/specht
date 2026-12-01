@@ -91,6 +91,7 @@ public sealed class EvidenceCommandIntegrationTests : IDisposable
         help.Should().NotContain("--evidence");
     }
 
+    /// <inheritdoc />
     public void Dispose()
     {
         _root.Dispose();

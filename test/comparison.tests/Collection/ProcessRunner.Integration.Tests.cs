@@ -108,6 +108,7 @@ public sealed class ProcessRunnerIntegrationTests : IDisposable
         await FluentActions.Awaiting(() => running).Should().ThrowAsync<OperationCanceledException>();
     }
 
+    /// <inheritdoc />
     public void Dispose()
     {
         Environment.SetEnvironmentVariable(ParentOnly, null);

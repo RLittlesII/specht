@@ -306,6 +306,7 @@ public sealed class SpechtDiscoveryGitUnitTests
     {
         public List<Call> Calls { get; } = [];
 
+        /// <inheritdoc />
         public ChildProcessResult? Run(string fileName, IReadOnlyList<string> arguments, string workingDirectory)
         {
             Calls.Add(new Call(fileName, [.. arguments], workingDirectory));

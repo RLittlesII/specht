@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json.Nodes;
 
 namespace Specht.Model;
@@ -7,7 +8,14 @@ namespace Specht.Model;
 /// <param name="StartLine">One-based line of the opening <c>---</c>.</param>
 /// <param name="KeyLines">One-based line of each top-level key, so a schema error can point at the row.</param>
 /// <implements epic="0001" feature="F1" claim="B-004" />
-public sealed record Frontmatter(JsonObject? Node, int StartLine, IReadOnlyDictionary<string, int> KeyLines)
+public sealed record Frontmatter(
+    [SuppressMessage(
+        "Nullability",
+        "RSA0002:Do not return a nullable collection",
+        Justification = "Null means the document has no frontmatter, which an empty mapping is not.")]
+    JsonObject? Node,
+    int StartLine,
+    IReadOnlyDictionary<string, int> KeyLines)
 {
     /// <summary>Line of <paramref name="key"/>, falling back to the frontmatter's own start.</summary>
     /// <implements epic="0001" feature="F1" claim="B-004" />

@@ -180,6 +180,7 @@ public sealed class RunArtifactsIntegrationTests : IDisposable
         (await waiting.Should().ThrowAsync<HttpRequestException>()).Which.StatusCode.Should().Be(status);
     }
 
+    /// <inheritdoc />
     public void Dispose()
     {
         _client.Dispose();

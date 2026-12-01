@@ -309,6 +309,7 @@ public sealed partial class TestEvidenceVsTestIntegrationTests(TestEvidenceVsTes
 
         public Task<VsTestEvidence> Evidence => _evidence.Value;
 
+        /// <inheritdoc />
         public ValueTask DisposeAsync()
         {
             if (Directory.Exists(_consumer))

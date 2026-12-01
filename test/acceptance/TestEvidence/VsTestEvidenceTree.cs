@@ -79,6 +79,7 @@ internal sealed class VsTestEvidenceTree : IDisposable
 
     public void EditSource() => File.AppendAllText(Path.Combine(Root, "test/shared/SharedCases.cs"), "\n");
 
+    /// <inheritdoc />
     public void Dispose() => Directory.Delete(Root, true);
 
     private static string Output(string project) => $"test/{project}/obj/{project}-net10.0.json";

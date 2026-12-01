@@ -49,6 +49,7 @@ internal sealed class MergeTreeRepository : IDisposable
         return await output;
     }
 
+    /// <inheritdoc />
     public void Dispose() => Directory.Delete(Root, recursive: true);
 
     private async Task Commit(string path, string content)

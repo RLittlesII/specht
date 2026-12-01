@@ -33,6 +33,7 @@ internal sealed class ScriptedProcessRun : IProcessRun
     public static ScriptedProcessRun Tool(bool pinned, string version) =>
         pinned ? new ScriptedProcessRun { ListedPin = Pin, PinnedReports = version } : new ScriptedProcessRun { GlobalReports = version };
 
+    /// <inheritdoc />
     public async Task<ProcessResult?> RunAsync(ProcessRequest request, CancellationToken cancellationToken)
     {
         Requests.Enqueue(request);

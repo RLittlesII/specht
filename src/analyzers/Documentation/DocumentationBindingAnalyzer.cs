@@ -16,8 +16,10 @@ namespace Specht.Analysis.Documentation;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class DocumentationBindingAnalyzer : DiagnosticAnalyzer
 {
+    /// <inheritdoc />
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => new DocumentationDiagnostics().Descriptors;
 
+    /// <inheritdoc />
     public override void Initialize(AnalysisContext context)
     {
         context.EnableConcurrentExecution();

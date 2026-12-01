@@ -34,6 +34,7 @@ public sealed class PackageVersionIntegrationTests : IDisposable
         version.Should().NotContain(commit[..7]);
     }
 
+    /// <inheritdoc />
     public void Dispose()
     {
         Directory.Delete(_synthetic, recursive: true);

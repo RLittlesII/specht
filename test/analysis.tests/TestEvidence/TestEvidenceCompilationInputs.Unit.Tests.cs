@@ -35,15 +35,19 @@ public sealed class TestEvidenceCompilationInputsUnitTests
 
     private sealed class EmptyOptions : AnalyzerConfigOptionsProvider
     {
+        /// <inheritdoc />
         public override AnalyzerConfigOptions GlobalOptions => new EmptyConfig();
 
+        /// <inheritdoc />
         public override AnalyzerConfigOptions GetOptions(SyntaxTree tree) => new EmptyConfig();
 
+        /// <inheritdoc />
         public override AnalyzerConfigOptions GetOptions(AdditionalText textFile) => new EmptyConfig();
     }
 
     private sealed class EmptyConfig : AnalyzerConfigOptions
     {
+        /// <inheritdoc />
         public override bool TryGetValue(string key, out string value)
         {
             value = string.Empty;

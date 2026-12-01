@@ -381,10 +381,13 @@ public sealed class SpechtEvaluatorUnitTests
     {
         public int Calls { get; private set; }
 
+        /// <inheritdoc />
         public string Id => id;
 
+        /// <inheritdoc />
         public SpechtRuleLevel DefaultLevel { get; init; } = SpechtRuleLevel.Error;
 
+        /// <inheritdoc />
         public IEnumerable<SpechtFinding> Evaluate(SpechtModel model)
         {
             Calls++;

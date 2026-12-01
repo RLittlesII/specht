@@ -1090,6 +1090,7 @@ public sealed class ComparisonSteps : IDisposable
         _collection.Session.Current.ExpectedCases.Should().BeEmpty();
     }
 
+    /// <inheritdoc />
     public void Dispose()
     {
         if (Directory.Exists(_directory))

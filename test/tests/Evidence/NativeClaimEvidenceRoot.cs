@@ -127,6 +127,7 @@ internal sealed class NativeClaimEvidenceRoot : IDisposable
     public EvidenceResult Reconcile(params string[] evidence) =>
         new EvidenceReconciler(new SpechtDocumentParser(new FrontmatterReader())).Reconcile(Root, evidence, null);
 
+    /// <inheritdoc />
     public void Dispose() => Directory.Delete(Root, true);
 
     private static JsonObject Method(string symbolId, string name) => new()
