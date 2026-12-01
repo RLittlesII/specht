@@ -2,7 +2,7 @@ id: "0465"
 type: task
 title: Cut schema 0.5.0 with the constraints and open-questions section roles
 
-status: ready-for-architecture
+status: in-progress
 
 value: 3
 risk: 3
