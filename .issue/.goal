@@ -9,16 +9,28 @@
 
 0.8.0
 # Review groundwork. Qualified-key resolution is still an agreement
-# prerequisite; duplicate-id detection is one cut slice and one held place.
+# prerequisite; duplicate-id detection is cut into slices.
 # Qualified-key resolution under epic 0228, candidate C.
 0307
-# Delivery slices for 0128, agreed and cut where the specifications allow.
+# Delivery slices for 0128, agreed and cut.
 0460
+# 0001-F5: schema 0.5.0 with the section roles; the record folder values.
+0465
+0466
+# 0001-F6: record folder discovery.
+0467
+# 0101-F6, case (e): a constraint or open-question id declared twice.
+0468
+# 0101-F7, case (a): a record number claimed twice.
+0469
+# 0001-F5 and 0001-F6: the work-item values; work-item file discovery.
+0470
+0471
+# 0101-F8, cases (b) and (d): a work-item id claimed twice; the sequence file.
+0472
+0473
 # 0055-F2 B-017 to B-024, case (c): the self-check over the merge tree.
 0464
-# Cases (a), (b), (d) and (e) under 0101-F6 to 0101-F8; blocked on their
-# open questions until items are cut from them and replace this id.
-0128
 
 0.9.0
 # Onboarding report 0001-F15 and documentation 0002-F1 and 0002-F2.

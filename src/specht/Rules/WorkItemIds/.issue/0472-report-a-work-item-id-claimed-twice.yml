@@ -1,0 +1,66 @@
+id: "0472"
+type: task
+title: Report a work-item id claimed twice, SPEC5005, in schema 0.5.0
+
+status: ready-for-architecture
+
+value: 3
+risk: 3
+
+parent: "0101"
+children: []
+
+depends_on: ["0470", "0471"] # the work-item values; work-item file discovery
+spikes: []
+
+spec: src/specht/Rules/WorkItemIds/.spec/README.md
+
+claims:
+  - B-001
+  - B-002
+  - B-003
+  - B-004
+  - B-005
+  - B-006
+  - B-007
+  - B-008
+  - B-009
+  - B-010
+  - B-027
+  - B-029
+  - B-030
+  - B-031
+  - B-032
+  - B-033
+
+created: "2026-12-01"
+updated: "2026-12-01"
+closed: null
+
+summary: |
+  As whoever follows a work-item id, I want an id that two files claim
+  reported on every claimant, so that a cited id names one item (item 0128,
+  case (b)).
+
+  `SPEC5005` and `SPEC5006` enter schema `0.5.0` with their rule pages and
+  their default severity in this item (`0101-F8` decision 0008); the
+  sequence rule's behaviour is item 0473. Ids are read from the file name
+  through the work-item grammar and compared by text (decisions 0005 and
+  0010); epics count where the epic grammar is declared (decision 0012).
+  No pair is exempt (decision 0009). Risk 3: two new rule ids, epics in the
+  number space, and every layout. Value 3 is item 0128's.
+
+acceptance_criteria:
+  - "B-001 to B-010 - an id claimed twice is reported on each claimant, by path, and nothing else is."
+  - "B-027, B-029 - nothing is checked where no work-item files are declared, and the shipped manifest declares none."
+  - "B-030, B-031 - `SPEC5005` and `SPEC5006` are errors by default and disabled by the rule settings."
+  - "B-032 - nothing under `0.1.0`."
+  - "B-033 - no epic id is read without the epic grammar."
+  - "§ 9 carries a row naming a test for each id above."
+
+decisions:
+  - "2026-12-01, repository owner, recorded by spec-author: answered `0101-F8` OQ-1, OQ-3, OQ-5, OQ-6 and OQ-9 to OQ-15 (decisions 0008 to 0015). Cut on § 12's approving round, whose condition was those answers and the `0001-F5` and `0001-F6` deltas."
+
+out_of_scope:
+  - "The sequence file rule - item 0473."
+  - "Record numbers - item 0469; constraint and open-question ids - item 0468."

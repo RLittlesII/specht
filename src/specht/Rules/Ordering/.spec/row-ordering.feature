@@ -95,3 +95,9 @@ Feature: Row ordering rules
     And whose lessons section lists B-003 before B-001 in a bulleted list
     When the check runs
     Then no ordering warning is reported
+
+  @B-014 @boundary
+  Scenario: Two rows carrying the same id are in order
+    Given a specification whose constraints are written C-1, C-2, C-2, C-3
+    When the check runs
+    Then no ordering warning is reported for the constraints

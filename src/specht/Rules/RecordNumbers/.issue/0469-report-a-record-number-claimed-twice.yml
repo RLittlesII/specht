@@ -1,0 +1,78 @@
+id: "0469"
+type: task
+title: Report a record number claimed twice, SPEC3005, in schema 0.5.0
+
+status: ready-for-architecture
+
+value: 3
+risk: 3
+
+parent: "0101"
+children: []
+
+depends_on: ["0466", "0467"] # the record values; record folder discovery
+spikes: []
+
+spec: src/specht/Rules/RecordNumbers/.spec/README.md
+
+claims:
+  - B-001
+  - B-002
+  - B-003
+  - B-004
+  - B-005
+  - B-006
+  - B-007
+  - B-008
+  - B-009
+  - B-010
+  - B-011
+  - B-012
+  - B-013
+  - B-014
+  - B-015
+  - B-016
+  - B-017
+  - B-018
+  - B-019
+  - B-020
+  - B-021
+  - B-022
+  - B-023
+  - B-024
+  - B-025
+  - B-026
+  - B-027
+  - B-028
+
+created: "2026-12-01"
+updated: "2026-12-01"
+closed: null
+
+summary: |
+  As whoever follows a decision, ADR or lesson number, I want a number two
+  files in one record folder open with reported on every claimant, so that
+  a cited number names one record (item 0128, case (a)).
+
+  `SPEC3005` enters schema `0.5.0` with its rule page (`0101-F7` decision
+  0006). A record number is read from the file name alone, through the
+  `ids` grammar for the folder's record type, and compared by text
+  (decisions 0007 and 0008). Risk 3: every record folder of every layout,
+  the repository-wide folders under an exclusion, and minted ids. Value 3
+  is item 0128's.
+
+acceptance_criteria:
+  - "B-001 to B-005 - a doubled number is reported on each claimant, naming every claimant in path order."
+  - "B-006 to B-012 - nothing is reported outside a number claimed twice in one record folder."
+  - "B-013 to B-022 - the record folders and the shipped record values."
+  - "B-023 to B-025 - errors by default, disabled by the rule settings, nothing under `0.1.0`."
+  - "B-026 to B-028 - the `ids` grammar and a declared record file shape."
+  - "§ 9 carries a row naming a test for each id above."
+
+decisions:
+  - "2026-12-01, repository owner, recorded by spec-author: answered `0101-F7` OQ-1, OQ-3, OQ-4, OQ-6, OQ-8 and OQ-9 (decisions 0006 to 0009). Cut on § 12's approving round, whose condition was those answers and the `0001-F5` and `0001-F6` deltas."
+  - "2026-12-01, repository owner, recorded by spec-author: selected \"Declared per folder\" for `0101-F7` OQ-10 (decision 0010): an added record folder names its record type, read by item 0466; nothing in this item now waits on an open question."
+
+out_of_scope:
+  - "Work-item ids and the sequence file - `0101-F8`, no item cut."
+  - "Constraint and open-question ids - item 0468."

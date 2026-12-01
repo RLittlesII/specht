@@ -1,0 +1,56 @@
+id: "0465"
+type: task
+title: Cut schema 0.5.0 with the constraints and open-questions section roles
+
+status: ready-for-architecture
+
+value: 3
+risk: 3
+
+parent: "0010"
+children: []
+
+depends_on: []
+spikes: []
+
+spec: src/specht/Manifest/.spec/README.md
+
+claims:
+  - B-091
+  - B-102
+
+created: "2026-12-01"
+updated: "2026-12-01"
+closed: null
+
+summary: |
+  As a rule of epic `0101` that reads a specification's constraints or open
+  questions, I want those sections found by a manifest role, so that no rule
+  carries a section title literal (`0101-F6` decision 0005).
+
+  The cut follows item 0436: `./build.sh CutSchemaVersion` copies `0.4.0`,
+  then `./build.sh LockSchemaVersion` locks it. `0.5.0` adds the two roles,
+  default-filled, and is the one `0.minor` step that carries `0101-F6`,
+  `0101-F7` and `0101-F8` (`0101-F6` decision 0004). `0.4.0` is not changed
+  in place once a published package carries it (`0001-F7` C-1). B-091 is
+  narrowed to pins below `0.5.0`, since from `0.5.0` rules read the
+  `constraint`, `openQuestion`, `decision`, `adr` and `lesson` grammars.
+
+  Risk 3: a new schema version, two default-filled roles, and this
+  repository's live `.specht/` and pin moving to `0.5.0` in the same pull
+  request, because `0001-F4` B-004 fails from the cut until they do. Value
+  3 is item 0128's.
+
+acceptance_criteria:
+  - "B-102 - the constraints and open-questions roles, each left out reading as `4. Constraints` and `11. Open Questions`, under a pin at `0.5.0` or later."
+  - "B-091 - under a pin from `0.4.0` and below `0.5.0`, the five records the check does not read leave its verdicts unchanged."
+  - "Schema `0.5.0` is cut and locked, and this repository's live `.specht/` and pin match it."
+  - "§ 9 carries a row naming a test for each id above."
+
+decisions:
+  - "2026-12-01, repository owner, recorded by spec-author: selected \"All in 0.5.0\" and \"0001-F5 delta\" (`0101-F6` decisions 0004 and 0005). Cut from `0001-F5` on that answer."
+
+out_of_scope:
+  - "The record folder values - item 0466."
+  - "The work-item values, `0001-F5` B-107 and B-108 - wait on `0101-F8`, which has no item cut."
+  - "Any rule that reads the new roles - items 0468 and 0469."

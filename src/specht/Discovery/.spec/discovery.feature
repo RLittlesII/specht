@@ -221,3 +221,78 @@ Feature: Discovery
     And the root holds "skills/next/" with no specification inside it
     When the check runs
     Then the required-specification rule reports nothing
+
+  @B-016
+  Scenario Outline: A record folder beside a specification is found
+    Given the manifest pins schema version "0.5.0"
+    And a specification in <layout> with a decisions folder beside it
+    When the specifications are discovered
+    Then that decisions folder is found as a record folder
+
+    Examples:
+      | layout              |
+      | the features layout |
+      | the epics layout    |
+
+  @B-017
+  Scenario Outline: A named repository-wide record folder is read under an excluded directory
+    Given the manifest pins schema version "0.5.0"
+    And <mode>
+    And the manifest excludes ".spec" and names ".spec/adr" as a repository-wide record folder
+    When the specifications are discovered
+    Then the records directly in ".spec/adr" are found
+    And nothing else under ".spec" is found
+
+    Examples:
+      | mode                                   |
+      | the root is a git work tree            |
+      | the root is not inside a git work tree |
+
+  @B-018
+  Scenario: A record folder reached twice is read once
+    Given the manifest pins schema version "0.5.0"
+    And the manifest names a decisions folder beside a specification as a repository-wide record folder too
+    When the specifications are discovered
+    Then that decisions folder is found once
+
+  @B-019 @boundary
+  Scenario: An exclusion that names a record folder holds
+    Given the manifest pins schema version "0.5.0"
+    And the manifest excludes "/.spec/adr" and names ".spec/adr" as a repository-wide record folder
+    When the specifications are discovered
+    Then no record in ".spec/adr" is found
+
+  @B-020
+  Scenario: Declared record folder names replace the default names
+    Given the manifest pins schema version "0.5.0"
+    And the manifest names "rulings" as the only record folder name
+    And a specification with a rulings folder and a decisions folder beside it
+    When the specifications are discovered
+    Then the rulings folder is found as a record folder
+    And the decisions folder is not
+
+  @B-021
+  Scenario: Work-item files are found from the declared globs
+    Given the manifest pins schema version "0.5.0"
+    And the manifest declares work-item files as the YAML files in ".issue" folders, with their id grammar
+    And ".issue" folders at the root and beside a specification each hold a work item
+    And a copy of one of them sits under a folder the manifest excludes
+    When the specifications are discovered
+    Then the two work items outside the excluded folder are found as work-item files
+
+  @B-022 @boundary
+  Scenario: No work-item file is found when none is declared
+    Given the manifest pins schema version "0.5.0"
+    And the manifest declares no work-item files
+    And an ".issue" folder at the root holds a work item
+    When the specifications are discovered
+    Then no work-item file is found
+
+  @B-023
+  Scenario: A file both shapes match is not a child item
+    Given the manifest pins schema version "0.5.0"
+    And the manifest declares work-item files
+    And a file beside a specification matches both a work-item file glob and the child-item shape
+    When the specifications are discovered
+    Then that file is found as a work-item file
+    And that file is not found as a child item

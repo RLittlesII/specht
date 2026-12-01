@@ -1538,3 +1538,180 @@ Feature: The manifest carries the roles
     And Activity's companion tags one scenario with "@ACTIVITY-k3x9ab" and "@ACTIVITY-SCENARIO-m7p2qr"
     When the check runs
     Then the check reports nothing for Activity
+
+  @B-102
+  Scenario: The constraints and open-questions roles default to their sections
+    Given the manifest pins schema version "0.5.0"
+    And the manifest names no constraints role and no open-questions role
+    When the manifest is loaded
+    Then the constraints role is "4. Constraints"
+    And the open-questions role is "11. Open Questions"
+
+  @B-103
+  Scenario: The record values default to the shipped record folders
+    Given the manifest pins schema version "0.5.0"
+    And the manifest names no record folders and no record file shape
+    When the manifest is loaded
+    Then the record folders beside a specification are "decisions", "adr" and "lessons"
+    And the repository-wide record folders are ".spec/adr" and ".spec/lessons"
+    And a record file is named with a record number, a hyphen, any text and ".md"
+
+  @B-104
+  Scenario: An empty list of record folder names is invalid
+    Given the manifest pins schema version "0.5.0"
+    And the manifest's list of record folder names is empty
+    When the check runs
+    Then the manifest is rejected
+    And the rejection names the record folder list
+
+  @B-105
+  Scenario Outline: A repository-wide record folder outside the repository is invalid
+    Given the manifest pins schema version "0.5.0"
+    And the manifest names <path> as a repository-wide record folder
+    When the check runs
+    Then the manifest is rejected
+    And the rejection names the repository-wide record folder list
+
+    Examples:
+      | path                              |
+      | an absolute path                  |
+      | a path that leaves the repository |
+
+  @B-106
+  Scenario Outline: An older pin rejects the record and work-item values
+    Given the manifest pins schema version "0.4.0"
+    And the manifest declares <values>
+    When the tool runs as a command on the root
+    Then the exit code is 3
+    And the standard error carries only the rejection naming that key
+
+    Examples:
+      | values              |
+      | its record folders  |
+      | its work-item files |
+
+  @B-107
+  Scenario: Work-item values are never filled
+    Given the manifest pins schema version "0.5.0"
+    And the manifest declares no work-item files and names no sequence file
+    When the manifest is loaded
+    Then it declares no work-item files and names no sequence file
+
+  @B-107
+  Scenario: Work-item files may be declared without a sequence file
+    Given the manifest pins schema version "0.5.0"
+    And the manifest declares work-item files with their id grammar and names no sequence file
+    When the manifest is loaded
+    Then the manifest is accepted
+
+  @B-108
+  Scenario Outline: Work-item files and their id grammar are declared together
+    Given the manifest pins schema version "0.5.0"
+    And the manifest declares <one> and not <the other>
+    When the check runs
+    Then the manifest is rejected
+    And the rejection names the work-item values
+
+    Examples:
+      | one                    | the other              |
+      | work-item files        | a work-item id grammar |
+      | a work-item id grammar | work-item files        |
+
+  @B-109
+  Scenario: An added record folder declares its record type
+    Given the manifest pins schema version "0.5.0"
+    And the manifest adds the record folder "rfcs" with the record type "decision"
+    When the manifest is loaded
+    Then the record folder "rfcs" has the record type "decision"
+
+  @B-110
+  Scenario: An added record folder with no record type is invalid
+    Given the manifest pins schema version "0.5.0"
+    And the manifest adds the record folder "rfcs" with no record type
+    When the check runs
+    Then the manifest is rejected
+    And the rejection names the record folder list
+
+  @B-111
+  Scenario: An empty list of repository-wide record folders is invalid
+    Given the manifest pins schema version "0.5.0"
+    And the manifest's list of repository-wide record folders is empty
+    When the check runs
+    Then the manifest is rejected
+    And the rejection names the repository-wide record folder list
+
+  @B-112
+  Scenario: A sequence file without work-item files is invalid
+    Given the manifest pins schema version "0.5.0"
+    And the manifest names a sequence file and declares no work-item files
+    When the check runs
+    Then the manifest is rejected
+    And the rejection names the work-item values
+
+  @B-113
+  Scenario: An empty list of work-item files is invalid
+    Given the manifest pins schema version "0.5.0"
+    And the manifest's list of work-item files is empty
+    When the check runs
+    Then the manifest is rejected
+    And the rejection names the work-item values
+
+  @B-114
+  Scenario Outline: A sequence file path outside the repository is invalid
+    Given the manifest pins schema version "0.5.0"
+    And the manifest names the sequence file by <path>
+    When the check runs
+    Then the manifest is rejected
+    And the rejection names the sequence file
+
+    Examples:
+      | path                              |
+      | an absolute path                  |
+      | a path that leaves the repository |
+
+  @B-115
+  Scenario: A sequence file needs a work-item grammar of digits
+    Given the manifest pins schema version "0.5.0"
+    And the manifest declares work-item files whose ids are a letter and four digits
+    And the manifest names a sequence file
+    When the check runs
+    Then the manifest is rejected
+    And the rejection names the work-item values
+
+  @B-116
+  Scenario Outline: The digits-only grammars beside a sequence file
+    Given the manifest pins schema version "0.5.0"
+    And the manifest declares work-item files whose id grammar is <grammar>
+    And the manifest names a sequence file
+    When the manifest is loaded
+    Then the manifest is accepted
+
+    Examples:
+      | grammar      |
+      | `\d+`        |
+      | `[0-9]+`     |
+      | `\d{4}`      |
+      | `^[0-9]{4}$` |
+      | `^\d+$`      |
+
+  @B-117
+  Scenario: A default record folder keeps its default type
+    Given the manifest pins schema version "0.5.0"
+    And the manifest declares the record folders "decisions" and "rfcs", "rfcs" with the record type "decision"
+    When the manifest is loaded
+    Then the record folder "decisions" has the record type "decision"
+
+  @B-118
+  Scenario: A stated type overrides a default record folder's
+    Given the manifest pins schema version "0.5.0"
+    And the manifest declares the record folder "adr" with the record type "decision"
+    When the manifest is loaded
+    Then the record folder "adr" has the record type "decision"
+
+  @B-119
+  Scenario: A digit outside ASCII does not match a work-item grammar
+    Given the manifest pins schema version "0.5.0"
+    And the manifest declares work-item files whose id grammar is `\d{4}`
+    And a work-item file whose id is four Arabic-Indic digits
+    When the work-item files are read
+    Then that file's id does not match the work-item id grammar

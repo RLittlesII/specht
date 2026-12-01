@@ -70,3 +70,9 @@ Feature: Retired-id rule
     And a specification whose claims are B-001 and B-003
     When the check runs
     Then no retired-id warning is reported
+
+  @B-011
+  Scenario: A restored constraint or open-question row opens with its marker
+    Given a specification whose constraints are C-1 and C-3
+    When the check runs with the report document requested
+    Then the warning's expected value puts the withdrawn marker at the start of C-2's text
