@@ -20,7 +20,6 @@ internal partial class SpechtBuild
                 return;
             }
 
-            // B-020: the merge-tree run never annotates.
             var checker = new SelfCheckTool(new FileSystem(),
                 async start => (await RunCheckerCommandAsync(start, LogEventLevel.Information)).Code);
             var exitCode = await new MergeTreeCheck(RootDirectory, tree => checker.CheckAsync(RootDirectory, tree), ReportNoMergeTree)
