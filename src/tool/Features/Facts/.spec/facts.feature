@@ -128,6 +128,19 @@ Feature: The facts command
       | sign-off rows | 12. Approval    |
 
   @B-016
+  Scenario Outline: From schema 0.5.0 the constraints and open questions are read under the sections the manifest's roles name
+    Given the manifest pins schema version 0.5.0 and its roles name the constraints section "<constraints>" and the open-questions section "<questions>"
+    And the first specification's constraints sit under "<constraints>" and its open questions under "<questions>"
+    When the facts are given as JSON
+    Then the first specification's constraints are given
+    And the first specification's open questions are given
+
+    Examples:
+      | constraints    | questions          |
+      | 4. Constraints | 11. Open Questions |
+      | Limits         | Questions          |
+
+  @B-016
   Scenario: Sign-off headers the manifest renames are read under their new names
     Given the manifest gives every column of the sign-off table a name other than the default
     And the first specification's sign-off table uses those names
