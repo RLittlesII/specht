@@ -2,7 +2,7 @@ id: "0465"
 type: task
 title: Cut schema 0.5.0 with the constraints and open-questions section roles
 
-status: in-progress
+status: done
 
 value: 3
 risk: 3
@@ -21,7 +21,7 @@ claims:
 
 created: "2026-12-01"
 updated: "2026-12-01"
-closed: null
+closed: "2026-12-01"
 
 summary: |
   As a rule of epic `0101` that reads a specification's constraints or open
