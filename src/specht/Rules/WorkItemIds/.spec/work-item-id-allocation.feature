@@ -4,7 +4,7 @@ Feature: Work-item id allocation
   So that a bare id names one item and a number taken twice is caught by the check
 
   Background:
-    Given a repository whose manifest pins a schema version that carries the work-item id rules
+    Given a repository whose manifest pins schema version 0.5.0, which carries the work-item id rules
     And the manifest declares the repository's work-item files and names its sequence file
 
   @B-001
@@ -55,10 +55,9 @@ Feature: Work-item id allocation
     Then every path named by <finding> starts at the repository root and is written with forward slashes
 
     Examples:
-      | situation                                                                                   | finding                    |
-      | two work items numbered 0118, each in its own folder                                        | the claimed-twice findings |
-      | the manifest records that two files share 0118, and no file is at one of the recorded paths | the stale-record finding   |
-      | work items numbered 0117 and 0118, and the sequence file holds 0117                         | the sequence finding       |
+      | situation                                                           | finding                    |
+      | two work items numbered 0118, each in its own folder                | the claimed-twice findings |
+      | work items numbered 0117 and 0118, and the sequence file holds 0117 | the sequence finding       |
 
   @B-006
   Scenario: Ids each claimed once report nothing
@@ -110,68 +109,6 @@ Feature: Work-item id allocation
     Then no claimed-twice finding is reported
     And SPEC5004 reports 0007-02 once
 
-  @B-011
-  Scenario: A recorded pair reports nothing
-    Given two work items numbered 0118, each in its own folder
-    And the manifest records that exactly those two files share 0118
-    When the check runs
-    Then no claimed-twice finding is reported
-
-  @B-011
-  Scenario: The recorded files carry no finding when a third file takes the id
-    Given two work items numbered 0118, each in its own folder
-    And the manifest records that exactly those two files share 0118
-    And a third work item numbered 0118 in another folder
-    When the check runs
-    Then no claimed-twice finding is reported on either recorded work item
-
-  @B-012
-  Scenario: A further claimant of a recorded id is reported
-    Given two work items numbered 0118, each in its own folder
-    And the manifest records that exactly those two files share 0118
-    And a third work item numbered 0118 in another folder
-    When the check runs
-    Then one claimed-twice finding is reported, on the third work item
-
-  @B-013
-  Scenario Outline: A recorded path that claims nothing makes the record stale
-    Given the manifest records that two files share 0118
-    And <state of one recorded path>
-    When the check runs
-    Then a stale-record finding is reported on the manifest
-
-    Examples:
-      | state of one recorded path                             |
-      | no file is at one of the recorded paths                |
-      | the file at one of the recorded paths is numbered 0119 |
-
-  @B-014
-  Scenario: The stale finding names the id and the path
-    Given the manifest records that two files share 0118
-    And no file is at one of the recorded paths
-    When the check runs
-    Then the stale-record finding names 0118 and the recorded path where no file is
-
-  @B-015
-  Scenario Outline: A malformed shared-id record is invalid configuration
-    Given the manifest records a shared id as <entry>
-    When the check runs
-    Then the manifest is rejected as invalid, naming that entry
-
-    Examples:
-      | entry                                        |
-      | an id that is not a work-item id             |
-      | an id with one path                          |
-      | an id with the same path twice               |
-      | an id with an absolute path                  |
-      | an id with a path that leaves the repository |
-
-  @B-016
-  Scenario: A rejected shared-id record exits with the invalid-manifest code
-    Given the manifest records a shared id with one path
-    When the check runs
-    Then the run exits with code 3
-
   @B-017
   Scenario: A missing sequence file is reported
     Given work items numbered 0117 and 0118
@@ -216,7 +153,7 @@ Feature: Work-item id allocation
 
     Examples:
       | the highest work items                                                                 |
-      | two work items numbered 0118 that the manifest records as sharing that id              |
+      | two work items numbered 0118                                                           |
       | work items numbered 118 and 0118, under a manifest whose ids may be written either way |
 
   @B-021
@@ -280,7 +217,7 @@ Feature: Work-item id allocation
   @B-029 @boundary
   Scenario: The shipped manifest declares no work items
     When the manifest the tool ships for that schema version is read
-    Then it declares no work-item files, names no sequence file and records no shared id
+    Then it declares no work-item files and names no sequence file
 
   @B-030
   Scenario: Work-item id findings are errors by default

@@ -20,7 +20,7 @@ depends_on: ["0001/F5", "0001/F7"]
 blocks: ["F5"]
 spikes: []
 created: "2026-10-08"
-updated: "2026-10-09"
+updated: "2026-12-01"
 github_issue: null
 synced_at: null
 ---
@@ -54,23 +54,24 @@ A specification's claims, constraints and open questions are appended as they ar
 
 ## 3. Acceptance Criteria
 
-<!-- last written by: spec-author, 2026-10-08 -->
+<!-- last written by: spec-author, 2026-10-08, 2026-12-01 (B-014 added, decision 0003) -->
 
-| ID    | Claim                                                                                                                                                                            | Source                         | Status |
-| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ | ------ |
-| B-001 | Given § 3 rows whose claim ids are not in ascending order, this Feature reports one warning, at the first row out of place, naming the claim id expected there.                  | decision 0002                  | Active |
-| B-002 | Given § 4 rows whose constraint ids are not in ascending order, this Feature reports one warning, at the first row out of place, naming the constraint id expected there.        | decision 0002                  | Active |
-| B-003 | Given § 11 rows whose open-question ids are not in ascending order, this Feature reports one warning, at the first row out of place, naming the open-question id expected there. | decision 0002                  | Active |
-| B-004 | Given § 3 in ascending order and § 9 rows in another order, this Feature reports one warning, at the first § 9 row out of place, naming the claim id expected there.             | decision 0002                  | Active |
-| B-005 | Given ids whose numbers have different digit counts, such as `C-2` and `C-10`, this Feature orders them by number, so `C-2` before `C-10` is in order.                           | decision 0002; C-1             | Active |
-| B-006 | Given a lettered claim id such as `B-006b`, this Feature orders it directly after `B-006` and before `B-007`.                                                                    | decision 0002; C-1             | Active |
-| B-007 | Given a withdrawn or superseded row in its numeric slot, this Feature reports nothing for it.                                                                                    | decision 0002; C-2             | Active |
-| B-008 | Given § 3, § 4, § 9 and § 11 each in order, this Feature reports nothing.                                                                                                        | decision 0002                  | Active |
-| B-009 | Given an ordering warning, its `expected` carries that table's ids in the order this Feature wants them.                                                                         | Must-5; `0001-F3`              | Active |
-| B-010 | Given a manifest pinning schema version 2 that sets no severity for this Feature's rule, its violations are warnings.                                                            | decision 0001                  | Active |
-| B-011 | Given a manifest pinning schema version 2 that disables this Feature's rule, this Feature reports nothing.                                                                       | decision 0001; `0001-F5` B-011 | Active |
-| B-012 | Given a manifest pinning schema version 1, this Feature reports nothing.                                                                                                         | decision 0001; C-5             | Active |
-| B-013 | Given ids out of order in a bulleted list or a sentence, this Feature reports nothing.                                                                                           | decision 0002                  | Active |
+| ID    | Claim                                                                                                                                                                            | Source                                 | Status |
+| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- | ------ |
+| B-001 | Given § 3 rows whose claim ids are not in ascending order, this Feature reports one warning, at the first row out of place, naming the claim id expected there.                  | decision 0002                          | Active |
+| B-002 | Given § 4 rows whose constraint ids are not in ascending order, this Feature reports one warning, at the first row out of place, naming the constraint id expected there.        | decision 0002                          | Active |
+| B-003 | Given § 11 rows whose open-question ids are not in ascending order, this Feature reports one warning, at the first row out of place, naming the open-question id expected there. | decision 0002                          | Active |
+| B-004 | Given § 3 in ascending order and § 9 rows in another order, this Feature reports one warning, at the first § 9 row out of place, naming the claim id expected there.             | decision 0002                          | Active |
+| B-005 | Given ids whose numbers have different digit counts, such as `C-2` and `C-10`, this Feature orders them by number, so `C-2` before `C-10` is in order.                           | decision 0002; C-1                     | Active |
+| B-006 | Given a lettered claim id such as `B-006b`, this Feature orders it directly after `B-006` and before `B-007`.                                                                    | decision 0002; C-1                     | Active |
+| B-007 | Given a withdrawn or superseded row in its numeric slot, this Feature reports nothing for it.                                                                                    | decision 0002; C-2                     | Active |
+| B-008 | Given § 3, § 4, § 9 and § 11 each in order, this Feature reports nothing.                                                                                                        | decision 0002                          | Active |
+| B-009 | Given an ordering warning, its `expected` carries that table's ids in the order this Feature wants them.                                                                         | Must-5; `0001-F3`                      | Active |
+| B-010 | Given a manifest pinning schema version 2 that sets no severity for this Feature's rule, its violations are warnings.                                                            | decision 0001                          | Active |
+| B-011 | Given a manifest pinning schema version 2 that disables this Feature's rule, this Feature reports nothing.                                                                       | decision 0001; `0001-F5` B-011         | Active |
+| B-012 | Given a manifest pinning schema version 1, this Feature reports nothing.                                                                                                         | decision 0001; C-5                     | Active |
+| B-013 | Given ids out of order in a bulleted list or a sentence, this Feature reports nothing.                                                                                           | decision 0002                          | Active |
+| B-014 | Given two rows of one table whose first cells carry the same id, this Feature reports no ordering warning for those two rows.                                                    | decision 0003; `0101-F6` decision 0006 | Active |
 
 ## 4. Constraints
 
@@ -87,7 +88,7 @@ A specification's claims, constraints and open questions are appended as they ar
 
 ## 5. Out of Scope
 
-<!-- last written by: spec-author, 2026-10-08 -->
+<!-- last written by: spec-author, 2026-10-08, 2026-12-01 (row 8 added, decision 0003) -->
 
 | #   | Item                                                           | Exclusion Reason                                                   |
 | --- | -------------------------------------------------------------- | ------------------------------------------------------------------ |
@@ -98,6 +99,7 @@ A specification's claims, constraints and open questions are appended as they ar
 | 5   | A first cell that is empty, or not exactly one id              | `0101-F3` (C-3); a duplicate claim id is `SPEC030`.                |
 | 6   | Per-rule severity and disable                                  | `0001-F5` B-010, B-011; this Feature sets a default (C-6).         |
 | 7   | The rule ids of epic `0101`                                    | OQ-1.                                                              |
+| 8   | An id declared twice in § 4 or § 11                            | `0101-F6` alone: equal ids are in order (decision 0003; B-014).    |
 
 ## 6. Concern Separation
 
@@ -119,7 +121,7 @@ Pending: owned by `test-writer`, written after agreement.
 
 ## 9. Traceability Matrix
 
-<!-- last written by: spec-author, 2026-10-08 -->
+<!-- last written by: spec-author, 2026-10-08, 2026-12-01 (B-014 row added) -->
 
 | Claim ID | Scenario                                                    | Test    | Status  |
 | -------- | ----------------------------------------------------------- | ------- | ------- |
@@ -136,22 +138,25 @@ Pending: owned by `test-writer`, written after agreement.
 | B-011    | A disabled ordering rule reports nothing                    | Missing | Missing |
 | B-012    | A version 1 repository is not checked for order             | Missing | Missing |
 | B-013    | Ids in prose are not checked for order                      | Missing | Missing |
+| B-014    | Two rows carrying the same id are in order                  | Missing | Missing |
 
 ## 10. Lessons / Spec Deltas
 
-<!-- last written by: spec-author, 2026-10-09 (C-6) -->
+<!-- last written by: spec-author, 2026-10-09 (C-6), 2026-12-01 (OQ-3) -->
 
 - 2026-10-09, C-6 amended in place on the owner's acceptance of [ADR-0004](../../../../../.spec/adr/0004-per-rule-settings-are-selection-and-a-map.md): it read "set through `0001-F5`'s rule settings", and the default is now the rule's own `DefaultSeverity`, which the manifest's rule settings override. Decision 0001 is preserved: a member is a fact about the rule, not a switch, and this rule adds no switch of its own. C-6 keeps its id; no claim or scenario changed.
 
+- 2026-12-01, the repository owner answered OQ-3 (decision 0003): two rows carrying the same id are in order, and a doubled id is `0101-F6`'s finding alone. B-014, its `@boundary` scenario, its § 9 row and § 5 row 8 are added; no other claim changed. OQ-1 stays open; `0101-F6`, `0101-F7` and `0101-F8` take their own rule ids since 2026-12-01 (`0101-F6` decision 0004, `0101-F7` decision 0006, `0101-F8` decision 0008).
+
 ## 11. Open Questions
 
-<!-- last written by: spec-author, 2026-10-09 (OQ-3 raised, `0101-F6` OQ-5) -->
+<!-- last written by: spec-author, 2026-10-09 (OQ-3 raised, `0101-F6` OQ-5), 2026-12-01 (OQ-3 resolved) -->
 
-| ID   | Question                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Blocks       | Resolution |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------ | ---------- |
-| OQ-1 | Which rule ids does epic `0101` take? `SPEC070` is already named for constraint-citation resolution (`0001-F1` § 5 row 7; `specht-conventions` specs reference), so the proposal is a new `SPEC08x` block: one id per Feature (`0101-F1` to `0101-F4`) or one per finding. The epic's other rule Features cite this question.                                                                                                                                      | B-010, B-011 | Open       |
-| OQ-2 | When § 3 is itself out of order, is § 9 judged against § 3 as written, or against the claim ids in ascending order? The first reports § 9 for a fault that is § 3's; the second reports § 9 even where it mirrors § 3 row for row. `format` puts both in ascending order either way (`0101-F5` B-004).                                                                                                                                                             | B-004        | Open       |
-| OQ-3 | Are two rows carrying the same id in ascending order? B-002 and B-003 report rows "not in ascending order" and do not say; `0101-F6` reports the second row as a duplicate, an error by default (`0101-F6` B-001, B-002), so if equal ids are out of order one doubled id is a warning here as well. The proposed default, not put to the owner, is that equal ids are in order and the doubled id is `0101-F6`'s finding alone (`0101-F6` OQ-5). Owner not asked. | B-002, B-003 | Open       |
+| ID   | Question                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Blocks       | Resolution                                                                                                                                                                                                                            |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| OQ-1 | Which rule ids does epic `0101` take? `SPEC070` is already named for constraint-citation resolution (`0001-F1` § 5 row 7; `specht-conventions` specs reference), so the proposal is a new `SPEC08x` block: one id per Feature (`0101-F1` to `0101-F4`) or one per finding. The epic's other rule Features cite this question.                                                                                                                                      | B-010, B-011 | Open                                                                                                                                                                                                                                  |
+| OQ-2 | When § 3 is itself out of order, is § 9 judged against § 3 as written, or against the claim ids in ascending order? The first reports § 9 for a fault that is § 3's; the second reports § 9 even where it mirrors § 3 row for row. `format` puts both in ascending order either way (`0101-F5` B-004).                                                                                                                                                             | B-004        | Open                                                                                                                                                                                                                                  |
+| OQ-3 | Are two rows carrying the same id in ascending order? B-002 and B-003 report rows "not in ascending order" and do not say; `0101-F6` reports the second row as a duplicate, an error by default (`0101-F6` B-001, B-002), so if equal ids are out of order one doubled id is a warning here as well. The proposed default, not put to the owner, is that equal ids are in order and the doubled id is `0101-F6`'s finding alone (`0101-F6` OQ-5). Owner not asked. | B-002, B-003 | Resolved 2026-12-01, repository owner, recorded by spec-author: selected "No, F6 only" - equal ids are in order; a doubled id is `0101-F6`'s finding alone (decision 0003; B-014; `0101-F6` decision 0006). Not selected: leave open. |
 
 ## 12. Sign-off
 

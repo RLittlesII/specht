@@ -4,7 +4,7 @@ Feature: Record number uniqueness
   So that a cited number names one record and a number taken twice is caught by the check
 
   Background:
-    Given a repository whose manifest pins a schema version that carries the record number rule
+    Given a repository whose manifest pins schema version 0.5.0, which carries the record number rule
     And the manifest declares nothing about records
 
   @B-001
@@ -102,7 +102,7 @@ Feature: Record number uniqueness
 
   @B-010 @boundary
   Scenario: Numbers that differ only by leading zeros are two numbers
-    Given the manifest's record numbers may be written with or without leading zeros instead
+    Given the manifest's decision ids may be written with or without leading zeros instead
     And a Feature whose decisions folder holds records numbered 3 and 0003
     When the check runs
     Then no claimed-twice finding is reported
@@ -214,7 +214,7 @@ Feature: Record number uniqueness
   @B-022
   Scenario: The shipped manifest names the record folders
     When the manifest the tool ships for that schema version is read
-    Then it names the three record folders beside a specification, the two repository-wide record folders, the record file shape and the record number grammar
+    Then it names the three record folders beside a specification, the two repository-wide record folders and the record file shape
 
   @B-023
   Scenario: Record number findings are errors by default
@@ -243,6 +243,12 @@ Feature: Record number uniqueness
     When the check runs
     Then a claimed-twice finding names 0003 and both files
 
+  @B-026
+  Scenario: A minted id is a record number by default
+    Given a Feature whose decisions folder holds files named 7k2m9q-first-call.md and 7k2m9q-second-call.md
+    When the check runs
+    Then a claimed-twice finding names 7k2m9q and both files
+
   @B-026 @boundary
   Scenario Outline: A run of digits that is not four long is no record number by default
     Given a Feature whose decisions folder holds files named <one> and <another>
@@ -256,7 +262,7 @@ Feature: Record number uniqueness
 
   @B-027
   Scenario: A record number grammar the manifest declares is read
-    Given the manifest's record numbers are three digits instead
+    Given the manifest's decision ids are three digits instead
     And a Feature whose decisions folder holds files named 003-first-call.md and 003-second-call.md
     When the check runs
     Then a claimed-twice finding names 003 and both files

@@ -1,0 +1,57 @@
+id: "0467"
+type: task
+title: Discover record folders from the manifest
+
+status: ready-for-architecture
+
+value: 3
+risk: 3
+
+parent: "0004"
+children: []
+
+depends_on: ["0466"] # the record folder values
+spikes: []
+
+spec: src/specht/Discovery/.spec/README.md
+
+claims:
+  - B-006
+  - B-010
+  - B-016
+  - B-017
+  - B-018
+  - B-019
+  - B-020
+
+created: "2026-12-01"
+updated: "2026-12-01"
+closed: null
+
+summary: |
+  As the record number rule, I want discovery to hand me the record folders
+  beside each specification and the repository-wide ones the manifest names,
+  so that no rule globs or walks (`0001-F6` C-5).
+
+  C-1 is amended: a repository-wide record folder the manifest names is
+  read at its exact path whatever exclusion covers a directory above it, and
+  nothing else under that directory is; in git mode the exclude pathspecs do
+  not hide it (B-017, B-006 and B-010 amended). An exclusion that names the
+  record folder itself holds (B-019). Risk 3: both discovery modes and the
+  exception to C-1. Value 3 is item 0128's.
+
+acceptance_criteria:
+  - "B-016 - a record folder beside a specification is found, in every layout."
+  - "B-017 - a named repository-wide record folder under an excluded directory is read, in both modes, and nothing else under it."
+  - "B-006, B-010 - the walk and git's pathspecs except that folder alone."
+  - "B-018 - a folder reached twice is read once."
+  - "B-019 - an exclusion naming the record folder holds."
+  - "B-020 - declared record folder names replace the default names."
+  - "§ 9 carries a row naming a test for each id above."
+
+decisions:
+  - "2026-12-01, repository owner, recorded by spec-author: selected \"Accept, empty list invalid\" for `0101-F7` OQ-8, which answers `0001-F6` OQ-16 (`0101-F7` decision 0009). Cut from `0001-F6` on that answer."
+
+out_of_scope:
+  - "Work-item file discovery, `0001-F6` B-021 and B-022 - waits on `0101-F8`, which has no item cut."
+  - "Reading a number from a record file - item 0469."

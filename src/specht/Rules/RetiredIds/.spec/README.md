@@ -20,7 +20,7 @@ depends_on: ["0001/F5", "0001/F7"]
 blocks: []
 spikes: []
 created: "2026-10-08"
-updated: "2026-10-08"
+updated: "2026-12-01"
 github_issue: null
 synced_at: null
 ---
@@ -81,16 +81,16 @@ Ids are never reused and never renumbered, and a withdrawn claim is marked, not 
 
 ## 5. Out of Scope
 
-<!-- last written by: spec-author, 2026-10-08 -->
+<!-- last written by: spec-author, 2026-10-08, 2026-12-01 (row 4, decision 0001) -->
 
-| #   | Item                                            | Exclusion Reason                                                                                                  |
-| --- | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| 1   | The order of rows that are present              | `0101-F1`.                                                                                                        |
-| 2   | Restoring a missing row                         | Never automatic: `format` moves rows and inserts none (`0101-F5` decision 0001).                                  |
-| 3   | A § 9 row for every claim, withdrawn or not     | `SPEC031` already.                                                                                                |
-| 4   | Whether a present row's retirement is marked    | A present row fills its slot, marked or not; nothing can tell a retired row from a live one but its marker. OQ-1. |
-| 5   | Gaps in item ids, Feature ids or assumption ids | Item ids are `SPEC044`; Feature and assumption ids are not in the decided scope (`0101-F1` decision 0002).        |
-| 6   | The rule id                                     | `0101-F1` OQ-1.                                                                                                   |
+| #   | Item                                            | Exclusion Reason                                                                                                                                                                                                                   |
+| --- | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | The order of rows that are present              | `0101-F1`.                                                                                                                                                                                                                         |
+| 2   | Restoring a missing row                         | Never automatic: `format` moves rows and inserts none (`0101-F5` decision 0001).                                                                                                                                                   |
+| 3   | A § 9 row for every claim, withdrawn or not     | `SPEC031` already.                                                                                                                                                                                                                 |
+| 4   | Whether a present row's retirement is marked    | A present row fills its slot, marked or not; nothing can tell a retired row from a live one but its marker. The vocabulary is a manifest marker role (decision 0001); whether a § 4 row carries it in a column of its own is OQ-1. |
+| 5   | Gaps in item ids, Feature ids or assumption ids | Item ids are `SPEC044`; Feature and assumption ids are not in the decided scope (`0101-F1` decision 0002).                                                                                                                         |
+| 6   | The rule id                                     | `0101-F1` OQ-1.                                                                                                                                                                                                                    |
 
 ## 6. Concern Separation
 
@@ -129,17 +129,17 @@ Pending: owned by `test-writer`, written after agreement.
 
 ## 10. Lessons / Spec Deltas
 
-<!-- last written by: spec-author, 2026-10-08 -->
+<!-- last written by: spec-author, 2026-10-08, 2026-12-01 -->
 
-None.
+- 2026-12-01, the repository owner answered OQ-1 in part (decision 0001, from `0101-F6` OQ-6): a manifest `markers` role declares the retired vocabulary, default-filled with `Withdrawn` and `Superseded`. Whether a marker on a § 4 row needs a column of its own was not asked and stays open. No claim changed.
 
 ## 11. Open Questions
 
-<!-- last written by: spec-author, 2026-10-08 -->
+<!-- last written by: spec-author, 2026-10-08, 2026-12-01 (OQ-1 answered in part) -->
 
-| ID   | Question                                                                                                                                                                                                                                                                                                                                                                                                              | Blocks | Resolution |
-| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ---------- |
-| OQ-1 | What is the retired marker, and where is it declared? The specifications here mark a claim with a Status of `Withdrawn` or `Superseded`, and a constraint by opening its text with `Withdrawn <date>:`; the decided scope also names `superseded by B-0nn`. Is the vocabulary a manifest marker role (brief § 5, beside `Missing` and the sign-off markers), and does a marker on a § 4 row need a column of its own? | B-007  | Open       |
+| ID   | Question                                                                                                                                                                                                                                                                                                                                                                                                              | Blocks | Resolution                                                                                                                                                                                                                                                                                                                                                                                                             |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| OQ-1 | What is the retired marker, and where is it declared? The specifications here mark a claim with a Status of `Withdrawn` or `Superseded`, and a constraint by opening its text with `Withdrawn <date>:`; the decided scope also names `superseded by B-0nn`. Is the vocabulary a manifest marker role (brief § 5, beside `Missing` and the sign-off markers), and does a marker on a § 4 row need a column of its own? | B-007  | Open as to the column. Answered in part 2026-12-01, repository owner, recorded by spec-author: selected "Manifest marker role" - a manifest `markers` role declares the withdrawn vocabulary, default-filled with `Withdrawn` and `Superseded` (decision 0001; `0101-F6` OQ-6). Not selected: a Resolution or status word; a dated text prefix. Whether a marker on a § 4 row needs a column of its own was not asked. |
 
 ## 12. Sign-off
 

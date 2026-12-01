@@ -41,7 +41,7 @@ blocks:
   ]
 spikes: []
 created: "2026-10-07"
-updated: "2026-11-14"
+updated: "2026-12-01"
 github_issue: null
 synced_at: null
 ---
@@ -2903,7 +2903,7 @@ naming the `mint` entry as a whole name and no `ids` record.
 
 ## 10. Lessons / Spec Deltas
 
-<!-- last written by: spec-author, 2026-11-14 (item `0393` review round 1: the OQ-75 entry's § 8 note stated as of its writing); spec-author, 2026-11-14 (OQ-75 resolved, moot under `0.4.0`); spec-author, 2026-11-12 (one `ids` record per type: OQ-78 raised and resolved, the `0.minor` cut checked, the move into `ids`, OQ-79 raised); spec-author, 2026-11-08 (item `0352`: OQ-77 raised on spec-review round 2) -->
+<!-- last written by: spec-author, 2026-12-01 (OQ-18 answered in part for `0101-F6` to `0101-F8`); spec-author, 2026-11-14 (item `0393` review round 1: the OQ-75 entry's § 8 note stated as of its writing); spec-author, 2026-11-14 (OQ-75 resolved, moot under `0.4.0`); spec-author, 2026-11-12 (one `ids` record per type: OQ-78 raised and resolved, the `0.minor` cut checked, the move into `ids`, OQ-79 raised); spec-author, 2026-11-08 (item `0352`: OQ-77 raised on spec-review round 2) -->
 
 **Independent review correction, 2026-10-14.** ADR-0014 records the owner's
 benchmark gate and evaluation of martinothamar/Mediator. The premature CQRS,
@@ -2912,6 +2912,8 @@ calls through existing services. Process lesson root `0009` records the scope
 failure. Product [lesson 0002](lessons/0002-pin-preserves-supported-manifest-encodings.md)
 records the encoding defect, and B-045's scenario now covers UTF-8 and both BOM
 byte orders of UTF-16 and UTF-32. Existing claim IDs and input semantics remain.
+
+- 2026-12-01, spec-author, on the repository owner's selection "All in 0.5.0" for `0101-F6` to `0101-F8` (`0101-F6` decision 0004): OQ-18 is answered in part, schema `0.5.0` carrying those three Features' rules as one `0.minor` step under C-11; it stays open for the rest of epic `0101`. No claim or constraint of this Feature changed.
 
 - 2026-11-14, spec-author, on the owner's selection "(c) Moot under 0.4.0", relayed through the coordinating session, whose wording the option is. OQ-75 is resolved: it does not apply, since `0001-F16`'s rules enter `0.4.0`, a `0.minor` step, and B-154 compares patch neighbours alone (OQ-78).
   - Unchanged: B-014, B-154, C-11 and `0001-F3` B-005. No claim or constraint text changed.
@@ -3015,7 +3017,7 @@ byte orders of UTF-16 and UTF-32. Existing claim IDs and input semantics remain.
 
 ## 11. Open Questions
 
-<!-- last written by: spec-author, 2026-11-14 (OQ-75 resolved on the owner's selection "(c) Moot under 0.4.0"); spec-author, 2026-11-12 (one `ids` record per type: OQ-78 raised and resolved on the owner's answer; OQ-79 raised); spec-author, 2026-11-08 (item `0352`: OQ-77 raised, OQ-76 given a default); spec-author, 2026-11-08 (item `0352`: OQ-76 raised); spec-author, 2026-11-07 (item `0388`: OQ-75 raised) -->
+<!-- last written by: spec-author, 2026-12-01 (OQ-18 answered in part for `0101-F6` to `0101-F8`); spec-author, 2026-11-14 (OQ-75 resolved on the owner's selection "(c) Moot under 0.4.0"); spec-author, 2026-11-12 (one `ids` record per type: OQ-78 raised and resolved on the owner's answer; OQ-79 raised); spec-author, 2026-11-08 (item `0352`: OQ-77 raised, OQ-76 given a default); spec-author, 2026-11-08 (item `0352`: OQ-76 raised); spec-author, 2026-11-07 (item `0388`: OQ-75 raised) -->
 
 | ID | Question | Blocks | Resolution |
 | --- | --- | --- | --- | --- |
@@ -3036,7 +3038,7 @@ byte orders of UTF-16 and UTF-32. Existing claim IDs and input semantics remain.
 | OQ-15 | Is a prerelease or build-metadata version (`0.2.0-beta.1`, `0.2.0+5`) a schema version? Decision 0005 says `major.minor.patch`; B-039 and B-048 read that as three numbers and nothing else, and no scenario exercises a suffix until this is answered. Owner not asked. | B-039; B-048 | Open |
 | OQ-16 | Under a pin policy that floats: (a) which version does `upgrade` bring the files to, the pin or the version the check uses; (b) is a pin the tool does not ship, with a shipped version in its range (`0.1.9` under `latest-patch` when `0.1.5` is the highest), resolved or rejected by B-003? Owner not asked. | B-003; B-005; B-053; B-054 | Resolved 2026-11-01 by the repository owner (decision 0020): (a) `upgrade` brings the files to the version the check uses, so the files on disk match the verdict (C-18, B-146); (b) a pin the tool does not ship is rejected by B-003 under every policy (B-145). |
 | OQ-17 | The pin command with no version argument where there is no interactive terminal (CI, redirected input): which exit code, and what does it say? Owner not asked. | B-057 | Resolved 2026-10-14 by the owner (decision 0012): no terminal and no version writes nothing, names the explicit-version invocation on stderr and exits `2` (B-113). |
-| OQ-18 | Epic `0101` specifies its rules as "schema version 2". Under C-11 a new `SPEC###` is a major, so from `0.1.0` that is `1.0.0`. Is `1.0.0` the number, and are `0101`'s specifications amended to say so? Owner not asked. Added 2026-10-11 (decision 0007): before `1.0.0` a new `SPEC###` may take a `0.minor` step, so "that is `1.0.0`" no longer follows from C-11; the number may be a `0.minor` or `1.0.0`, and is still not decided. | `0101-F1` to `0101-F8`; § 5 row 3 | Open. Answered in part 2026-10-14 by the owner (decision 0014; B-115): `0101-F9`'s `SPEC015` lands in schema `0.2.0`; the number for the rest of epic `0101` is not decided. That part answer lapsed 2026-10-30: `0.2.0` was published without `SPEC015` (OQ-58; B-115 withdrawn), so the version `SPEC015` enters is not decided either. |
+| OQ-18 | Epic `0101` specifies its rules as "schema version 2". Under C-11 a new `SPEC###` is a major, so from `0.1.0` that is `1.0.0`. Is `1.0.0` the number, and are `0101`'s specifications amended to say so? Owner not asked. Added 2026-10-11 (decision 0007): before `1.0.0` a new `SPEC###` may take a `0.minor` step, so "that is `1.0.0`" no longer follows from C-11; the number may be a `0.minor` or `1.0.0`, and is still not decided. | `0101-F1` to `0101-F8`; § 5 row 3 | Open. Answered in part 2026-10-14 by the owner (decision 0014; B-115): `0101-F9`'s `SPEC015` lands in schema `0.2.0`; the number for the rest of epic `0101` is not decided. That part answer lapsed 2026-10-30: `0.2.0` was published without `SPEC015` (OQ-58; B-115 withdrawn), so the version `SPEC015` enters is not decided either. Answered in part 2026-12-01, repository owner, recorded by spec-author: selected "All in 0.5.0" - one `0.minor` step, schema `0.5.0`, carries `0101-F6`, `0101-F7` and `0101-F8` together (`0101-F6` decision 0004, `0101-F7` decision 0006, `0101-F8` decision 0008). Not selected: `0101-F6` and `0101-F7` in `0.5.0` with `0101-F8` as an opt-in `0.4.x` patch; all three opt-in as one patch. The number for `0101-F1` to `0101-F5` and `0101-F9` is not decided; still open. |
 | OQ-19 | Does the list command need a root or a manifest, and does it mark the version the manifest pins? Decision 0005 says only that it lists the available versions; B-041 claims no more. Owner not asked. | B-041 | Resolved in part 2026-10-11 by the repository owner, choosing among options (`0001-F2` decision 0010): the list marks the version the root's manifest pins when the root has a manifest, and is a plain list otherwise, so it needs no manifest. B-084 and B-085 added. Not answered: how the mark looks (OQ-48), what the list does when the pin cannot be read (OQ-49), and which version is marked under a pin policy (OQ-50). |
 | OQ-20 | Does the pin command repair a manifest whose current `schemaVersion` the tool does not ship or cannot read (B-003, B-039)? B-051 leaves that case out. Owner not asked. | B-043; B-044; B-051 | Resolved 2026-10-14 by the owner (decision 0012): a valid target repairs an unsupported or malformed current pin when other settings are valid (B-110). |
 | OQ-21 | Does `upgrade` name the version the files were at as well as the pinned version? The owner chose the version pair in OQ-3 (2026-10-08), and decision 0005 removed the move that defined it. Readings: (a) the pinned version only, which B-017 states; (b) the pair, the first read from a frontmatter schema's `$id` (C-6) - which a template does not carry, and which is not one version when the files are mixed, hand-edited or an upstream copy. Owner not asked. Added 2026-10-11 (decision 0009): the `$id` segment is now the version itself (`v0.1.0`, C-6), so under (b) the first member needs no mapping from an integer; a template still states no version (§ 5 row 22), and the files may still be mixed, hand-edited or an upstream copy. | B-017; A-3 | Open |

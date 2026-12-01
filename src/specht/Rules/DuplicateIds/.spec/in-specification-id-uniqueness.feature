@@ -4,7 +4,7 @@ Feature: In-specification id uniqueness
   So that a citation names one row and a number taken twice is caught by the check
 
   Background:
-    Given a repository whose manifest pins a schema version that carries the duplicate-id rules
+    Given a repository whose manifest pins schema version 0.5.0, which carries the duplicate-id rules
 
   @B-001
   Scenario: A constraint id declared twice is reported
@@ -39,7 +39,7 @@ Feature: In-specification id uniqueness
   @B-005
   Scenario: A withdrawn id taken again is a duplicate
     Given a specification whose constraints are C-1, C-2 and C-2
-    And the first C-2 row is marked withdrawn
+    And the first C-2 row carries the withdrawn marker the manifest declares
     When the check runs
     Then a duplicate-id finding is reported on the second C-2 row
 

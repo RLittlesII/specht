@@ -1,0 +1,63 @@
+id: "0468"
+type: task
+title: Report a constraint or open-question id declared twice, SPEC3003 and SPEC3004, in schema 0.5.0
+
+status: ready-for-architecture
+
+value: 3
+risk: 2
+
+parent: "0101"
+children: []
+
+depends_on: ["0465"] # schema 0.5.0 and the section roles
+spikes: []
+
+spec: src/specht/Rules/DuplicateIds/.spec/README.md
+
+claims:
+  - B-001
+  - B-002
+  - B-003
+  - B-004
+  - B-005
+  - B-006
+  - B-007
+  - B-008
+  - B-009
+  - B-010
+  - B-011
+  - B-012
+  - B-013
+  - B-014
+  - B-015
+
+created: "2026-12-01"
+updated: "2026-12-01"
+closed: null
+
+summary: |
+  As whoever follows a citation such as `C-3`, I want a constraint or
+  open-question id declared twice in one specification reported as an
+  error, so that a citation names one row (item 0128, case (e)).
+
+  `SPEC3003` reports a constraint id and `SPEC3004` an open-question id,
+  both entering schema `0.5.0` with their rule pages (`0101-F6` decision
+  0004). The sections are read by the roles item 0465 adds; ids compare by
+  text (decision 0003). A doubled id is not also an ordering finding
+  (decision 0006). Value 3 is item 0128's.
+
+acceptance_criteria:
+  - "B-001 to B-004 - each row after the first is reported, naming the id and the first row's line."
+  - "B-005 - a row carrying the withdrawn marker exempts nothing."
+  - "B-006 to B-011, B-015 - nothing is reported outside a doubled first-cell id of one table."
+  - "B-012, B-013 - errors by default, and disabled by the rule settings."
+  - "B-014 - nothing under `0.1.0`."
+  - "§ 9 carries a row naming a test for each id above."
+
+decisions:
+  - "2026-12-01, repository owner, recorded by spec-author: answered `0101-F6` OQ-1, OQ-2, OQ-4, OQ-5 and OQ-6 (decisions 0004 to 0006). Cut on § 12's approving round, whose condition was those four answers."
+
+out_of_scope:
+  - "Record numbers - item 0469; work-item ids - `0101-F8`, no item cut."
+  - "Reading the withdrawn marker - `0101-F2`."

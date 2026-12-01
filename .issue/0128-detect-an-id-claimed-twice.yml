@@ -18,7 +18,7 @@ spec: null
 claims: []
 
 created: "2026-10-09"
-updated: "2026-11-30"
+updated: "2026-12-01"
 closed: null
 
 summary: |
@@ -49,6 +49,15 @@ summary: |
   in 0.8.0 until they are answered; the items then cut from the three
   Features replace it in `.issue/.goal`, and it closes.
 
+  Re-cut 2026-12-01 on the owner's answers to the three Features' open
+  questions. Case (e) is cut as 0468 from `0101-F6` and case (a) as 0469
+  from `0101-F7`, with the deltas they wait on: 0465 cuts schema `0.5.0`
+  with the section roles, 0466 reads the record folder values, 0467
+  discovers record folders. Those five replace this item for (a) and (e).
+  Cases (b) and (d) stay here: `0101-F8` OQ-9 is open as to (c), and
+  OQ-15 is raised. The recorded exception is withdrawn (`0101-F8`
+  decision 0009).
+
   Not built: no rule for (a), (b), (d) or (e), and no merge-tree run. The
   proposed `SPEC09x` block is a working name; each rule takes a four-digit
   id in its group when it enters a version (ADR-0029). `Specht` gates a
@@ -62,16 +71,16 @@ summary: |
   review row from before that date that says 0118 can mean either.
 
 acceptance_criteria:
-  - "(e) `0101-F6` B-001 to B-015, through items cut from that Feature once its OQ-1, OQ-2, OQ-4 and OQ-6 are answered."
-  - "(a) `0101-F7` B-001 to B-028, through items cut from that Feature once its OQ-1, OQ-3, OQ-4, OQ-6, OQ-8 and OQ-9 and `0001-F6` OQ-16 are answered."
-  - "(b) `0101-F8` B-001 to B-010, B-027 and B-029 to B-033, through items cut from that Feature once its OQ-1, OQ-3, OQ-5, OQ-6 and OQ-9 to OQ-13 are answered."
+  - "(e) `0101-F6` B-001 to B-015 - item 0468."
+  - "(a) `0101-F7` B-001 to B-028 - item 0469, with 0465 to 0467."
+  - "(b) `0101-F8` B-001 to B-010, B-027 and B-029 to B-033, through items cut from that Feature once its OQ-9(c) and OQ-15 are answered."
   - "(d) `0101-F8` B-017 to B-026 and B-028, through items cut from that Feature on the same answers."
-  - "The recorded exception: `0101-F8` B-011 to B-016, delivered or withdrawn as `0101-F8` OQ-14 is answered."
+  - "The recorded exception: `0101-F8` B-011 to B-016 - withdrawn 2026-12-01 (`0101-F8` decision 0009)."
   - "(c) `0055-F2` B-017 to B-024 - item 0464."
   - "Errors by default: `0101-F6` B-012, `0101-F7` B-023, `0101-F8` B-030. Epic `0101` states it already."
   - "Repository-relative paths: `0101-F7` B-005, `0101-F8` B-005."
   - "specht-conventions' delivery reference names the rules where it now says review enforces the rule, in the item that delivers the last of them."
-  - "The items cut from `0101-F6`, `0101-F7` and `0101-F8` replace this item in `.issue/.goal`, and it closes."
+  - "The items cut from `0101-F8` replace this item in `.issue/.goal`, and it closes."
 
 decisions:
   - |
@@ -129,6 +138,15 @@ decisions:
     open questions answered before items are cut. Closing this item now
     would drop the owner's 2026-11-25 placement of those cases in 0.8.0;
     cutting blocked items now would pre-empt those answers.
+  - |
+    2026-12-01, recorded by spec-author: re-cut, not closed. The repository
+    owner answered the open questions of `0101-F6`, `0101-F7` and
+    `0101-F8` the same day. `0101-F6` and `0101-F7` met their § 12
+    conditions and are cut as 0465 to 0469, which replace this item for
+    cases (a) and (e) in 0.8.0. `0101-F8` is not cut: OQ-9 stays open as to
+    (c) and OQ-15 is raised, so this item keeps cases (b) and (d). The
+    recorded exception is withdrawn by the owner's answer to `0101-F8`
+    OQ-14.
 
 out_of_scope:
   - "Reserving ids, and the rule for claiming one - 0127, delivered."
