@@ -2,7 +2,7 @@ id: "0464"
 type: task
 title: Check the merge tree on a pull request
 
-status: ready
+status: in-progress
 
 value: 3
 risk: 3
@@ -26,7 +26,7 @@ claims:
   - B-024
 
 created: "2026-11-30"
-updated: "2026-11-30"
+updated: "2026-12-01"
 closed: null
 
 summary: |
