@@ -18,7 +18,7 @@ using static Nuke.Common.Tools.Git.GitTasks;
     GitHubActionsImage.UbuntuLatest,
     AutoGenerate = true,
     OnPullRequestBranches = ["main"],
-    InvokedTargets = [nameof(ContinuousIntegration)],
+    InvokedTargets = [nameof(SpechtMergeTree), nameof(ContinuousIntegration)],
     NonEntryTargets =
     [
         nameof(ICIEnvironment.CIEnvironment),
@@ -102,6 +102,7 @@ internal sealed partial class SpechtBuild
         AddCodecovUpload(buildJob);
         AddBenchmarkResults(buildJob);
         PassAnnotationContext(buildJob);
+        PassMergeRefs(buildJob);
         GateOnChangedFiles(buildJob);
         LimitBuildJobTime(configuration, buildJob);
 
@@ -267,6 +268,22 @@ internal sealed partial class SpechtBuild
         {
             ["EVENT_NAME"] = "${{ github.event_name }}",
             ["BASE_SHA"] = "${{ github.event.pull_request.base.sha }}",
+            ["HEAD_SHA"] = "${{ github.event.pull_request.head.sha }}",
+        };
+    }
+
+    /// <summary>Gives the pull request's merge-tree step main as the run fetched it and the head, and no annotation context (B-017, B-020).</summary>
+    private static void PassMergeRefs(RocketSurgeonsGithubActionsJob buildJob)
+    {
+        var mergeTreeStep = buildJob.Steps.OfType<RunStep>().SingleOrDefault(static z => z.Id == "spechtMergeTree");
+        if (mergeTreeStep is null)
+        {
+            return;
+        }
+
+        mergeTreeStep.Environment = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["BASE_REF"] = "origin/${{ github.event.pull_request.base.ref }}",
             ["HEAD_SHA"] = "${{ github.event.pull_request.head.sha }}",
         };
     }

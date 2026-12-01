@@ -87,6 +87,14 @@ jobs:
         if: ${{ steps.changes.outputs.build == 'true' }}
         run: |
           ./build.cmd --target Specht
+      - name: Specht Merge Tree
+        id: spechtMergeTree
+        env:
+          BASE_REF: 'origin/${{ github.event.pull_request.base.ref }}'
+          HEAD_SHA: '${{ github.event.pull_request.head.sha }}'
+        if: ${{ steps.changes.outputs.build == 'true' }}
+        run: |
+          ./build.cmd --target SpechtMergeTree --skip Specht
       - name: 🎁 Restore
         id: restore
         if: ${{ steps.changes.outputs.build == 'true' }}

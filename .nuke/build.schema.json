@@ -42,6 +42,7 @@
         "Release",
         "Restore",
         "Specht",
+        "SpechtMergeTree",
         "Test",
         "UnitTest",
         "VerifyTag"
