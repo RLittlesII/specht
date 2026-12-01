@@ -141,6 +141,7 @@ public sealed class SpechtDiscoveryGitIntegrationTests
 
     private sealed class AbsentGit : IChildProcess
     {
+        /// <inheritdoc />
         public ChildProcessResult? Run(string fileName, IReadOnlyList<string> arguments, string workingDirectory) => null;
     }
 }

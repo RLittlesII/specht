@@ -333,6 +333,7 @@ public sealed class ComparisonRunIntegrationTests : IDisposable
             .Should().NotBeEmpty().And.OnlyContain(static commit => commit == new string('a', 40));
     }
 
+    /// <inheritdoc />
     public void Dispose()
     {
         _client.Dispose();

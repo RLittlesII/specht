@@ -260,6 +260,7 @@ public sealed partial class VersioningSteps
 
         public List<(Uri Address, string Headers)> Requests { get; } = [];
 
+        /// <inheritdoc />
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             var name = request.RequestUri!.Segments[^1];

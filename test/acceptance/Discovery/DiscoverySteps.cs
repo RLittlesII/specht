@@ -707,6 +707,7 @@ public sealed class DiscoverySteps(PackedTool tool)
     {
         public List<Call> Calls { get; } = [];
 
+        /// <inheritdoc />
         public ChildProcessResult? Run(string fileName, IReadOnlyList<string> arguments, string workingDirectory)
         {
             var result = new ChildProcess().Run(program ?? fileName, arguments, workingDirectory);

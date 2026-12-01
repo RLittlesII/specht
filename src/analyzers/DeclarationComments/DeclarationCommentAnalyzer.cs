@@ -12,8 +12,10 @@ namespace Specht.Analysis.DeclarationComments;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class DeclarationCommentAnalyzer : DiagnosticAnalyzer
 {
+    /// <inheritdoc />
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [Rule];
 
+    /// <inheritdoc />
     public override void Initialize(AnalysisContext context)
     {
         context.EnableConcurrentExecution();

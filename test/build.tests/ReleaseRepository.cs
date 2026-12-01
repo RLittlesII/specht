@@ -40,6 +40,7 @@ internal sealed class ReleaseRepository : IDisposable
             "--root", Path.GetFullPath(Root), "--target", target, "--skip", "Restore", "Build"],
             ("GITHUB_REF_TYPE", "tag"), ("GITHUB_REF_NAME", tag));
 
+    /// <inheritdoc />
     public void Dispose() => Directory.Delete(Root, recursive: true);
 
     private async Task<(int ExitCode, string Output)> Run(

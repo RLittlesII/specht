@@ -14,14 +14,21 @@ namespace Specht.TestEvidence.Mtp;
 
 public sealed class TestEvidenceMtpCollector : IDataConsumer
 {
+    /// <inheritdoc />
     public string Uid => "specht.test-evidence.mtp";
+    /// <inheritdoc />
     public string Version => AdapterVersion;
+    /// <inheritdoc />
     public string DisplayName => "Specht test evidence collector";
+    /// <inheritdoc />
     public string Description => "Collects stable test case and outcome records from Microsoft Testing Platform.";
+    /// <inheritdoc />
     public Type[] DataTypesConsumed => [typeof(TestNodeUpdateMessage)];
 
+    /// <inheritdoc />
     public Task<bool> IsEnabledAsync() => Task.FromResult(true);
 
+    /// <inheritdoc />
     public Task ConsumeAsync(IDataProducer dataProducer, IData value, CancellationToken cancellationToken)
     {
         if (value is not TestNodeUpdateMessage update)

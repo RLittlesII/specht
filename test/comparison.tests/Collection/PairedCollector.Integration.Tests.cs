@@ -570,6 +570,7 @@ public sealed class PairedCollectorIntegrationTests : IDisposable
         Directory.Exists(Path.Combine(workspace, "temp")).Should().BeFalse();
     }
 
+    /// <inheritdoc />
     public void Dispose()
     {
         if (!Directory.Exists(_root))

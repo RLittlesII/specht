@@ -796,7 +796,9 @@ public sealed class CheckCommandIntegrationTests
 
     private sealed class ThrowingRule : ISpechtRule
     {
+        /// <inheritdoc />
         public string Id => "SPEC030";
+        /// <inheritdoc />
         public IEnumerable<SpechtFinding> Evaluate(SpechtModel model) => throw new FormatException("sensitive detail");
     }
 

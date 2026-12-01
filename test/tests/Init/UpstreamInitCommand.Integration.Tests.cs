@@ -68,6 +68,7 @@ public sealed class UpstreamInitCommandIntegrationTests
 
     private sealed class SyntheticHandler(string refused, bool unreachable) : HttpMessageHandler
     {
+        /// <inheritdoc />
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             if (!request.RequestUri!.AbsoluteUri.EndsWith("/" + refused, StringComparison.Ordinal))

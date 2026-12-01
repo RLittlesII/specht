@@ -11,6 +11,7 @@ namespace Specht.Acceptance.Documentation;
 
 internal sealed class RepairDiagnostics : FixAllContext.DiagnosticProvider
 {
+    /// <inheritdoc />
     public override async Task<IEnumerable<Diagnostic>> GetDocumentDiagnosticsAsync(Document document, CancellationToken cancellationToken)
     {
         var compilation = await document.Project.GetCompilationAsync(cancellationToken);
@@ -20,9 +21,11 @@ internal sealed class RepairDiagnostics : FixAllContext.DiagnosticProvider
         return Enumerable.Where(diagnostics, diagnostic => diagnostic.Location.SourceTree == tree);
     }
 
+    /// <inheritdoc />
     public override Task<IEnumerable<Diagnostic>> GetProjectDiagnosticsAsync(Project project, CancellationToken cancellationToken) =>
         Task.FromResult<IEnumerable<Diagnostic>>(ImmutableArray<Diagnostic>.Empty);
 
+    /// <inheritdoc />
     public override async Task<IEnumerable<Diagnostic>> GetAllDiagnosticsAsync(Project project, CancellationToken cancellationToken)
     {
         var compilation = await project.GetCompilationAsync(cancellationToken);

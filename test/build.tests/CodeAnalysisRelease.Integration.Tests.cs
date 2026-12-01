@@ -408,6 +408,7 @@ public sealed class CodeAnalysisReleaseIntegrationTests
             return (process.ExitCode, await stdout + await stderr);
         }
 
+        /// <inheritdoc />
         public void Dispose() => Directory.Delete(Root, recursive: true);
 
         private readonly string _version;

@@ -35,6 +35,7 @@ internal sealed class RegisteredTools : IDisposable
         return await Find(name).InvokeAsync(new RequestContext<CallToolRequestParams>(_server, request, parameters), CancellationToken.None);
     }
 
+    /// <inheritdoc />
     public void Dispose()
     {
         _provider.Dispose();

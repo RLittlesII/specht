@@ -18,6 +18,7 @@ namespace Specht.Acceptance.Build;
 [Binding]
 public sealed partial class BuildSteps(IUnitTestRuntimeProvider runtime) : IDisposable
 {
+    /// <inheritdoc />
     public void Dispose()
     {
         if (Directory.Exists(_root))

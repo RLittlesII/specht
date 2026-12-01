@@ -244,8 +244,10 @@ public sealed class SpechtFrontmatterCheckUnitTests
 
     private sealed class ForbiddenRule : ISpechtRule
     {
+        /// <inheritdoc />
         public string Id => "SPEC010";
 
+        /// <inheritdoc />
         public IEnumerable<SpechtFinding> Evaluate(SpechtModel model) => throw new InvalidOperationException("A tree-only rule was evaluated.");
     }
 }

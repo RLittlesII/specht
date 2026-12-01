@@ -12,6 +12,7 @@ namespace Specht.Discovery;
 /// <implements epic="0001" feature="F6" claim="B-001" />
 public sealed class SpechtDiscovery(IFileSystem fileSystem, IChildProcess childProcess) : ISpecDiscovery
 {
+    /// <inheritdoc />
     /// <summary>
     /// Discovers every specification under <paramref name="root"/> in the layouts <paramref name="inputs"/> declares,
     /// skipping what it excludes (<c>0001-F6</c> B-001, B-002, C-6, C-7).
@@ -34,6 +35,7 @@ public sealed class SpechtDiscovery(IFileSystem fileSystem, IChildProcess childP
             .ToList();
     }
 
+    /// <inheritdoc />
     /// <summary>
     /// Discovers the item files beside each specification: every file whose name matches one of the manifest's task file
     /// shapes, <c>{task}</c> standing for <paramref name="taskGrammar"/> (<c>0001-F6</c> B-003, B-012).
@@ -59,6 +61,7 @@ public sealed class SpechtDiscovery(IFileSystem fileSystem, IChildProcess childP
             .ToList();
     }
 
+    /// <inheritdoc />
     /// <summary>
     /// Discovers every epic file under <paramref name="root"/>: each file one of the manifest's epic globs matches and
     /// its exclusions do not skip (<c>0001-F6</c> B-002, B-003, B-012).
@@ -72,6 +75,7 @@ public sealed class SpechtDiscovery(IFileSystem fileSystem, IChildProcess childP
     public IReadOnlyList<string> FindEpics(string root, SpechtDiscoveryInputs inputs) =>
         Matching(Files(root, inputs.EpicFiles, inputs.Exclusions), inputs.EpicFiles).Select(static file => file.Relative).ToList();
 
+    /// <inheritdoc />
     /// <summary>
     /// Discovers the companion files beside <paramref name="specification"/>: every file whose name matches one of the
     /// manifest's companion globs (<c>0001-F6</c> B-003, B-012).
@@ -84,6 +88,7 @@ public sealed class SpechtDiscovery(IFileSystem fileSystem, IChildProcess childP
     public IReadOnlyList<string> FindCompanions(string root, SpechtLocation specification, SpechtDiscoveryInputs inputs) =>
         Beside(root, specification.Directory, CompanionShapes(inputs.CompanionFiles)).ToList();
 
+    /// <inheritdoc />
     /// <summary>
     /// Discovers the companion files beside no specification: every file a companion glob matches in a directory the
     /// directory part of a layout glob matches, outside the manifest's exclusions, whose directory is that of no
@@ -111,6 +116,7 @@ public sealed class SpechtDiscovery(IFileSystem fileSystem, IChildProcess childP
             .ToList();
     }
 
+    /// <inheritdoc />
     /// <summary>
     /// Discovers the records in one folder beside <paramref name="specification"/>: every Markdown file directly in the
     /// child folder named <paramref name="folder"/>, compared ordinally, of the folder holding the specification file,
@@ -128,6 +134,7 @@ public sealed class SpechtDiscovery(IFileSystem fileSystem, IChildProcess childP
             .SelectMany(_ => Beside(root, Joined(specification.Directory, folder), static name => name.EndsWith(".md", StringComparison.Ordinal)))
             .ToList();
 
+    /// <inheritdoc />
     /// <summary>
     /// Lists the claim files of one claim file set: each <c>.feature</c> file its glob matches outside the manifest's
     /// exclusions (<c>0001-F16</c> B-001).
@@ -141,6 +148,7 @@ public sealed class SpechtDiscovery(IFileSystem fileSystem, IChildProcess childP
     public IReadOnlyList<string> FindClaimFiles(string root, string glob, IReadOnlyList<string> exclusions) =>
         FindTestFiles(root, [glob], exclusions).Where(static path => path.EndsWith(".feature", StringComparison.Ordinal)).ToArray();
 
+    /// <inheritdoc />
     /// <summary>
     /// Lists each declared test file once, in root-relative ordinal order, outside the manifest's exclusions; with no glob
     /// declared it walks nothing.

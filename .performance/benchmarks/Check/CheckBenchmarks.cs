@@ -20,7 +20,7 @@ public class CheckBenchmarks
 
     /// <summary>
     /// Generates this size's tree, resolves the check <see cref="SpechtEngineServiceCollectionExtensions.AddSpechtEngine"/>
-    /// registers from the one provider <see cref="TypeRegistrar.Build"/> builds (ADR-0003), and refuses a tree the check
+    /// registers from the one provider <see cref="Specht.Tool.TypeRegistrar.Build()"/> builds (ADR-0003), and refuses a tree the check
     /// does not count whole and clean.
     /// </summary>
     [GlobalSetup]

@@ -67,10 +67,13 @@ public sealed class SpechtEvaluatorDefaultLevelUnitTests
     {
         public int Calls { get; private set; }
 
+        /// <inheritdoc />
         public string Id => id;
 
+        /// <inheritdoc />
         public SpechtRuleLevel DefaultLevel => SpechtRuleLevel.Off;
 
+        /// <inheritdoc />
         public IEnumerable<SpechtFinding> Evaluate(SpechtModel model)
         {
             Calls++;
@@ -81,8 +84,10 @@ public sealed class SpechtEvaluatorDefaultLevelUnitTests
 
     private sealed class EnabledRule(string id) : ISpechtRule
     {
+        /// <inheritdoc />
         public string Id => id;
 
+        /// <inheritdoc />
         public IEnumerable<SpechtFinding> Evaluate(SpechtModel model) => [];
     }
 }

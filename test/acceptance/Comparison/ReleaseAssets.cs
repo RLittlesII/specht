@@ -10,6 +10,7 @@ namespace Specht.Acceptance.Comparison;
 
 internal sealed class ReleaseAssets : HttpMessageHandler
 {
+    /// <inheritdoc />
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
         var uri = request.RequestUri!;

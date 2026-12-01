@@ -36,6 +36,7 @@ public sealed class TestEvidenceVsTestLoggerIntegrationTests : IDisposable
         artifact["assembly"]!["path"]!.GetValue<string>().Should().Be("A/bin/A.dll");
     }
 
+    /// <inheritdoc />
     public void Dispose() => Directory.Delete(_root, true);
 
     private readonly string _root = Directory.CreateTempSubdirectory("specht-vstest-logger-").FullName;

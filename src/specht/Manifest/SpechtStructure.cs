@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Text.RegularExpressions;
 using Specht.Discovery;
 using Specht.Versioning;
@@ -99,6 +100,10 @@ public sealed record SpechtStructure(
     public bool EpicLess => Forms is not null && !DeclaresEpicGrammar;
 
     /// <summary>The seven effective <c>ids</c> records, keyed by type, from schema 0.4.0; null below it (C-14, B-097).</summary>
+    [SuppressMessage(
+        "Nullability",
+        "RSA0002:Do not return a nullable collection",
+        Justification = "Null means a pin below schema 0.4.0, which has no ids records (C-14, B-097); empty would claim it has none.")]
     public IReadOnlyDictionary<string, SpechtIdRecord>? Ids { get; init; }
 
     /// <summary>How claim tags, and the heads they are told apart by, are compared under <see cref="ClaimTagIgnoreCase"/>.</summary>

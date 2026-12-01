@@ -95,6 +95,7 @@ public sealed class SpechtDiscoveryOrphanCompanionsUnitTests
     {
         public List<string> Calls { get; } = [];
 
+        /// <inheritdoc />
         public ChildProcessResult? Run(string fileName, IReadOnlyList<string> arguments, string workingDirectory)
         {
             Calls.Add(fileName);

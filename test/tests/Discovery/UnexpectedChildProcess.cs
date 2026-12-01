@@ -8,6 +8,7 @@ namespace Specht.Tests.Discovery;
 /// </summary>
 internal sealed class UnexpectedChildProcess : IChildProcess
 {
+    /// <inheritdoc />
     public ChildProcessResult? Run(string fileName, IReadOnlyList<string> arguments, string workingDirectory) =>
         throw new InvalidOperationException($"Discovery started '{fileName}' where it walks.");
 }

@@ -862,6 +862,7 @@ public sealed class EvidenceReconcilerIntegrationTests : IDisposable
         Messages(result.Report, "missingRequiredLink").Should().ContainSingle().Which.Should().Contain("implementation");
     }
 
+    /// <inheritdoc />
     public void Dispose()
     {
         _root.Dispose();

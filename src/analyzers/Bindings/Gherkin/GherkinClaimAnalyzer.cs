@@ -16,8 +16,10 @@ public sealed class GherkinClaimAnalyzer : DiagnosticAnalyzer
 {
     public GherkinClaimAnalyzer() => _descriptors = new GherkinDiagnostics().Descriptors;
 
+    /// <inheritdoc />
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => _descriptors;
 
+    /// <inheritdoc />
     public override void Initialize(AnalysisContext context)
     {
         context.EnableConcurrentExecution();

@@ -687,6 +687,7 @@ public sealed partial class InitSteps
 
         public Dictionary<string, byte[]> Served { get; } = new(StringComparer.Ordinal);
 
+        /// <inheritdoc />
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             Requests.Add(request.RequestUri!.AbsoluteUri);

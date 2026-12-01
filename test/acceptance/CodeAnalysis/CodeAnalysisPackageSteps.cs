@@ -14,6 +14,7 @@ namespace Specht.Acceptance.CodeAnalysis;
 [Scope(Feature = "Consumer analysis adoption")]
 public sealed class CodeAnalysisPackageSteps(PackedTool tool) : IDisposable
 {
+    /// <inheritdoc />
     public void Dispose()
     {
         if (_consumer is not null && Directory.Exists(_consumer))

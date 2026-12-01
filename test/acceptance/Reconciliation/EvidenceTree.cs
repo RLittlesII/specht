@@ -349,6 +349,7 @@ internal sealed class EvidenceTree : IDisposable
         return "evidence-dir";
     }
 
+    /// <inheritdoc />
     public void Dispose()
     {
         Directory.Delete(Root, true);
