@@ -1,7 +1,7 @@
 id: "0307"
 type: spike
 title: Specify qualified specification-key resolution under epic 0228
-status: ready
+status: in-progress
 value: 4
 risk: 3
 parent: "0228"
@@ -11,7 +11,7 @@ spikes: []
 spec: null
 claims: []
 created: "2026-10-27"
-updated: "2026-10-27"
+updated: "2026-12-01"
 closed: null
 summary: |
   Extend epic 0228 candidate C and R4/R5 rather than start another resolver.
