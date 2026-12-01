@@ -11,7 +11,9 @@ namespace Specht.Acceptance.Facts;
 /// Steps for <c>src/tool/Features/Facts/.spec/facts.feature</c> (<c>0132-F2</c>): item 0364 binds B-001 to B-004, B-014,
 /// B-017, B-021 to B-023 and B-026, item 0365 binds B-005, B-006, B-012, B-013 and B-025, item 0366 binds B-007,
 /// B-008 and B-015, item 0368 binds B-011, item 0369 binds B-018 to B-020, item 0370 binds B-024, and item 0367 binds
-/// B-009, B-010 and B-016, leaving the B-016 Outline's renamed-constraints row unbound until OQ-7 is answered. Each launches the
+/// B-009, B-010 and B-016, leaving the B-016 Outline's renamed-constraints row unbound until OQ-7 is answered, and item 0465
+/// binds the B-016 Outline whose schema 0.5.0 manifest names the constraints and open-questions sections by role
+/// (decision 0004), pinning the tree and writing both roles and their <c>sections</c> entries. Each launches the
 /// built tool over a synthetic tree; a scenario naming no form runs <c>specht facts --json</c>, and the text form runs
 /// <c>specht facts</c> alone. The root sits one folder below a temporary directory, so a run that writes beside the root
 /// is seen. The rest of the file's scenarios stay pending for their items.
@@ -214,6 +216,21 @@ public sealed class FactsSteps
         EditManifest(manifest => manifest["sections"] = new JsonArray(manifest["sections"]!.AsArray()
             .Select(entry => (JsonNode?) (entry!.GetValue<string>() == "4. Constraints" ? heading : entry.GetValue<string>()))
             .ToArray()));
+
+    [Given("the manifest pins schema version {word} and its roles name the constraints section {string} and the open-questions section {string}")]
+    public void GivenManifestPinsAndNamesSectionRoles(string pin, string constraints, string questions)
+    {
+        Tree.Pin(pin);
+        NameSection("constraints", "4. Constraints", constraints);
+        NameSection("openQuestions", "11. Open Questions", questions);
+    }
+
+    [Given("the first specification's constraints sit under {string} and its open questions under {string}")]
+    public void GivenFirstConstraintsAndOpenQuestionsUnder(string constraints, string questions)
+    {
+        RenameFirstSection("4. Constraints", constraints);
+        RenameFirstSection("11. Open Questions", questions);
+    }
 
     [Given("the first specification's claims sit under {string}")]
     public void GivenFirstClaimsUnder(string heading) => RenameFirstSection("3. Acceptance Criteria", heading);
@@ -476,6 +493,12 @@ public sealed class FactsSteps
             .Should().Equal(
                 ("C-1", "Offline and read-only.", LineOf(FirstPath, "| C-1 |")),
                 ("C-2", "One parser.", LineOf(FirstPath, "| C-2 |")));
+
+    [Then("the first specification's open questions are given")]
+    public void ThenFirstOpenQuestionsGiven() =>
+        Specification(FirstPath)["openQuestions"].Should().BeOfType<JsonArray>().Which
+            .Select(static question => (question!["id"]!.GetValue<string>(), question["question"]!.GetValue<string>(), question["line"]!.GetValue<int>()))
+            .Should().Equal(("OQ-1", "Which one?", LineOf(FirstPath, "| OQ-1 |")));
 
     [Then("the first specification's sign-off rows are given")]
     [Then("each sign-off row is given with its section, its status, its reviewer and its note")]

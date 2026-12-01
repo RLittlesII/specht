@@ -6,12 +6,12 @@ namespace Specht.Tests.Versioning;
 /// which item <c>0436</c> cut from 0.3.1 with no rule id of its own (<c>0001-F5</c> A-8), adds <c>SPEC4008</c> and <c>SPEC4010</c>
 /// (<c>0001-F12</c> B-011, B-012 to B-017, decision 0005, reading 1) and <c>SPEC2003</c> (<c>0001-F6</c> B-013, decisions
 /// 0012 and 0013), and <c>SPEC4011</c>, <c>SPEC4012</c> and <c>SPEC4013</c> (<c>0001-F16</c> B-010, B-009, B-014 to B-016, B-018,
-/// B-019, B-033, B-034, decision 0004). The rules
-/// that enter 0.4.0 later add their ids to its row.
+/// B-019, B-033, B-034, decision 0004). 0.5.0, which item <c>0465</c> cuts from 0.4.0 with no rule id of its own
+/// (<c>0001-F5</c> B-102, <c>0001-F7</c> B-066), names 0.4.0's. The rules that enter 0.5.0 later add their ids to its row.
 /// </summary>
 public sealed class ShippedVocabularies : TheoryData<string, string[]>
 {
-    /// <summary>Initializes the 0.2.0, 0.2.1, 0.3.0, 0.3.1 and 0.4.0 rows.</summary>
+    /// <summary>Initializes the 0.2.0, 0.2.1, 0.3.0, 0.3.1, 0.4.0 and 0.5.0 rows.</summary>
     public ShippedVocabularies()
     {
         string[] threeDigit =
@@ -30,6 +30,8 @@ public sealed class ShippedVocabularies : TheoryData<string, string[]>
         ];
         Add("0.3.0", fourDigit);
         Add("0.3.1", fourDigit);
-        Add("0.4.0", [.. fourDigit, "SPEC2003", "SPEC4008", "SPEC4010", "SPEC4011", "SPEC4012", "SPEC4013"]);
+        string[] zeroFourZero = [.. fourDigit, "SPEC2003", "SPEC4008", "SPEC4010", "SPEC4011", "SPEC4012", "SPEC4013"];
+        Add("0.4.0", zeroFourZero);
+        Add("0.5.0", zeroFourZero);
     }
 }
