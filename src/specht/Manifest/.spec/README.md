@@ -270,7 +270,7 @@ Half of the model's contract is not in the schema files: which section holds the
 
 ## 6. Concern Separation
 
-<!-- last written by: implementer, 2026-11-13 (item 0167: the report store holds the file system in the runner's place) -->
+<!-- last written by: implementer, 2026-12-01 (item `0465`, designed: the section roles at schema 0.5.0); implementer, 2026-11-13 (item 0167: the report store holds the file system in the runner's place) -->
 
 Item `0011` builds the loader; the families of keys (`0014`-`0019`) extend this table.
 
@@ -327,6 +327,9 @@ Item `0011` builds the loader; the families of keys (`0014`-`0019`) extend this 
 | The shipped `0.4.0` records; the records, the scenario `id` and every `mint` the check does not read leave its verdicts unchanged (B-089 to B-091, B-099; C-14, C-15)                                                                                         | Business       | Item `0436`: `src/tool/manifest/v0.4.0/manifest.json`; `SpechtIdRecord` holds no `mint`, and only the `claim` record and the `scenario` heads are read                                                                                                                                                                                                                                                                     |
 | Cutting and locking `0.4.0` from `0.3.1`, with `0.1.0` to `0.3.1` and their lock entries unchanged and no rule id added (A-8; `0001-F7` C-1, C-17, B-066)                                                                                                     | Technical      | Item `0436`: `./build.sh CutSchemaVersion --cut-version 0.4.0`, the hand edits of § 7, then `./build.sh LockSchemaVersion`; `SchemaVersions.Shipped` gives `0.4.0` the `0.3.x` vocabulary                                                                                                                                                                                                                                  |
 | Verdicts below `0.4.0` unchanged: B-076, B-079 and B-007 as amended, and the `0.3.1` message (B-049; `0001-F7` C-1)                                                                                                                                           | Both           | Item `0436`: each new branch sits behind `SpechtStructure.Ids is null` or the `IdsVersion` gate; there `ClaimGrammar(null).Pattern` is `identifiers.claim`                                                                                                                                                                                                                                                                 |
+| The constraints and open-questions roles from schema `0.5.0`, each left out read as `4. Constraints` and `11. Open Questions`; neither read below it (B-102; B-015, B-039, B-072)                                                                             | Business       | Item `0465`: `src/tool/manifest/v0.5.0/manifest.json`'s `roles`, read by the existing per-name fill `Filled` and checked by `Check`                                                                                                                                                                                                                                                                                        |
+| Cutting and locking `0.5.0` from `0.4.0`, with `0.1.0` to `0.4.0` and their lock entries unchanged and no rule id added (`0001-F7` C-1, C-17, B-066)                                                                                                          | Technical      | Item `0465`: `./build.sh CutSchemaVersion --cut-version 0.5.0`, the hand edit of § 7, then `./build.sh LockSchemaVersion`; `SchemaVersions.Shipped` gives `0.5.0` an arm of its own, `0.4.0`'s vocabulary                                                                                                                                                                                                                  |
+| Records the check does not read leave its verdicts unchanged below `0.5.0` (B-091 as amended)                                                                                                                                                                 | Business       | Item `0465`: nothing built; from `0.5.0` items `0466`, `0468` and `0469` read the grammars                                                                                                                                                                                                                                                                                                                                 |
 
 The own off level and its manifest override are a Business concern; `SpechtEvaluator` (the runner until item `0164`) selects, filters and counts them through one predicate (B-061, B-062), as designed in § 7.
 
@@ -1045,6 +1048,106 @@ readers are `0201-F1` § 7's and `0201-F5` § 7's.
 - A record type, or an interface, per id type: one shape serves all seven.
 - Parsing `mint` into `SpechtIdRecord`: the check reads none of it (B-091).
 - Comparing only the declared records for B-094: see the read above.
+
+### The section roles at schema 0.5.0
+
+<!-- last written by: implementer, 2026-12-01 (item `0465`, designed; not built) -->
+
+Designed in item `0465`; not built. Schema `0.5.0` is cut from `0.4.0` by
+`./build.sh CutSchemaVersion --cut-version 0.5.0`, edited by hand in the one
+file below, and locked by `./build.sh LockSchemaVersion`, as item `0436` cut
+`0.4.0`. It is the one `0.minor` step that carries `0101-F6`, `0101-F7` and
+`0101-F8` (`0101-F6` decision 0004). No file and no lock entry of `0.1.0` to
+`0.4.0` changes (`0001-F7` C-1, C-17).
+
+**The shipped files.** The cut copies `src/tool/schema/v0.4.0/`,
+`src/tool/manifest/v0.4.0/`, `src/tool/templates/v0.4.0/` and
+`docs/rules/v0.4.0/` to `v0.5.0/`, splicing each frontmatter schema's `$id` and
+each rule page's Schema version row. `src/tool/manifest/v0.5.0/manifest.json`
+then takes `schemaVersion` `0.5.0`, which the cut copies unchanged, and two
+`roles` members after `signOff`: `"constraints": "4. Constraints"` and
+`"openQuestions": "11. Open Questions"`. Every other file is the cut's copy.
+
+**The role names.** `constraints` and `openQuestions`. A role names a section
+by what it holds, as `claims` names § 3, and is camel case, as `signOff` is.
+The singular `constraint` and `openQuestion` stay the `ids` record names of one
+id each (decision 0024), so a role and a record do not share a name.
+
+**The read.** No engine change. `SpechtManifestParser`'s `Filled` already fills
+`roles` per name from the pinned version's shipped default, so a manifest
+pinned at `0.5.0` that names neither role reads both defaults, and one it names
+replaces that default alone (B-102; B-019's mechanism). The effective manifest
+prints both through the same fill (`0001-F9` B-003). `Check` takes its role
+names from the pinned default, so from `0.5.0`:
+
+- B-015 rejects a constraints or open-questions role whose title `sections`
+  does not list, naming the role: a manifest that renames `4. Constraints` or
+  `11. Open Questions` in `sections` renames the role with it.
+- B-039 accepts a `tables.constraints` or `tables.openQuestions` key, and
+  `TableHeaderRule` (`SPEC2002`) compares that section's headers by it (B-002).
+  `tables` ships neither, so a manifest that declares neither compares nothing
+  new (B-066).
+
+Below `0.5.0` the defaults hold neither name: `roles.constraints` stays a name
+the engine does not read (B-072) and `tables.constraints` stays rejected
+(B-039). No rule reads `Roles["constraints"]` or `Roles["openQuestions"]` in
+this item; items `0468` and `0469` add the rules that do (`0101-F6` C-10).
+
+**The vocabulary.** [`SchemaVersions.Shipped`](../../Versioning/SchemaVersions.cs)
+throws for a version with no arm, so `0.5.0` gains `{ Major: 0, Minor: 5,
+Patch: 0 }`, built from `Shipped(0.4.0)` as `0.4.0`'s arm is built from
+`0.3.1`'s, with no id added. Its own arm, not `0.4.0`'s widened: items `0468`,
+`0469` and `0472` add `SPEC3003`, `SPEC3004`, `SPEC3005`, `SPEC5005` and
+`SPEC5006` to `0.5.0` alone, relocking while no published package carries it
+(`0001-F7` C-17). With no rule id new, `SchemaVersionNumbering` reports nothing
+(`0001-F7` B-066).
+
+**B-091, narrowed.** Nothing is built for it. In this item the check reads none
+of the five records at `0.5.0` either; the narrowing withdraws the promise
+before items `0466`, `0468` and `0469` read the grammars. Its test and its
+scenario pin `0.4.0`, inside the narrowed range, and stand as they are.
+
+**This repository's pin.** `0001-F4` B-004 holds the live `.specht/` to the
+newest shipped version, so it moves in the same pull request. `specht schema
+pin 0.5.0` moves the pin and `specht upgrade` rewrites the three frontmatter
+schemas' `$id`; the templates are already `0.5.0`'s bytes. `upgrade` adds whole
+top-level keys only (`ManifestKeyEditor.AddMissing`), and the live manifest
+declares `roles`, so the two members are added to it by hand, as `ids` was at
+`0.4.0`.
+
+**The documentation.** `docs/configuration.md`: the `roles` row names the
+constraints and open-questions sections from `0.5.0`, and a line beside
+`0.4.0`'s says what `0.5.0` adds, a renamed § 4 or § 11 needing its role.
+`docs/cli.md`: the `schema list` example lists `0.5.0`. `docs/README.md`: the
+`rules/v0.5.0/` link. `docs/what-it-checks.md`: the example rule folder and
+this repository's pin. `README.md`: the sample pin, and the released-packages
+sentence naming `0.4.0` and `0.5.0` as shipping later.
+
+**Not settled: the facts under `0.5.0`.** `FactsDocument.Listed` reads the
+constraints and open-questions sections from the first `sections` entry whose
+leading number is 4 or 11 "and that no `roles` entry names" (`0132-F2` B-016,
+C-7, decision 0003, OQ-8's default). From `0.5.0` the default roles name
+`4. Constraints` and `11. Open Questions`, so `specht facts` would give
+`constraints` and `openQuestions` as `[]` for every Feature of a `0.5.0` tree,
+this repository's among them once its pin moves, against `0132-F2` B-006 and
+B-008. Two readings, each a `0132-F2` amendment for spec-author:
+
+- (a) `Listed` passes over a title only a role other than the member's own
+  names; under the default manifest the facts are what they are at `0.4.0`.
+- (b) From `0.5.0` the facts read the two sections by their roles, as they read
+  `claims` and `signOff`.
+
+Escalated; the pin move waits on the ruling, and `FactsDocument` does not
+change without it.
+
+**Rejected.**
+
+- Widening the `0.4.0` vocabulary arm to `0.5.0`: the first rule item would
+  have to split it again.
+- A parser gate for the two roles: the shipped default is the gate, as it is
+  for B-058's markers.
+- `upgrade` adding members inside `roles`: `0001-F7` B-016 adds keys, not
+  members, and a consumer's `roles` is its own.
 
 ## 8. Testing Strategy
 
