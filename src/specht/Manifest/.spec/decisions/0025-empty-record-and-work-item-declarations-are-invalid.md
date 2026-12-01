@@ -32,3 +32,5 @@ Stated by the owner, by selecting the option "All invalid".
 ## Reversal
 
 None.
+
+Note, 2026-12-01: the repository owner answered the rest of OQ-35 the same day, selecting "Invalid" for a sequence path that leaves the root (decision 0026). The sections above are unchanged.

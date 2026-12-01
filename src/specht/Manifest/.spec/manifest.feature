@@ -1657,12 +1657,17 @@ Feature: The manifest carries the roles
     And the rejection names the work-item values
 
   @B-114
-  Scenario: An absolute sequence file path is invalid
+  Scenario Outline: A sequence file path outside the repository is invalid
     Given the manifest pins schema version "0.5.0"
-    And the manifest names the sequence file by an absolute path
+    And the manifest names the sequence file by <path>
     When the check runs
     Then the manifest is rejected
     And the rejection names the sequence file
+
+    Examples:
+      | path                              |
+      | an absolute path                  |
+      | a path that leaves the repository |
 
   @B-115
   Scenario: A sequence file needs a work-item grammar of digits
@@ -1672,3 +1677,33 @@ Feature: The manifest carries the roles
     When the check runs
     Then the manifest is rejected
     And the rejection names the work-item values
+
+  @B-116
+  Scenario Outline: The digits-only grammars beside a sequence file
+    Given the manifest pins schema version "0.5.0"
+    And the manifest declares work-item files whose id grammar is <grammar>
+    And the manifest names a sequence file
+    When the manifest is loaded
+    Then the manifest is accepted
+
+    Examples:
+      | grammar      |
+      | `\d+`        |
+      | `[0-9]+`     |
+      | `\d{4}`      |
+      | `^[0-9]{4}$` |
+      | `^\d+$`      |
+
+  @B-117
+  Scenario: A default record folder keeps its default type
+    Given the manifest pins schema version "0.5.0"
+    And the manifest declares the record folders "decisions" and "rfcs", "rfcs" with the record type "decision"
+    When the manifest is loaded
+    Then the record folder "decisions" has the record type "decision"
+
+  @B-118
+  Scenario: A stated type overrides a default record folder's
+    Given the manifest pins schema version "0.5.0"
+    And the manifest declares the record folder "adr" with the record type "decision"
+    When the manifest is loaded
+    Then the record folder "adr" has the record type "decision"

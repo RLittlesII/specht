@@ -30,3 +30,5 @@ Stated by the owner, by selecting the option "Declared per folder".
 ## Reversal
 
 None.
+
+Note, 2026-12-01: the repository owner then selected "Default type implied": a default folder named without a type keeps its default record type, a stated type overrides it, and only a non-default folder must declare one (`0001-F5` decision 0027). Not selected: every entry always states its type. The sections above are unchanged.
