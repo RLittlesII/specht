@@ -8,7 +8,7 @@ value: 5
 risk: 3
 
 parent: "0055"
-children: ["0064", "0066", "0067", "0102", "0114", "0118", "0140", "0264", "0428", "0447"]
+children: ["0064", "0066", "0067", "0102", "0114", "0118", "0140", "0264", "0428", "0447", "0464"]
 
 depends_on: []
 spikes: []
@@ -32,7 +32,7 @@ claims:
   - B-015
 
 created: "2026-10-08"
-updated: "2026-11-17"
+updated: "2026-11-30"
 closed: null
 
 summary: |
@@ -82,6 +82,10 @@ decisions:
     2026-11-17, the repository owner confirmed the runner topology and
     timeout (decision 0007). Keep this Feature open for coverage gaps and
     the merge-tree check (0128). Item 0447 tracks the annotation bug.
+  - |
+    2026-11-30, recorded by spec-author delivering item 0460: the
+    merge-tree check, case (c) of item 0128, is cut as 0464 from B-017 to
+    B-024.
 
 out_of_scope:
   - "Everything in § 5 of the spec."

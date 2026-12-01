@@ -1,7 +1,7 @@
 id: "0460"
 type: task
 title: "Agree the release slices for duplicate-id detection"
-status: ready
+status: done
 value: 3
 risk: 3
 parent: null
@@ -11,8 +11,8 @@ spikes: []
 spec: null
 claims: []
 created: "2026-11-25"
-updated: "2026-11-25"
-closed: null
+updated: "2026-11-30"
+closed: "2026-11-30"
 summary: |
   Make item 0128's missing agreement prerequisite explicit while
   preserving its placement in 0.8.0. Its five cases span in-specification
@@ -27,6 +27,29 @@ acceptance_criteria:
   - "Record the bounded 0.8.0 shipped outcome in docs/roadmap.md; completion of this grooming item alone does not deliver the rules or resolver."
 decisions:
   - "2026-11-25, repository owner: apply the organization plan. Keep 0128 in 0.8.0 and expose its agreement prerequisite instead of moving the blocked work again."
+  - |
+    2026-11-30, recorded by spec-author: reconciled. All five cases are
+    already agreed: (e) `0101-F6` B-001 to B-015, (a) `0101-F7` B-001 to
+    B-028, (b) and (d) `0101-F8` B-001 to B-033, and (c) `0055-F2` B-017 to
+    B-024 with decision 0004; epic `0101` already makes the uniqueness rules
+    errors by default. None is built. No Feature, claim or scenario was
+    missing, so none was added.
+  - |
+    2026-11-30, recorded by spec-author: the three `0101` Features called
+    their version "the major schema version", which `0001-F7` C-11 no
+    longer requires below `1.0.0` (its decisions 0007 and 0022). Their
+    version constraints, § 1 and descriptions now name the schema version
+    that adds the rules, and the version questions stay open. `0101-F7`
+    OQ-9 is raised: whether a minted record id, which schema `0.4.0`'s
+    `ids` record admits, is a record number.
+  - |
+    2026-11-30, recorded by spec-author: case (c) is cut as 0464, from
+    `0055-F2` B-017 to B-024, and enters 0.8.0. No item is cut from
+    `0101-F6`, `0101-F7` or `0101-F8`: each one's approving review has named
+    open questions answered before its items are cut, and the rule ids
+    (ADR-0029) and the schema version (`0001-F7` OQ-18) need the owner.
+    Item 0128 is re-cut to those four cases and keeps their 0.8.0 place.
+    This item delivers no rule and no merge-tree run.
 out_of_scope:
   - "Implementing duplicate-id rules, CI merge-tree checking or qualified-key resolution; those follow agreed delivery items."
   - "Allocating or assuming proposed Feature and rule ids before checking current agreements and open branches."

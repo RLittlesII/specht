@@ -16,20 +16,24 @@ and epics summarize their children; they are not additional implementation work.
 ## 0.8.0 — Review groundwork
 
 The intended outcome is trustworthy specification references and duplicate-id
-diagnostics. The selected work does not yet constitute the implementation plan
-for that outcome: qualified-key resolution is a specification spike, and the
-duplicate-id task needs agreed delivery slices. Completing an agreement is not
-shipping its resolver or rules.
+diagnostics. Qualified-key resolution is still a specification spike. Of the
+duplicate-id work, one slice is cut and ready: the self-check over a pull
+request's merge with `main`. The rules themselves are specified but not yet
+cut, because their specifications wait on open questions for the owner.
+Completing an agreement is not shipping its resolver or rules.
 
-| Work                                                  | Agreement and delivery path                                                                                                                                                                                                                                                   |
-| ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Qualified specification keys, epic `0228` candidate C | [0307](../.issue/0307-specify-qualified-key-resolution.yml) agrees the supported keys, ambiguous and missing outcomes, and lookup versus validation boundaries. Delivery items follow that agreement.                                                                         |
-| Duplicate-id detection, epic `0101` and CI `0055-F2`  | [0460](../.issue/0460-decompose-id-uniqueness-release-agreements.yml) reconciles the five cases with current agreements and cuts claim-citing children. [0128](../.issue/0128-detect-an-id-claimed-twice.yml) retains the owner's release placement and depends on that work. |
+| Work                                                  | Agreement and delivery path                                                                                                                                                                                                                                                                                                                                                                                           |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Qualified specification keys, epic `0228` candidate C | [0307](../.issue/0307-specify-qualified-key-resolution.yml) agrees the supported keys, ambiguous and missing outcomes, and lookup versus validation boundaries. Delivery items follow that agreement.                                                                                                                                                                                                                 |
+| Merge-tree self-check, `0055-F2`                      | [0464](../.build/ContinuousIntegration/.issue/0464-check-the-merge-tree-on-a-pull-request.yml) runs the self-check a second time over a pull request merged with `main`, so an id both sides took is reported before the merge by whatever rule finds it there. `specht` still checks one tree and takes no base input.                                                                                               |
+| Duplicate-id rules, epic `0101`                       | [0128](../.issue/0128-detect-an-id-claimed-twice.yml) holds the release place of the rules for [ids declared twice in a specification](../src/specht/Rules/DuplicateIds/.spec/README.md), [record numbers](../src/specht/Rules/RecordNumbers/.spec/README.md) and [work-item ids](../src/specht/Rules/WorkItemIds/.spec/README.md). Their rule ids and schema version are open; items are cut once they are answered. |
 
-Before implementation, replace the unsliced finish line with the agreed delivery
-children in the goal file. The release is complete only when those selected
-claims are proven and delivered. Presentation, all linting and formatting are
-not implied by these entries; their wider epics still need decomposition.
+[0460](../.issue/0460-decompose-id-uniqueness-release-agreements.yml) reconciled
+these agreements and cut the merge-tree slice; it delivers no rule. Until the
+rules ship, the merge-tree run reports only what today's rules find, such as a
+claim id declared twice. The release is complete only when the selected claims
+are proven and delivered. Presentation, all linting and formatting are not
+implied by these entries; their wider epics still need decomposition.
 
 ## 0.9.0 — Onboarding report and documentation
 
