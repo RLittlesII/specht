@@ -2,7 +2,7 @@ id: "0128"
 type: task
 title: Make specht detect an id claimed twice
 
-status: blocked
+status: done
 
 value: 3
 risk: 2
@@ -19,7 +19,7 @@ claims: []
 
 created: "2026-10-09"
 updated: "2026-12-01"
-closed: null
+closed: "2026-12-01"
 
 summary: |
   Lesson 0005: ids claimed twice were found by reading, because git merges two
@@ -58,6 +58,11 @@ summary: |
   OQ-15 is raised. The recorded exception is withdrawn (`0101-F8`
   decision 0009).
 
+  Closed 2026-12-01 on the owner's follow-up answers to `0101-F8` OQ-9(c)
+  and OQ-15: cases (b) and (d) are cut as 0472 and 0473 from `0101-F8`,
+  with the deltas 0470 and 0471. Every case now sits in an item cut from
+  a specification, and those items carry this item's place in 0.8.0.
+
   Not built: no rule for (a), (b), (d) or (e), and no merge-tree run. The
   proposed `SPEC09x` block is a working name; each rule takes a four-digit
   id in its group when it enters a version (ADR-0029). `Specht` gates a
@@ -73,8 +78,8 @@ summary: |
 acceptance_criteria:
   - "(e) `0101-F6` B-001 to B-015 - item 0468."
   - "(a) `0101-F7` B-001 to B-028 - item 0469, with 0465 to 0467."
-  - "(b) `0101-F8` B-001 to B-010, B-027 and B-029 to B-033, through items cut from that Feature once its OQ-9(c) and OQ-15 are answered."
-  - "(d) `0101-F8` B-017 to B-026 and B-028, through items cut from that Feature on the same answers."
+  - "(b) `0101-F8` B-001 to B-010, B-027 and B-029 to B-033 - item 0472, with 0470 and 0471."
+  - "(d) `0101-F8` B-017 to B-026, B-028 and B-034 - item 0473."
   - "The recorded exception: `0101-F8` B-011 to B-016 - withdrawn 2026-12-01 (`0101-F8` decision 0009)."
   - "(c) `0055-F2` B-017 to B-024 - item 0464."
   - "Errors by default: `0101-F6` B-012, `0101-F7` B-023, `0101-F8` B-030. Epic `0101` states it already."
@@ -147,6 +152,14 @@ decisions:
     (c) and OQ-15 is raised, so this item keeps cases (b) and (d). The
     recorded exception is withdrawn by the owner's answer to `0101-F8`
     OQ-14.
+  - |
+    2026-12-01, recorded by spec-author: closed. The repository owner
+    answered `0101-F8` OQ-9(c) ("Manifest line") and OQ-15 ("Work item
+    wins") the same day, so `0101-F8` met its § 12 conditions. Superseded
+    by 0465 to 0473: 0468 (case (e)), 0469 (case (a)), 0472 (case (b)),
+    0473 (case (d)), 0464 (case (c)), and the deltas 0465, 0466, 0467,
+    0470 and 0471. They replace this item in `.issue/.goal`. This item
+    delivered no rule; its acceptance criteria are carried by those items.
 
 out_of_scope:
   - "Reserving ids, and the rule for claiming one - 0127, delivered."

@@ -114,7 +114,14 @@ Feature: Work-item id allocation
     Given work items numbered 0117 and 0118
     And no file is where the manifest says the sequence file is
     When the check runs
-    Then a sequence finding on the manifest says the sequence file is missing
+    Then a sequence finding on the manifest line that names the sequence file says the sequence file is missing
+
+  @B-034
+  Scenario: A missing sequence file is named in its finding
+    Given work items numbered 0117 and 0118
+    And no file is where the manifest says the sequence file is
+    When the check runs
+    Then the missing-sequence-file finding names the path the manifest gives the sequence file
 
   @B-018
   Scenario Outline: A sequence file that is not one id is reported

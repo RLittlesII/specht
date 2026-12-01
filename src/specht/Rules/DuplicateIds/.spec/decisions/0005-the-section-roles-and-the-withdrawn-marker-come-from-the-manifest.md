@@ -51,3 +51,5 @@ owner.
 ## Reversal
 
 None.
+
+Note, 2026-12-01: the repository owner confirmed the reading above by selecting "Yes, reuse B-058": the role is `0001-F5` B-058's `withdrawn` and `superseded` markers, and no manifest key is added. Not selected: a new role. On a constraints or open-questions row the marker opens the text cell (`0101-F2` decision 0002). The sections above are unchanged.

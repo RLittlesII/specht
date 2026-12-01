@@ -1,0 +1,47 @@
+id: "0471"
+type: task
+title: Discover work-item files from the manifest
+
+status: ready-for-architecture
+
+value: 3
+risk: 2
+
+parent: "0004"
+children: []
+
+depends_on: ["0470"] # the work-item values
+spikes: []
+
+spec: src/specht/Discovery/.spec/README.md
+
+claims:
+  - B-021
+  - B-022
+  - B-023
+
+created: "2026-12-01"
+updated: "2026-12-01"
+closed: null
+
+summary: |
+  As the work-item id rules, I want discovery to hand me every file a
+  declared work-item glob matches outside the exclusions, and none where no
+  glob is declared, so that no rule globs or walks (`0001-F6` C-5).
+
+  A file that both a work-item glob and a child-item shape match is a work
+  item only, and is not found as a child item (`0101-F8` decision 0013).
+  Value 3 is item 0128's.
+
+acceptance_criteria:
+  - "B-021 - each file a declared glob matches outside the exclusions is found as a work-item file, in both modes."
+  - "B-022 - no work-item file is found where no glob is declared."
+  - "B-023 - a file both shapes match is not found as a child item."
+  - "§ 9 carries a row naming a test for each id above."
+
+decisions:
+  - "2026-12-01, repository owner, recorded by spec-author: selected \"Accept\" for `0101-F8` OQ-5 and \"Work item wins\" for OQ-15 (`0101-F8` decisions 0011 and 0013). Cut from `0001-F6` on those answers."
+
+out_of_scope:
+  - "Record folder discovery - item 0467."
+  - "Reading an id from a work-item file - item 0472."

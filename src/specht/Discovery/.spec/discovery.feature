@@ -287,3 +287,12 @@ Feature: Discovery
     And an ".issue" folder at the root holds a work item
     When the specifications are discovered
     Then no work-item file is found
+
+  @B-023
+  Scenario: A file both shapes match is not a child item
+    Given the manifest pins schema version "0.5.0"
+    And the manifest declares work-item files
+    And a file beside a specification matches both a work-item file glob and the child-item shape
+    When the specifications are discovered
+    Then that file is found as a work-item file
+    And that file is not found as a child item

@@ -1616,3 +1616,59 @@ Feature: The manifest carries the roles
       | one                    | the other              |
       | work-item files        | a work-item id grammar |
       | a work-item id grammar | work-item files        |
+
+  @B-109
+  Scenario: An added record folder declares its record type
+    Given the manifest pins schema version "0.5.0"
+    And the manifest adds the record folder "rfcs" with the record type "decision"
+    When the manifest is loaded
+    Then the record folder "rfcs" has the record type "decision"
+
+  @B-110
+  Scenario: An added record folder with no record type is invalid
+    Given the manifest pins schema version "0.5.0"
+    And the manifest adds the record folder "rfcs" with no record type
+    When the check runs
+    Then the manifest is rejected
+    And the rejection names the record folder list
+
+  @B-111
+  Scenario: An empty list of repository-wide record folders is invalid
+    Given the manifest pins schema version "0.5.0"
+    And the manifest's list of repository-wide record folders is empty
+    When the check runs
+    Then the manifest is rejected
+    And the rejection names the repository-wide record folder list
+
+  @B-112
+  Scenario: A sequence file without work-item files is invalid
+    Given the manifest pins schema version "0.5.0"
+    And the manifest names a sequence file and declares no work-item files
+    When the check runs
+    Then the manifest is rejected
+    And the rejection names the work-item values
+
+  @B-113
+  Scenario: An empty list of work-item files is invalid
+    Given the manifest pins schema version "0.5.0"
+    And the manifest's list of work-item files is empty
+    When the check runs
+    Then the manifest is rejected
+    And the rejection names the work-item values
+
+  @B-114
+  Scenario: An absolute sequence file path is invalid
+    Given the manifest pins schema version "0.5.0"
+    And the manifest names the sequence file by an absolute path
+    When the check runs
+    Then the manifest is rejected
+    And the rejection names the sequence file
+
+  @B-115
+  Scenario: A sequence file needs a work-item grammar of digits
+    Given the manifest pins schema version "0.5.0"
+    And the manifest declares work-item files whose ids are a letter and four digits
+    And the manifest names a sequence file
+    When the check runs
+    Then the manifest is rejected
+    And the rejection names the work-item values

@@ -1,0 +1,58 @@
+id: "0473"
+type: task
+title: Report a sequence file that is missing, not one id, or behind, SPEC5006
+
+status: ready-for-architecture
+
+value: 3
+risk: 2
+
+parent: "0101"
+children: []
+
+depends_on: ["0472"] # SPEC5006's id, page and default severity; the work-item ids read
+spikes: []
+
+spec: src/specht/Rules/WorkItemIds/.spec/README.md
+
+claims:
+  - B-017
+  - B-018
+  - B-019
+  - B-020
+  - B-021
+  - B-022
+  - B-023
+  - B-024
+  - B-025
+  - B-026
+  - B-028
+  - B-034
+
+created: "2026-12-01"
+updated: "2026-12-01"
+closed: null
+
+summary: |
+  As whoever takes the next id, I want a sequence file that is missing,
+  is not one id, or is behind the highest id present reported, so that the
+  next id taken is free (item 0128, case (d)).
+
+  `SPEC5006` judges the sequence file the manifest names against a lower
+  bound only, by number (C-8; decision 0010). A missing sequence file is
+  reported on the manifest line that names it, and its message names the
+  path (decision 0014). Value 3 is item 0128's.
+
+acceptance_criteria:
+  - "B-017, B-034 - a missing sequence file is reported on the manifest line naming it, and the message names the path."
+  - "B-018, B-025 - a sequence file that is not one id is reported once, on the sequence file."
+  - "B-019 to B-021 - a sequence file behind the highest work item or epic is reported, naming what it holds and every file at the highest id."
+  - "B-022 to B-024, B-026, B-028 - nothing is reported at or above the highest id, for a skipped number, with no ids, or with no sequence file named."
+  - "§ 9 carries a row naming a test for each id above."
+
+decisions:
+  - "2026-12-01, repository owner, recorded by spec-author: answered `0101-F8` OQ-9(c) with \"Manifest line\" (decision 0014). Cut on § 12's approving round with item 0472."
+
+out_of_scope:
+  - "Writing the sequence file forward, or proposing an id (C-7)."
+  - "Rejecting a sequence file beside a grammar that is not digits - item 0470."

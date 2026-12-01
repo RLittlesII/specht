@@ -1,0 +1,62 @@
+id: "0470"
+type: task
+title: Read the work-item values in schema 0.5.0
+
+status: ready-for-architecture
+
+value: 3
+risk: 2
+
+parent: "0010"
+children: []
+
+depends_on: ["0465"] # 0465 cuts schema 0.5.0
+spikes: []
+
+spec: src/specht/Manifest/.spec/README.md
+
+claims:
+  - B-022
+  - B-023
+  - B-106
+  - B-107
+  - B-108
+  - B-112
+  - B-113
+  - B-114
+  - B-115
+
+created: "2026-12-01"
+updated: "2026-12-01"
+closed: null
+
+summary: |
+  As a repository that opts into the work-item id rules, I want my
+  work-item file globs, their id grammar and my sequence file read from the
+  manifest, none filled in when left out, so that `0101-F8`'s rules know
+  where my work items are (`0101-F8` decision 0011).
+
+  The globs and the grammar are declared together; the sequence file is
+  optional. A sequence file with no globs, an empty glob list, an absolute
+  sequence path, and a sequence file beside a grammar that is not a single
+  run of digits each make the manifest invalid (decision 0025; `0101-F8`
+  decision 0015). B-106's work-item half rejects those values under a pin
+  below `0.5.0`. Value 3 is item 0128's.
+
+acceptance_criteria:
+  - "B-107 - the globs with their grammar, and the sequence file, accepted under `0.5.0` and never filled in."
+  - "B-108, B-112, B-113 - a partial or empty work-item declaration is rejected, naming the key."
+  - "B-114 - an absolute sequence path is rejected, naming the key."
+  - "B-115 - a sequence file beside a grammar that admits an id other than a single run of digits is rejected, naming the key."
+  - "B-106 - a pin below `0.5.0` holding a work-item value is rejected, naming the key."
+  - "B-022, B-023 - each rejection above exits `3` with the rejection alone on stderr."
+  - "§ 9 carries a row naming a test for each id above."
+
+decisions:
+  - "2026-12-01, repository owner, recorded by spec-author: selected \"Accept\" and \"Sequence path optional\" (`0101-F8` decision 0011), \"All invalid\" (decision 0025) and \"Invalid manifest\" (`0101-F8` decision 0015). Cut from `0001-F5` on those answers."
+  - "2026-12-01, recorded by spec-author: `0001-F5` OQ-36, how the check tells what a grammar admits, is open and blocks B-115; this item does not close until it is answered."
+
+out_of_scope:
+  - "A sequence path that leaves the root - `0001-F5` OQ-35, open as to that case."
+  - "Finding the work-item files - item 0471."
+  - "The record folder values - item 0466."

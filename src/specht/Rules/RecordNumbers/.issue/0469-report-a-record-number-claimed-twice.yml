@@ -71,7 +71,7 @@ acceptance_criteria:
 
 decisions:
   - "2026-12-01, repository owner, recorded by spec-author: answered `0101-F7` OQ-1, OQ-3, OQ-4, OQ-6, OQ-8 and OQ-9 (decisions 0006 to 0009). Cut on § 12's approving round, whose condition was those answers and the `0001-F5` and `0001-F6` deltas."
-  - "2026-12-01, recorded by spec-author: `0101-F7` OQ-10, raised the same day, blocks B-021 for a folder whose name matches no record type; this item does not close until it is answered."
+  - "2026-12-01, repository owner, recorded by spec-author: selected \"Declared per folder\" for `0101-F7` OQ-10 (decision 0010): an added record folder names its record type, read by item 0466; nothing in this item now waits on an open question."
 
 out_of_scope:
   - "Work-item ids and the sequence file - `0101-F8`, no item cut."
