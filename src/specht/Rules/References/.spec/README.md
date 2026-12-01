@@ -17,10 +17,10 @@ author: "spec-author"
 milestone: null
 children: []
 depends_on: ["0001/F5", "0001/F7"]
-blocks: ["F1"]
+blocks: ["F1", "F4"]
 spikes: []
 created: "2026-10-28"
-updated: "2026-10-28"
+updated: "2026-12-01"
 github_issue: null
 synced_at: null
 ---
