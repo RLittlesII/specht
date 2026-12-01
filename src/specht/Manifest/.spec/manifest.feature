@@ -1707,3 +1707,11 @@ Feature: The manifest carries the roles
     And the manifest declares the record folder "adr" with the record type "decision"
     When the manifest is loaded
     Then the record folder "adr" has the record type "decision"
+
+  @B-119
+  Scenario: A digit outside ASCII does not match a work-item grammar
+    Given the manifest pins schema version "0.5.0"
+    And the manifest declares work-item files whose id grammar is `\d{4}`
+    And a work-item file whose id is four Arabic-Indic digits
+    When the work-item files are read
+    Then that file's id does not match the work-item id grammar
