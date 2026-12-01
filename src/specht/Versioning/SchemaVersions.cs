@@ -130,6 +130,7 @@ public sealed class SchemaVersions
                 ["SPEC027"] = "SPEC4013",
                 ["SPEC033"] = "SPEC4010",
             },
+            { Major: 0, Minor: 5, Patch: 0 } => new(Shipped(new SemanticVersion(0, 4, 0)), StringComparer.Ordinal),
             _ => throw new InvalidOperationException($"schema/v{number}/ is embedded with no rule vocabulary."),
         };
     }

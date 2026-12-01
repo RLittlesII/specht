@@ -1051,9 +1051,9 @@ readers are `0201-F1` § 7's and `0201-F5` § 7's.
 
 ### The section roles at schema 0.5.0
 
-<!-- last written by: implementer, 2026-12-01 (item `0465`, designed; not built) -->
+<!-- last written by: implementer, 2026-12-01 (item `0465`, built; the facts by role, `0132-F2` decision 0004); implementer, 2026-12-01 (item `0465`, designed; not built) -->
 
-Designed in item `0465`; not built. Schema `0.5.0` is cut from `0.4.0` by
+Built in item `0465`. Schema `0.5.0` is cut from `0.4.0` by
 `./build.sh CutSchemaVersion --cut-version 0.5.0`, edited by hand in the one
 file below, and locked by `./build.sh LockSchemaVersion`, as item `0436` cut
 `0.4.0`. It is the one `0.minor` step that carries `0101-F6`, `0101-F7` and
@@ -1073,7 +1073,7 @@ by what it holds, as `claims` names § 3, and is camel case, as `signOff` is.
 The singular `constraint` and `openQuestion` stay the `ids` record names of one
 id each (decision 0024), so a role and a record do not share a name.
 
-**The read.** No engine change. `SpechtManifestParser`'s `Filled` already fills
+**The read.** No parser change. `SpechtManifestParser`'s `Filled` already fills
 `roles` per name from the pinned version's shipped default, so a manifest
 pinned at `0.5.0` that names neither role reads both defaults, and one it names
 replaces that default alone (B-102; B-019's mechanism). The effective manifest
@@ -1123,22 +1123,13 @@ constraints and open-questions sections from `0.5.0`, and a line beside
 this repository's pin. `README.md`: the sample pin, and the released-packages
 sentence naming `0.4.0` and `0.5.0` as shipping later.
 
-**Not settled: the facts under `0.5.0`.** `FactsDocument.Listed` reads the
-constraints and open-questions sections from the first `sections` entry whose
-leading number is 4 or 11 "and that no `roles` entry names" (`0132-F2` B-016,
-C-7, decision 0003, OQ-8's default). From `0.5.0` the default roles name
-`4. Constraints` and `11. Open Questions`, so `specht facts` would give
-`constraints` and `openQuestions` as `[]` for every Feature of a `0.5.0` tree,
-this repository's among them once its pin moves, against `0132-F2` B-006 and
-B-008. Two readings, each a `0132-F2` amendment for spec-author:
-
-- (a) `Listed` passes over a title only a role other than the member's own
-  names; under the default manifest the facts are what they are at `0.4.0`.
-- (b) From `0.5.0` the facts read the two sections by their roles, as they read
-  `claims` and `signOff`.
-
-Escalated; the pin move waits on the ruling, and `FactsDocument` does not
-change without it.
+**The facts under `0.5.0`.** `FactsDocument.Listed` passes over a `sections`
+entry a `roles` entry names, so under the two default roles it would have
+given no constraints and no open questions. The repository owner selected
+reading them by role (`0132-F2` decision 0004): from a pin at `0.5.0`
+`FactsDocument.ByRole` reads them under `roles.constraints` and
+`roles.openQuestions`, and below it through `Listed` as before; `0132-F2` § 7
+holds the design.
 
 **Rejected.**
 

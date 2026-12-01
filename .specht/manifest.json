@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.4.0",
+  "schemaVersion": "0.5.0",
   "$comment": "Not a JSON Schema. The ordered section manifest Specht rule SPEC2001 reads, kept as data so the section contract - the twelve numbered sections plus Tasks and Scoring - lives in one place rather than as a string array in C#.",
   "layouts": [
     {
@@ -101,7 +101,9 @@
   "roles": {
     "claims": "3. Acceptance Criteria",
     "matrix": "9. Traceability Matrix",
-    "signOff": "12. Sign-off"
+    "signOff": "12. Sign-off",
+    "constraints": "4. Constraints",
+    "openQuestions": "11. Open Questions"
   },
   "markers": {
     "missing": "Missing",

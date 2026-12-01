@@ -3,6 +3,7 @@ using System.Text.Json;
 
 using Specht.Manifest;
 using Specht.Model;
+using Specht.Versioning;
 
 namespace Specht.Facts;
 
@@ -21,8 +22,9 @@ public sealed record FactsDocument(IReadOnlyList<FeatureFacts> Specifications)
     /// Makes the document for <paramref name="model"/> and the <paramref name="records"/> beside its Features: every claim,
     /// constraint, out-of-scope, open-question and sign-off row and every lessons-and-deltas entry is given, none judged
     /// (B-013), each section read alone so a missing one or one with no table empties only its own member (B-015), the
-    /// claims and sign-off sections and the sign-off headers read under the names the manifest gives, and the constraints,
-    /// out-of-scope, lessons-and-deltas and open-questions sections under the first <c>sections</c> entry whose leading
+    /// claims and sign-off sections and the sign-off headers read under the names the manifest gives, from schema 0.5.0 the
+    /// constraints and open-questions sections too (B-016, decision 0004), and below it those two, and at every pin the
+    /// out-of-scope and lessons-and-deltas sections, under the first <c>sections</c> entry whose leading
     /// number is 4, 5, 10 or 11 and that no <c>roles</c> entry names (B-016, decision 0003), every record
     /// is given whatever its file holds (B-011), and its epic files, traceability matrices and test files are not read
     /// (B-025, B-026).
@@ -63,9 +65,9 @@ public sealed record FactsDocument(IReadOnlyList<FeatureFacts> Specifications)
                 feature.Strings(feature.Keys.Blocks),
                 feature.Strings(feature.Keys.Children),
                 Claims(model.Claims[feature]),
-                Constraints(Listed(structure, feature, ConstraintsNumber)),
+                Constraints(ByRole(structure, feature, ConstraintsRole, ConstraintsNumber)),
                 OutOfScope(Listed(structure, feature, OutOfScopeNumber)),
-                OpenQuestions(Listed(structure, feature, OpenQuestionsNumber)),
+                OpenQuestions(ByRole(structure, feature, OpenQuestionsRole, OpenQuestionsNumber)),
                 records.TryGetValue(feature, out var beside) ? Records(beside) : [],
                 Deltas(Listed(structure, feature, DeltasNumber)),
                 SignOff(feature.Document.Section(structure.Roles[SignOffRole]), signOffHeaders)))
@@ -241,6 +243,14 @@ public sealed record FactsDocument(IReadOnlyList<FeatureFacts> Specifications)
             : null;
 
     /// <implements epic="0132" feature="F2" claim="B-006" />
+    /// <implements epic="0132" feature="F2" claim="B-008" />
+    /// <implements epic="0132" feature="F2" claim="B-016" />
+    private static SpechtSection? ByRole(SpechtStructure structure, FeatureSpec feature, string role, string number) =>
+        structure.SchemaVersion.CompareTo(SectionRolesVersion) >= 0
+            ? feature.Document.Section(structure.Roles[role])
+            : Listed(structure, feature, number);
+
+    /// <implements epic="0132" feature="F2" claim="B-006" />
     /// <implements epic="0132" feature="F2" claim="B-007" />
     /// <implements epic="0132" feature="F2" claim="B-008" />
     private static string FirstCell(IReadOnlyList<string> cells) => cells.Count == 0 ? string.Empty : cells[0];
@@ -267,9 +277,13 @@ public sealed record FactsDocument(IReadOnlyList<FeatureFacts> Specifications)
 
     private const string ConstraintsNumber = "4";
 
+    private const string ConstraintsRole = "constraints";
+
     private const string OutOfScopeNumber = "5";
 
     private const string OpenQuestionsNumber = "11";
+
+    private const string OpenQuestionsRole = "openQuestions";
 
     private const string DeltasNumber = "10";
 
@@ -286,6 +300,8 @@ public sealed record FactsDocument(IReadOnlyList<FeatureFacts> Specifications)
     private const string OutOfScopeKind = "outOfScope";
 
     private const string OpenQuestionKind = "openQuestion";
+
+    private static readonly SemanticVersion SectionRolesVersion = new(0, 5, 0);
 
     private static readonly IReadOnlyList<string> EngineSignOffHeaders = ["Section", "Status", "Reviewer", "Note"];
 
