@@ -18,14 +18,14 @@ spec: null
 claims: []
 
 created: "2026-10-09"
-updated: "2026-11-25"
+updated: "2026-11-30"
 closed: null
 
 summary: |
   Lesson 0005: ids claimed twice were found by reading, because git merges two
   records that share a number under different file names without a conflict.
   Item 0127 put the rule in the delivery reference; review is all that
-  enforces it. This item makes `specht` say so instead, as `SPEC###` rules
+  enforces it. This item makes `specht` say so instead, as rules of the tool
   (decisions, 2026-10-09).
 
   Five cases:
@@ -38,38 +38,21 @@ summary: |
   (e) a constraint (`C-n`) or open-question (`OQ-n`) id declared twice inside
       one specification.
 
-  (a), (b), (d) and (e) can be seen in a single tree. (c) cannot be seen in
-  the pull request's head, which is all CI checks today (`0055-F2` B-001;
-  `.build/Build.GitHubActions.cs`). `specht` gains no base or diff input:
-  CI runs `SpecCheck` a second time, over the merge tree, where (c) is (a),
-  (b) or (e).
+  Re-cut 2026-11-30 by item 0460. Every case is agreed, as § 3 claims:
+  (e) is `0101-F6`, (a) is `0101-F7`, (b) and (d) are `0101-F8`, all
+  `draft` under epic `0101`, and (c) is `0055-F2` B-017 to B-024 (decision
+  0004). Case (c) is cut as item 0464 and leaves this item. For (a), (b),
+  (d) and (e) no item is cut yet: each Feature's approving § 12 round has
+  named open questions answered before its items are cut, and the rule id
+  and schema version questions need the owner (ADR-0029 for the id,
+  `0001-F7` OQ-18 for the version). This item holds those four cases' place
+  in 0.8.0 until they are answered; the items then cut from the three
+  Features replace it in `.issue/.goal`, and it closes.
 
-  Blocked: no specification states any of this yet. A new rule is a new
-  major schema version (`0001-F7` C-11), so the specification deltas come
-  first and this item is re-cut from their § 3 claims; until then it
-  carries no claim and `spec:` stays null.
-
-  Proposed shape. None of these ids is reserved - an id is not reserved
-  until it merges (lesson 0005), and each is checked against `main` and
-  every open pull request when its specification is written:
-  - three Features under epic `0101`, proposed `0101-F6` to `0101-F8`:
-    in-specification id uniqueness, case (e); record number uniqueness,
-    case (a); work-item id allocation, cases (b) and (d);
-  - a rule block, proposed `SPEC090` to `SPEC094`;
-  - a `0055-F2` specification delta for the merge-tree run, case (c).
-
-  Not asked of the owner; each is an open question for the Feature that
-  meets it, not a decision:
-  - the work-item rules are opt-in by a manifest key, because `.issue/*.yml`
-    is this repository's tracker and not something the tool ships;
-  - the rule block is `SPEC09x`, because `SPEC08x` is proposed for `0101-F1`
-    to `0101-F4` (`0101-F1` OQ-1, open).
-
-  Sequencing. The Features of epic `0101` are blocked on `0001-F7` and
-  `0001-F5`: the specifications can be written now, and implementation
-  waits. `SpecCheck` does not gate CI until `0001-F5`'s rule settings exist
-  (`0055-F1` B-025; `0055-F2` C-4; `.build/Build.cs`), so until then neither
-  run fails a pull request on these rules.
+  Not built: no rule for (a), (b), (d) or (e), and no merge-tree run. The
+  proposed `SPEC09x` block is a working name; each rule takes a four-digit
+  id in its group when it enters a version (ADR-0029). `Specht` gates a
+  pull request only as `0055-F2` C-4 allows.
 
   Two items were numbered 0118 until 2026-10-10. The claim-tags item, added
   as 0118 by `9f01e20`, is now
@@ -77,21 +60,18 @@ summary: |
   `.build/ContinuousIntegration/.issue/0118-windows-gates-on-main-only.yml`
   (`5fa5964`) keeps 0118. No id is claimed twice on trunk. A commit or
   review row from before that date that says 0118 can mean either.
-  Whether the check keeps a recorded exception for a pair a repository
-  knowingly keeps is open for the `0101-F8` specification (OQ-14), and is
-  not decided here.
 
 acceptance_criteria:
-  - "(e) A constraint or open-question id declared twice inside one specification is reported - delivered by claims cut from § 3 of the in-specification id uniqueness Feature (proposed `0101-F6`)."
-  - "(a) Two files sharing a number in one `decisions/`, `adr/` or `lessons/` folder are reported, both paths named - delivered by claims cut from § 3 of the record number uniqueness Feature (proposed `0101-F7`)."
-  - "(b) Two `.issue/` items sharing an id are reported, both paths named - delivered by claims cut from § 3 of the work-item id allocation Feature (proposed `0101-F8`)."
-  - "(d) `.issue/.sequence` disagreeing with the ids present is reported - delivered by claims cut from § 3 of the same Feature as (b)."
-  - "This repository needs no recorded exception: the claim-tags item is 0134 and no id is claimed twice on trunk (decision of 2026-10-10). Where a pair is recorded as an exception, a claimant beyond it is still reported - as first written here on 2026-10-09, a third item numbered 0118 is still reported - delivered by claims cut from § 3 of the same Feature as (b). That clause stands until `0101-F8` OQ-14, whether the check carries a recorded exception at all, is answered, and then follows the answer."
-  - "(c) On a pull request CI runs `SpecCheck` over the merge tree as well as the head, and `specht` takes no base or diff input - delivered by claims cut from the `0055-F2` § 3 delta."
-  - "The new rules are errors by default, and epic `0101`'s \"all warnings by default\" is amended in the pull request that specifies the first of the three Features."
-  - "Every path the rules print is repository-relative."
-  - "This item is re-cut from those claims before any rule is written: `spec:`, `claims:` and these criteria then cite claim ids."
-  - "specht-conventions' delivery reference names the rules where it now says review enforces the rule."
+  - "(e) `0101-F6` B-001 to B-015, through items cut from that Feature once its OQ-1, OQ-2, OQ-4 and OQ-6 are answered."
+  - "(a) `0101-F7` B-001 to B-028, through items cut from that Feature once its OQ-1, OQ-3, OQ-4, OQ-6, OQ-8 and OQ-9 and `0001-F6` OQ-16 are answered."
+  - "(b) `0101-F8` B-001 to B-010, B-027 and B-029 to B-033, through items cut from that Feature once its OQ-1, OQ-3, OQ-5, OQ-6 and OQ-9 to OQ-13 are answered."
+  - "(d) `0101-F8` B-017 to B-026 and B-028, through items cut from that Feature on the same answers."
+  - "The recorded exception: `0101-F8` B-011 to B-016, delivered or withdrawn as `0101-F8` OQ-14 is answered."
+  - "(c) `0055-F2` B-017 to B-024 - item 0464."
+  - "Errors by default: `0101-F6` B-012, `0101-F7` B-023, `0101-F8` B-030. Epic `0101` states it already."
+  - "Repository-relative paths: `0101-F7` B-005, `0101-F8` B-005."
+  - "specht-conventions' delivery reference names the rules where it now says review enforces the rule, in the item that delivers the last of them."
+  - "The items cut from `0101-F6`, `0101-F7` and `0101-F8` replace this item in `.issue/.goal`, and it closes."
 
 decisions:
   - |
@@ -141,11 +121,21 @@ decisions:
     `.issue/.goal`. Status stays `blocked`. Nothing about this item's scope,
     its five cases or the `0101-F6` to `0101-F8` specifications changes.
   - "2026-11-25, repository owner: apply the organization plan. Item 0460 owns the missing agreement and decomposition prerequisite. Keep this item blocked in 0.8.0; do not implement from its prose criteria."
+  - |
+    2026-11-30, recorded by spec-author delivering item 0460: re-cut, not
+    closed. Case (c) is cut as 0464 from `0055-F2` B-017 to B-024 and
+    replaces this item's case (c) in 0.8.0. Cases (a), (b), (d) and (e)
+    stay here, blocked, because each Feature's approving review has its
+    open questions answered before items are cut. Closing this item now
+    would drop the owner's 2026-11-25 placement of those cases in 0.8.0;
+    cutting blocked items now would pre-empt those answers.
 
 out_of_scope:
   - "Reserving ids, and the rule for claiming one - 0127, delivered."
   - "Detecting a claim id declared twice inside one specification - already `SPEC030`."
   - "Renumbering either item numbered 0118 - decided against, 2026-10-09; reversed 2026-10-10 and done outside this item, the claim-tags item now 0134."
   - "A base, diff or pull-request input to `specht`, and any call to GitHub from the check - decided against, 2026-10-09; case (c) is the merge-tree run in `0055-F2`."
-  - "Authoring the three Features, the `0055-F2` delta or the epic `0101` amendment - each is its own specification pull request, and this item is re-cut from them."
+  - "Authoring the three Features, the `0055-F2` delta or the epic `0101` amendment - done before 2026-11-30 (`0101-F6`, `0101-F7`, `0101-F8`; `0055-F2` decision 0004; epic `0101`)."
+  - "The merge-tree run - item 0464."
+  - "Answering the open questions the three Features name - the owner's, through each Feature's § 11."
   - "Any rule, schema, manifest key or CI change before those specifications are agreed."
