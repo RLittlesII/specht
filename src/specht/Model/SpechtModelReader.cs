@@ -43,6 +43,7 @@ public sealed class SpechtModelReader(
     /// <implements epic="0001" feature="F1" claim="B-004" />
     /// <implements epic="0001" feature="F5" claim="B-034" />
     /// <implements epic="0001" feature="F6" claim="B-013" />
+    /// <implements epic="0001" feature="F6" claim="B-016" />
     /// <implements epic="0001" feature="F6" claim="B-021" />
     /// <implements epic="0001" feature="F6" claim="B-023" />
     /// <implements epic="0001" feature="F16" claim="B-001" />
@@ -87,6 +88,9 @@ public sealed class SpechtModelReader(
                 .Except(claimFiles.SelectMany(static paths => paths), StringComparer.Ordinal)
                 .ToArray(),
             WorkItemFiles = discovery.FindWorkItems(root, workItemGlobs, inputs.Exclusions),
+            RecordFolders = structure.RecordFolders is { } folders
+                ? discovery.FindRecordFolders(root, specifications, folders.Names, folders.Roots, inputs.Exclusions)
+                : [],
         };
         var paths = specifications.Select(static location => location.RelativePath)
             .Concat(companions.SelectMany(static paths => paths))
