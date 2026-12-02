@@ -117,6 +117,14 @@ Feature: Discovery
     When the check runs
     Then that specification is discovered
 
+  @B-005
+  Scenario: A record folder git ignores beside a specification is read in a git work tree
+    Given the manifest pins schema version "0.5.0"
+    And the root is a git work tree whose ignore file lists "decisions"
+    And a specification in the features layout with a decisions folder beside it
+    When the specifications are discovered
+    Then that decisions folder is found as a record folder
+
   @B-006
   Scenario: Discovery outside git never enters an excluded directory
     Given the root is not inside a git work tree
@@ -254,6 +262,13 @@ Feature: Discovery
     And the manifest names a decisions folder beside a specification as a repository-wide record folder too
     When the specifications are discovered
     Then that decisions folder is found once
+
+  @B-024
+  Scenario: A record folder reached twice takes the repository-wide entry's type
+    Given the manifest pins schema version "0.5.0"
+    And the manifest names a decisions folder beside a specification as a repository-wide record folder of another record type
+    When the specifications are discovered
+    Then that decisions folder carries the repository-wide entry's record type
 
   @B-019 @boundary
   Scenario: An exclusion that names a record folder holds

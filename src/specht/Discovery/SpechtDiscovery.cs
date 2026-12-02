@@ -1,5 +1,6 @@
 using System.IO.Abstractions;
 using System.Text.RegularExpressions;
+using Specht.Manifest;
 
 namespace Specht.Discovery;
 
@@ -188,6 +189,42 @@ public sealed class SpechtDiscovery(IFileSystem fileSystem, IChildProcess childP
     public IReadOnlyList<string> FindWorkItems(string root, IReadOnlyList<string> globs, IReadOnlyList<string> exclusions) =>
         FindTestFiles(root, globs, exclusions);
 
+    /// <inheritdoc />
+    /// <implements epic="0001" feature="F6" claim="B-016" />
+    /// <implements epic="0001" feature="F6" claim="B-017" />
+    /// <implements epic="0001" feature="F6" claim="B-018" />
+    /// <implements epic="0001" feature="F6" claim="B-019" />
+    /// <implements epic="0001" feature="F6" claim="B-020" />
+    /// <implements epic="0001" feature="F6" claim="B-024" />
+    public IReadOnlyList<SpechtRecordFolderFiles> FindRecordFolders(
+        string root,
+        IEnumerable<SpechtLocation> specifications,
+        IReadOnlyList<SpechtRecordFolder> names,
+        IReadOnlyList<SpechtRecordFolder> roots,
+        IReadOnlyList<string> exclusions)
+    {
+        var repositoryWide = roots
+            .Where(entry => !Skips(entry.Path, exclusions)
+                && fileSystem.Directory.Exists(Under(root, entry.Path))
+                && !Linked(root, entry.Path))
+            .Select(static entry => (entry.Path, entry.Type));
+        var besideSpecifications = specifications
+            .Select(static specification => specification.Directory)
+            .Distinct(StringComparer.Ordinal)
+            .SelectMany(directory => fileSystem.Directory.EnumerateDirectories(Under(root, directory))
+                .Where(child => fileSystem.DirectoryInfo.New(child).LinkTarget is null)
+                .Select(child => fileSystem.Path.GetFileName(child))
+                .SelectMany(name => names.Where(entry => string.Equals(entry.Path, name, StringComparison.Ordinal)).Take(1))
+                .Select(entry => (Path: Joined(directory, entry.Path), entry.Type))
+                .Where(folder => !Skips(folder.Path, exclusions)));
+
+        return repositoryWide.Concat(besideSpecifications)
+            .DistinctBy(static folder => folder.Path, StringComparer.Ordinal)
+            .OrderBy(static folder => folder.Path, StringComparer.Ordinal)
+            .Select(folder => new SpechtRecordFolderFiles(folder.Path, folder.Type, Beside(root, folder.Path, static _ => true).ToList()))
+            .ToList();
+    }
+
     /// <summary>The anchored expression a glob is read as, <c>**</c> spanning directories and <c>*</c> matching within one.</summary>
     /// <param name="glob">The glob.</param>
     /// <returns>The expression's text.</returns>
@@ -368,6 +405,16 @@ public sealed class SpechtDiscovery(IFileSystem fileSystem, IChildProcess childP
     /// <implements epic="0132" feature="F2" claim="B-011" />
     private string Under(string root, string directory) =>
         fileSystem.Path.Combine(root, directory.Replace('/', fileSystem.Path.DirectorySeparatorChar));
+
+    /// <implements epic="0001" feature="F6" claim="B-011" />
+    /// <implements epic="0001" feature="F6" claim="B-017" />
+    private bool Linked(string root, string relative)
+    {
+        var segments = relative.Split('/');
+
+        return Enumerable.Range(1, segments.Length)
+            .Any(count => fileSystem.DirectoryInfo.New(Under(root, string.Join('/', segments[..count]))).LinkTarget is not null);
+    }
 
     private const string Wildcards = @"\*?[";
 
