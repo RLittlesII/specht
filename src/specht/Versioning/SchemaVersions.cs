@@ -134,6 +134,7 @@ public sealed class SchemaVersions
             {
                 ["SPEC090"] = "SPEC3003",
                 ["SPEC091"] = "SPEC3004",
+                ["SPEC092"] = "SPEC3005",
                 ["SPEC045"] = "SPEC5005",
                 ["SPEC046"] = "SPEC5006",
             },

@@ -13,6 +13,7 @@ using Specht.Rules;
 using Specht.Rules.DuplicateIds;
 using Specht.Rules.Matrix;
 using Specht.Rules.NativeClaims;
+using Specht.Rules.RecordNumbers;
 using Specht.Rules.WorkItemIds;
 using Specht.Tree;
 using Specht.Versioning;
@@ -107,6 +108,7 @@ public static class SpechtEngineServiceCollectionExtensions
         services.AddSingleton<DuplicateRowIdCheck>();
         services.AddSingleton<ISpechtRule, DuplicateConstraintIdRule>();
         services.AddSingleton<ISpechtRule, DuplicateOpenQuestionIdRule>();
+        services.AddSingleton<ISpechtRule, DuplicateRecordNumberRule>();
 
         services.Decorate<ISpechtRule, FaultIsolatedRule>();
 

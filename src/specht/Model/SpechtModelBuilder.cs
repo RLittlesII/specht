@@ -33,6 +33,7 @@ public sealed class SpechtModelBuilder(SpechtDocumentParser documents, Frontmatt
     /// <implements epic="0001" feature="F16" claim="B-033" />
     /// <implements epic="0001" feature="F16" claim="B-034" />
     /// <implements epic="0101" feature="F8" claim="B-017" />
+    /// <implements epic="0101" feature="F7" claim="B-013" />
     public SpechtModel Build(
         SpechtSchemas schemas,
         SpechtListing listing,
@@ -86,6 +87,7 @@ public sealed class SpechtModelBuilder(SpechtDocumentParser documents, Frontmatt
             OrphanCompanions = listing.OrphanCompanions,
             WorkItemFiles = listing.WorkItemFiles,
             WorkItemSequence = listing.WorkItemSequence is { } sequence ? new WorkItemSequenceFile(sequence, texts[sequence]) : null,
+            RecordFolders = listing.RecordFolders,
             ClaimFaults = (recordFaults ?? []).Concat(claimSets.SelectMany(static claims => claims.Faults)).Distinct().ToArray(),
         };
     }
