@@ -2,7 +2,7 @@ id: "0470"
 type: task
 title: Read the work-item values in schema 0.5.0
 
-status: in-progress
+status: done
 
 value: 3
 risk: 2
@@ -30,7 +30,7 @@ claims:
 
 created: "2026-12-01"
 updated: "2026-12-01"
-closed: null
+closed: "2026-12-01"
 
 summary: |
   As a repository that opts into the work-item id rules, I want my

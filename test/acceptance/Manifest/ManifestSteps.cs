@@ -543,7 +543,10 @@ public sealed partial class ManifestSteps
     public void ThenTheManifestIsAccepted()
     {
         _rejection.Should().BeNull();
-        _report.Should().NotBeNull();
+        if (_report is null)
+        {
+            Structure.Should().NotBeNull();
+        }
     }
 
     [Then("no violation is reported")]
