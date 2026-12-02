@@ -16,6 +16,7 @@ spikes: []
 spec: src/specht/Discovery/.spec/README.md
 
 claims:
+  - B-005
   - B-006
   - B-010
   - B-016
@@ -23,6 +24,7 @@ claims:
   - B-018
   - B-019
   - B-020
+  - B-024
 
 created: "2026-12-01"
 updated: "2026-12-02"
@@ -45,12 +47,15 @@ acceptance_criteria:
   - "B-017 - a named repository-wide record folder under an excluded directory is read, in both modes, and nothing else under it."
   - "B-006, B-010 - the walk and git's pathspecs except that folder alone."
   - "B-018 - a folder reached twice is read once."
+  - "B-024 - a folder reached twice with two record types takes the repository-wide entry's type."
+  - "B-005 - in git mode a record folder beside a specification is read though git ignores it."
   - "B-019 - an exclusion naming the record folder holds."
   - "B-020 - declared record folder names replace the default names."
   - "§ 9 carries a row naming a test for each id above."
 
 decisions:
   - "2026-12-01, repository owner, recorded by spec-author: selected \"Accept, empty list invalid\" for `0101-F7` OQ-8, which answers `0001-F6` OQ-16 (`0101-F7` decision 0009). Cut from `0001-F6` on that answer."
+  - "2026-12-02, repository owner, recorded by spec-author: selected \"Repository-wide entry\" for `0001-F6` OQ-23 (`0001-F6` decision 0014), adding B-024, and \"Accept, amend B-005/C-1\" for `0001-F6` OQ-24 (`0001-F6` decision 0015), amending B-005 and C-1."
 
 out_of_scope:
   - "Work-item file discovery, `0001-F6` B-021 and B-022 - waits on `0101-F8`, which has no item cut."
