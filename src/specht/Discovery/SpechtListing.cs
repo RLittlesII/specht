@@ -44,4 +44,12 @@ public sealed record SpechtListing(
     /// </summary>
     /// <implements epic="0001" feature="F6" claim="B-013" />
     public IReadOnlyList<string> OrphanCompanions { get; init; } = [];
+
+    /// <summary>
+    /// The work-item files, each a file a declared <c>workItemFiles</c> glob matches outside the exclusions, in ordinal
+    /// order of relative path; empty where none is declared (<c>0001-F6</c> B-021, B-022).
+    /// </summary>
+    /// <implements epic="0001" feature="F6" claim="B-021" />
+    /// <implements epic="0001" feature="F6" claim="B-022" />
+    public IReadOnlyList<string> WorkItemFiles { get; init; } = [];
 }

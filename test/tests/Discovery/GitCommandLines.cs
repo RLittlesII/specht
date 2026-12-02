@@ -8,7 +8,8 @@ namespace Specht.Tests.Discovery;
 /// item 0009), each bare exclusion an <c>--exclude</c> pattern at any depth below the root and an exclude glob pathspec, and
 /// each root-relative exclusion an <c>--exclude</c> pattern at that place and an exclude literal pathspec (<c>0001-F6</c>
 /// B-005, B-007, B-010, C-1, C-2; decisions 0002, 0010). The orphan-companion finder's globs are the directory part of
-/// each layout glob joined to each companion glob (B-013; item 0441).
+/// each layout glob joined to each companion glob (B-013; item 0441). The work-item finder's globs are the ones it is handed
+/// (B-021; item 0471).
 /// </summary>
 public sealed class GitCommandLines : TheoryData<string, string, string, string, string[]>
 {
@@ -99,6 +100,21 @@ public sealed class GitCommandLines : TheoryData<string, string, string, string,
                 ":(glob)[e]pics/**/*.feature",
                 ":(glob)**/.spec/*.feature",
                 ":(exclude,glob)**/obj/**",
+                ":(exclude,literal).spec",
+            ]);
+        Add(
+            "the work-item finder passes the work-item globs it is given, and each exclusion",
+            "repo",
+            """{ "exclusions": ["node_modules", "/.spec"] }""",
+            "work items",
+            [
+                .. LsFiles,
+                "--exclude=/**/node_modules/",
+                "--exclude=/.spec/",
+                "--",
+                ":(glob)**/.issue/*.yml",
+                ":(glob)[d]ocs/items/*.yml",
+                ":(exclude,glob)**/node_modules/**",
                 ":(exclude,literal).spec",
             ]);
     }

@@ -72,7 +72,7 @@ public sealed class SpechtModelReader(
             .OfType<SpechtLocation>()
             .Where(location => !specifications.Any(specification => specification.Directory == location.Directory))
             .DistinctBy(static location => location.Directory, StringComparer.Ordinal);
-        var items = discovery.FindChildItems(root, specifications.Concat(recordLocations), inputs, structure.Identifiers["task"]);
+        var items = discovery.FindChildItems(root, specifications.Concat(recordLocations), inputs, structure.Identifiers["task"], []);
         IReadOnlyList<string> epics = structure.EpicLess ? [] : discovery.FindEpics(root, inputs);
         var tests = structure.Tests is { } declared ? discovery.FindTestFiles(root, declared.Files, inputs.Exclusions) : [];
         var listing = new SpechtListing(specifications, companions, items, epics, tests)
