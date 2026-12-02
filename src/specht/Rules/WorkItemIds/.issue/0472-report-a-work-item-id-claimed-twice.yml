@@ -2,7 +2,7 @@ id: "0472"
 type: task
 title: Report a work-item id claimed twice, SPEC5005, in schema 0.5.0
 
-status: in-progress
+status: done
 
 value: 3
 risk: 3
@@ -35,7 +35,7 @@ claims:
 
 created: "2026-12-01"
 updated: "2026-12-02"
-closed: null
+closed: "2026-12-02"
 
 summary: |
   As whoever follows a work-item id, I want an id that two files claim
