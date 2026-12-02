@@ -83,6 +83,7 @@ public sealed class SpechtModelBuilder(SpechtDocumentParser documents, Frontmatt
         return new SpechtModel(features, items, epics, schemas, tests, claimSets)
         {
             OrphanCompanions = listing.OrphanCompanions,
+            WorkItemFiles = listing.WorkItemFiles,
             ClaimFaults = (recordFaults ?? []).Concat(claimSets.SelectMany(static claims => claims.Faults)).Distinct().ToArray(),
         };
     }

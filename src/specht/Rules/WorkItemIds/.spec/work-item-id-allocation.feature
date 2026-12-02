@@ -107,7 +107,7 @@ Feature: Work-item id allocation
     Given two child items beside a specification that carry the task id 0007-02
     When the check runs
     Then no claimed-twice finding is reported
-    And SPEC5004 reports 0007-02 once
+    And SPEC5004 reports that 0007-02 is used twice
 
   @B-017
   Scenario: A missing sequence file is reported

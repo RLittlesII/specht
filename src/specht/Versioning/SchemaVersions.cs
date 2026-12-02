@@ -134,6 +134,8 @@ public sealed class SchemaVersions
             {
                 ["SPEC090"] = "SPEC3003",
                 ["SPEC091"] = "SPEC3004",
+                ["SPEC045"] = "SPEC5005",
+                ["SPEC046"] = "SPEC5006",
             },
             _ => throw new InvalidOperationException($"schema/v{number}/ is embedded with no rule vocabulary."),
         };

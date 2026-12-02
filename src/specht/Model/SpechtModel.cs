@@ -99,6 +99,14 @@ public sealed class SpechtModel
     /// <implements epic="0001" feature="F6" claim="B-013" />
     public IReadOnlyList<string> OrphanCompanions { get; init; } = [];
 
+    /// <summary>
+    /// The root-relative path of each work-item file the manifest declares, outside the exclusions, in ordinal order; none
+    /// where none is declared, and none in a model a test builds in memory (<c>0101-F8</c> C-3).
+    /// </summary>
+    /// <implements epic="0101" feature="F8" claim="B-007" />
+    /// <implements epic="0101" feature="F8" claim="B-027" />
+    public IReadOnlyList<string> WorkItemFiles { get; init; } = [];
+
     /// <summary>The configured matrix section of each Feature.</summary>
     public IReadOnlyDictionary<FeatureSpec, SpechtSection?> MatrixSections { get; }
 

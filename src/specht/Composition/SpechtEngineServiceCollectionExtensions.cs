@@ -13,6 +13,7 @@ using Specht.Rules;
 using Specht.Rules.DuplicateIds;
 using Specht.Rules.Matrix;
 using Specht.Rules.NativeClaims;
+using Specht.Rules.WorkItemIds;
 using Specht.Tree;
 using Specht.Versioning;
 
@@ -96,6 +97,7 @@ public static class SpechtEngineServiceCollectionExtensions
         services.AddSingleton<ISpechtRule, DeclaredSpikesRule>();
         services.AddSingleton<ISpechtRule, ItemPlacementRule>();
         services.AddSingleton<ISpechtRule, ItemSequenceRule>();
+        services.AddSingleton<ISpechtRule, WorkItemIdClaimedTwiceRule>();
         services.AddSingleton<ISpechtRule, DependencyTargetRule>();
         services.AddSingleton<ISpechtRule, DependencySymmetryRule>();
         services.AddSingleton<ISpechtRule, DependencyCycleRule>();
