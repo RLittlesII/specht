@@ -59,7 +59,7 @@ Schema `0.4.0` adds `ids` and moves the claim, constraint and open-question gram
 
 Schema `0.5.0` adds the `constraints` and `openQuestions` roles, default `4. Constraints` and `11. Open Questions`, which `specht facts` reads those sections by. A role whose title `sections` does not list exits `3`, so a manifest that renames either section renames its role with it. It reports every rule `0.4.0` does.
 
-Schema `0.5.0` also accepts three work-item keys. None is filled from a default, and older pins reject them:
+Schema `0.5.0` also accepts three work-item keys. None is filled from a default, and older pins reject them. A repository whose work items live in a hosted tracker, such as GitHub, Azure DevOps or GitLab, leaves the keys out, and the work-item id rules then report nothing:
 
 - `workItemFiles`: a list of globs naming the work-item files. An empty list exits `3`.
 - `workItemGrammar`: the work-item id grammar, a regular expression in which `\d` matches ASCII `0` to `9` only. One that does not compile exits `3`. It and `workItemFiles` are declared together; either alone exits `3`.

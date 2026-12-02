@@ -214,6 +214,14 @@ Feature: Work-item id allocation
     When the check runs
     Then no work-item id finding is reported
 
+  @B-027 @boundary
+  Scenario: A repository whose work items live in a hosted tracker is not checked for work-item ids
+    Given the manifest declares no work-item files and names no sequence file instead
+    And the tree holds no work-item file, the repository's work items being kept in a hosted tracker
+    When the check runs
+    Then no SPEC5005 or SPEC5006 finding is reported
+    And the check makes no network call
+
   @B-028 @boundary
   Scenario: A repository that names no sequence file gets no sequence finding
     Given the manifest names no sequence file instead
