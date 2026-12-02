@@ -2,7 +2,7 @@ id: "0466"
 type: task
 title: Read the record folder values in schema 0.5.0
 
-status: ready-for-architecture
+status: in-progress
 
 value: 3
 risk: 2
@@ -29,7 +29,7 @@ claims:
   - B-118
 
 created: "2026-12-01"
-updated: "2026-12-01"
+updated: "2026-12-02"
 closed: null
 
 summary: |
@@ -60,13 +60,8 @@ acceptance_criteria:
 
 decisions:
   - "2026-12-01, repository owner, recorded by spec-author: selected \"Accept, empty list invalid\" (`0101-F7` decision 0009). Cut from `0001-F5` on that answer."
-
-out_of_scope:
->>>
-<<<
-  - "2026-12-01, repository owner, recorded by spec-author: selected \"Accept, empty list invalid\" (`0101-F7` decision 0009). Cut from `0001-F5` on that answer."
-===
-  - "2026-12-01, repository owner, recorded by spec-author: selected \"Accept, empty list invalid\" (`0101-F7` decision 0009). Cut from `0001-F5` on that answer."
   - "2026-12-01, repository owner, recorded by spec-author: selected \"Declared per folder\" for `0101-F7` OQ-10 and \"All invalid\" for `0001-F5` OQ-34 (`0101-F7` decision 0010; decision 0025). B-109 to B-111 added to this item."
   - "2026-12-01, repository owner, recorded by spec-author: selected \"Default type implied\" (decision 0027). B-109 and B-110 amended, B-117 and B-118 added to this item."
+
+out_of_scope:
   - "Finding the folders - item 0467."
