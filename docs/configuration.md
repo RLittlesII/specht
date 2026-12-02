@@ -65,6 +65,12 @@ Schema `0.5.0` also accepts three work-item keys. None is filled from a default,
 - `workItemGrammar`: the work-item id grammar, a regular expression in which `\d` matches ASCII `0` to `9` only. One that does not compile exits `3`. It and `workItemFiles` are declared together; either alone exits `3`.
 - `workItemSequence`: optional, the root-relative path of the sequence file. Without `workItemFiles`, absolute, or leaving the root, it exits `3`; beside it `workItemGrammar` must be `\d+`, `[0-9]+`, `\d{n}` or `[0-9]{n}`, bare or between `^` and `$`.
 
+Schema `0.5.0` also accepts three record keys, each filled from the pinned default when left out, and older pins reject them. A declared list replaces the default whole. An entry is a folder name, or `{ "name": ..., "type": ... }` with a type of `decision`, `adr` or `lesson`; a stated type wins, a default name keeps its default type, and any other name with no type exits `3`, as does an empty list:
+
+- `recordFolders`: the record folders beside a specification, default `decisions`, `adr` and `lessons`.
+- `rootRecordFolders`: the repository-wide record folders, root-relative, default `.spec/adr` and `.spec/lessons`. An absolute path or one leaving the root exits `3`.
+- `recordFile`: the record file shape, default `{id}-*.md`, `{id}` the record number and `*` any text.
+
 Under schema `0.3.0`, `markers` also names `done`, default `done`: the delivery `status` at which `SPEC7001` reports a `Missing` cell. An empty one exits `3`. From schema `0.3.0` any marker of white space alone exits `3` too.
 
 Under schema `0.3.0`, two more keys are filled name by name from the pinned default manifest, and older pins reject them:

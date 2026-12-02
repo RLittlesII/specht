@@ -62,6 +62,9 @@ public sealed record SpechtStructure(
     /// <summary>The work-item values from schema 0.5.0; null when the manifest declares none (B-107).</summary>
     public SpechtWorkItems? WorkItems { get; init; }
 
+    /// <summary>The record folder values from schema 0.5.0; null below it (B-103).</summary>
+    public SpechtRecordFolders? RecordFolders { get; init; }
+
     /// <summary>Whether matrix resolution also matches scenario titles; false unless the manifest turns it on (B-057).</summary>
     public bool MatrixScenarioTitles { get; init; }
 

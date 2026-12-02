@@ -47,6 +47,9 @@ public sealed class SpechtTree : IDisposable
         manifest.Remove("keys");
         manifest.Remove("forms");
         manifest.Remove("ids");
+        manifest.Remove("recordFolders");
+        manifest.Remove("rootRecordFolders");
+        manifest.Remove("recordFile");
         if (manifest["roles"] is JsonObject roles)
         {
             roles.Remove("constraints");
