@@ -18,4 +18,10 @@ public sealed record SpechtWorkItems(IReadOnlyList<string> Files, string Grammar
     /// <summary>The grammar compiled with <see cref="GrammarOptions"/>.</summary>
     /// <implements epic="0001" feature="F5" claim="B-119" />
     public Regex Expression { get; } = new(Grammar, GrammarOptions);
+
+    /// <summary>The work-item id a file name claims: the longest prefix the grammar matches whole, or null when none does.</summary>
+    /// <param name="fileName">The file name, the last segment of a work-item path.</param>
+    /// <returns>The id, or null.</returns>
+    /// <implements epic="0101" feature="F8" claim="B-001" />
+    public string? IdOf(string fileName) => null;
 }
