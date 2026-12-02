@@ -1,0 +1,37 @@
+id: "0474"
+type: bug
+title: SPEC5004 reports a skip for a doubled task id
+
+status: blocked
+value: 2
+risk: 2
+parent: "0001"
+children: []
+depends_on: []
+spikes: []
+spec: null
+claims: []
+created: "2026-12-02"
+updated: "2026-12-02"
+closed: null
+summary: |
+  Symptom: when two child items carry the same task id, SPEC5004 reports a
+  sequence skip as well as the reuse finding. Task ids 02 and 02 give
+  "skips 01", and 01, 02 and 02 give "skips 03".
+
+  Cause: the contiguity check in ItemSequenceRule sorts the task numbers
+  without removing duplicates, so a repeated number reads as a gap.
+
+  Blocked: the fix changes shipped verdicts of 0001-F1 and 0001-F5, so it
+  needs a schema-version decision under 0001-F7 C-11 and decision 0022, and
+  a claim stating the corrected behaviour.
+
+  Surfaced by item 0472 through 0101-F8 B-010, which now leaves a doubled
+  task id's findings to SPEC5004.
+acceptance_criteria:
+  - "A task id two child items carry gets the reuse finding and no sequence-skip finding for that repeat."
+  - "A real gap in a task sequence that also holds a repeated id is still reported."
+  - "The schema version that carries the changed verdict is decided under 0001-F7 C-11 and decision 0022, and a claim states the behaviour before the fix."
+decisions: []
+out_of_scope:
+  - "0101-F8's claimed-twice rules, SPEC5005 and SPEC5006 (item 0472)."
