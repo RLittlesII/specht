@@ -43,6 +43,8 @@ public sealed class SpechtModelReader(
     /// <implements epic="0001" feature="F1" claim="B-004" />
     /// <implements epic="0001" feature="F5" claim="B-034" />
     /// <implements epic="0001" feature="F6" claim="B-013" />
+    /// <implements epic="0001" feature="F6" claim="B-021" />
+    /// <implements epic="0001" feature="F6" claim="B-023" />
     /// <implements epic="0001" feature="F16" claim="B-001" />
     /// <implements epic="0001" feature="F16" claim="B-004" />
     /// <implements epic="0001" feature="F16" claim="B-003" />
@@ -72,7 +74,8 @@ public sealed class SpechtModelReader(
             .OfType<SpechtLocation>()
             .Where(location => !specifications.Any(specification => specification.Directory == location.Directory))
             .DistinctBy(static location => location.Directory, StringComparer.Ordinal);
-        var items = discovery.FindChildItems(root, specifications.Concat(recordLocations), inputs, structure.Identifiers["task"]);
+        var workItemGlobs = structure.WorkItems?.Files ?? [];
+        var items = discovery.FindChildItems(root, specifications.Concat(recordLocations), inputs, structure.Identifiers["task"], workItemGlobs);
         IReadOnlyList<string> epics = structure.EpicLess ? [] : discovery.FindEpics(root, inputs);
         var tests = structure.Tests is { } declared ? discovery.FindTestFiles(root, declared.Files, inputs.Exclusions) : [];
         var listing = new SpechtListing(specifications, companions, items, epics, tests)
@@ -83,6 +86,7 @@ public sealed class SpechtModelReader(
             OrphanCompanions = discovery.FindOrphanCompanions(root, specifications, inputs)
                 .Except(claimFiles.SelectMany(static paths => paths), StringComparer.Ordinal)
                 .ToArray(),
+            WorkItemFiles = discovery.FindWorkItems(root, workItemGlobs, inputs.Exclusions),
         };
         var paths = specifications.Select(static location => location.RelativePath)
             .Concat(companions.SelectMany(static paths => paths))

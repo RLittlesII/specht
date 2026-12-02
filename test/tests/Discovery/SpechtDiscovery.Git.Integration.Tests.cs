@@ -9,7 +9,8 @@ namespace Specht.Tests.Discovery;
 /// Discovery over a <see cref="SpechtTree"/> that a real <c>git</c> has made a work tree, in a temporary directory outside
 /// every other one (<c>0001-F6</c> B-005, B-010; item 0008); an epic file in it is found through git as the walk finds it,
 /// and a test-file glob with a leading directory, or with a first character a glob pathspec reads as special, lists its
-/// tracked file and nothing under an excluded one (<c>0001-F6</c> B-007, B-010; item 0009). The child process is the
+/// tracked file and nothing under an excluded one (<c>0001-F6</c> B-007, B-010; item 0009); a work-item glob lists the
+/// tracked and untracked work items and none under an excluded directory (<c>0001-F6</c> B-021; item 0471). The child process is the
 /// production one, wrapped so a test can read what each git listing returned.
 /// </summary>
 [Trait("Tier", "Integration")]
@@ -137,6 +138,30 @@ public sealed class SpechtDiscoveryGitIntegrationTests
         listed.Should().Contain("src/area/.spec/README.md");
         listed.Should().NotContain(static path => path.StartsWith(".spec/", StringComparison.Ordinal) || path.Split('/').Contains("bin"));
         discovered.Should().Equal("src/area/.spec/README.md");
+    }
+
+    [Fact]
+    public void WorkItemsTrackedUntrackedAndUnderAnExcludedDirectory_WhenWorkItemsAreListedThroughGit_ShouldListTheTrackedAndUntrackedOutsideIt()
+    {
+        // Given
+        using var tree = new SpechtTree();
+        tree.WriteRaw(".issue/0001-a.yml", string.Empty);
+        tree.WriteRaw("src/area/.issue/0002-b.yml", string.Empty);
+        tree.WriteRaw("src/obj/.issue/0003-c.yml", string.Empty);
+        tree.WriteRaw(".issue/.sequence", string.Empty);
+        LocalGit.Run(tree.Root, "init", "--quiet");
+        LocalGit.Run(tree.Root, "add", ".issue/0001-a.yml", "src/obj/.issue/0003-c.yml", ".issue/.sequence");
+        var fileSystem = new FileSystem();
+        var inputs = EngineServices.Manifest(fileSystem, tree.Root).Discovery;
+        var git = new RecordingChildProcess();
+
+        // When
+        var discovered = new SpechtDiscovery(fileSystem, git).FindWorkItems(tree.Root, ["**/.issue/*.yml"], inputs.Exclusions);
+
+        // Then
+        inputs.Exclusions.Should().Contain("obj");
+        git.Results.Should().ContainSingle().Which!.ExitCode.Should().Be(0);
+        discovered.Should().Equal(".issue/0001-a.yml", "src/area/.issue/0002-b.yml");
     }
 
     private sealed class AbsentGit : IChildProcess

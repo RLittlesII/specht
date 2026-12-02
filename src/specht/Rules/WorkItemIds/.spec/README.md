@@ -20,7 +20,7 @@ depends_on: ["0001/F5", "0001/F6", "0001/F7"]
 blocks: []
 spikes: []
 created: "2026-10-09"
-updated: "2026-12-01"
+updated: "2026-12-02"
 github_issue: null
 synced_at: null
 ---
@@ -123,7 +123,7 @@ A work-item id is a citation target: a dependency, a parent or a commit subject 
 
 ## 5. Out of Scope
 
-<!-- last written by: spec-author, 2026-10-09 (after review round 1: row 20 added), 2026-10-10 (row 19: done, outside this Feature), 2026-12-01 (decisions 0008 to 0012: rows 8, 13, 16, 18 and 20 amended, row 17 withdrawn, row 21 added), 2026-12-01 (decision 0013: row 22 added) -->
+<!-- last written by: spec-author, 2026-10-09 (after review round 1: row 20 added), 2026-10-10 (row 19: done, outside this Feature), 2026-12-01 (decisions 0008 to 0012: rows 8, 13, 16, 18 and 20 amended, row 17 withdrawn, row 21 added), 2026-12-01 (decision 0013: row 22 added), 2026-12-02 (row 23 added) -->
 
 | #   | Item                                                                                | Exclusion Reason                                                                                                                                                                                                                                 |
 | --- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -149,6 +149,7 @@ A work-item id is a citation target: a dependency, a parent or a commit subject 
 | 20  | Rejecting a manifest for a malformed value                                          | `0001-F5`'s, which validates the manifest whole before any rule runs (`0001-F5` C-5). B-015 and B-016 stated the outcome for the shared-id record and are withdrawn with it (decision 0009); a partial work-item declaration is `0001-F5` B-108. |
 | 21  | A recorded exception for an id a repository knowingly keeps twice                   | Withdrawn by the owner (decision 0009); the rule settings lower or disable the rule (`0001-F5` B-010, B-011).                                                                                                                                    |
 | 22  | A file both a work-item glob and the child-item shape match, read as a child item   | Read as a work item only (decision 0013; `0001-F6` B-023), so `SPEC043` and `SPEC044` do not see it (C-13).                                                                                                                                      |
+| 23  | Work items held in a hosted tracker, such as GitHub, Azure DevOps or GitLab         | Never read: the check is offline and reads one tree (C-9). Such a repository declares no work-item keys, so discovery finds no work-item file (`0001-F6` B-022) and `SPEC5005` and `SPEC5006` report nothing (§ 2 row 5; B-027).                 |
 
 ## 6. Concern Separation
 
@@ -170,7 +171,7 @@ Pending: owned by `test-writer`, written after agreement.
 
 ## 9. Traceability Matrix
 
-<!-- last written by: spec-author, 2026-10-09 (after review round 1: B-020 gains a scenario, B-033 row added; test-writer owns the Test cells), 2026-12-01 (B-011 to B-016 withdrawn, decision 0009), 2026-12-01 (B-034 row, `Missing`) -->
+<!-- last written by: spec-author, 2026-10-09 (after review round 1: B-020 gains a scenario, B-033 row added; test-writer owns the Test cells), 2026-12-01 (B-011 to B-016 withdrawn, decision 0009), 2026-12-01 (B-034 row, `Missing`), 2026-12-02 (B-027 gains a scenario) -->
 
 | Claim ID | Scenario                                                                                                                                         | Test                            | Status    |
 | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------- | --------- |
@@ -200,7 +201,7 @@ Pending: owned by `test-writer`, written after agreement.
 | B-024    | A skipped number is not a finding                                                                                                                | Missing                         | Missing   |
 | B-025    | A sequence file that is not one id gets one finding                                                                                              | Missing                         | Missing   |
 | B-026    | A sequence file with no ids present reports nothing                                                                                              | Missing                         | Missing   |
-| B-027    | A repository that declares no work items is not checked                                                                                          | Missing                         | Missing   |
+| B-027    | A repository that declares no work items is not checked; A repository whose work items live in a hosted tracker is not checked for work-item ids | Missing                         | Missing   |
 | B-028    | A repository that names no sequence file gets no sequence finding                                                                                | Missing                         | Missing   |
 | B-029    | The shipped manifest declares no work items                                                                                                      | Missing                         | Missing   |
 | B-030    | Work-item id findings are errors by default                                                                                                      | Missing                         | Missing   |
@@ -211,7 +212,7 @@ Pending: owned by `test-writer`, written after agreement.
 
 ## 10. Lessons / Spec Deltas
 
-<!-- last written by: spec-author, 2026-11-02 (item 0169, ADR-0029: rule ids renamed to schema 0.3.0's), 2026-11-30 (item 0460), 2026-12-01 (the owner's answers and follow-up answers) -->
+<!-- last written by: spec-author, 2026-11-02 (item 0169, ADR-0029: rule ids renamed to schema 0.3.0's), 2026-11-30 (item 0460), 2026-12-01 (the owner's answers and follow-up answers), 2026-12-02 (§ 5 row 23) -->
 
 - 2026-10-09, after review round 1 (blocked), with the specification still `draft`. § 11 gives the owner only the option selected: the Resolutions of OQ-2, OQ-7 and OQ-8 name it and label the rest as that option's description, and what was not asked is OQ-11 (the claimed-twice rule with no sequence file named, B-028; the shared-id record left out of every shipping manifest, B-029) and OQ-12 (where epics count and where an epic's id is read). B-008 and B-021 amended to a manifest that declares the epic grammar; C-15 and B-033 added for what A-6 alone had said, as the author's inference. B-020 amended to every file that carries the highest id. B-015 and B-016 amended to state the outcome without this Feature performing the rejection, which is `0001-F5`'s (OQ-5(b); § 5 row 20). A-5 and OQ-6 cover an epic id's number. C-10 and the description name the version by the rules it adds. OQ-13 raised for a malformed shared-id entry where the rules do not run, citing `0001-F7` OQ-14; the `@B-027` and `@B-032` scenarios declare none of this Feature's values, and the `@B-005` scenario covers each finding that names a path. Decisions 0002, 0004, 0006 and 0007 each gain a dated note, their sections above it unchanged. No id changed; `Active` stands on the amended claims, no round having agreed them.
 - 2026-10-10, the repository owner reversed decision 0003's "both stay": the claim-tags item is renumbered from `0118` to `0134` and the continuous-integration item keeps `0118` (item `0128`, decision of 2026-10-10; decision 0003 § Reversal). This repository holds no id claimed twice, so § 1, § 2 row 1, A-7, § 5 row 19 and OQ-8's Resolution now say so. OQ-14 raised: whether the shared-id record stays with no pair needing it. No claim, constraint or scenario changed, and decision 0007 is untouched. The § 12 rows and commits before this date describe the pair as standing.
@@ -223,6 +224,8 @@ Pending: owned by `test-writer`, written after agreement.
 - 2026-12-01, the repository owner answered OQ-1, OQ-3, OQ-5, OQ-6, OQ-10, OQ-11(a), OQ-12 and OQ-14 (decisions 0008 to 0012), with the specification still `draft`: the rules are `SPEC5005` and `SPEC5006` in schema `0.5.0`; the shared-id record is withdrawn, so B-011 to B-016 and C-6 are withdrawn, their rows kept, and their scenarios removed; ids compare by text and the sequence by number over a single run of digits; the work-item glob and grammar are declared together and the sequence file is optional; two epics sharing an id are not this Feature's, and epics count where the epic grammar is declared. OQ-8, OQ-9(a) and (b), OQ-11(b) and OQ-13 are resolved as answered by OQ-14. OQ-9(c), where a missing-sequence-file finding sits, stays open; OQ-15 is raised for OQ-5(e), which states a case and proposes nothing. B-002, B-029 to B-031, C-4, C-5, C-7, C-10, C-12, C-14, C-15, A-2, A-4 to A-6, § 1, § 2 row 4, the description and § 5 rows 8, 13, 16 to 18 and 20 are amended; § 5 row 21 is added. The deltas are `0001-F5` B-106 to B-108 and `0001-F6` B-021 and B-022. No id changed.
 
 - 2026-12-01, the repository owner's follow-up answers of the same day (decisions 0013 to 0015): a file both the child-item shape and a work-item glob match is a work item only, OQ-15 resolved with `0001-F6` B-023 and § 5 row 22; a missing-sequence-file finding sits on the manifest line naming the sequence file and names its path, OQ-9 resolved, B-017 amended and B-034 added with its scenario and `Missing` row; a sequence file named with a grammar that is not a single run of digits makes the manifest invalid, A-5 amended and `0001-F5` B-115 added. No id changed.
+
+- 2026-12-02, on the owner's review of pull request #970, which asked whether the work-item manifest keys account for consumers whose work items are not on the local file system: the owner ruled "Amend in #970" (owner, 2026-12-02, in chat, relayed by the coordinating session). § 5 row 23 states that work items in a hosted tracker are out of scope, and an `@B-027 @boundary` scenario states that such a repository, declaring no work-item keys, gets no `SPEC5005` or `SPEC5006` finding and no network call. Both follow from B-027, C-9 and C-12 as they stood; no claim, constraint or id changed.
 
 ## 11. Open Questions
 

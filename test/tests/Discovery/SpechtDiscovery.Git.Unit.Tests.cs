@@ -82,6 +82,7 @@ public sealed class SpechtDiscoveryGitUnitTests
             "epics" => discovery.FindEpics(root, inputs).Count,
             "test files" => discovery.FindTestFiles(root, ["test/**/*.cs", "**/*.fs"], inputs.Exclusions).Count,
             "orphan companions" => discovery.FindOrphanCompanions(root, [], inputs).Count,
+            "work items" => discovery.FindWorkItems(root, ["**/.issue/*.yml", "docs/items/*.yml"], inputs.Exclusions).Count,
             _ => throw new ArgumentOutOfRangeException(nameof(finder), finder, "Not a finder."),
         };
 
@@ -241,7 +242,7 @@ public sealed class SpechtDiscoveryGitUnitTests
         var specifications = discovery.FindSpecifications(Root, structure.Discovery);
 
         // When
-        var items = discovery.FindChildItems(Root, specifications, structure.Discovery, structure.Identifiers["task"]);
+        var items = discovery.FindChildItems(Root, specifications, structure.Discovery, structure.Identifiers["task"], []);
 
         // Then
         git.Calls.Should().HaveCount(workTree ? 1 : 0, because);
@@ -294,7 +295,7 @@ public sealed class SpechtDiscoveryGitUnitTests
 
             return (
                 [.. specifications.Select(static location => (location.RelativePath, location.Layout.Name))],
-                [.. discovery.FindChildItems(Root, specifications, structure.Discovery, structure.Identifiers["task"])],
+                [.. discovery.FindChildItems(Root, specifications, structure.Discovery, structure.Identifiers["task"], [])],
                 [.. discovery.FindEpics(Root, structure.Discovery)],
                 [.. specifications.SelectMany(location => discovery.FindCompanions(Root, location, structure.Discovery))]);
         }

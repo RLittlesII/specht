@@ -242,7 +242,7 @@ public sealed class SpechtDiscoveryManifestUnitTests
 
         // When
         var found = new SpechtDiscovery(fileSystem, new UnexpectedChildProcess())
-            .FindChildItems(Root, [specification], structure.Discovery, structure.Identifiers["task"]);
+            .FindChildItems(Root, [specification], structure.Discovery, structure.Identifiers["task"], []);
 
         // Then
         found.Should().BeEquivalentTo(expected.Select(Beside), because);
@@ -323,7 +323,7 @@ public sealed class SpechtDiscoveryManifestUnitTests
         var found = key switch
         {
             "taskFiles" => new SpechtDiscovery(fileSystem, new UnexpectedChildProcess())
-                .FindChildItems(Root, [specification], structure.Discovery, structure.Identifiers["task"]),
+                .FindChildItems(Root, [specification], structure.Discovery, structure.Identifiers["task"], []),
             "epicFiles" => new SpechtDiscovery(fileSystem, new UnexpectedChildProcess()).FindEpics(Root, structure.Discovery),
             "companionFiles" => new SpechtDiscovery(fileSystem, new UnexpectedChildProcess()).FindCompanions(Root, specification, structure.Discovery),
             _ => throw new ArgumentOutOfRangeException(nameof(key), key, "Not a file-shape key."),

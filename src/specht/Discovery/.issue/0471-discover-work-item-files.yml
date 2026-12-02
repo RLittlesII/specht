@@ -2,7 +2,7 @@ id: "0471"
 type: task
 title: Discover work-item files from the manifest
 
-status: ready-for-architecture
+status: done
 
 value: 3
 risk: 2
@@ -21,8 +21,8 @@ claims:
   - B-023
 
 created: "2026-12-01"
-updated: "2026-12-01"
-closed: null
+updated: "2026-12-02"
+closed: "2026-12-02"
 
 summary: |
   As the work-item id rules, I want discovery to hand me every file a

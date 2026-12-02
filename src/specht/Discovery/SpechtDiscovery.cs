@@ -44,19 +44,27 @@ public sealed class SpechtDiscovery(IFileSystem fileSystem, IChildProcess childP
     /// <param name="specifications">The discovered specifications.</param>
     /// <param name="inputs">The manifest's discovery inputs.</param>
     /// <param name="taskGrammar">The manifest's <c>identifiers.task</c> grammar.</param>
+    /// <param name="workItemGlobs">
+    /// The manifest's work-item file globs; a path one of them matches is a work item and not a child item
+    /// (<c>0001-F6</c> B-023).
+    /// </param>
     /// <returns>The root-relative path of each item file, in ordinal order.</returns>
     /// <implements epic="0001" feature="F6" claim="B-001" />
     /// <implements epic="0001" feature="F6" claim="B-008" />
+    /// <implements epic="0001" feature="F6" claim="B-023" />
     public IReadOnlyList<string> FindChildItems(
         string root,
         IEnumerable<SpechtLocation> specifications,
         SpechtDiscoveryInputs inputs,
-        string taskGrammar)
+        string taskGrammar,
+        IReadOnlyList<string> workItemGlobs)
     {
         var shapes = new SpechtTaskShapes(inputs.TaskFiles, taskGrammar);
+        var workItem = CompanionShapes(workItemGlobs);
 
         return specifications
             .SelectMany(specification => Beside(root, specification.Directory, shapes.IsMatch))
+            .Where(path => !workItem(path))
             .Order(StringComparer.Ordinal)
             .ToList();
     }
@@ -165,6 +173,20 @@ public sealed class SpechtDiscovery(IFileSystem fileSystem, IChildProcess childP
         globs.Count == 0
             ? []
             : Matching(Files(root, globs, exclusions), globs).Select(static file => file.Relative).ToArray();
+
+    /// <inheritdoc />
+    /// <summary>
+    /// Lists each work-item file once, in root-relative ordinal order: every file one of the manifest's work-item globs
+    /// matches outside its exclusions; with no glob declared it lists nothing (<c>0001-F6</c> B-021, B-022).
+    /// </summary>
+    /// <param name="root">The repository root.</param>
+    /// <param name="globs">The work-item file globs, <c>workItemFiles</c>.</param>
+    /// <param name="exclusions">The selected manifest's directory exclusions.</param>
+    /// <returns>The root-relative path of each work-item file.</returns>
+    /// <implements epic="0001" feature="F6" claim="B-021" />
+    /// <implements epic="0001" feature="F6" claim="B-022" />
+    public IReadOnlyList<string> FindWorkItems(string root, IReadOnlyList<string> globs, IReadOnlyList<string> exclusions) =>
+        FindTestFiles(root, globs, exclusions);
 
     /// <summary>The anchored expression a glob is read as, <c>**</c> spanning directories and <c>*</c> matching within one.</summary>
     /// <param name="glob">The glob.</param>

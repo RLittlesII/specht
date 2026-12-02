@@ -35,6 +35,12 @@ namespace Specht.Acceptance.Discovery;
 /// Item 0441 binds B-013: a scenario file is written below the root, never in the root's own <c>.spec/</c>, which the
 /// default <c>/.spec</c> exclusion skips, and the orphan-companion rule's findings are the violations reported under the
 /// id its key <c>SPEC024</c> takes at the pin.
+/// Item 0471 binds B-021 to B-023: "work-item files" are written into the manifest in memory as <c>workItemFiles</c> with
+/// <c>workItemGrammar</c>, the YAML files in <c>.issue</c> folders, <c>**/.issue/*.yml</c> with the grammar <c>\d{4}</c>, or,
+/// where no folder is named, the item-shaped Markdown beside a specification, <c>**/.spec/*-*.md</c> with
+/// <c>\d{4}-\d{2}</c>. "The specifications are discovered" runs discovery directly over the scenario's root with the
+/// recording child process, which walks where the root is no work tree, and the work-item files and child items are what
+/// <c>FindWorkItems</c> and <c>FindChildItems</c> return for the manifest's work-item globs.
 /// </summary>
 [Binding]
 [Scope(Feature = "Discovery")]
@@ -336,6 +342,61 @@ public sealed class DiscoverySteps(PackedTool tool)
         Tree.WriteRaw(ScenarioFile = "src/a/.spec/a.feature", OrphanScenario);
     }
 
+    [Given("the manifest declares work-item files as the YAML files in {string} folders, with their id grammar")]
+    public void GivenTheManifestDeclaresWorkItemFilesAsTheYamlFilesInFoldersWithTheirIdGrammar(string folder)
+    {
+        Manifest["workItemFiles"] = new JsonArray($"**/{folder}/*.yml");
+        Manifest["workItemGrammar"] = @"\d{4}";
+    }
+
+    [Given("{string} folders at the root and beside a specification each hold a work item")]
+    public void GivenFoldersAtTheRootAndBesideASpecificationEachHoldAWorkItem(string folder)
+    {
+        Write("src/area/.spec/README.md", "F1");
+        Tree.WriteRaw($"{folder}/0001-root.yml", WorkItem);
+        Tree.WriteRaw($"src/area/{folder}/0002-area.yml", WorkItem);
+        _workItems = [$"{folder}/0001-root.yml", $"src/area/{folder}/0002-area.yml"];
+    }
+
+    [Given("a copy of one of them sits under a folder the manifest excludes")]
+    public void GivenACopyOfOneOfThemSitsUnderAFolderTheManifestExcludes()
+    {
+        Manifest["exclusions"]!.AsArray().Select(static entry => entry!.GetValue<string>()).Should().Contain("node_modules");
+        Tree.WriteRaw($"node_modules/package/{_workItems[0]}", WorkItem);
+    }
+
+    [Given("the manifest declares no work-item files")]
+    public void GivenTheManifestDeclaresNoWorkItemFiles()
+    {
+        Manifest.Remove("workItemFiles");
+        Manifest.Remove("workItemGrammar");
+        Manifest.Remove("workItemSequence");
+    }
+
+    [Given("an {string} folder at the root holds a work item")]
+    public void GivenAnFolderAtTheRootHoldsAWorkItem(string folder) => Tree.WriteRaw(Subject = $"{folder}/0001-root.yml", WorkItem);
+
+    [Given("the manifest declares work-item files")]
+    public void GivenTheManifestDeclaresWorkItemFiles()
+    {
+        Manifest["workItemFiles"] = new JsonArray("**/.spec/*-*.md");
+        Manifest["workItemGrammar"] = @"\d{4}-\d{2}";
+    }
+
+    [Given("a file beside a specification matches both a work-item file glob and the child-item shape")]
+    public void GivenAFileBesideASpecificationMatchesBothAWorkItemFileGlobAndTheChildItemShape()
+    {
+        Write("src/area/.spec/README.md", "F1");
+        Tree.WriteRaw(Subject = "src/area/.spec/0001-01-both.md", "---\nid: \"0001-01\"\n---\n\n# Both\n");
+    }
+
+    [When("the specifications are discovered")]
+    public void WhenTheSpecificationsAreDiscovered()
+    {
+        File.WriteAllText(ManifestPath, Manifest.ToJsonString());
+        Found = Discover(_childProcess);
+    }
+
     [When("specifications, items, epics and companions are discovered through git")]
     [When("they are discovered through git")]
     [When("the specifications are discovered through git")]
@@ -560,6 +621,32 @@ public sealed class DiscoverySteps(PackedTool tool)
         Orphans.Should().ContainSingle().Which.Should().Match<SpechtViolation>(violation =>
             violation.File == ScenarioFile && violation.Line == 0 && violation.Severity == SpechtSeverity.Warning);
 
+    [Then("the two work items outside the excluded folder are found as work-item files")]
+    public void ThenTheTwoWorkItemsOutsideTheExcludedFolderAreFoundAsWorkItemFiles()
+    {
+        File.Exists(Path.Combine(Tree.Root, "node_modules/package", _workItems[0])).Should().BeTrue("the copy is in the tree discovery ran on");
+        Found.WorkItems.Should().Equal(_workItems);
+    }
+
+    [Then("no work-item file is found")]
+    public void ThenNoWorkItemFileIsFound()
+    {
+        File.Exists(Path.Combine(Tree.Root, Subject)).Should().BeTrue("the work item is in the tree discovery ran on");
+        Found.WorkItems.Should().BeEmpty();
+    }
+
+    [Then("that file is found as a work-item file")]
+    public void ThenThatFileIsFoundAsAWorkItemFile() => Found.WorkItems.Should().Contain(Subject);
+
+    [Then("that file is not found as a child item")]
+    public void ThenThatFileIsNotFoundAsAChildItem()
+    {
+        var structure = EngineServices.Manifest(new FileSystem(), Tree.Root);
+        new SpechtTaskShapes(structure.Discovery.TaskFiles, structure.Identifiers["task"]).IsMatch(Path.GetFileName(Subject))
+            .Should().BeTrue("the file has the child-item shape");
+        Found.Items.Should().NotContain(Subject);
+    }
+
     [Then("the orphan-companion rule reports nothing")]
     public void ThenTheOrphanCompanionRuleReportsNothing()
     {
@@ -607,6 +694,8 @@ public sealed class DiscoverySteps(PackedTool tool)
 
         set;
     }
+
+    private Discovered Found { get => field ?? throw new InvalidOperationException("Nothing was discovered."); set; }
 
     private Discovered Walked
     {
@@ -665,12 +754,14 @@ public sealed class DiscoverySteps(PackedTool tool)
         var structure = EngineServices.Manifest(fileSystem, root);
         var discovery = new SpechtDiscovery(fileSystem, childProcess);
         var specifications = discovery.FindSpecifications(root, structure.Discovery);
+        var workItemGlobs = structure.WorkItems?.Files ?? [];
 
         return new Discovered(
             [.. specifications.Select(static location => (location.RelativePath, location.Layout.Name))],
-            discovery.FindChildItems(root, specifications, structure.Discovery, structure.Identifiers["task"]),
+            discovery.FindChildItems(root, specifications, structure.Discovery, structure.Identifiers["task"], workItemGlobs),
             discovery.FindEpics(root, structure.Discovery),
-            [.. specifications.SelectMany(location => discovery.FindCompanions(root, location, structure.Discovery))]);
+            [.. specifications.SelectMany(location => discovery.FindCompanions(root, location, structure.Discovery))],
+            discovery.FindWorkItems(root, workItemGlobs, structure.Discovery.Exclusions));
     }
 
     private string[] Untracked() => Git("ls-files", "-z", "--others", "--exclude-standard").Split('\0', StringSplitOptions.RemoveEmptyEntries);
@@ -701,7 +792,8 @@ public sealed class DiscoverySteps(PackedTool tool)
         IReadOnlyList<(string Path, string Layout)> Specifications,
         IReadOnlyList<string> Items,
         IReadOnlyList<string> Epics,
-        IReadOnlyList<string> Companions);
+        IReadOnlyList<string> Companions,
+        IReadOnlyList<string> WorkItems);
 
     private sealed class RecordingChildProcess(string? program = null) : IChildProcess
     {
@@ -823,6 +915,8 @@ public sealed class DiscoverySteps(PackedTool tool)
 
     private const string Link = "linked";
 
+    private const string WorkItem = "id: \"0001\"\n";
+
     private const string OrphanScenario = "Feature: Orphan\n\n  Scenario: It does the thing\n    Given a thing\n";
 
     private const string PhantomTag =
@@ -840,6 +934,7 @@ public sealed class DiscoverySteps(PackedTool tool)
     private string? _first;
     private string? _epic;
     private IReadOnlyList<string> _pair = [];
+    private IReadOnlyList<string> _workItems = [];
     private IReadOnlyList<string> _folders = [];
     private string? _checkoutParent;
     private string? _checkout;
