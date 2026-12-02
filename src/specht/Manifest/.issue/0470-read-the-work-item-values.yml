@@ -2,7 +2,7 @@ id: "0470"
 type: task
 title: Read the work-item values in schema 0.5.0
 
-status: ready-for-architecture
+status: in-progress
 
 value: 3
 risk: 2
