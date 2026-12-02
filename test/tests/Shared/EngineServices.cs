@@ -80,6 +80,10 @@ public static class EngineServices
     public static SpechtModelReader Reader(IFileSystem? fileSystem = null, SchemaVersions? versions = null) =>
         (SpechtModelReader) Resolve(typeof(SpechtModelReader), fileSystem, versions);
 
+    /// <summary>Resolves the model reader over the supplied file system, with the supplied discovery in place of the composed one.</summary>
+    public static SpechtModelReader Reader(IFileSystem fileSystem, ISpecDiscovery discovery) =>
+        (SpechtModelReader) Resolve(typeof(SpechtModelReader), fileSystem, discovery: discovery);
+
     /// <summary>Resolves the composed rule set.</summary>
     public static IEnumerable<ISpechtRule> Rules() => (IEnumerable<ISpechtRule>) Resolve(typeof(IEnumerable<ISpechtRule>));
 
@@ -111,7 +115,12 @@ public static class EngineServices
     public static SpechtSchemas ReadDiskSchemas(IFileSystem fileSystem, string root) =>
         Reader(fileSystem).ReadSchemas(root, SchemaSourceSelection.Disk);
 
-    private static object Resolve(Type service, IFileSystem? fileSystem = null, SchemaVersions? versions = null, IChildProcess? childProcess = null)
+    private static object Resolve(
+        Type service,
+        IFileSystem? fileSystem = null,
+        SchemaVersions? versions = null,
+        IChildProcess? childProcess = null,
+        ISpecDiscovery? discovery = null)
     {
         var services = new ServiceCollection();
         if (fileSystem is not null)
@@ -129,7 +138,13 @@ public static class EngineServices
             services.AddSingleton(versions);
         }
 
-        return new TypeRegistrar(services.AddSpechtEngine()).Build().Resolve(service)
+        services.AddSpechtEngine();
+        if (discovery is not null)
+        {
+            services.AddSingleton<ISpecDiscovery>(discovery);
+        }
+
+        return new TypeRegistrar(services).Build().Resolve(service)
             ?? throw new InvalidOperationException($"AddSpechtEngine() registers no {service.Name}.");
     }
 }

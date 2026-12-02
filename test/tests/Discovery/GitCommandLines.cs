@@ -9,7 +9,8 @@ namespace Specht.Tests.Discovery;
 /// each root-relative exclusion an <c>--exclude</c> pattern at that place and an exclude literal pathspec (<c>0001-F6</c>
 /// B-005, B-007, B-010, C-1, C-2; decisions 0002, 0010). The orphan-companion finder's globs are the directory part of
 /// each layout glob joined to each companion glob (B-013; item 0441). The work-item finder's globs are the ones it is handed
-/// (B-021; item 0471).
+/// (B-021; item 0471). The record folder finder adds no call, and the specifications' call keeps every exclusion, a
+/// repository-wide record folder under one included (B-010, B-017, C-2; item 0467).
 /// </summary>
 public sealed class GitCommandLines : TheoryData<string, string, string, string, string[]>
 {
@@ -115,6 +116,19 @@ public sealed class GitCommandLines : TheoryData<string, string, string, string,
                 ":(glob)**/.issue/*.yml",
                 ":(glob)[d]ocs/items/*.yml",
                 ":(exclude,glob)**/node_modules/**",
+                ":(exclude,literal).spec",
+            ]);
+        Add(
+            "the record folder finder asks git nothing, so a repository-wide record folder under /.spec leaves its exclusion in git's arguments",
+            "repo",
+            """{ "schemaVersion": "0.5.0", "exclusions": ["/.spec"], "rootRecordFolders": [".spec/adr"] }""",
+            "specifications and record folders",
+            [
+                .. LsFiles,
+                "--exclude=/.spec/",
+                "--",
+                ":(glob)[e]pics/**/spec.md",
+                ":(glob)**/.spec/README.md",
                 ":(exclude,literal).spec",
             ]);
     }

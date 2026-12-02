@@ -72,7 +72,8 @@ public sealed class SpechtDiscoveryGitUnitTests
             ["repo/.git"] = new MockDirectoryData(),
         });
         var git = new CannedGit(new ChildProcessResult(0, string.Empty));
-        var inputs = EngineServices.Manifest(fileSystem, root).Discovery;
+        var structure = EngineServices.Manifest(fileSystem, root);
+        var inputs = structure.Discovery;
         var discovery = new SpechtDiscovery(fileSystem, git);
 
         // When
@@ -83,6 +84,8 @@ public sealed class SpechtDiscoveryGitUnitTests
             "test files" => discovery.FindTestFiles(root, ["test/**/*.cs", "**/*.fs"], inputs.Exclusions).Count,
             "orphan companions" => discovery.FindOrphanCompanions(root, [], inputs).Count,
             "work items" => discovery.FindWorkItems(root, ["**/.issue/*.yml", "docs/items/*.yml"], inputs.Exclusions).Count,
+            "specifications and record folders" => discovery.FindSpecifications(root, inputs).Count
+                + discovery.FindRecordFolders(root, [], [], structure.RecordFolders!.Roots, inputs.Exclusions).Count,
             _ => throw new ArgumentOutOfRangeException(nameof(finder), finder, "Not a finder."),
         };
 
