@@ -35,6 +35,16 @@
   "companionFiles": [
     "*.feature"
   ],
+  "recordFolders": [
+    "decisions",
+    "adr",
+    "lessons"
+  ],
+  "rootRecordFolders": [
+    ".spec/adr",
+    ".spec/lessons"
+  ],
+  "recordFile": "{id}-*.md",
   "sections": [
     "1. Business Goal",
     "2. User Needs",
