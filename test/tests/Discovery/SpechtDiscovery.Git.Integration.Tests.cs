@@ -10,7 +10,9 @@ namespace Specht.Tests.Discovery;
 /// every other one (<c>0001-F6</c> B-005, B-010; item 0008); an epic file in it is found through git as the walk finds it,
 /// and a test-file glob with a leading directory, or with a first character a glob pathspec reads as special, lists its
 /// tracked file and nothing under an excluded one (<c>0001-F6</c> B-007, B-010; item 0009); a work-item glob lists the
-/// tracked and untracked work items and none under an excluded directory (<c>0001-F6</c> B-021; item 0471). The child process is the
+/// tracked and untracked work items and none under an excluded directory (<c>0001-F6</c> B-021; item 0471); a repository-wide
+/// record folder under an excluded directory is read in either mode, and a record folder git ignores beside a tracked
+/// specification is read in a work tree (<c>0001-F6</c> B-005, B-017; item 0467). The child process is the
 /// production one, wrapped so a test can read what each git listing returned.
 /// </summary>
 [Trait("Tier", "Integration")]
@@ -162,6 +164,71 @@ public sealed class SpechtDiscoveryGitIntegrationTests
         inputs.Exclusions.Should().Contain("obj");
         git.Results.Should().ContainSingle().Which!.ExitCode.Should().Be(0);
         discovered.Should().Equal(".issue/0001-a.yml", "src/area/.issue/0002-b.yml");
+    }
+
+    [Theory]
+    [InlineData("a git work tree, whose exclude pathspecs would hide the folder from git", true)]
+    [InlineData("a plain directory, which is walked", false)]
+    public void ARepositoryWideRecordFolderUnderAnExcludedDirectory_WhenRecordFoldersAreFoundInEitherMode_ShouldReadItsFilesAndNothingElseUnderIt(
+        string because,
+        bool workTree)
+    {
+        // Given
+        using var tree = new SpechtTree();
+        tree.Pin("0.5.0");
+        tree.WriteRaw(".spec/adr/0001-a.md", string.Empty);
+        tree.WriteRaw(".spec/templates/t.md", string.Empty);
+        if (workTree)
+        {
+            LocalGit.Run(tree.Root, "init", "--quiet");
+            LocalGit.Run(tree.Root, "add", ".spec/adr/0001-a.md", ".spec/templates/t.md");
+        }
+
+        var fileSystem = new FileSystem();
+        var structure = EngineServices.Manifest(fileSystem, tree.Root);
+        var folders = structure.RecordFolders!;
+        var discovery = new SpechtDiscovery(fileSystem, new ChildProcess());
+        var specifications = discovery.FindSpecifications(tree.Root, structure.Discovery);
+
+        // When
+        var found = discovery.FindRecordFolders(tree.Root, specifications, folders.Names, folders.Roots, structure.Discovery.Exclusions);
+
+        // Then
+        structure.Discovery.Exclusions.Should().Contain("/.spec", because);
+        found.Should().ContainSingle(because).Which.Should().BeEquivalentTo(
+            new SpechtRecordFolderFiles(".spec/adr", "adr", [".spec/adr/0001-a.md"]),
+            static options => options.WithStrictOrdering(),
+            because);
+    }
+
+    [Fact]
+    public void ARecordFolderGitIgnoresBesideATrackedSpecification_WhenRecordFoldersAreFoundInAWorkTree_ShouldReadIt()
+    {
+        // Given
+        using var tree = new SpechtTree();
+        tree.Pin("0.5.0");
+        tree.WriteRaw(".gitignore", "decisions/\n");
+        tree.WriteRaw("src/a/.spec/README.md", string.Empty);
+        tree.WriteRaw("src/a/.spec/decisions/0001-a.md", string.Empty);
+        LocalGit.Run(tree.Root, "init", "--quiet");
+        LocalGit.Run(tree.Root, "add", ".gitignore", "src/a/.spec/README.md");
+        LocalGit.Run(tree.Root, "check-ignore", "--quiet", "src/a/.spec/decisions/0001-a.md");
+        var fileSystem = new FileSystem();
+        var structure = EngineServices.Manifest(fileSystem, tree.Root);
+        var folders = structure.RecordFolders!;
+        var git = new RecordingChildProcess();
+        var discovery = new SpechtDiscovery(fileSystem, git);
+        var specifications = discovery.FindSpecifications(tree.Root, structure.Discovery);
+
+        // When
+        var found = discovery.FindRecordFolders(tree.Root, specifications, folders.Names, folders.Roots, structure.Discovery.Exclusions);
+
+        // Then
+        git.Results.Should().ContainSingle().Which!.ExitCode.Should().Be(0);
+        specifications.Select(static location => location.RelativePath).Should().Equal("src/a/.spec/README.md");
+        found.Should().ContainSingle().Which.Should().BeEquivalentTo(
+            new SpechtRecordFolderFiles("src/a/.spec/decisions", "decision", ["src/a/.spec/decisions/0001-a.md"]),
+            static options => options.WithStrictOrdering());
     }
 
     private sealed class AbsentGit : IChildProcess

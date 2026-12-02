@@ -41,6 +41,11 @@ namespace Specht.Acceptance.Discovery;
 /// <c>\d{4}-\d{2}</c>. "The specifications are discovered" runs discovery directly over the scenario's root with the
 /// recording child process, which walks where the root is no work tree, and the work-item files and child items are what
 /// <c>FindWorkItems</c> and <c>FindChildItems</c> return for the manifest's work-item globs.
+/// Item 0467 binds B-016 to B-020, B-024 and the record-folder scenario of B-005: the record folders are what
+/// <c>FindRecordFolders</c> returns for the manifest's <c>recordFolders</c> and <c>rootRecordFolders</c>, which the tree's
+/// manifest leaves to the defaults unless a step writes them, each folder a step writes holding a file. A repository-wide
+/// entry of another record type than its name's default is written with its <c>type</c>. In a git work tree discovery runs
+/// with the real <c>git</c>, and a folder that step's ignore file lists is asserted ignored by git.
 /// </summary>
 [Binding]
 [Scope(Feature = "Discovery")]
@@ -390,6 +395,46 @@ public sealed class DiscoverySteps(PackedTool tool)
         Tree.WriteRaw(Subject = "src/area/.spec/0001-01-both.md", "---\nid: \"0001-01\"\n---\n\n# Both\n");
     }
 
+    [Given(@"^a specification in the (features|epics) layout with a decisions folder beside it$")]
+    public void GivenASpecificationInTheLayoutWithADecisionsFolderBesideIt(string layout)
+    {
+        var directory = layout == "features" ? "src/area/.spec" : "epics/0001-epic/F1-feature";
+        Write(layout == "features" ? $"{directory}/README.md" : $"{directory}/spec.md", "F1");
+        Tree.WriteRaw($"{directory}/decisions/0001-a.md", Record);
+        RecordFolder = $"{directory}/decisions";
+    }
+
+    [Given("the manifest excludes {string} and names {string} as a repository-wide record folder")]
+    public void GivenTheManifestExcludesAndNamesAsARepositoryWideRecordFolder(string exclusion, string folder)
+    {
+        Manifest["exclusions"]!.AsArray().Add(exclusion);
+        Manifest["rootRecordFolders"] = new JsonArray(folder);
+        Write(".spec/README.md", "F1");
+        Tree.WriteRaw($"{folder}/0001-a.md", Record);
+        Tree.WriteRaw($"{folder}/sub/0002-b.md", Record);
+        Tree.WriteRaw(".spec/templates/t.md", Record);
+    }
+
+    [Given("the manifest names a decisions folder beside a specification as a repository-wide record folder too")]
+    public void GivenTheManifestNamesADecisionsFolderBesideASpecificationAsARepositoryWideRecordFolderToo() =>
+        NameTheDecisionsFolderRepositoryWide("decision");
+
+    [Given("the manifest names a decisions folder beside a specification as a repository-wide record folder of another record type")]
+    public void GivenTheManifestNamesADecisionsFolderBesideASpecificationAsARepositoryWideRecordFolderOfAnotherRecordType() =>
+        NameTheDecisionsFolderRepositoryWide("adr");
+
+    [Given("the manifest names {string} as the only record folder name")]
+    public void GivenTheManifestNamesAsTheOnlyRecordFolderName(string name) =>
+        Manifest["recordFolders"] = new JsonArray(new JsonObject { ["name"] = name, ["type"] = "decision" });
+
+    [Given("a specification with a rulings folder and a decisions folder beside it")]
+    public void GivenASpecificationWithARulingsFolderAndADecisionsFolderBesideIt()
+    {
+        Write("src/area/.spec/README.md", "F1");
+        Tree.WriteRaw("src/area/.spec/rulings/0001-a.md", Record);
+        Tree.WriteRaw("src/area/.spec/decisions/0001-b.md", Record);
+    }
+
     [When("the specifications are discovered")]
     public void WhenTheSpecificationsAreDiscovered()
     {
@@ -647,6 +692,64 @@ public sealed class DiscoverySteps(PackedTool tool)
         Found.Items.Should().NotContain(Subject);
     }
 
+    [Then("that decisions folder is found as a record folder")]
+    public void ThenThatDecisionsFolderIsFoundAsARecordFolder()
+    {
+        if (Path.Exists(Path.Combine(Tree.Root, ".git")))
+        {
+            _childProcess.Calls.Should().Contain(static call => call.FileName == "git" && call.Result != null && call.Result.ExitCode == 0);
+            Git("check-ignore", "--quiet", $"{RecordFolder}/0001-a.md");
+        }
+
+        Found.RecordFolders.Select(static folder => folder.Path).Should().Contain(RecordFolder);
+    }
+
+    [Then("the records directly in {string} are found")]
+    public void ThenTheRecordsDirectlyInAreFound(string folder) =>
+        Found.RecordFolders.Should().ContainSingle(found => found.Path == folder).Which.Files.Should().Equal($"{folder}/0001-a.md");
+
+    [Then("nothing else under {string} is found")]
+    public void ThenNothingElseUnderIsFound(string directory)
+    {
+        File.Exists(Path.Combine(Tree.Root, directory, "templates/t.md")).Should().BeTrue("the excluded directory holds more than the record folder");
+        Paths(Found).Concat(Found.Items).Concat(Found.Epics).Concat(Found.Companions).Concat(Found.WorkItems)
+            .Concat(Found.RecordFolders.SelectMany(static folder => folder.Files))
+            .Where(path => path.StartsWith(directory + "/", StringComparison.Ordinal))
+            .Should().Equal($"{directory}/adr/0001-a.md");
+    }
+
+    [Then("that decisions folder is found once")]
+    public void ThenThatDecisionsFolderIsFoundOnce() =>
+        Found.RecordFolders.Where(folder => folder.Path == RecordFolder).Should().ContainSingle()
+            .Which.Files.Should().Equal($"{RecordFolder}/0001-a.md");
+
+    [Then("that decisions folder carries the repository-wide entry's record type")]
+    public void ThenThatDecisionsFolderCarriesTheRepositoryWideEntrysRecordType()
+    {
+        EngineServices.Manifest(new FileSystem(), Tree.Root).RecordFolders!.Names
+            .Should().ContainSingle(static name => name.Path == "decisions").Which.Type.Should().Be("decision");
+        Found.RecordFolders.Should().ContainSingle(folder => folder.Path == RecordFolder).Which.Type.Should().Be("adr");
+    }
+
+    [Then("no record in {string} is found")]
+    public void ThenNoRecordInIsFound(string folder)
+    {
+        File.Exists(Path.Combine(Tree.Root, folder, "0001-a.md")).Should().BeTrue("the record is in the tree discovery ran on");
+        Found.RecordFolders.Should().NotContain(found => found.Path == folder);
+        Found.RecordFolders.SelectMany(static found => found.Files).Should().NotContain(path => path.StartsWith(folder + "/", StringComparison.Ordinal));
+    }
+
+    [Then("the rulings folder is found as a record folder")]
+    public void ThenTheRulingsFolderIsFoundAsARecordFolder() =>
+        Found.RecordFolders.Select(static folder => folder.Path).Should().Contain("src/area/.spec/rulings");
+
+    [Then("the decisions folder is not")]
+    public void ThenTheDecisionsFolderIsNot()
+    {
+        File.Exists(Path.Combine(Tree.Root, "src/area/.spec/decisions/0001-b.md")).Should().BeTrue("the folder is in the tree discovery ran on");
+        Found.RecordFolders.Select(static folder => folder.Path).Should().NotContain("src/area/.spec/decisions");
+    }
+
     [Then("the orphan-companion rule reports nothing")]
     public void ThenTheOrphanCompanionRuleReportsNothing()
     {
@@ -709,6 +812,8 @@ public sealed class DiscoverySteps(PackedTool tool)
         set;
     }
 
+    private string RecordFolder { get => field ?? throw new InvalidOperationException("No step wrote that record folder."); set; }
+
     private string ScenarioFile { get => field ?? throw new InvalidOperationException("No step wrote that scenario file."); set; }
 
     private IEnumerable<SpechtViolation> Orphans => Report.Violations.Where(violation => violation.RuleId == RuleIds.Under(Tree, "SPEC024"));
@@ -755,13 +860,25 @@ public sealed class DiscoverySteps(PackedTool tool)
         var discovery = new SpechtDiscovery(fileSystem, childProcess);
         var specifications = discovery.FindSpecifications(root, structure.Discovery);
         var workItemGlobs = structure.WorkItems?.Files ?? [];
+        IReadOnlyList<SpechtRecordFolderFiles> recordFolders = structure.RecordFolders is { } folders
+            ? discovery.FindRecordFolders(root, specifications, folders.Names, folders.Roots, structure.Discovery.Exclusions)
+            : [];
 
         return new Discovered(
             [.. specifications.Select(static location => (location.RelativePath, location.Layout.Name))],
             discovery.FindChildItems(root, specifications, structure.Discovery, structure.Identifiers["task"], workItemGlobs),
             discovery.FindEpics(root, structure.Discovery),
             [.. specifications.SelectMany(location => discovery.FindCompanions(root, location, structure.Discovery))],
-            discovery.FindWorkItems(root, workItemGlobs, structure.Discovery.Exclusions));
+            discovery.FindWorkItems(root, workItemGlobs, structure.Discovery.Exclusions),
+            recordFolders);
+    }
+
+    private void NameTheDecisionsFolderRepositoryWide(string type)
+    {
+        Write("src/area/.spec/README.md", "F1");
+        Tree.WriteRaw("src/area/.spec/decisions/0001-a.md", Record);
+        RecordFolder = "src/area/.spec/decisions";
+        Manifest["rootRecordFolders"] = new JsonArray(new JsonObject { ["name"] = RecordFolder, ["type"] = type });
     }
 
     private string[] Untracked() => Git("ls-files", "-z", "--others", "--exclude-standard").Split('\0', StringSplitOptions.RemoveEmptyEntries);
@@ -793,7 +910,8 @@ public sealed class DiscoverySteps(PackedTool tool)
         IReadOnlyList<string> Items,
         IReadOnlyList<string> Epics,
         IReadOnlyList<string> Companions,
-        IReadOnlyList<string> WorkItems);
+        IReadOnlyList<string> WorkItems,
+        IReadOnlyList<SpechtRecordFolderFiles> RecordFolders);
 
     private sealed class RecordingChildProcess(string? program = null) : IChildProcess
     {
@@ -916,6 +1034,8 @@ public sealed class DiscoverySteps(PackedTool tool)
     private const string Link = "linked";
 
     private const string WorkItem = "id: \"0001\"\n";
+
+    private const string Record = "# A record\n";
 
     private const string OrphanScenario = "Feature: Orphan\n\n  Scenario: It does the thing\n    Given a thing\n";
 

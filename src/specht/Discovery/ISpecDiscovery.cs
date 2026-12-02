@@ -1,3 +1,5 @@
+using Specht.Manifest;
+
 namespace Specht.Discovery;
 
 /// <summary>
@@ -121,4 +123,29 @@ public interface ISpecDiscovery
     /// <implements epic="0001" feature="F6" claim="B-021" />
     /// <implements epic="0001" feature="F6" claim="B-022" />
     IReadOnlyList<string> FindWorkItems(string root, IReadOnlyList<string> globs, IReadOnlyList<string> exclusions);
+
+    /// <summary>
+    /// Discovers the record folders: each folder beside a specification in <paramref name="specifications"/> whose name is
+    /// one of <paramref name="names"/>, and each repository-wide folder <paramref name="roots"/> names, read at that exact
+    /// path whatever exclusion covers a directory above it; an exclusion that names the folder itself holds, and a folder
+    /// reached twice is read once, with the repository-wide entry's record type (<c>0001-F6</c> B-016 to B-020, B-024).
+    /// </summary>
+    /// <param name="root">The repository root.</param>
+    /// <param name="specifications">The discovered specifications, of every layout.</param>
+    /// <param name="names">The record folder names beside a specification, <c>recordFolders</c>.</param>
+    /// <param name="roots">The repository-wide record folders, <c>rootRecordFolders</c>.</param>
+    /// <param name="exclusions">The selected manifest's directory exclusions.</param>
+    /// <returns>Each record folder, with its record type and the files directly in it, in ordinal order of path.</returns>
+    /// <implements epic="0001" feature="F6" claim="B-016" />
+    /// <implements epic="0001" feature="F6" claim="B-017" />
+    /// <implements epic="0001" feature="F6" claim="B-018" />
+    /// <implements epic="0001" feature="F6" claim="B-019" />
+    /// <implements epic="0001" feature="F6" claim="B-020" />
+    /// <implements epic="0001" feature="F6" claim="B-024" />
+    IReadOnlyList<SpechtRecordFolderFiles> FindRecordFolders(
+        string root,
+        IEnumerable<SpechtLocation> specifications,
+        IReadOnlyList<SpechtRecordFolder> names,
+        IReadOnlyList<SpechtRecordFolder> roots,
+        IReadOnlyList<string> exclusions);
 }

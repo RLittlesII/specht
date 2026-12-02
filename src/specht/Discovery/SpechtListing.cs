@@ -52,4 +52,12 @@ public sealed record SpechtListing(
     /// <implements epic="0001" feature="F6" claim="B-021" />
     /// <implements epic="0001" feature="F6" claim="B-022" />
     public IReadOnlyList<string> WorkItemFiles { get; init; } = [];
+
+    /// <summary>
+    /// The record folders, each with its record type and the files directly in it, in ordinal order of path; empty below
+    /// schema <c>0.5.0</c> (<c>0001-F6</c> B-016, B-017).
+    /// </summary>
+    /// <implements epic="0001" feature="F6" claim="B-016" />
+    /// <implements epic="0001" feature="F6" claim="B-017" />
+    public IReadOnlyList<SpechtRecordFolderFiles> RecordFolders { get; init; } = [];
 }
