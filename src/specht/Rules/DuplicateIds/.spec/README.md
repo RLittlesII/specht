@@ -389,12 +389,13 @@ check, two rules, two pages, two manifest lines and two map entries.
 
 ## 8. Testing Strategy
 
-<!-- last written by: test-writer, 2026-12-01 (item 0468: the tests of SPEC3003 and SPEC3004, red before the build); before: spec-author, 2026-10-09 -->
+<!-- last written by: test-writer, 2026-12-02 (item 0468: the tests of SPEC3003 and SPEC3004 green after the build); before: test-writer, 2026-12-01 (red before the build) -->
 
 ### The duplicate constraint and open-question id rules (item `0468`)
 
-The tests were written red, before any rule existed; each "Red" below is the
-failure each one gives before the build. A test names a rule by the id it is
+The tests were written red, before any rule existed, and every one passes
+since the build of item `0468`; each "Red before the build" below is the
+failure it gave until then. A test names a rule by the id it is
 reported under, `SPEC3003` or `SPEC3004`, so it compiles before the classes
 exist; a finding under the keys `SPEC090` or `SPEC091` counts as a
 duplicate-id finding too, so a rule reported under its key is not missed.
@@ -418,35 +419,35 @@ are the shipped ones.
   (B-005); `C-1` cited in a cell and a paragraph (B-006); first cells `3`, `3`
   and two empty (B-007); two specifications each declaring `C-1` (B-009); § 4,
   then § 11, holding prose (B-010); every id once (B-011); `C-1` and `C-01`
-  (B-015). Red: the four reporting rows find an empty collection; the seven
-  rows that expect none pass before the build, as a boundary does.
+  (B-015). Red before the build: the four reporting rows found an empty
+  collection; the seven rows that expect none passed, as a boundary does.
 - `AClaimIdDeclaredTwice_WhenEvaluatedUnderZeroFiveZero_ShouldBeReportedOnceBySpec4003AndByNoDuplicateIdRule`:
   § 3 rows `B-001`, `B-002`, `B-002` give one `SPEC4003` for `B-002` and no
   duplicate-id finding (B-008, C-8). Passes before the build.
 - `DoubledConstraintAndOpenQuestionIds_WhenTheManifestSetsBothDuplicateIdRulesOff_ShouldReportNoDuplicateIdFinding`:
   `"rules": { "SPEC3003": "off", "SPEC3004": "off" }` over a doubled `C-2` and
-  `OQ-2` (B-013). Red: the manifest is rejected, `rules` naming ids `0.5.0`
-  does not hold.
+  `OQ-2` (B-013). Red before the build: the manifest was rejected, `rules`
+  naming ids `0.5.0` did not hold.
 - `ADoubledConstraintId_WhenEvaluatedUnderAPinBelowZeroFiveZero_ShouldNeitherBeReportedNorCountTheDuplicateIdRules`,
   over `PinsBeforeDuplicateIdRules`: `0.1.0` (B-014) and `0.4.0` (C-6), each
   with the rules-evaluated count measured before the build, `21` and `29`, so
   a rule run or counted below `0.5.0` fails it. Passes before the build.
 - `ADoubledConstraintIdUnderARetitledConstraintsRole_WhenEvaluatedUnderZeroFiveZero_ShouldBeReportedInTheSectionTheRoleNamesCitedByItsReference`:
   a manifest retitling § 4 `Limits` and naming it in the `constraints` role;
-  the finding cites `## Limits` (C-10; `0001-F5` B-009). Red: empty
-  collection.
+  the finding cites `## Limits` (C-10; `0001-F5` B-009). Red before the
+  build: an empty collection.
 
 **Vocabulary and composition.**
 
 - `SchemaVersionsUnitTests.ARuleKeyEnteringVersionZeroFiveZero_WhenNamedUnderIt_ShouldTakeTheFourDigitIdTheMapPairsItWith`,
   over `ZeroFiveZeroRuleNames`: `SPEC090` to `SPEC3003`, `SPEC091` to
-  `SPEC3004` at `0.5.0` (B-012 to B-014, decision 0004). Red: the key is
-  returned unmapped.
+  `SPEC3004` at `0.5.0` (B-012 to B-014, decision 0004). Red before the build: the key
+  was returned unmapped.
 - `SchemaVersionsUnitTests.AnEmbeddedVersion_WhenItsVocabularyIsRead_ShouldNameEachRuleByThatVersionsId`,
   whose `ShippedVocabularies` `0.5.0` row gains `SPEC3003` and `SPEC3004`
-  beside `0.4.0`'s ids (C-6). Red: the two ids are missing.
+  beside `0.4.0`'s ids (C-6). Red before the build: the two ids were missing.
 - `SpechtEngineServiceCollectionExtensionsUnitTests.EveryRuleInTheEngine_WhenItsIdIsRead_ShouldNameEachShippedRuleIdExactlyOnce`
-  gains `SPEC090` and `SPEC091`. Red: neither is registered. The
+  gains `SPEC090` and `SPEC091`. Red before the build: neither was registered. The
   ordinal-order test beside it holds them once they are.
 - The rule-page tests (`SchemaVersionRulePagesUnitTests`, `0001-F3` B-031)
   read the `0.5.0` vocabulary and gather its pages, so they take
@@ -460,10 +461,10 @@ are the shipped ones.
 A `SpechtTree` holds the default manifest pinned to `0.5.0` in memory, the
 two roles left to the parser's default fill, and the Feature `F1` at
 `src/sample` with the canonical sections, § 3, § 4 or § 11 replaced by the
-rows a step names; "the check runs" is the engine's check over the root. Red:
-the eight scenarios of B-001 to B-005, B-012 and B-013 fail on an empty
-finding list, B-013's on the rejected manifest; the nine boundary scenarios
-pass.
+rows a step names; "the check runs" is the engine's check over the root. Red
+before the build: the eight scenarios of B-001 to B-005, B-012 and B-013
+failed on an empty finding list, B-013's on the rejected manifest, and the nine
+boundary scenarios passed. All 17 pass since the build.
 
 **Testability verdict.** One line per claim: the mechanism, then the test.
 
@@ -494,25 +495,25 @@ as `ScenarioWithoutClaimRuleUnitTests` pins `0.3.1`'s; a rule entering
 
 ## 9. Traceability Matrix
 
-<!-- last written by: test-writer, 2026-12-01 (item 0468: the Test cells, Partial until the build turns the tests green); before: spec-author, 2026-10-09 (after review round 1: B-003 and B-014 titles follow their scenarios, B-015 row added; test-writer owns the Test cells) -->
+<!-- last written by: test-writer, 2026-12-02 (item 0468: Covered, the cited tests green after the build); before: test-writer, 2026-12-01 (item 0468: the Test cells, Partial until the build); before: spec-author, 2026-10-09 (after review round 1: B-003 and B-014 titles follow their scenarios, B-015 row added; test-writer owns the Test cells) -->
 
 | Claim ID | Scenario                                                                          | Test                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Status  |
 | -------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| B-001    | A constraint id declared twice is reported                                        | `DuplicateIdSteps`; `DuplicateIdRulesUnitTests.ConstraintAndOpenQuestionTables_WhenEvaluatedUnderZeroFiveZero_ShouldReportAnErrorOnEachRowWhoseFirstCellRepeatsAnEarlierRowsIdOfThatTable`; `DuplicateIdRulesUnitTests.ADoubledConstraintIdUnderARetitledConstraintsRole_WhenEvaluatedUnderZeroFiveZero_ShouldBeReportedInTheSectionTheRoleNamesCitedByItsReference`                                                                                 | Partial |
-| B-002    | An open-question id declared twice is reported                                    | `DuplicateIdSteps`; `DuplicateIdRulesUnitTests.ConstraintAndOpenQuestionTables_WhenEvaluatedUnderZeroFiveZero_ShouldReportAnErrorOnEachRowWhoseFirstCellRepeatsAnEarlierRowsIdOfThatTable`                                                                                                                                                                                                                                                           | Partial |
-| B-003    | Every row after the first is reported; The second of two rows carries the finding | `DuplicateIdSteps`; `DuplicateIdRulesUnitTests.ConstraintAndOpenQuestionTables_WhenEvaluatedUnderZeroFiveZero_ShouldReportAnErrorOnEachRowWhoseFirstCellRepeatsAnEarlierRowsIdOfThatTable`                                                                                                                                                                                                                                                           | Partial |
-| B-004    | The finding names the id and where it was first declared                          | `DuplicateIdSteps`; `DuplicateIdRulesUnitTests.ConstraintAndOpenQuestionTables_WhenEvaluatedUnderZeroFiveZero_ShouldReportAnErrorOnEachRowWhoseFirstCellRepeatsAnEarlierRowsIdOfThatTable`                                                                                                                                                                                                                                                           | Partial |
-| B-005    | A withdrawn id taken again is a duplicate                                         | `DuplicateIdSteps`; `DuplicateIdRulesUnitTests.ConstraintAndOpenQuestionTables_WhenEvaluatedUnderZeroFiveZero_ShouldReportAnErrorOnEachRowWhoseFirstCellRepeatsAnEarlierRowsIdOfThatTable`                                                                                                                                                                                                                                                           | Partial |
-| B-006    | An id cited outside a first cell is not a declaration                             | `DuplicateIdSteps`; `DuplicateIdRulesUnitTests.ConstraintAndOpenQuestionTables_WhenEvaluatedUnderZeroFiveZero_ShouldReportAnErrorOnEachRowWhoseFirstCellRepeatsAnEarlierRowsIdOfThatTable`                                                                                                                                                                                                                                                           | Partial |
-| B-007    | Repeated first cells that are not ids are left to the form rule                   | `DuplicateIdSteps`; `DuplicateIdRulesUnitTests.ConstraintAndOpenQuestionTables_WhenEvaluatedUnderZeroFiveZero_ShouldReportAnErrorOnEachRowWhoseFirstCellRepeatsAnEarlierRowsIdOfThatTable`                                                                                                                                                                                                                                                           | Partial |
-| B-008    | A claim id declared twice is left to the claim rule                               | `DuplicateIdSteps`; `DuplicateIdRulesUnitTests.AClaimIdDeclaredTwice_WhenEvaluatedUnderZeroFiveZero_ShouldBeReportedOnceBySpec4003AndByNoDuplicateIdRule`                                                                                                                                                                                                                                                                                            | Partial |
-| B-009    | The same id in two specifications is not a duplicate                              | `DuplicateIdSteps`; `DuplicateIdRulesUnitTests.ConstraintAndOpenQuestionTables_WhenEvaluatedUnderZeroFiveZero_ShouldReportAnErrorOnEachRowWhoseFirstCellRepeatsAnEarlierRowsIdOfThatTable`                                                                                                                                                                                                                                                           | Partial |
-| B-010    | A section with no table reports nothing                                           | `DuplicateIdSteps`; `DuplicateIdRulesUnitTests.ConstraintAndOpenQuestionTables_WhenEvaluatedUnderZeroFiveZero_ShouldReportAnErrorOnEachRowWhoseFirstCellRepeatsAnEarlierRowsIdOfThatTable`                                                                                                                                                                                                                                                           | Partial |
-| B-011    | Ids each declared once report nothing                                             | `DuplicateIdSteps`; `DuplicateIdRulesUnitTests.ConstraintAndOpenQuestionTables_WhenEvaluatedUnderZeroFiveZero_ShouldReportAnErrorOnEachRowWhoseFirstCellRepeatsAnEarlierRowsIdOfThatTable`                                                                                                                                                                                                                                                           | Partial |
-| B-012    | Duplicate-id findings are errors by default                                       | `DuplicateIdSteps`; `DuplicateIdRulesUnitTests.ConstraintAndOpenQuestionTables_WhenEvaluatedUnderZeroFiveZero_ShouldReportAnErrorOnEachRowWhoseFirstCellRepeatsAnEarlierRowsIdOfThatTable`; `SchemaVersionsUnitTests.ARuleKeyEnteringVersionZeroFiveZero_WhenNamedUnderIt_ShouldTakeTheFourDigitIdTheMapPairsItWith`; `SpechtEngineServiceCollectionExtensionsUnitTests.EveryRuleInTheEngine_WhenItsIdIsRead_ShouldNameEachShippedRuleIdExactlyOnce` | Partial |
-| B-013    | Disabled duplicate-id rules report nothing                                        | `DuplicateIdSteps`; `DuplicateIdRulesUnitTests.DoubledConstraintAndOpenQuestionIds_WhenTheManifestSetsBothDuplicateIdRulesOff_ShouldReportNoDuplicateIdFinding`                                                                                                                                                                                                                                                                                      | Partial |
-| B-014    | A repository pinned to 0.1.0 is not checked for duplicate ids                     | `DuplicateIdSteps`; `DuplicateIdRulesUnitTests.ADoubledConstraintId_WhenEvaluatedUnderAPinBelowZeroFiveZero_ShouldNeitherBeReportedNorCountTheDuplicateIdRules`; `SchemaVersionsUnitTests.AnEmbeddedVersion_WhenItsVocabularyIsRead_ShouldNameEachRuleByThatVersionsId`                                                                                                                                                                              | Partial |
-| B-015    | Ids that differ only by leading zeros are two ids                                 | `DuplicateIdSteps`; `DuplicateIdRulesUnitTests.ConstraintAndOpenQuestionTables_WhenEvaluatedUnderZeroFiveZero_ShouldReportAnErrorOnEachRowWhoseFirstCellRepeatsAnEarlierRowsIdOfThatTable`                                                                                                                                                                                                                                                           | Partial |
+| B-001    | A constraint id declared twice is reported                                        | `DuplicateIdSteps`; `DuplicateIdRulesUnitTests.ConstraintAndOpenQuestionTables_WhenEvaluatedUnderZeroFiveZero_ShouldReportAnErrorOnEachRowWhoseFirstCellRepeatsAnEarlierRowsIdOfThatTable`; `DuplicateIdRulesUnitTests.ADoubledConstraintIdUnderARetitledConstraintsRole_WhenEvaluatedUnderZeroFiveZero_ShouldBeReportedInTheSectionTheRoleNamesCitedByItsReference`                                                                                 | Covered |
+| B-002    | An open-question id declared twice is reported                                    | `DuplicateIdSteps`; `DuplicateIdRulesUnitTests.ConstraintAndOpenQuestionTables_WhenEvaluatedUnderZeroFiveZero_ShouldReportAnErrorOnEachRowWhoseFirstCellRepeatsAnEarlierRowsIdOfThatTable`                                                                                                                                                                                                                                                           | Covered |
+| B-003    | Every row after the first is reported; The second of two rows carries the finding | `DuplicateIdSteps`; `DuplicateIdRulesUnitTests.ConstraintAndOpenQuestionTables_WhenEvaluatedUnderZeroFiveZero_ShouldReportAnErrorOnEachRowWhoseFirstCellRepeatsAnEarlierRowsIdOfThatTable`                                                                                                                                                                                                                                                           | Covered |
+| B-004    | The finding names the id and where it was first declared                          | `DuplicateIdSteps`; `DuplicateIdRulesUnitTests.ConstraintAndOpenQuestionTables_WhenEvaluatedUnderZeroFiveZero_ShouldReportAnErrorOnEachRowWhoseFirstCellRepeatsAnEarlierRowsIdOfThatTable`                                                                                                                                                                                                                                                           | Covered |
+| B-005    | A withdrawn id taken again is a duplicate                                         | `DuplicateIdSteps`; `DuplicateIdRulesUnitTests.ConstraintAndOpenQuestionTables_WhenEvaluatedUnderZeroFiveZero_ShouldReportAnErrorOnEachRowWhoseFirstCellRepeatsAnEarlierRowsIdOfThatTable`                                                                                                                                                                                                                                                           | Covered |
+| B-006    | An id cited outside a first cell is not a declaration                             | `DuplicateIdSteps`; `DuplicateIdRulesUnitTests.ConstraintAndOpenQuestionTables_WhenEvaluatedUnderZeroFiveZero_ShouldReportAnErrorOnEachRowWhoseFirstCellRepeatsAnEarlierRowsIdOfThatTable`                                                                                                                                                                                                                                                           | Covered |
+| B-007    | Repeated first cells that are not ids are left to the form rule                   | `DuplicateIdSteps`; `DuplicateIdRulesUnitTests.ConstraintAndOpenQuestionTables_WhenEvaluatedUnderZeroFiveZero_ShouldReportAnErrorOnEachRowWhoseFirstCellRepeatsAnEarlierRowsIdOfThatTable`                                                                                                                                                                                                                                                           | Covered |
+| B-008    | A claim id declared twice is left to the claim rule                               | `DuplicateIdSteps`; `DuplicateIdRulesUnitTests.AClaimIdDeclaredTwice_WhenEvaluatedUnderZeroFiveZero_ShouldBeReportedOnceBySpec4003AndByNoDuplicateIdRule`                                                                                                                                                                                                                                                                                            | Covered |
+| B-009    | The same id in two specifications is not a duplicate                              | `DuplicateIdSteps`; `DuplicateIdRulesUnitTests.ConstraintAndOpenQuestionTables_WhenEvaluatedUnderZeroFiveZero_ShouldReportAnErrorOnEachRowWhoseFirstCellRepeatsAnEarlierRowsIdOfThatTable`                                                                                                                                                                                                                                                           | Covered |
+| B-010    | A section with no table reports nothing                                           | `DuplicateIdSteps`; `DuplicateIdRulesUnitTests.ConstraintAndOpenQuestionTables_WhenEvaluatedUnderZeroFiveZero_ShouldReportAnErrorOnEachRowWhoseFirstCellRepeatsAnEarlierRowsIdOfThatTable`                                                                                                                                                                                                                                                           | Covered |
+| B-011    | Ids each declared once report nothing                                             | `DuplicateIdSteps`; `DuplicateIdRulesUnitTests.ConstraintAndOpenQuestionTables_WhenEvaluatedUnderZeroFiveZero_ShouldReportAnErrorOnEachRowWhoseFirstCellRepeatsAnEarlierRowsIdOfThatTable`                                                                                                                                                                                                                                                           | Covered |
+| B-012    | Duplicate-id findings are errors by default                                       | `DuplicateIdSteps`; `DuplicateIdRulesUnitTests.ConstraintAndOpenQuestionTables_WhenEvaluatedUnderZeroFiveZero_ShouldReportAnErrorOnEachRowWhoseFirstCellRepeatsAnEarlierRowsIdOfThatTable`; `SchemaVersionsUnitTests.ARuleKeyEnteringVersionZeroFiveZero_WhenNamedUnderIt_ShouldTakeTheFourDigitIdTheMapPairsItWith`; `SpechtEngineServiceCollectionExtensionsUnitTests.EveryRuleInTheEngine_WhenItsIdIsRead_ShouldNameEachShippedRuleIdExactlyOnce` | Covered |
+| B-013    | Disabled duplicate-id rules report nothing                                        | `DuplicateIdSteps`; `DuplicateIdRulesUnitTests.DoubledConstraintAndOpenQuestionIds_WhenTheManifestSetsBothDuplicateIdRulesOff_ShouldReportNoDuplicateIdFinding`                                                                                                                                                                                                                                                                                      | Covered |
+| B-014    | A repository pinned to 0.1.0 is not checked for duplicate ids                     | `DuplicateIdSteps`; `DuplicateIdRulesUnitTests.ADoubledConstraintId_WhenEvaluatedUnderAPinBelowZeroFiveZero_ShouldNeitherBeReportedNorCountTheDuplicateIdRules`; `SchemaVersionsUnitTests.AnEmbeddedVersion_WhenItsVocabularyIsRead_ShouldNameEachRuleByThatVersionsId`                                                                                                                                                                              | Covered |
+| B-015    | Ids that differ only by leading zeros are two ids                                 | `DuplicateIdSteps`; `DuplicateIdRulesUnitTests.ConstraintAndOpenQuestionTables_WhenEvaluatedUnderZeroFiveZero_ShouldReportAnErrorOnEachRowWhoseFirstCellRepeatsAnEarlierRowsIdOfThatTable`                                                                                                                                                                                                                                                           | Covered |
 
 ## 10. Lessons / Spec Deltas
 
