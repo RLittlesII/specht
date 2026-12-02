@@ -59,7 +59,7 @@ public sealed class DuplicateRowIdCheck
             for (var index = 0; index < section.Rows.Count; index++)
             {
                 var row = section.Rows[index];
-                var id = row.Count == 0 ? string.Empty : row[0].Trim();
+                var id = string.Concat(row.Take(1)).Trim();
                 if (id.Length == 0 || !grammar.IsMatch(id))
                 {
                     continue;

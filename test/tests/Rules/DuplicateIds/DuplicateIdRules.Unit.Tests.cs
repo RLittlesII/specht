@@ -2,6 +2,8 @@ using System.IO.Abstractions.TestingHelpers;
 using System.Text.Json.Nodes;
 using AwesomeAssertions;
 using Specht.Evaluation;
+using Specht.Model;
+using Specht.Rules.DuplicateIds;
 using Specht.Tests.Shared;
 
 namespace Specht.Tests.Rules.DuplicateIds;
@@ -129,7 +131,53 @@ public sealed class DuplicateIdRulesUnitTests
             .Equal("SPEC3003 src/a/.spec/README.md(10) constraint 'C-2' is declared twice in ## Limits (also at line 9)");
     }
 
-    private static SpechtReport Evaluate(string members, (string Path, string Text)[] files)
+    [Fact]
+    public void TheSharedCheck_WhenTheModelIsReadUnderAPinThatDeclaresNoIdRecords_ShouldReportNothing()
+    {
+        // Given
+        (string Path, string Text)[] tree =
+        [
+            (
+                "src/a/.spec/README.md",
+                "---\nid: F1\n---\n\n## 4. Constraints\n\n| ID | Constraint | Rules Out |\n| -- | ---------- | --------- |\n"
+                + "| C-2 | Must hold. | Nothing |\n| C-2 | Must hold. | Nothing |\n"),
+        ];
+        var model = Read("""{ "schemaVersion": "0.1.0" }""", tree);
+
+        // When
+        var findings = new DuplicateRowIdCheck().Evaluate(model, "constraints", "constraint", "constraint");
+
+        // Then
+        model.Schemas.Structure.Ids.Should().BeNull();
+        findings.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void ADoubledConstraintIdInASpecificationWithNoOpenQuestionsSection_WhenEvaluatedUnderZeroFiveZero_ShouldBeReportedBySpec3003Alone()
+    {
+        // Given
+        (string Path, string Text)[] tree =
+        [
+            (
+                "src/a/.spec/README.md",
+                "---\nid: F1\n---\n\n## 4. Constraints\n\n| ID | Constraint | Rules Out |\n| -- | ---------- | --------- |\n"
+                + "| C-2 | Must hold. | Nothing |\n| C-2 | Must hold. | Nothing |\n"),
+        ];
+
+        // When
+        var violations = Evaluate("{}", tree).Violations;
+
+        // Then
+        violations.Where(static violation => DuplicateIdRules.Contains(violation.RuleId))
+            .Select(static violation => $"{violation.RuleId} {violation.Line} {violation.Identifier}")
+            .Should()
+            .Equal("SPEC3003 10 C-2");
+    }
+
+    private static SpechtReport Evaluate(string members, (string Path, string Text)[] files) =>
+        new SpechtEvaluator(EngineServices.Rules(), new SpechtViolationOrder()).Evaluate(Read(members, files));
+
+    private static SpechtModel Read(string members, (string Path, string Text)[] files)
     {
         var manifest = JsonNode.Parse(members)!.AsObject();
         manifest["schemaVersion"] ??= "0.5.0";
@@ -140,9 +188,7 @@ public sealed class DuplicateIdRulesUnitTests
                 .ToDictionary(
                     static file => Path.Combine(["repo", .. file.Path.Split('/')]),
                     static file => new MockFileData(file.Text)));
-        var model = EngineServices.Reader(fileSystem).Read(fileSystem.Path.GetFullPath("repo"), null);
-
-        return new SpechtEvaluator(EngineServices.Rules(), new SpechtViolationOrder()).Evaluate(model);
+        return EngineServices.Reader(fileSystem).Read(fileSystem.Path.GetFullPath("repo"), null);
     }
 
     private static readonly string[] DuplicateIdRules = ["SPEC3003", "SPEC3004", "SPEC090", "SPEC091"];
