@@ -326,17 +326,19 @@ enters it in place (A-4; C-11; decision 0006):
 
 ## 8. Testing Strategy
 
-<!-- last written by: test-writer, 2026-12-02 (item 0469: the tests of SPEC3005, red before the build); before: spec-author, 2026-10-09 -->
+<!-- last written by: test-writer, 2026-12-02 (item 0469: the tests of SPEC3005 green after the build; the untested shapes restated); before: test-writer, 2026-12-02 (red before the build); spec-author, 2026-10-09 -->
 
 ### A record number claimed twice, `SPEC3005` (item `0469`)
 
-The tests are written red, before the rule exists, against § 7's design. A test
-names the rule by the id it is reported under, `SPEC3005`, so it compiles
-before the class exists; a finding under the key `SPEC092` counts as a record
+The tests were written red, before the rule existed, against § 7's design,
+and every one passes since the build of item `0469`; each "Red before the
+build" below is the failure it gave until then. A test names the rule by the
+id it is reported under, `SPEC3005`, so it compiled before the class existed; a finding under the key `SPEC092` counts as a record
 number finding too, so a rule reported under its key is not missed. The only
-scaffold is `SpechtModel.RecordFolders`, the init property § 7 names, empty and
-set by nothing; `SpechtModelBuilder` does not set it and no rule is registered.
-Run on `net11.0`, the highest target of `test/tests` and `test/acceptance`.
+scaffold before the build was `SpechtModel.RecordFolders`, the init property
+§ 7 names, empty and set by nothing. Run on `net11.0`, the highest target of
+`test/tests` and `test/acceptance`: after the build `DuplicateRecordNumberRuleUnitTests`
+passes 39 of 39, and the feature's 51 scenarios pass 51 of 51.
 
 **Unit.** `DuplicateRecordNumberRuleUnitTests`, in
 `test/tests/Rules/RecordNumbers/DuplicateRecordNumberRule.Unit.Tests.cs`, writes
@@ -372,15 +374,15 @@ selection and the stamped id are the shipped ones.
   added root `docs/adr` of type `adr` (B-021); `7k2m9q` twice, then `003`
   twice and `00030` twice (B-026); under a decision grammar `[0-9]{3}`, `003`
   twice (B-027); under `recordFile` `{id}-*.txt`, `0003` twice as `.txt`
-  (B-028). Red: the 16 reporting rows find an empty collection; the 19 rows
-  that expect none pass, as a boundary does.
+  (B-028). Red before the build: the 16 reporting rows found an empty collection; the 19 rows
+  that expect none passed, as a boundary does.
 - `TwoRecordsWhoseTitlesStateOneNumber_WhenTheirFileNamesOpenWithTwoNumbers_ShouldReportNoRecordNumberFinding`:
   `0003` and `0004` whose titles both state decision `0003`, beside `0005`
   twice, so the test cannot pass by reporting nothing; only the two `0005`
-  files carry a finding (B-011, C-2). Red: an empty collection.
+  files carry a finding (B-011, C-2). Red before the build: an empty collection.
 - `ARecordNumberClaimedTwice_WhenTheManifestSetsTheRecordNumberRuleOff_ShouldReportNoRecordNumberFinding`:
-  `"rules": { "SPEC3005": "off" }` over `0003` twice (B-024). Red: the
-  manifest is rejected, `rules` naming an id `0.5.0` does not hold.
+  `"rules": { "SPEC3005": "off" }` over `0003` twice (B-024). Red before the build: the
+  manifest was rejected, `rules` naming an id `0.5.0` did not hold.
 - `ARecordNumberClaimedTwice_WhenEvaluatedUnderAPinBelowZeroFiveZero_ShouldNeitherBeReportedNorCountTheRecordNumberRule`,
   over `PinsBeforeDuplicateIdRules`: `0.1.0` (B-025) and `0.4.0` (C-11), each
   with its measured rules-evaluated count, `21` and `29`, so a rule run or
@@ -389,7 +391,7 @@ selection and the stamped id are the shipped ones.
 **The model.** `SpechtModelReaderRecordFoldersUnitTests.AManifestPinnedTo050_WhenTheTreeIsRead_ShouldCarryTheRecordFoldersDiscoveryFoundOnTheModel`:
 a read under `0.5.0` carries `.spec/adr` and a Feature's `decisions` on
 `SpechtModel.RecordFolders`, each with its type and its files (C-4; B-013,
-B-016). Red: an empty collection.
+B-016). Red before the build: an empty collection.
 
 **The shipped values (B-022, B-026).**
 `SpechtManifestParserRecordFoldersUnitTests.TheShippedZeroFiveZeroDefaultManifest_WhenRead_ShouldCarryTheThreeRecordKeysWithTheirDefaults`
@@ -404,12 +406,12 @@ and `0466` built the values.
 
 - `SchemaVersionsUnitTests.ARuleKeyEnteringVersionZeroFiveZero_WhenNamedUnderIt_ShouldTakeTheFourDigitIdTheMapPairsItWith`,
   whose `ZeroFiveZeroRuleNames` gains `SPEC092` to `SPEC3005` (decision 0006,
-  C-11). Red: the key is returned unmapped.
+  C-11). Red before the build: the key was returned unmapped.
 - `SchemaVersionsUnitTests.AnEmbeddedVersion_WhenItsVocabularyIsRead_ShouldNameEachRuleByThatVersionsId`,
-  whose `ShippedVocabularies` `0.5.0` row gains `SPEC3005` (B-025, C-11). Red:
-  the id is missing.
+  whose `ShippedVocabularies` `0.5.0` row gains `SPEC3005` (B-025, C-11). Red before the build:
+  the id was missing.
 - `SpechtEngineServiceCollectionExtensionsUnitTests.EveryRuleInTheEngine_WhenItsIdIsRead_ShouldNameEachShippedRuleIdExactlyOnce`,
-  whose list gains `SPEC092`. Red: 33 ids where 34 are expected.
+  whose list gains `SPEC092`. Red before the build: 33 ids where 34 are expected.
 
 **Acceptance.** `RecordNumberSteps`, in
 `test/acceptance/RecordNumbers/RecordNumberSteps.cs`, binds every step of
@@ -417,10 +419,10 @@ and `0466` built the values.
 `ReqnrollFeatureFile` entry; the project discovers its 51 scenarios. A tree is
 a `SpechtTree` whose default manifest, with no record values, is pinned to
 `0.5.0`; the merged tree of B-001 and B-006 is written as one tree holding
-both records, or the branch's alone, and no git history is read (C-10). Red:
-26 scenarios fail on an assertion (an empty set of findings, or, for B-024,
+both records, or the branch's alone, and no git history is read (C-10). Red before the build:
+26 scenarios failed on an assertion (an empty set of findings, or, for B-024,
 the manifest naming `SPEC3005` rejected); the 25 that expect no finding, and
-B-022's, pass.
+B-022's, passed.
 
 **Testability verdict.** One line per claim: the mechanism, then its unit test.
 
@@ -444,11 +446,15 @@ B-022's, pass.
 - B-026, B-027: the `ids` grammar of the folder's type in the `{id}` place - the `7k2m9q`, `003`, `00030` and `[0-9]{3}` rows.
 - B-028: the declared shape - the `{id}-*.txt` row.
 
-**What the design leaves untested.** § 7 step 2's guard, a `recordFile` that
-holds `{id}` not exactly once, gives nothing; no claim states it, so no test
-asserts it. It is reported to `implementer`: the branch stays uncovered
-unless a claim is added or the shape is validated where the manifest is
-parsed.
+**What no test asserts.** A `recordFile` that holds `{id}` not exactly once
+has no guard of its own (§ 7 step 3): with no `{id}` the expression holds no
+number group and no file claims a number, and with `{id}` twice the first
+place is the number. Both are the author's reading; no claim states either
+shape, so neither has a test, and no branch of the rule is left that no claim
+reaches. A minted id is pinned as a record number for the `decision` type
+alone, `7k2m9q`: B-026 names "a minted id" without its length, and the shipped
+`adr` and `lesson` grammars mint eight characters, so no test asserts a length
+the claim does not state.
 
 ## 9. Traceability Matrix
 
