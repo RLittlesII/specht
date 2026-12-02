@@ -1214,6 +1214,114 @@ the three keys from `0.5.0`.
 **Rejected.** Rewriting `\d` to `[0-9]` in the pattern text: it parses escapes
 and character classes in C#, a second grammar reader.
 
+### The record folder values at schema 0.5.0
+
+<!-- last written by: implementer, 2026-12-02 (item `0466`, designed; not built) -->
+
+Designed in item `0466`; not built. The claims are B-103, B-104, B-105,
+B-106's record half, B-109 to B-111, B-117 and B-118, with B-022 and B-023 for
+the exit. The values are `0101-F7`'s (decisions 0008 to 0010, C-13).
+
+**The keys.** Three top-level keys, read from a pin at `0.5.0` or later and
+shipped:
+
+| Key                 | Value                                                                                                                                             | Default                           |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| `recordFolders`     | An array; each entry a string, a folder name beside a specification, or an object `{ "name": <string>, "type": <"decision", "adr" or "lesson"> }` | `["decisions", "adr", "lessons"]` |
+| `rootRecordFolders` | An array of the same two entry forms, each name a root-relative path of a repository-wide record folder                                           | `[".spec/adr", ".spec/lessons"]`  |
+| `recordFile`        | A string, the record file shape, `{id}` standing for the record number and `*` for any text, which may be empty                                   | `"{id}-*.md"`                     |
+
+They are top level, beside `taskFiles`, `epicFiles` and `companionFiles`, the
+other file shapes discovery reads, and outside `identifiers`. A string entry
+keeps the shipped lists as short as the folder names the templates use; the
+object form carries B-109's record type. `{id}` is the placeholder of the
+`ids` forms, since a record number is the `ids` record's `id` for the folder's
+type (`0101-F7` decision 0008), so no grammar key is added. These names are
+the implementer's reading under A-3, not the owner's words; spec-author
+ratifies them as a decision record, as decision 0030 ratified the work-item
+keys.
+
+**The shipped files.** Unlike the work-item values these are default-filled
+and tool-owned (`0101-F7` decision 0009 (c), C-13).
+`src/tool/manifest/v0.5.0/manifest.json` gains the three with their
+defaults, after `companionFiles`. That changes `0.5.0`'s bytes, so its lock
+entry in `src/tool/schema/versions.lock.json` is recomputed: the `0.5.0`
+entry is removed and `./build.sh LockSchemaVersion` run, since
+`LockNewestAsync` keeps an entry that exists. No published package carries
+`0.5.0` (`0001-F7` C-17), and no file or lock entry of `0.1.0` to `0.4.0`
+changes (`0001-F7` C-1). This repository's `.specht/manifest.json` gains the
+same three, so `0001-F4` B-004's comparison on every key the embedded
+manifest carries holds. The shipped values are also `0101-F7` B-022's; that
+claim's § 9 row stays item `0469`'s. `upgrade`'s missing-key step adds the
+three to a `0.5.0` manifest that lacks them, as it does any key the pinned
+version defines.
+
+**The gate.** `SpechtManifestParser` declares `RecordFolderKeys`,
+`recordFolders`, `rootRecordFolders` and `recordFile`, gated by
+`WorkItemsVersion`, `0.5.0`. They join the known keys only when the pin is at
+`0.5.0` or later and shipped. Below it they stay outside `KnownKeys`, so the
+existing unknown-key rejection names each, `the engine does not know the key
+'recordFolders'` (B-106's record half); no new path.
+
+**The read.** Each key is read through the existing `Selected(manifest,
+defaults, key, document)`, so a key left out reads the shipped default
+(B-103) and `specht manifest` (`0001-F9`) projects it. A declared list
+replaces the default list whole (`0101-F7` decision 0009; the author's
+reading there). A wrong JSON type is B-007's handling through `Present` and
+`GetValue`, as for the work-item keys; an object entry with no `name` is one.
+A member of an object entry other than `name` and `type` is not read.
+
+**The model.** `SpechtStructure` gains `SpechtRecordFolders? RecordFolders`
+(init), null below `0.5.0`. Two new records, one file each as
+`SpechtClaimInput` and `SpechtClaimFileSet` are:
+`SpechtRecordFolders(IReadOnlyList<SpechtRecordFolder> Names,
+IReadOnlyList<SpechtRecordFolder> Roots, string File)` in
+`src/specht/Manifest/SpechtRecordFolders.cs`, and
+`SpechtRecordFolder(string Path, string Type)` in
+`src/specht/Manifest/SpechtRecordFolder.cs`. Each entry's type is
+the one it states (B-109, B-118), else the default type of a default entry
+(B-117): in `recordFolders`, `decisions` is `decision`, `adr` is `adr` and
+`lessons` is `lesson`; in `rootRecordFolders`, `.spec/adr` is `adr` and
+`.spec/lessons` is `lesson`. A default entry is matched by its exact text,
+per list, so `adr` in `rootRecordFolders` is not one. Nothing reads
+`RecordFolders` yet: discovery finds the folders in item `0467`, and
+`SPEC3005` judges them in item `0469`.
+
+**The rejections.** Each is a fault in the reader's list, joined into
+`Check`'s fault list as the work-item faults are, so all join into one
+`SpechtManifestException`: exit `3`, the rejection alone on stderr (B-022,
+B-023).
+
+| Claim | Condition                                                         | Message                                                                                                          |
+| ----- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| B-104 | an empty `recordFolders`                                          | `the list 'recordFolders' is empty`, the existing empty-list wording                                             |
+| B-111 | an empty `rootRecordFolders`                                      | `the list 'rootRecordFolders' is empty`                                                                          |
+| B-105 | a root entry with a leading `/` or `\`, or a drive letter and `:` | `rootRecordFolders '<p>' is an absolute path`, through the existing `DriveLetter`                                |
+| B-105 | a root entry whose `..` walk goes above the root                  | `rootRecordFolders '<p>' leaves the root`, through the existing `LeavesTheRoot`                                  |
+| B-110 | an entry that is not a default of its list and states no type     | `the record folder '<name>' in recordFolders declares no record type`, and `in rootRecordFolders`                |
+| B-109 | an entry whose stated type is not `decision`, `adr` or `lesson`   | `the record folder '<name>' in <key> declares the record type '<t>', which is not 'decision', 'adr' or 'lesson'` |
+
+The last row is the implementer's reading, flagged for review: B-109 accepts
+"a record type, `decision`, `adr` or `lesson`", read here as admitting only
+those three, which `0101-F7` C-6 names as the types an `ids` record gives a
+grammar. No claim states the rejection and B-022 and B-023 do not list it;
+spec-author confirms it with the key names, or it is dropped.
+
+**Not built.** No check that `recordFile` holds `{id}`, no check of a blank or
+slashed folder name, and no rejection of a duplicate entry (`0101-F7`
+decision 0009 (e) reads a folder reached twice once): each is unclaimed and
+left out.
+
+**Not here.** Finding the folders (item `0467`) and `SPEC3005` (item `0469`).
+
+**Files.** `src/specht/Manifest/SpechtManifestParser.cs`,
+`src/specht/Manifest/SpechtStructure.cs`, the new
+`src/specht/Manifest/SpechtRecordFolders.cs` and
+`src/specht/Manifest/SpechtRecordFolder.cs`,
+`src/tool/manifest/v0.5.0/manifest.json`,
+`src/tool/schema/versions.lock.json`, `.specht/manifest.json`, and
+`docs/configuration.md`, for the three keys from `0.5.0`.
+
 ## 8. Testing Strategy
 
 Item `0227` binds the four own-off Manifest scenarios through `ManifestSteps.Waivers`, over the shipped rules. `WaiverAndRetiredRulesUnitTests` pins their own levels and `WaiverAndRetiredRulesIntegrationTests` pins omitted/off/error/warning overrides and counts, retaining 21 evaluated ids for the old pin.
