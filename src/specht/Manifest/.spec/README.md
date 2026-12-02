@@ -1140,6 +1140,81 @@ holds the design.
 - `upgrade` adding members inside `roles`: `0001-F7` B-016 adds keys, not
   members, and a consumer's `roles` is its own.
 
+### The work-item values at schema 0.5.0
+
+<!-- last written by: implementer, 2026-12-01 (item `0470`, designed; not built) -->
+
+Designed in item `0470`; not built. The claims are B-106's work-item half,
+B-107, B-108, B-112 to B-116 and B-119, with B-022 and B-023 for the exit.
+
+**The keys.** Three top-level keys, read from a pin at `0.5.0` or later:
+`workItemFiles`, an array of glob strings; `workItemGrammar`, a
+regular-expression string, the work-item id grammar; and `workItemSequence`, a
+root-relative path string naming the sequence file. The shared `workItem`
+prefix makes a rejection name the work-item values. They are top level, as
+`taskFiles` and `epicFiles` are (`0101-F8` OQ-5(a)), and outside `identifiers`,
+so `0001-F4` B-004's top-level comparison is untouched (`0101-F8` OQ-5(c)).
+The names are proposed here and are the spec-author's to ratify as a
+decision record (A-3).
+
+**No shipped file changes.** `src/tool/manifest/v0.5.0/manifest.json` carries
+none of the three (B-107; `0101-F8` C-12, B-029). No manifest JSON Schema
+exists to edit, since `src/tool/schema/` holds only the frontmatter schemas,
+and no lock entry changes. This repository's `.specht/manifest.json` declares
+none; that is item `0128`'s delivery (`0101-F8` A-7), so `0001-F4` B-004 holds
+unchanged.
+
+**The gate.** `SpechtManifestParser` gains `WorkItemsVersion = 0.5.0` beside
+`IdsVersion`. The three keys join the known keys only when the pin is at
+`0.5.0` or later and shipped. Below it they stay outside `KnownKeys`, so the
+existing unknown-key rejection names each, `the engine does not know the key
+'workItemFiles'` (B-106); no new path. A wrong JSON type is B-007's handling
+through `Strings` and `Present`.
+
+**The model.** `SpechtStructure` gains `SpechtWorkItems? WorkItems` (init),
+null when none of the three is declared and never filled from a default
+(B-107). `SpechtWorkItems(IReadOnlyList<string> Files, string Grammar,
+string? Sequence)`, in `src/specht/Manifest/SpechtWorkItems.cs`, holds a
+`Regex Expression` compiled with `RegexOptions.ECMAScript`, so `\d` means
+`[0-9]` (B-119; decision 0029). ECMAScript also narrows `\w` and `\s` to
+ASCII and refuses the constructs it does not support; such a grammar does not
+compile and B-014's rejection names it, `the work-item grammar '<g>' in
+workItemGrammar does not compile`. It is compiled at parse the way it is
+matched, so the check rejects it before any rule runs (C-5). Nothing reads
+`WorkItems` yet.
+
+**The rejections.** Each is a fault in `Check`'s fault list, so all join into
+one `SpechtManifestException`: exit `3`, the rejection alone on stderr (B-022,
+B-023).
+
+| Claim | Condition                                                      | Message                                                                                                                           |
+| ----- | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| B-108 | globs without a grammar, or a grammar without globs            | `workItemFiles is declared without workItemGrammar`; `workItemGrammar is declared without workItemFiles`                          |
+| B-112 | a sequence path without globs                                  | `workItemSequence is declared without workItemFiles`                                                                              |
+| B-113 | an empty glob list                                             | `the list 'workItemFiles' is empty`, the existing empty-list wording                                                              |
+| B-114 | a leading `/` or `\`, or a drive letter and `:`                | `workItemSequence '<p>' is an absolute path`                                                                                      |
+| B-114 | a `..` walk over `/` and `\` segments that goes above the root | `workItemSequence '<p>' leaves the root`; `a/../b` stays inside                                                                   |
+| B-115 | a sequence path beside a declared grammar not in B-116's set   | `workItemSequence needs a digits-only workItemGrammar; '<g>' is none of \d+, [0-9]+, \d{n} and [0-9]{n}, bare or between ^ and $` |
+
+B-116's set is matched by text against one fixed pattern: `\d+`, `[0-9]+`,
+`\d{n}` or `[0-9]{n}`, with `^` and `$` both or neither, `n` a positive
+decimal with no leading zero.
+
+**The effective manifest.** `specht manifest` (`0001-F9`) prints the three
+only when declared: they come from the manifest's own copy, and `Filled` and
+`Selected` are not called for them.
+
+**Not here.** Finding the work-item files (item `0471`), `SPEC5005` and
+`SPEC5006` (item `0472`), and the record folders (item `0466`).
+
+**Files.** `src/specht/Manifest/SpechtManifestParser.cs`,
+`src/specht/Manifest/SpechtStructure.cs`, the new
+`src/specht/Manifest/SpechtWorkItems.cs`, and `docs/configuration.md`, for
+the three keys from `0.5.0`.
+
+**Rejected.** Rewriting `\d` to `[0-9]` in the pattern text: it parses escapes
+and character classes in C#, a second grammar reader.
+
 ## 8. Testing Strategy
 
 Item `0227` binds the four own-off Manifest scenarios through `ManifestSteps.Waivers`, over the shipped rules. `WaiverAndRetiredRulesUnitTests` pins their own levels and `WaiverAndRetiredRulesIntegrationTests` pins omitted/off/error/warning overrides and counts, retaining 21 evaluated ids for the old pin.
