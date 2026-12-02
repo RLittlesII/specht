@@ -443,6 +443,75 @@ public sealed class CheckCommandIntegrationTests
                 3
             },
             {
+                "a manifest pinning schema 0.4.0 that declares its record folders (0001-F5 B-106, B-022, B-023)",
+                static tree =>
+                {
+                    tree.WriteRaw(SpechtTree.ManifestPath, """{ "schemaVersion": "0.4.0", "recordFolders": ["decisions"] }""");
+                    return tree.Root;
+                },
+                3
+            },
+            {
+                "a manifest pinning schema 0.5.0 whose list of record folder names is empty (0001-F5 B-104, B-022, B-023)",
+                static tree =>
+                {
+                    tree.WriteRaw(SpechtTree.ManifestPath, """{ "schemaVersion": "0.5.0", "recordFolders": [] }""");
+                    return tree.Root;
+                },
+                3
+            },
+            {
+                "a manifest pinning schema 0.5.0 whose repository-wide record folder is absolute (0001-F5 B-105, B-022, B-023)",
+                static tree =>
+                {
+                    tree.WriteRaw(
+                        SpechtTree.ManifestPath,
+                        """{ "schemaVersion": "0.5.0", "rootRecordFolders": [{ "name": "/.spec/adr", "type": "adr" }] }""");
+                    return tree.Root;
+                },
+                3
+            },
+            {
+                "a manifest pinning schema 0.5.0 whose repository-wide record folder leaves the root (0001-F5 B-105, B-022, B-023)",
+                static tree =>
+                {
+                    tree.WriteRaw(
+                        SpechtTree.ManifestPath,
+                        """{ "schemaVersion": "0.5.0", "rootRecordFolders": [{ "name": "../.spec/adr", "type": "adr" }] }""");
+                    return tree.Root;
+                },
+                3
+            },
+            {
+                "a manifest pinning schema 0.5.0 that adds a record folder with no record type (0001-F5 B-110, B-022, B-023)",
+                static tree =>
+                {
+                    tree.WriteRaw(SpechtTree.ManifestPath, """{ "schemaVersion": "0.5.0", "recordFolders": ["decisions", "rfcs"] }""");
+                    return tree.Root;
+                },
+                3
+            },
+            {
+                "a manifest pinning schema 0.5.0 that adds a record folder of a type outside the three (0001-F5 B-110, B-022, B-023)",
+                static tree =>
+                {
+                    tree.WriteRaw(
+                        SpechtTree.ManifestPath,
+                        """{ "schemaVersion": "0.5.0", "recordFolders": [{ "name": "rfcs", "type": "rfc" }] }""");
+                    return tree.Root;
+                },
+                3
+            },
+            {
+                "a manifest pinning schema 0.5.0 whose list of repository-wide record folders is empty (0001-F5 B-111, B-022, B-023)",
+                static tree =>
+                {
+                    tree.WriteRaw(SpechtTree.ManifestPath, """{ "schemaVersion": "0.5.0", "rootRecordFolders": [] }""");
+                    return tree.Root;
+                },
+                3
+            },
+            {
                 "a manifest pinning a schema version the tool does not ship (0001-F7 B-003)",
                 static tree =>
                 {

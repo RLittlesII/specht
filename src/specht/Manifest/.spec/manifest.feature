@@ -1632,6 +1632,14 @@ Feature: The manifest carries the roles
     Then the manifest is rejected
     And the rejection names the record folder list
 
+  @B-110
+  Scenario: A record folder with a record type outside the three is invalid
+    Given the manifest pins schema version "0.5.0"
+    And the manifest adds the record folder "rfcs" with the record type "rfc"
+    When the check runs
+    Then the manifest is rejected
+    And the rejection names the record folder list
+
   @B-111
   Scenario: An empty list of repository-wide record folders is invalid
     Given the manifest pins schema version "0.5.0"

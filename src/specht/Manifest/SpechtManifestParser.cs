@@ -952,6 +952,70 @@ public sealed class SpechtManifestParser(SchemaVersions versions)
         return faults.Count > start ? null : new SpechtWorkItems(files!, grammar!, sequence);
     }
 
+    /// <implements epic="0001" feature="F5" claim="B-103" />
+    /// <implements epic="0001" feature="F5" claim="B-104" />
+    /// <implements epic="0001" feature="F5" claim="B-105" />
+    /// <implements epic="0001" feature="F5" claim="B-111" />
+    private static SpechtRecordFolders RecordFolders(JsonObject manifest, JsonObject defaults, JsonObject? document, List<string> faults)
+    {
+        var names = RecordFolderList(Selected(manifest, defaults, "recordFolders", document), "recordFolders", DefaultRecordFolders, faults);
+        var roots = RecordFolderList(Selected(manifest, defaults, "rootRecordFolders", document), "rootRecordFolders", DefaultRootRecordFolders, faults);
+        foreach (var root in roots)
+        {
+            if (root.Path.StartsWith('/') || root.Path.StartsWith('\\') || DriveLetter.IsMatch(root.Path))
+            {
+                faults.Add($"rootRecordFolders '{root.Path}' is an absolute path");
+            }
+            else if (LeavesTheRoot(root.Path))
+            {
+                faults.Add($"rootRecordFolders '{root.Path}' leaves the root");
+            }
+        }
+
+        return new SpechtRecordFolders(names, roots, Selected(manifest, defaults, "recordFile", document).GetValue<string>());
+    }
+
+    /// <implements epic="0001" feature="F5" claim="B-104" />
+    /// <implements epic="0001" feature="F5" claim="B-109" />
+    /// <implements epic="0001" feature="F5" claim="B-110" />
+    /// <implements epic="0001" feature="F5" claim="B-111" />
+    /// <implements epic="0001" feature="F5" claim="B-117" />
+    /// <implements epic="0001" feature="F5" claim="B-118" />
+    private static List<SpechtRecordFolder> RecordFolderList(
+        JsonNode node,
+        string key,
+        IReadOnlyDictionary<string, string> defaultTypes,
+        List<string> faults)
+    {
+        var entries = node.AsArray();
+        if (entries.Count == 0)
+        {
+            faults.Add($"the list '{key}' is empty");
+        }
+
+        List<SpechtRecordFolder> folders = [];
+        foreach (var entry in entries.Select(Present))
+        {
+            var name = entry is JsonObject named ? Present(named["name"]).GetValue<string>() : entry.GetValue<string>();
+            var stated = entry is JsonObject typed && typed.ContainsKey("type") ? Present(typed["type"]).GetValue<string>() : null;
+            var type = stated ?? defaultTypes.GetValueOrDefault(name);
+            if (type is null)
+            {
+                faults.Add($"the record folder '{name}' in {key} declares no record type");
+            }
+            else if (type is not ("decision" or "adr" or "lesson"))
+            {
+                faults.Add($"the record folder '{name}' in {key} declares the record type '{type}', which is not 'decision', 'adr' or 'lesson'");
+            }
+            else
+            {
+                folders.Add(new SpechtRecordFolder(name, type));
+            }
+        }
+
+        return folders;
+    }
+
     /// <implements epic="0001" feature="F5" claim="B-014" />
     /// <implements epic="0001" feature="F5" claim="B-119" />
     private static bool Compiles(string grammar)
@@ -1025,6 +1089,7 @@ public sealed class SpechtManifestParser(SchemaVersions versions)
         var claimPrefix = number.CompareTo(ClaimPrefixVersion) >= 0 && shipped is not null;
         var ids = number.CompareTo(IdsVersion) >= 0 && shipped is not null && defaults.ContainsKey("ids");
         var workItems = number.CompareTo(WorkItemsVersion) >= 0 && shipped is not null;
+        var recordFolders = workItems && defaults.ContainsKey("recordFolders");
         var unknown = manifest
             .Select(static entry => entry.Key)
             .Where(key => !key.StartsWith('$') && !KnownKeys.Contains(key)
@@ -1033,7 +1098,8 @@ public sealed class SpechtManifestParser(SchemaVersions versions)
                 && !(keysAndForms && key is "keys" or "forms")
                 && !(mint && key == "mint")
                 && !(ids && key == "ids")
-                && !(workItems && WorkItemKeys.Contains(key)))
+                && !(workItems && WorkItemKeys.Contains(key))
+                && !(recordFolders && RecordFolderKeys.Contains(key)))
             .Select(static key => $"'{key}'")
             .ToList();
 
@@ -1145,9 +1211,15 @@ public sealed class SpechtManifestParser(SchemaVersions versions)
         }
 
         List<string> workItemFaults = [];
+        List<string> recordFolderFaults = [];
         if (workItems)
         {
             structure = structure with { WorkItems = WorkItems(manifest, workItemFaults) };
+        }
+
+        if (recordFolders)
+        {
+            structure = structure with { RecordFolders = RecordFolders(manifest, defaults, document, recordFolderFaults) };
         }
 
         Check(
@@ -1156,6 +1228,7 @@ public sealed class SpechtManifestParser(SchemaVersions versions)
             IdentityFaults(manifest, blanks)
                 .Concat(idFaults)
                 .Concat(workItemFaults)
+                .Concat(recordFolderFaults)
                 .Concat(sourceFaults)
                 .Concat(ClaimTagFaults(structure))
                 .Concat(MatrixKeyFaults(structure))
@@ -1207,6 +1280,24 @@ public sealed class SpechtManifestParser(SchemaVersions versions)
         RegexOptions.CultureInvariant);
 
     private static readonly HashSet<string> WorkItemKeys = new(StringComparer.Ordinal) { "workItemFiles", "workItemGrammar", "workItemSequence" };
+
+    /// <implements epic="0001" feature="F5" claim="B-106" />
+    private static readonly HashSet<string> RecordFolderKeys = new(StringComparer.Ordinal) { "recordFolders", "rootRecordFolders", "recordFile" };
+
+    /// <implements epic="0001" feature="F5" claim="B-117" />
+    private static readonly Dictionary<string, string> DefaultRecordFolders = new(StringComparer.Ordinal)
+    {
+        ["decisions"] = "decision",
+        ["adr"] = "adr",
+        ["lessons"] = "lesson",
+    };
+
+    /// <implements epic="0001" feature="F5" claim="B-117" />
+    private static readonly Dictionary<string, string> DefaultRootRecordFolders = new(StringComparer.Ordinal)
+    {
+        [".spec/adr"] = "adr",
+        [".spec/lessons"] = "lesson",
+    };
 
     private static readonly SemanticVersion WorkItemsVersion = new(0, 5, 0);
 
