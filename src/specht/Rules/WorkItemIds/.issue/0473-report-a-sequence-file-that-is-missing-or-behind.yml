@@ -2,7 +2,7 @@ id: "0473"
 type: task
 title: Report a sequence file that is missing, not one id, or behind, SPEC5006
 
-status: ready-for-architecture
+status: in-progress
 
 value: 3
 risk: 2
@@ -30,7 +30,7 @@ claims:
   - B-034
 
 created: "2026-12-01"
-updated: "2026-12-01"
+updated: "2026-12-02"
 closed: null
 
 summary: |
