@@ -134,8 +134,9 @@ public sealed class SpechtManifestParserWorkItemsUnitTests
         parse.Should().ThrowExactly<SpechtManifestException>().Which.Message.Should().Contain($"workItemSequence '{path}' {fault}");
     }
 
-    [Fact]
-    public void ASequencePathThatWalksBackInsideTheRoot_WhenParsedAtSchema050_ShouldBeAccepted()
+    [Theory]
+    [ClassData(typeof(SequencePathsInsideTheRoot))]
+    public void ASequencePathThatStaysInsideTheRoot_WhenParsedAtSchema050_ShouldBeAccepted(string path)
     {
         // Given
         var manifest = new JsonObject
@@ -143,14 +144,14 @@ public sealed class SpechtManifestParserWorkItemsUnitTests
             ["schemaVersion"] = "0.5.0",
             ["workItemFiles"] = new JsonArray("**/.issue/*.yml"),
             ["workItemGrammar"] = @"\d{4}",
-            ["workItemSequence"] = "a/../.issue/.sequence",
+            ["workItemSequence"] = path,
         };
 
         // When
         var structure = EngineServices.Parser().Parse(manifest.ToJsonString());
 
         // Then
-        structure.WorkItems!.Sequence.Should().Be("a/../.issue/.sequence");
+        structure.WorkItems!.Sequence.Should().Be(path);
     }
 
     [Theory]

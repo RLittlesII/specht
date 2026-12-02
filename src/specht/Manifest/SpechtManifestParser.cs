@@ -9,7 +9,7 @@ namespace Specht.Manifest;
 /// <summary>Parses and validates a manifest in memory using the embedded defaults (ADR-0010).</summary>
 /// <param name="versions">The instance catalog carrying each pin's shipped defaults and rule vocabulary.</param>
 /// <implements epic="0001" feature="F5" claim="B-048" />
-public sealed partial class SpechtManifestParser(SchemaVersions versions)
+public sealed class SpechtManifestParser(SchemaVersions versions)
 {
     /// <summary>The first schema version that reads <c>ids</c> and rejects the old id settings (0001-F5 B-081, B-092).</summary>
     internal static readonly SemanticVersion IdsVersion = new(0, 4, 0);
@@ -927,7 +927,7 @@ public sealed partial class SpechtManifestParser(SchemaVersions versions)
 
         if (sequence is not null)
         {
-            if (sequence.StartsWith('/') || sequence.StartsWith('\\') || DriveLetter().IsMatch(sequence))
+            if (sequence.StartsWith('/') || sequence.StartsWith('\\') || DriveLetter.IsMatch(sequence))
             {
                 faults.Add($"workItemSequence '{sequence}' is an absolute path");
             }
@@ -936,7 +936,7 @@ public sealed partial class SpechtManifestParser(SchemaVersions versions)
                 faults.Add($"workItemSequence '{sequence}' leaves the root");
             }
 
-            if (grammar is not null && !DigitsOnlyGrammar().IsMatch(grammar))
+            if (grammar is not null && !DigitsOnlyGrammar.IsMatch(grammar))
             {
                 faults.Add(
                     $@"workItemSequence needs a digits-only workItemGrammar; '{grammar}' is none of \d+, [0-9]+, \d{{n}} and [0-9]{{n}}, "
@@ -988,15 +988,6 @@ public sealed partial class SpechtManifestParser(SchemaVersions versions)
 
         return false;
     }
-
-    /// <implements epic="0001" feature="F5" claim="B-114" />
-    [GeneratedRegex("^[A-Za-z]:")]
-    private static partial Regex DriveLetter();
-
-    /// <implements epic="0001" feature="F5" claim="B-115" />
-    /// <implements epic="0001" feature="F5" claim="B-116" />
-    [GeneratedRegex(@"^(?:\^(?:\\d|\[0-9\])(?:\+|\{[1-9][0-9]*\})\$|(?:\\d|\[0-9\])(?:\+|\{[1-9][0-9]*\}))\z")]
-    private static partial Regex DigitsOnlyGrammar();
 
     /// <implements epic="0001" feature="F5" claim="B-004" />
     /// <implements epic="0001" feature="F5" claim="B-025" />
@@ -1205,6 +1196,15 @@ public sealed partial class SpechtManifestParser(SchemaVersions versions)
         "spechtSchema",
         "consumerTemplates",
     };
+
+    /// <implements epic="0001" feature="F5" claim="B-114" />
+    private static readonly Regex DriveLetter = new("^[A-Za-z]:", RegexOptions.CultureInvariant);
+
+    /// <implements epic="0001" feature="F5" claim="B-115" />
+    /// <implements epic="0001" feature="F5" claim="B-116" />
+    private static readonly Regex DigitsOnlyGrammar = new(
+        @"^(?:\^(?:\\d|\[0-9\])(?:\+|\{[1-9][0-9]*\})\$|(?:\\d|\[0-9\])(?:\+|\{[1-9][0-9]*\}))\z",
+        RegexOptions.CultureInvariant);
 
     private static readonly HashSet<string> WorkItemKeys = new(StringComparer.Ordinal) { "workItemFiles", "workItemGrammar", "workItemSequence" };
 
