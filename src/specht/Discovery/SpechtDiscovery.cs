@@ -60,9 +60,11 @@ public sealed class SpechtDiscovery(IFileSystem fileSystem, IChildProcess childP
         IReadOnlyList<string> workItemGlobs)
     {
         var shapes = new SpechtTaskShapes(inputs.TaskFiles, taskGrammar);
+        var workItem = CompanionShapes(workItemGlobs);
 
         return specifications
             .SelectMany(specification => Beside(root, specification.Directory, shapes.IsMatch))
+            .Where(path => !workItem(path))
             .Order(StringComparer.Ordinal)
             .ToList();
     }
@@ -183,7 +185,8 @@ public sealed class SpechtDiscovery(IFileSystem fileSystem, IChildProcess childP
     /// <returns>The root-relative path of each work-item file.</returns>
     /// <implements epic="0001" feature="F6" claim="B-021" />
     /// <implements epic="0001" feature="F6" claim="B-022" />
-    public IReadOnlyList<string> FindWorkItems(string root, IReadOnlyList<string> globs, IReadOnlyList<string> exclusions) => [];
+    public IReadOnlyList<string> FindWorkItems(string root, IReadOnlyList<string> globs, IReadOnlyList<string> exclusions) =>
+        FindTestFiles(root, globs, exclusions);
 
     /// <summary>The anchored expression a glob is read as, <c>**</c> spanning directories and <c>*</c> matching within one.</summary>
     /// <param name="glob">The glob.</param>
