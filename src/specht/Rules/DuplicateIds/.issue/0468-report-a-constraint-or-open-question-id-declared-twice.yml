@@ -2,7 +2,7 @@ id: "0468"
 type: task
 title: Report a constraint or open-question id declared twice, SPEC3003 and SPEC3004, in schema 0.5.0
 
-status: ready-for-architecture
+status: in-progress
 
 value: 3
 risk: 2
