@@ -2,7 +2,7 @@ id: "0468"
 type: task
 title: Report a constraint or open-question id declared twice, SPEC3003 and SPEC3004, in schema 0.5.0
 
-status: ready-for-architecture
+status: done
 
 value: 3
 risk: 2
@@ -33,8 +33,8 @@ claims:
   - B-015
 
 created: "2026-12-01"
-updated: "2026-12-01"
-closed: null
+updated: "2026-12-02"
+closed: "2026-12-02"
 
 summary: |
   As whoever follows a citation such as `C-3`, I want a constraint or
