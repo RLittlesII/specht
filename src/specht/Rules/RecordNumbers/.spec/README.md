@@ -317,44 +317,164 @@ enters it in place (A-4; C-11; decision 0006):
 
 ## 8. Testing Strategy
 
-<!-- last written by: spec-author, 2026-10-09 -->
+<!-- last written by: test-writer, 2026-12-02 (item 0469: the tests of SPEC3005, red before the build); before: spec-author, 2026-10-09 -->
 
-Pending: owned by `test-writer`, written after agreement.
+### A record number claimed twice, `SPEC3005` (item `0469`)
+
+The tests are written red, before the rule exists, against § 7's design. A test
+names the rule by the id it is reported under, `SPEC3005`, so it compiles
+before the class exists; a finding under the key `SPEC092` counts as a record
+number finding too, so a rule reported under its key is not missed. The only
+scaffold is `SpechtModel.RecordFolders`, the init property § 7 names, empty and
+set by nothing; `SpechtModelBuilder` does not set it and no rule is registered.
+Run on `net11.0`, the highest target of `test/tests` and `test/acceptance`.
+
+**Unit.** `DuplicateRecordNumberRuleUnitTests`, in
+`test/tests/Rules/RecordNumbers/DuplicateRecordNumberRule.Unit.Tests.cs`, writes
+a synthetic tree to a `MockFileSystem`: a manifest pinning `0.5.0` and
+excluding `obj` and `/.spec` unless the row says otherwise, specifications and
+record files at root-relative paths. `SpechtModelReader.Read` builds the model,
+so the record folders are discovery's (item `0467`), and a `SpechtEvaluator`
+over the composed rule set evaluates it, so the vocabulary gate, the level
+selection and the stamped id are the shipped ones.
+
+- `RecordFolders_WhenEvaluatedUnderZeroFiveZero_ShouldReportAnErrorOnEachRecordFileWhoseNumberAnotherRecordFileInItsFolderOpensWith`,
+  over `ClaimedRecordNumbers`, one row per tree. Each finding is compared
+  whole: severity, rule id, path, line `0`, identifier, message, and
+  `Expected`'s `grammar`, `value` and `firstDeclaration`, in report order.
+  Rows: `0003` twice in a Feature's `decisions` (B-001 to B-003, B-005, B-018,
+  B-023, B-026); `0003-c`, `0003-a`, `0003-B` and `0001`, three findings each
+  naming `0003-B`, `0003-a`, `0003-c` in that ordinal order (B-002 to B-004);
+  `0001`, `0002`, `0003` (B-006); `0001` in two Features' `decisions`, in a
+  Feature's `adr` and `lessons`, in a Feature's `adr` and `.spec/adr`, and in
+  `.spec/adr` and `.spec/lessons` (B-007); `0003-first-call.md` beside each of
+  `README.md`, `.gitkeep`, `0003.md`, `0003_second-call.md`,
+  `0003-second-call.txt`, `00030-second-call.md` and `draft-0003-second.md`
+  (B-008); `0003` in `decisions` and `decisions/old` (B-009); under a decision
+  grammar `[0-9]+`, `3` twice and `0003` once, two findings naming `3` alone
+  (B-010, C-7); `0001`, `0003` (B-012); `0003` twice beside an epics-layout
+  and a declared-layout specification (B-013); `0003` twice in `docs/adr`
+  beside no specification (B-014); a copy under an excluded `copies` (B-015);
+  `0003` twice in `.spec/adr` under the excluded `/.spec` (B-016, B-019); a
+  Feature with no record folder and no `.spec/lessons` (B-017); `0003` twice
+  in a Feature's `adr` and `lessons` and in `.spec/lessons` (B-018, B-019);
+  `2024-10-01-review.md` and `2024-11-05-review.md`, and `0003-.md` beside
+  `0003-first-call.md` (B-020); an added `rfcs` of type `decision` and an
+  added root `docs/adr` of type `adr` (B-021); `7k2m9q` twice, then `003`
+  twice and `00030` twice (B-026); under a decision grammar `[0-9]{3}`, `003`
+  twice (B-027); under `recordFile` `{id}-*.txt`, `0003` twice as `.txt`
+  (B-028). Red: the 16 reporting rows find an empty collection; the 19 rows
+  that expect none pass, as a boundary does.
+- `TwoRecordsWhoseTitlesStateOneNumber_WhenTheirFileNamesOpenWithTwoNumbers_ShouldReportNoRecordNumberFinding`:
+  `0003` and `0004` whose titles both state decision `0003`, beside `0005`
+  twice, so the test cannot pass by reporting nothing; only the two `0005`
+  files carry a finding (B-011, C-2). Red: an empty collection.
+- `ARecordNumberClaimedTwice_WhenTheManifestSetsTheRecordNumberRuleOff_ShouldReportNoRecordNumberFinding`:
+  `"rules": { "SPEC3005": "off" }` over `0003` twice (B-024). Red: the
+  manifest is rejected, `rules` naming an id `0.5.0` does not hold.
+- `ARecordNumberClaimedTwice_WhenEvaluatedUnderAPinBelowZeroFiveZero_ShouldNeitherBeReportedNorCountTheRecordNumberRule`,
+  over `PinsBeforeDuplicateIdRules`: `0.1.0` (B-025) and `0.4.0` (C-11), each
+  with its measured rules-evaluated count, `21` and `29`, so a rule run or
+  counted below `0.5.0` fails it. Passes before the build.
+
+**The model.** `SpechtModelReaderRecordFoldersUnitTests.AManifestPinnedTo050_WhenTheTreeIsRead_ShouldCarryTheRecordFoldersDiscoveryFoundOnTheModel`:
+a read under `0.5.0` carries `.spec/adr` and a Feature's `decisions` on
+`SpechtModel.RecordFolders`, each with its type and its files (C-4; B-013,
+B-016). Red: an empty collection.
+
+**The shipped values (B-022, B-026).**
+`SpechtManifestParserRecordFoldersUnitTests.TheShippedZeroFiveZeroDefaultManifest_WhenRead_ShouldCarryTheThreeRecordKeysWithTheirDefaults`
+(item `0466`) pins the folders and the shape;
+`ShippedIdRecordsUnitTests.ARecordNumberUnderTheShippedZeroFiveZeroRecordForItsType_WhenMatched_ShouldBeAdmittedExactlyWhenItIsFourDigitsOrAMintedId`,
+over `ShippedZeroFiveZeroRecordNumbers`, pins the shipped `0.5.0` `decision`,
+`adr` and `lesson` records admitting `0003` and the minted `7k2m9q` for a
+decision, and not `003` or `00030`. Both pass before the build: items `0465`
+and `0466` built the values.
+
+**Vocabulary and composition.**
+
+- `SchemaVersionsUnitTests.ARuleKeyEnteringVersionZeroFiveZero_WhenNamedUnderIt_ShouldTakeTheFourDigitIdTheMapPairsItWith`,
+  whose `ZeroFiveZeroRuleNames` gains `SPEC092` to `SPEC3005` (decision 0006,
+  C-11). Red: the key is returned unmapped.
+- `SchemaVersionsUnitTests.AnEmbeddedVersion_WhenItsVocabularyIsRead_ShouldNameEachRuleByThatVersionsId`,
+  whose `ShippedVocabularies` `0.5.0` row gains `SPEC3005` (B-025, C-11). Red:
+  the id is missing.
+- `SpechtEngineServiceCollectionExtensionsUnitTests.EveryRuleInTheEngine_WhenItsIdIsRead_ShouldNameEachShippedRuleIdExactlyOnce`,
+  whose list gains `SPEC092`. Red: 33 ids where 34 are expected.
+
+**Acceptance.** `RecordNumberSteps`, in
+`test/acceptance/RecordNumbers/RecordNumberSteps.cs`, binds every step of
+`record-number-uniqueness.feature`, linked by one literal
+`ReqnrollFeatureFile` entry; the project discovers its 51 scenarios. A tree is
+a `SpechtTree` whose default manifest, with no record values, is pinned to
+`0.5.0`; the merged tree of B-001 and B-006 is written as one tree holding
+both records, or the branch's alone, and no git history is read (C-10). Red:
+26 scenarios fail on an assertion (an empty set of findings, or, for B-024,
+the manifest naming `SPEC3005` rejected); the 25 that expect no finding, and
+B-022's, pass.
+
+**Testability verdict.** One line per claim: the mechanism, then its unit test.
+
+- B-001, B-002: grouping one folder's claims by number and yielding one finding per claimant of a group of two or more (`DuplicateRecordNumberRule`, § 7 steps 4 and 5) - `ClaimedRecordNumbers` rows 1 and 2.
+- B-003: the message naming the number and every claimant - rows 1 and 2, compared whole.
+- B-004: claimants ordered by `StringComparer.Ordinal` - row 2, written out of order with an upper-case `B`.
+- B-005: the paths discovery gives, root-relative with `/` - every reporting row compares the path text.
+- B-006, B-012: a group of one yields nothing, and no sequence is read - the `0001, 0002, 0003` and `0001, 0003` rows.
+- B-007: one grouping per `SpechtRecordFolderFiles` - the four two-folder rows.
+- B-008: matching a file name against the shape with `{id}` read through the grammar - the seven non-record rows.
+- B-009: discovery lists files directly in a folder - the `decisions/old` row; discovery's own `SpechtDiscoveryRecordFoldersUnitTests` (item `0467`).
+- B-010: grouping by text under `StringComparer.Ordinal` - the `[0-9]+` row.
+- B-011: no record's content is read - `TwoRecordsWhoseTitlesStateOneNumber_...`.
+- B-013 to B-017, B-021: discovery's folders (item `0467`) carried on the model - the layout, `docs/adr`, `copies`, `.spec/adr`, empty and added-folder rows, and `AManifestPinnedTo050_..._ShouldCarryTheRecordFoldersDiscoveryFoundOnTheModel`.
+- B-018, B-019: the default folder names, filled by the parser - the `adr`, `lessons`, `.spec/adr` and `.spec/lessons` rows with no record values declared.
+- B-020: the default shape `{id}-*.md`, `*` admitting an empty run - the `2024` and `0003-.md` rows.
+- B-022: the shipped `0.5.0` values - `TheShippedZeroFiveZeroDefaultManifest_...` and `ARecordNumberUnderTheShippedZeroFiveZeroRecordForItsType_...`.
+- B-023: `ISpechtRule.DefaultLevel` under a manifest naming no level - every reporting row compares `Error`.
+- B-024: the evaluator's level selection - `ARecordNumberClaimedTwice_WhenTheManifestSetsTheRecordNumberRuleOff_...`.
+- B-025: the vocabulary gate - `ARecordNumberClaimedTwice_WhenEvaluatedUnderAPinBelowZeroFiveZero_...` and the two `SchemaVersionsUnitTests` rows.
+- B-026, B-027: the `ids` grammar of the folder's type in the `{id}` place - the `7k2m9q`, `003`, `00030` and `[0-9]{3}` rows.
+- B-028: the declared shape - the `{id}-*.txt` row.
+
+**What the design leaves untested.** § 7 step 2's guard, a `recordFile` that
+holds `{id}` not exactly once, gives nothing; no claim states it, so no test
+asserts it. It is reported to `implementer`: the branch stays uncovered
+unless a claim is added or the shape is validated where the manifest is
+parsed.
 
 ## 9. Traceability Matrix
 
-<!-- last written by: spec-author, 2026-10-09 (the rows, one per claim; review round 1: B-020's scenarios renamed, B-026 to B-028 added; test-writer owns the Test cells), 2026-12-01 (B-026 names its minted-id scenario) -->
+<!-- last written by: spec-author, 2026-10-09 (the rows, one per claim; review round 1: B-020's scenarios renamed, B-026 to B-028 added; test-writer owns the Test cells), 2026-12-01 (B-026 names its minted-id scenario); test-writer, 2026-12-02 (item 0469: the Test cells, Partial until the build) -->
 
-| Claim ID | Scenario                                                                                                                                                   | Test    | Status  |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ------- |
-| B-001    | A record number claimed twice is reported; A number a branch and its base both took is reported in the merged tree                                         | Missing | Missing |
-| B-002    | Every claimant carries a finding                                                                                                                           | Missing | Missing |
-| B-003    | The finding names the number and every claimant                                                                                                            | Missing | Missing |
-| B-004    | Claimants are named in one order everywhere                                                                                                                | Missing | Missing |
-| B-005    | Every path in a finding is relative to the repository                                                                                                      | Missing | Missing |
-| B-006    | Records each numbered once report nothing; A number the base took is not seen in the branch's own tree                                                     | Missing | Missing |
-| B-007    | The same number in two folders is not a duplicate                                                                                                          | Missing | Missing |
-| B-008    | A file that is not named as a record claims no number                                                                                                      | Missing | Missing |
-| B-009    | A file in a subfolder of a record folder claims no number                                                                                                  | Missing | Missing |
-| B-010    | Numbers that differ only by leading zeros are two numbers                                                                                                  | Missing | Missing |
-| B-011    | The number is read from the file name, not from the record                                                                                                 | Missing | Missing |
-| B-012    | A skipped number is not a finding                                                                                                                          | Missing | Missing |
-| B-013    | Record folders are read beside a specification in every layout                                                                                             | Missing | Missing |
-| B-014    | A folder named like a record folder elsewhere is not checked                                                                                               | Missing | Missing |
-| B-015    | A record folder under an excluded folder is not checked                                                                                                    | Missing | Missing |
-| B-016    | The repository-wide record folders are checked though the folder above them is excluded                                                                    | Missing | Missing |
-| B-017    | A record folder that is not there reports nothing                                                                                                          | Missing | Missing |
-| B-018    | The three record folders beside a specification are checked by default                                                                                     | Missing | Missing |
-| B-019    | The repository-wide record folders are checked by default                                                                                                  | Missing | Missing |
-| B-020    | A date-named file is a record by default; A record's name may end at the hyphen by default                                                                 | Missing | Missing |
-| B-021    | A record folder the manifest adds is checked                                                                                                               | Missing | Missing |
-| B-022    | The shipped manifest names the record folders                                                                                                              | Missing | Missing |
-| B-023    | Record number findings are errors by default                                                                                                               | Missing | Missing |
-| B-024    | A disabled record number rule reports nothing                                                                                                              | Missing | Missing |
-| B-025    | A repository pinned to 0.1.0 is not checked for record numbers                                                                                             | Missing | Missing |
-| B-026    | A record number is four digits by default; A minted id is a record number by default; A run of digits that is not four long is no record number by default | Missing | Missing |
-| B-027    | A record number grammar the manifest declares is read                                                                                                      | Missing | Missing |
-| B-028    | A record file shape the manifest declares is read                                                                                                          | Missing | Missing |
+| Claim ID | Scenario                                                                                                                                                   | Test                                                                                                                                                                                                                                                                                                                                                                                                             | Status  |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| B-001    | A record number claimed twice is reported; A number a branch and its base both took is reported in the merged tree                                         | `DuplicateRecordNumberRuleUnitTests.RecordFolders_WhenEvaluatedUnderZeroFiveZero_ShouldReportAnErrorOnEachRecordFileWhoseNumberAnotherRecordFileInItsFolderOpensWith` (`ClaimedRecordNumbers`); `RecordNumberSteps`                                                                                                                                                                                              | Partial |
+| B-002    | Every claimant carries a finding                                                                                                                           | `DuplicateRecordNumberRuleUnitTests.RecordFolders_WhenEvaluatedUnderZeroFiveZero_ShouldReportAnErrorOnEachRecordFileWhoseNumberAnotherRecordFileInItsFolderOpensWith` (`ClaimedRecordNumbers`); `RecordNumberSteps`                                                                                                                                                                                              | Partial |
+| B-003    | The finding names the number and every claimant                                                                                                            | `DuplicateRecordNumberRuleUnitTests.RecordFolders_WhenEvaluatedUnderZeroFiveZero_ShouldReportAnErrorOnEachRecordFileWhoseNumberAnotherRecordFileInItsFolderOpensWith` (`ClaimedRecordNumbers`); `RecordNumberSteps`                                                                                                                                                                                              | Partial |
+| B-004    | Claimants are named in one order everywhere                                                                                                                | `DuplicateRecordNumberRuleUnitTests.RecordFolders_WhenEvaluatedUnderZeroFiveZero_ShouldReportAnErrorOnEachRecordFileWhoseNumberAnotherRecordFileInItsFolderOpensWith` (`ClaimedRecordNumbers`); `RecordNumberSteps`                                                                                                                                                                                              | Partial |
+| B-005    | Every path in a finding is relative to the repository                                                                                                      | `DuplicateRecordNumberRuleUnitTests.RecordFolders_WhenEvaluatedUnderZeroFiveZero_ShouldReportAnErrorOnEachRecordFileWhoseNumberAnotherRecordFileInItsFolderOpensWith` (`ClaimedRecordNumbers`); `RecordNumberSteps`                                                                                                                                                                                              | Partial |
+| B-006    | Records each numbered once report nothing; A number the base took is not seen in the branch's own tree                                                     | `DuplicateRecordNumberRuleUnitTests.RecordFolders_WhenEvaluatedUnderZeroFiveZero_ShouldReportAnErrorOnEachRecordFileWhoseNumberAnotherRecordFileInItsFolderOpensWith` (`ClaimedRecordNumbers`); `RecordNumberSteps`                                                                                                                                                                                              | Partial |
+| B-007    | The same number in two folders is not a duplicate                                                                                                          | `DuplicateRecordNumberRuleUnitTests.RecordFolders_WhenEvaluatedUnderZeroFiveZero_ShouldReportAnErrorOnEachRecordFileWhoseNumberAnotherRecordFileInItsFolderOpensWith` (`ClaimedRecordNumbers`); `RecordNumberSteps`                                                                                                                                                                                              | Partial |
+| B-008    | A file that is not named as a record claims no number                                                                                                      | `DuplicateRecordNumberRuleUnitTests.RecordFolders_WhenEvaluatedUnderZeroFiveZero_ShouldReportAnErrorOnEachRecordFileWhoseNumberAnotherRecordFileInItsFolderOpensWith` (`ClaimedRecordNumbers`); `RecordNumberSteps`                                                                                                                                                                                              | Partial |
+| B-009    | A file in a subfolder of a record folder claims no number                                                                                                  | `DuplicateRecordNumberRuleUnitTests.RecordFolders_WhenEvaluatedUnderZeroFiveZero_ShouldReportAnErrorOnEachRecordFileWhoseNumberAnotherRecordFileInItsFolderOpensWith` (`ClaimedRecordNumbers`); `SpechtDiscoveryRecordFoldersUnitTests`; `RecordNumberSteps`                                                                                                                                                     | Partial |
+| B-010    | Numbers that differ only by leading zeros are two numbers                                                                                                  | `DuplicateRecordNumberRuleUnitTests.RecordFolders_WhenEvaluatedUnderZeroFiveZero_ShouldReportAnErrorOnEachRecordFileWhoseNumberAnotherRecordFileInItsFolderOpensWith` (`ClaimedRecordNumbers`); `RecordNumberSteps`                                                                                                                                                                                              | Partial |
+| B-011    | The number is read from the file name, not from the record                                                                                                 | `DuplicateRecordNumberRuleUnitTests.TwoRecordsWhoseTitlesStateOneNumber_WhenTheirFileNamesOpenWithTwoNumbers_ShouldReportNoRecordNumberFinding`; `RecordNumberSteps`                                                                                                                                                                                                                                             | Partial |
+| B-012    | A skipped number is not a finding                                                                                                                          | `DuplicateRecordNumberRuleUnitTests.RecordFolders_WhenEvaluatedUnderZeroFiveZero_ShouldReportAnErrorOnEachRecordFileWhoseNumberAnotherRecordFileInItsFolderOpensWith` (`ClaimedRecordNumbers`); `RecordNumberSteps`                                                                                                                                                                                              | Partial |
+| B-013    | Record folders are read beside a specification in every layout                                                                                             | `DuplicateRecordNumberRuleUnitTests.RecordFolders_WhenEvaluatedUnderZeroFiveZero_ShouldReportAnErrorOnEachRecordFileWhoseNumberAnotherRecordFileInItsFolderOpensWith` (`ClaimedRecordNumbers`); `SpechtModelReaderRecordFoldersUnitTests.AManifestPinnedTo050_WhenTheTreeIsRead_ShouldCarryTheRecordFoldersDiscoveryFoundOnTheModel`; `SpechtDiscoveryRecordFoldersUnitTests`; `RecordNumberSteps`               | Partial |
+| B-014    | A folder named like a record folder elsewhere is not checked                                                                                               | `DuplicateRecordNumberRuleUnitTests.RecordFolders_WhenEvaluatedUnderZeroFiveZero_ShouldReportAnErrorOnEachRecordFileWhoseNumberAnotherRecordFileInItsFolderOpensWith` (`ClaimedRecordNumbers`); `SpechtModelReaderRecordFoldersUnitTests.AManifestPinnedTo050_WhenTheTreeIsRead_ShouldCarryTheRecordFoldersDiscoveryFoundOnTheModel`; `SpechtDiscoveryRecordFoldersUnitTests`; `RecordNumberSteps`               | Partial |
+| B-015    | A record folder under an excluded folder is not checked                                                                                                    | `DuplicateRecordNumberRuleUnitTests.RecordFolders_WhenEvaluatedUnderZeroFiveZero_ShouldReportAnErrorOnEachRecordFileWhoseNumberAnotherRecordFileInItsFolderOpensWith` (`ClaimedRecordNumbers`); `SpechtModelReaderRecordFoldersUnitTests.AManifestPinnedTo050_WhenTheTreeIsRead_ShouldCarryTheRecordFoldersDiscoveryFoundOnTheModel`; `SpechtDiscoveryRecordFoldersUnitTests`; `RecordNumberSteps`               | Partial |
+| B-016    | The repository-wide record folders are checked though the folder above them is excluded                                                                    | `DuplicateRecordNumberRuleUnitTests.RecordFolders_WhenEvaluatedUnderZeroFiveZero_ShouldReportAnErrorOnEachRecordFileWhoseNumberAnotherRecordFileInItsFolderOpensWith` (`ClaimedRecordNumbers`); `SpechtModelReaderRecordFoldersUnitTests.AManifestPinnedTo050_WhenTheTreeIsRead_ShouldCarryTheRecordFoldersDiscoveryFoundOnTheModel`; `SpechtDiscoveryRecordFoldersUnitTests`; `RecordNumberSteps`               | Partial |
+| B-017    | A record folder that is not there reports nothing                                                                                                          | `DuplicateRecordNumberRuleUnitTests.RecordFolders_WhenEvaluatedUnderZeroFiveZero_ShouldReportAnErrorOnEachRecordFileWhoseNumberAnotherRecordFileInItsFolderOpensWith` (`ClaimedRecordNumbers`); `SpechtModelReaderRecordFoldersUnitTests.AManifestPinnedTo050_WhenTheTreeIsRead_ShouldCarryTheRecordFoldersDiscoveryFoundOnTheModel`; `SpechtDiscoveryRecordFoldersUnitTests`; `RecordNumberSteps`               | Partial |
+| B-018    | The three record folders beside a specification are checked by default                                                                                     | `DuplicateRecordNumberRuleUnitTests.RecordFolders_WhenEvaluatedUnderZeroFiveZero_ShouldReportAnErrorOnEachRecordFileWhoseNumberAnotherRecordFileInItsFolderOpensWith` (`ClaimedRecordNumbers`); `RecordNumberSteps`                                                                                                                                                                                              | Partial |
+| B-019    | The repository-wide record folders are checked by default                                                                                                  | `DuplicateRecordNumberRuleUnitTests.RecordFolders_WhenEvaluatedUnderZeroFiveZero_ShouldReportAnErrorOnEachRecordFileWhoseNumberAnotherRecordFileInItsFolderOpensWith` (`ClaimedRecordNumbers`); `RecordNumberSteps`                                                                                                                                                                                              | Partial |
+| B-020    | A date-named file is a record by default; A record's name may end at the hyphen by default                                                                 | `DuplicateRecordNumberRuleUnitTests.RecordFolders_WhenEvaluatedUnderZeroFiveZero_ShouldReportAnErrorOnEachRecordFileWhoseNumberAnotherRecordFileInItsFolderOpensWith` (`ClaimedRecordNumbers`); `RecordNumberSteps`                                                                                                                                                                                              | Partial |
+| B-021    | A record folder the manifest adds is checked                                                                                                               | `DuplicateRecordNumberRuleUnitTests.RecordFolders_WhenEvaluatedUnderZeroFiveZero_ShouldReportAnErrorOnEachRecordFileWhoseNumberAnotherRecordFileInItsFolderOpensWith` (`ClaimedRecordNumbers`); `SpechtModelReaderRecordFoldersUnitTests.AManifestPinnedTo050_WhenTheTreeIsRead_ShouldCarryTheRecordFoldersDiscoveryFoundOnTheModel`; `SpechtDiscoveryRecordFoldersUnitTests`; `RecordNumberSteps`               | Partial |
+| B-022    | The shipped manifest names the record folders                                                                                                              | `SpechtManifestParserRecordFoldersUnitTests.TheShippedZeroFiveZeroDefaultManifest_WhenRead_ShouldCarryTheThreeRecordKeysWithTheirDefaults`; `ShippedIdRecordsUnitTests.ARecordNumberUnderTheShippedZeroFiveZeroRecordForItsType_WhenMatched_ShouldBeAdmittedExactlyWhenItIsFourDigitsOrAMintedId`; `RecordNumberSteps`                                                                                           | Partial |
+| B-023    | Record number findings are errors by default                                                                                                               | `DuplicateRecordNumberRuleUnitTests.RecordFolders_WhenEvaluatedUnderZeroFiveZero_ShouldReportAnErrorOnEachRecordFileWhoseNumberAnotherRecordFileInItsFolderOpensWith` (`ClaimedRecordNumbers`); `RecordNumberSteps`; `SpechtEngineServiceCollectionExtensionsUnitTests.EveryRuleInTheEngine_WhenItsIdIsRead_ShouldNameEachShippedRuleIdExactlyOnce`                                                              | Partial |
+| B-024    | A disabled record number rule reports nothing                                                                                                              | `DuplicateRecordNumberRuleUnitTests.ARecordNumberClaimedTwice_WhenTheManifestSetsTheRecordNumberRuleOff_ShouldReportNoRecordNumberFinding`; `RecordNumberSteps`                                                                                                                                                                                                                                                  | Partial |
+| B-025    | A repository pinned to 0.1.0 is not checked for record numbers                                                                                             | `DuplicateRecordNumberRuleUnitTests.ARecordNumberClaimedTwice_WhenEvaluatedUnderAPinBelowZeroFiveZero_ShouldNeitherBeReportedNorCountTheRecordNumberRule`; `SchemaVersionsUnitTests.ARuleKeyEnteringVersionZeroFiveZero_WhenNamedUnderIt_ShouldTakeTheFourDigitIdTheMapPairsItWith`; `SchemaVersionsUnitTests.AnEmbeddedVersion_WhenItsVocabularyIsRead_ShouldNameEachRuleByThatVersionsId`; `RecordNumberSteps` | Partial |
+| B-026    | A record number is four digits by default; A minted id is a record number by default; A run of digits that is not four long is no record number by default | `DuplicateRecordNumberRuleUnitTests.RecordFolders_WhenEvaluatedUnderZeroFiveZero_ShouldReportAnErrorOnEachRecordFileWhoseNumberAnotherRecordFileInItsFolderOpensWith` (`ClaimedRecordNumbers`); `RecordNumberSteps`                                                                                                                                                                                              | Partial |
+| B-027    | A record number grammar the manifest declares is read                                                                                                      | `DuplicateRecordNumberRuleUnitTests.RecordFolders_WhenEvaluatedUnderZeroFiveZero_ShouldReportAnErrorOnEachRecordFileWhoseNumberAnotherRecordFileInItsFolderOpensWith` (`ClaimedRecordNumbers`); `RecordNumberSteps`                                                                                                                                                                                              | Partial |
+| B-028    | A record file shape the manifest declares is read                                                                                                          | `DuplicateRecordNumberRuleUnitTests.RecordFolders_WhenEvaluatedUnderZeroFiveZero_ShouldReportAnErrorOnEachRecordFileWhoseNumberAnotherRecordFileInItsFolderOpensWith` (`ClaimedRecordNumbers`); `RecordNumberSteps`                                                                                                                                                                                              | Partial |
 
 ## 10. Lessons / Spec Deltas
 
