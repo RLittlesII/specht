@@ -234,9 +234,13 @@ public sealed class WorkItemIdSteps
             && finding.Message.Contains(epic, StringComparison.Ordinal));
     }
 
-    [Then("^(SPEC[0-9]{4}) reports (\\S+) once$")]
-    public void ThenReportsOnce(string ruleId, string id) =>
-        Report.Violations.Where(violation => violation.RuleId == ruleId && violation.Identifier == id).Should().ContainSingle();
+    [Then("^SPEC5004 reports that (\\S+) is used twice$")]
+    public void ThenSpec5004ReportsThatIsUsedTwice(string id) =>
+        Report.Violations.Where(violation => violation.RuleId == "SPEC5004"
+                && violation.Identifier == id
+                && violation.Message.Contains("is already used by", StringComparison.Ordinal))
+            .Should()
+            .ContainSingle();
 
     [Then("no work-item id finding is reported")]
     public void ThenNoWorkItemIdFindingIsReported() =>
