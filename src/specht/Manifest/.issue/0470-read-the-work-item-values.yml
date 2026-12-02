@@ -2,7 +2,7 @@ id: "0470"
 type: task
 title: Read the work-item values in schema 0.5.0
 
-status: ready-for-architecture
+status: done
 
 value: 3
 risk: 2
@@ -30,7 +30,7 @@ claims:
 
 created: "2026-12-01"
 updated: "2026-12-01"
-closed: null
+closed: "2026-12-01"
 
 summary: |
   As a repository that opts into the work-item id rules, I want my
@@ -63,6 +63,5 @@ decisions:
   - "2026-12-01, repository owner, recorded by spec-author: selected \"ASCII 0-9 only\" for `0001-F5` OQ-37(i) (decision 0029). B-119 added to this item."
 
 out_of_scope:
-  - "A sequence path that leaves the root - `0001-F5` OQ-35, open as to that case."
   - "Finding the work-item files - item 0471."
   - "The record folder values - item 0466."

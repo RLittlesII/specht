@@ -886,6 +886,109 @@ public sealed class SpechtManifestParser(SchemaVersions versions)
         return selected;
     }
 
+    /// <implements epic="0001" feature="F5" claim="B-014" />
+    /// <implements epic="0001" feature="F5" claim="B-107" />
+    /// <implements epic="0001" feature="F5" claim="B-108" />
+    /// <implements epic="0001" feature="F5" claim="B-112" />
+    /// <implements epic="0001" feature="F5" claim="B-113" />
+    /// <implements epic="0001" feature="F5" claim="B-114" />
+    /// <implements epic="0001" feature="F5" claim="B-115" />
+    /// <implements epic="0001" feature="F5" claim="B-116" />
+    private static SpechtWorkItems? WorkItems(JsonObject manifest, List<string> faults)
+    {
+        var files = manifest.ContainsKey("workItemFiles") ? Strings(Present(manifest["workItemFiles"])) : null;
+        var grammar = manifest.ContainsKey("workItemGrammar") ? Present(manifest["workItemGrammar"]).GetValue<string>() : null;
+        var sequence = manifest.ContainsKey("workItemSequence") ? Present(manifest["workItemSequence"]).GetValue<string>() : null;
+        if (files is null && grammar is null && sequence is null)
+        {
+            return null;
+        }
+
+        var start = faults.Count;
+        if (files is not null && grammar is null)
+        {
+            faults.Add("workItemFiles is declared without workItemGrammar");
+        }
+
+        if (grammar is not null && files is null)
+        {
+            faults.Add("workItemGrammar is declared without workItemFiles");
+        }
+
+        if (sequence is not null && files is null)
+        {
+            faults.Add("workItemSequence is declared without workItemFiles");
+        }
+
+        if (files is { Count: 0 })
+        {
+            faults.Add("the list 'workItemFiles' is empty");
+        }
+
+        if (sequence is not null)
+        {
+            if (sequence.StartsWith('/') || sequence.StartsWith('\\') || DriveLetter.IsMatch(sequence))
+            {
+                faults.Add($"workItemSequence '{sequence}' is an absolute path");
+            }
+            else if (LeavesTheRoot(sequence))
+            {
+                faults.Add($"workItemSequence '{sequence}' leaves the root");
+            }
+
+            if (grammar is not null && !DigitsOnlyGrammar.IsMatch(grammar))
+            {
+                faults.Add(
+                    $@"workItemSequence needs a digits-only workItemGrammar; '{grammar}' is none of \d+, [0-9]+, \d{{n}} and [0-9]{{n}}, "
+                    + "bare or between ^ and $");
+            }
+        }
+
+        if (grammar is not null && !Compiles(grammar))
+        {
+            faults.Add($"the work-item grammar '{grammar}' in workItemGrammar does not compile");
+        }
+
+        return faults.Count > start ? null : new SpechtWorkItems(files!, grammar!, sequence);
+    }
+
+    /// <implements epic="0001" feature="F5" claim="B-014" />
+    /// <implements epic="0001" feature="F5" claim="B-119" />
+    private static bool Compiles(string grammar)
+    {
+        try
+        {
+            _ = new Regex(grammar, SpechtWorkItems.GrammarOptions);
+            return true;
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
+    }
+
+    /// <implements epic="0001" feature="F5" claim="B-114" />
+    private static bool LeavesTheRoot(string path)
+    {
+        var depth = 0;
+        foreach (var segment in path.Split('/', '\\'))
+        {
+            depth += segment switch
+            {
+                ".." => -1,
+                "" or "." => 0,
+                _ => 1,
+            };
+
+            if (depth < 0)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /// <implements epic="0001" feature="F5" claim="B-004" />
     /// <implements epic="0001" feature="F5" claim="B-025" />
     /// <implements epic="0001" feature="F5" claim="B-048" />
@@ -921,6 +1024,7 @@ public sealed class SpechtManifestParser(SchemaVersions versions)
         var mint = number.CompareTo(MintVersion) >= 0 && shipped is not null;
         var claimPrefix = number.CompareTo(ClaimPrefixVersion) >= 0 && shipped is not null;
         var ids = number.CompareTo(IdsVersion) >= 0 && shipped is not null && defaults.ContainsKey("ids");
+        var workItems = number.CompareTo(WorkItemsVersion) >= 0 && shipped is not null;
         var unknown = manifest
             .Select(static entry => entry.Key)
             .Where(key => !key.StartsWith('$') && !KnownKeys.Contains(key)
@@ -928,7 +1032,8 @@ public sealed class SpechtManifestParser(SchemaVersions versions)
                 && !(policy && key == "pinPolicy")
                 && !(keysAndForms && key is "keys" or "forms")
                 && !(mint && key == "mint")
-                && !(ids && key == "ids"))
+                && !(ids && key == "ids")
+                && !(workItems && WorkItemKeys.Contains(key)))
             .Select(static key => $"'{key}'")
             .ToList();
 
@@ -1039,11 +1144,18 @@ public sealed class SpechtManifestParser(SchemaVersions versions)
             idFaults.AddRange(OldIdFaults(manifest));
         }
 
+        List<string> workItemFaults = [];
+        if (workItems)
+        {
+            structure = structure with { WorkItems = WorkItems(manifest, workItemFaults) };
+        }
+
         Check(
             structure,
             defaults,
             IdentityFaults(manifest, blanks)
                 .Concat(idFaults)
+                .Concat(workItemFaults)
                 .Concat(sourceFaults)
                 .Concat(ClaimTagFaults(structure))
                 .Concat(MatrixKeyFaults(structure))
@@ -1084,6 +1196,19 @@ public sealed class SpechtManifestParser(SchemaVersions versions)
         "spechtSchema",
         "consumerTemplates",
     };
+
+    /// <implements epic="0001" feature="F5" claim="B-114" />
+    private static readonly Regex DriveLetter = new("^[A-Za-z]:", RegexOptions.CultureInvariant);
+
+    /// <implements epic="0001" feature="F5" claim="B-115" />
+    /// <implements epic="0001" feature="F5" claim="B-116" />
+    private static readonly Regex DigitsOnlyGrammar = new(
+        @"^(?:\^(?:\\d|\[0-9\])(?:\+|\{[1-9][0-9]*\})\$|(?:\\d|\[0-9\])(?:\+|\{[1-9][0-9]*\}))\z",
+        RegexOptions.CultureInvariant);
+
+    private static readonly HashSet<string> WorkItemKeys = new(StringComparer.Ordinal) { "workItemFiles", "workItemGrammar", "workItemSequence" };
+
+    private static readonly SemanticVersion WorkItemsVersion = new(0, 5, 0);
 
     private static readonly SemanticVersion ClaimTagVersion = new(0, 2, 0);
 
