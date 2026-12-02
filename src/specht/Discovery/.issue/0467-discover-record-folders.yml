@@ -2,7 +2,7 @@ id: "0467"
 type: task
 title: Discover record folders from the manifest
 
-status: ready-for-architecture
+status: in-progress
 
 value: 3
 risk: 3
@@ -25,7 +25,7 @@ claims:
   - B-020
 
 created: "2026-12-01"
-updated: "2026-12-01"
+updated: "2026-12-02"
 closed: null
 
 summary: |
