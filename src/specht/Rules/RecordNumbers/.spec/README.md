@@ -20,7 +20,7 @@ depends_on: ["0001/F5", "0001/F6", "0001/F7"]
 blocks: []
 spikes: []
 created: "2026-10-09"
-updated: "2026-12-01"
+updated: "2026-12-02"
 github_issue: null
 synced_at: null
 ---
@@ -141,15 +141,179 @@ A decision, an ADR or a lesson is cited by its number: `0001-F5` decision 0003, 
 
 ## 6. Concern Separation
 
-<!-- last written by: spec-author, 2026-10-09 -->
+<!-- last written by: implementer, 2026-12-02 (item 0469 designed, not built: SPEC3005) -->
 
-Pending: owned by `implementer`, written after agreement.
+Designed, not built.
+
+| Concern                                                                                                                                     | Classification | Where                                                                                                                                                                                                                     |
+| ------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Which folders are record folders, beside a specification or repository-wide, under which exclusions (C-4, C-5; B-013 to B-019, B-021)       | Business       | Discovery alone: `ISpecDiscovery.FindRecordFolders` (item `0467`), carried on `SpechtListing.RecordFolders` and, from this item, `SpechtModel.RecordFolders`; the rule globs and walks nothing                            |
+| Which files of a folder are record files: directly in it, the name matching the record file shape (C-3; B-008, B-009, B-020, B-028)         | Business       | Discovery lists the files directly in the folder; `DuplicateRecordNumberRule` matches each file name against the shape read from `recordFile`                                                                             |
+| What a record number is: the text in the shape's `{id}` place that the `ids` grammar of the folder's type admits (C-6; B-010, B-026, B-027) | Business       | `DuplicateRecordNumberRule`, from `SpechtStructure.Ids[folder.Type]`; no grammar literal in C#                                                                                                                            |
+| A number is read from the file name alone (C-2; B-011)                                                                                      | Business       | Nothing opens a record file: the rule reads `SpechtRecordFolderFiles.Files`, a list of paths                                                                                                                              |
+| Two numbers are one only when their text is the same (C-7; B-010)                                                                           | Business       | `DuplicateRecordNumberRule`: grouping under `StringComparer.Ordinal`                                                                                                                                                      |
+| Uniqueness per record folder (C-1; B-007)                                                                                                   | Business       | `DuplicateRecordNumberRule`: one grouping per `SpechtRecordFolderFiles`                                                                                                                                                   |
+| Only a number claimed twice is judged (C-9; B-006, B-012)                                                                                   | Business       | `DuplicateRecordNumberRule`: a group of one claimant yields nothing; no sequence is read                                                                                                                                  |
+| One finding on each claimant, naming the number and every claimant in ordinal path order, root-relative (B-001 to B-005; C-14)              | Business       | `DuplicateRecordNumberRule`, its message and `Expected`; the paths are discovery's, already root-relative and `/`-separated                                                                                               |
+| No replacement number, nothing written (C-8)                                                                                                | Business       | The message and `Expected` hold the number, the grammar and paths; the rule returns findings only                                                                                                                         |
+| The record values' defaults and the shipped values (C-13; B-018 to B-020, B-022, B-026)                                                     | Both           | Built by items `0466` and `0467`: the shipped `0.5.0` manifest and `SpechtManifestParser.RecordFolders`; this item adds nothing to them                                                                                   |
+| The rule id, and its absence below `0.5.0` (C-11; decision 0006; B-025)                                                                     | Both           | `SchemaVersions.Shipped`'s `0.5.0` arm maps `SPEC092` to `SPEC3005`; `SpechtEvaluator` runs only the ids the pinned vocabulary holds; `SpechtStructure.RecordFolders` is null below `0.5.0`, so discovery lists no folder |
+| Error by default; the rule settings lower or disable it (C-12; decision 0001; B-023, B-024)                                                 | Both           | `ISpechtRule.DefaultLevel`'s default, `Error`; `"SPEC3005": "error"` in the shipped `0.5.0` manifest's `rules`; the evaluator's level selection                                                                           |
+| The model carries the record folders to the rule                                                                                            | Technical      | `SpechtModel.RecordFolders`, an init property, set by `SpechtModelBuilder.Build` from the listing, as `OrphanCompanions` is                                                                                               |
+| Registration in ordinal key order, wrapped by `FaultIsolatedRule`                                                                           | Technical      | `AddSpechtEngine`, after `DuplicateOpenQuestionIdRule` (`SPEC091`)                                                                                                                                                        |
+| The one tree, offline and deterministic (C-10)                                                                                              | Technical      | The rule reads `SpechtModel.RecordFolders` only; folders, numbers and claimants in ordinal order, and the evaluator's order sorts the report                                                                              |
+| The published contract: rule page, lock and reference page (`0001-F3` B-031; `0001-F7` C-1, C-17)                                           | Technical      | `docs/rules/v0.5.0/SPEC3005.md`; `src/tool/schema/versions.lock.json` relocked by `LockSchemaVersion`; `docs/what-it-checks.md`                                                                                           |
 
 ## 7. Technical Design
 
-<!-- last written by: spec-author, 2026-10-09 -->
+<!-- last written by: implementer, 2026-12-02 (item 0469 designed, not built: SPEC3005) -->
 
-Pending: owned by `implementer`, written after agreement.
+### A record number claimed twice, `SPEC3005` (item `0469`)
+
+Designed, not built. B-001 to B-028: from schema `0.5.0`, every record file
+whose number another record file in the same record folder also opens with
+is a `SPEC3005` error (decision 0006). Items `0466` and `0467` built what
+this rule reads: the record values in `SpechtStructure.RecordFolders`
+(`0001-F5` B-103 to B-110, its decision 0031) and the record folders with
+their files on `SpechtListing.RecordFolders` (`0001-F6` B-016 to B-024,
+`src/specht/Discovery/.spec/README.md` § 7, "Design for item 0467").
+
+**Reuse.** Discovery's `FindRecordFolders` gives each folder once, its
+root-relative path, its record type and its files directly in it, in ordinal
+order; it already applies the exclusions and the root record folders'
+exception (B-009, B-013 to B-017, B-021), so the rule adds no folder logic.
+`SpechtDiscovery.Pattern`, the anchored expression a glob is read as, reads
+the record file shape, so `*` means here what it means in every other file
+shape (`0001-F6` C-6). `SpechtIdRecord`'s `Head` and `Id` give the grammar
+(`0001-F5` A-8). The finding's shape is `SPEC3002`'s and `SPEC5005`'s
+(`0101-F8`, item `0472`): one finding per claimant, every claimant named.
+`SpechtModelReader.ReadRecords`, the facts reader's walk of the three default
+record folders (`0132-F2`), is a different input and is not touched.
+
+**The model.** `SpechtModel` gains `RecordFolders`, an
+`IReadOnlyList<SpechtRecordFolderFiles>` init property defaulting to empty,
+documented as the record folders discovery found, none in a model a test
+builds in memory. `SpechtModelBuilder.Build` sets it from
+`listing.RecordFolders` beside `OrphanCompanions`. Item `0472` adds
+`WorkItemFiles` on the same two lines; whichever merges second keeps both.
+
+**The rule.** `DuplicateRecordNumberRule`, a sealed class in
+`src/specht/Rules/RecordNumbers/DuplicateRecordNumberRule.cs`, namespace
+`Specht.Rules.RecordNumbers`, `Id` `SPEC092`, no constructor parameter, no
+state, `DefaultLevel` not overridden. `SPEC092` is the internal key `0101-F7`
+OQ-1 proposed; no rule, vocabulary arm or open pull request holds it.
+One rule, one id, so no shared check (decision 0006: one id for every record
+folder). `Evaluate(model)`:
+
+1. `structure = model.Schemas.Structure`. `structure.RecordFolders` null or
+   `structure.Ids` null gives nothing. That is a pin below `0.5.0`, which the
+   vocabulary already keeps the rule from running under (B-025); the branch
+   exists because the members are nullable, not for a claim.
+2. `shape = structure.RecordFolders.File`. A shape that does not hold
+   `{id}` exactly once, by ordinal count, gives nothing: it names no place
+   to read a number from. The author's reading: `0001-F5` § 7 leaves the
+   shape checks unbuilt, `{id}` in `recordFile` among them, and reading no
+   record is what a shape with no number place means; a shape holding
+   `{id}` twice is read the same way rather than guessing which place
+   counts. No claim states either.
+3. Once per record type in use, the file expression:
+   `SpechtDiscovery.Pattern(shape)`, with the escaped placeholder,
+   `Regex.Escape("{id}")`, replaced by
+   `"(" + Regex.Escape(record.Head(null)) + "(?:" + record.Id + "))"`, where
+   `record = structure.Ids[folder.Type]`; compiled with
+   `RegexOptions.CultureInvariant` and no `IgnoreCase` (C-14). The type is
+   always `decision`, `adr` or `lesson` (`0001-F5` B-110), and every `0.5.0`
+   manifest carries the three `ids` records filled from the shipped one, so
+   the lookup never misses. `Head(null)`: none of the three records takes a
+   `form` (`SpechtManifestParser` rejects one), and a record folder belongs
+   to no Feature's claim prefix. The grammar's own pattern already compiles,
+   or the manifest was rejected with exit `3` before any rule ran; the
+   escaped shape text holds no group, so the expression compiles too.
+4. For each `folder` in `model.RecordFolders`, in discovery's ordinal order:
+   for each path in `folder.Files`, its file name is the text after the last
+   `/`. A name the expression does not match is no record file and claims
+   nothing (B-008, C-3). A match claims the text of group `1`.
+5. Group the claims of one folder by number under `StringComparer.Ordinal`
+   (C-1, C-7). A group of one is nothing (B-006, B-012). For a group of two
+   or more, `paths` is its claimants' paths in `StringComparer.Ordinal`
+   order (B-004), and the rule yields one finding per claimant in that
+   order (B-002).
+
+**Why group `1`.** The number group opens before any group of the grammar,
+and the shape text, escaped, opens none, so it is group `1` whatever the
+grammar holds; a named group could collide with one a declared grammar
+names, and .NET numbers named groups after every unnamed one.
+
+**The grammar in the file name.** The number is what the grammar admits
+whole in the `{id}` place and nowhere else (B-026, B-027; C-6): under the
+shipped shape `{id}-*.md` and the shipped grammars, no alternative admits a
+`-`, so the number ends at the name's first `-` and there is one reading.
+`00030-x.md` is no record, the four-digit alternative leaving `0` before the
+`-` and no minted alternative taking five characters; `003-x.md` is none; a
+minted `7k2m9q-x.md` is (B-026). Where a declared grammar or shape lets a
+name match in more than one way, such as a grammar whose alternatives admit
+`2024` and `2024-10` under `{id}-*.md`, the number is the one .NET's
+backtracking matcher takes first: the grammar's alternatives in declared
+order, its quantifiers as written. The author's reading: B-027 says only
+that the declared grammar reads the number, and no claim or scenario names
+such a grammar.
+
+**The finding.**
+
+| Member       | Value                                                                                                                 |
+| ------------ | --------------------------------------------------------------------------------------------------------------------- |
+| `File`       | the claimant's path, as discovery gave it: root-relative, `/`-separated (B-005; C-14)                                 |
+| `Line`       | `0`: a number is read from the file name and no line of the file is read (C-2; decision 0007)                         |
+| `Identifier` | the number, as the file name holds it                                                                                 |
+| `Message`    | `record number '{number}' is claimed by {n} files ({paths joined by ", "}) - a number names one record in its folder` |
+| `Expected`   | `{ "grammar": <record.Grammar(null)>, "value": <number>, "firstDeclaration": <paths[0]> }`, `SPEC5005`'s shape        |
+
+A line `0` prints with no parenthesised line, as `SPEC2003`'s does:
+
+```text
+src/a/.spec/decisions/0003-first-call.md: error SPEC3005: record number '0003' is claimed by 2 files (src/a/.spec/decisions/0003-first-call.md, src/a/.spec/decisions/0003-second-call.md) - a number names one record in its folder [0003]
+```
+
+The message names the number and every claimant (B-003), never a
+replacement number, and nothing is written (C-8). It names no record type:
+the paths name the folder. `Expected.grammar` is the anchored grammar, as
+`SPEC3003`'s page prints it; the shape is not repeated, the paths matching
+it.
+
+**What the rule never reads.** No record's content (C-2; B-011), no
+specification table, no item and no work-item file (C-15), no sequence
+(C-9), and no file system: it holds no `IFileSystem` and reads the model
+only (C-10).
+
+**Composition.** `AddSpechtEngine` registers
+`services.AddSingleton<ISpechtRule, DuplicateRecordNumberRule>()` after
+`DuplicateOpenQuestionIdRule`, keeping ordinal key order; `FaultIsolatedRule`
+wraps it as every rule.
+
+**The schema `0.5.0` contract.** Schema `0.5.0` is unpublished, so the rule
+enters it in place (A-4; C-11; decision 0006):
+
+- `SchemaVersions.Shipped`'s `{ Major: 0, Minor: 5, Patch: 0 }` arm gains
+  `["SPEC092"] = "SPEC3005"`; no other arm changes (B-025).
+- The shipped `src/tool/manifest/v0.5.0/manifest.json` gains
+  `"SPEC3005": "error"` in `rules` after `SPEC3004` (B-023).
+- `docs/rules/v0.5.0/SPEC3005.md`, titled "SPEC3005: Record numbers are
+  unique", in `SPEC3003.md`'s shape: Metadata (Family Identity, Default
+  severity Error, Schema version 0.5.0); Cause, one condition reported at
+  the file with the message above; Rule description (the record folders,
+  the shape, the `ids` grammar per type, comparison by text, per folder,
+  file name alone); an example violation and its corrected tree; How to fix
+  (the later record takes a number no one holds, on the trunk or in an open
+  pull request, and the citations that meant it are corrected; the rule
+  names no replacement).
+- `src/tool/schema/versions.lock.json` relocked by `LockSchemaVersion`;
+  the `0.1.0` to `0.4.0` entries unchanged.
+- `docs/what-it-checks.md` gains a `SPEC3005` row after `SPEC3003`,
+  `SPEC3004`: record numbers, from schema `0.5.0`, no number opens two
+  record files in one record folder.
+
+**Not changed.** The record values, their parse and their defaults (items
+`0466`, `0467`), discovery, `SpechtIdRecord`, and the facts reader.
 
 ## 8. Testing Strategy
 
