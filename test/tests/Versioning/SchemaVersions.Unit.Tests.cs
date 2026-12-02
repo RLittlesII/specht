@@ -215,6 +215,20 @@ public sealed class SchemaVersionsUnitTests
     }
 
     [Theory]
+    [ClassData(typeof(ZeroFiveZeroRuleNames))]
+    public void ARuleKeyEnteringVersionZeroFiveZero_WhenNamedUnderIt_ShouldTakeTheFourDigitIdTheMapPairsItWith(string key, string expected)
+    {
+        // Given
+        var version = EngineServices.Versions().Find(new SemanticVersion(0, 5, 0))!;
+
+        // When
+        var id = version.RuleId(key);
+
+        // Then
+        id.Should().Be(expected);
+    }
+
+    [Theory]
     [MemberData(nameof(EpicTitles))]
     public void EmbeddedVersionZeroOneZerosEpicSchema_WhenAnEpicCarriesATitleAndADescription_ShouldRejectOnlyAnEmptyOne(
         string because,

@@ -169,6 +169,8 @@
     "SPEC2003": "warning",
     "SPEC3001": "error",
     "SPEC3002": "error",
+    "SPEC3003": "error",
+    "SPEC3004": "error",
     "SPEC4001": "error",
     "SPEC4002": "error",
     "SPEC4003": "error",

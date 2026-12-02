@@ -26,6 +26,7 @@ under `.git`, `.artifacts`, `.claude`, `.skillfile`, `graphify-out`, `bin`,
 | `SPEC2001`, `SPEC2002` (`SPEC010`, `SPEC013`)                      | Sections. Each contracted section is present once and in order, and a table the manifest names has the headers it names.                                                                                                                       |
 | `SPEC2003`                                                         | Orphan companions. From schema `0.4.0`, at warning, every `.feature` in a folder where a layout would find a specification, such as a `.spec/`, has a specification beside it.                                                                 |
 | `SPEC3002` (`SPEC012`)                                             | Identity. No `<epic>-<id>`, or `<id>` without epics, is claimed by two specifications.                                                                                                                                                         |
+| `SPEC3003`, `SPEC3004`                                             | Constraint and open-question ids. From schema `0.5.0`, no constraint id is declared twice in a specification's § 4 and no open-question id twice in its § 11.                                                                                  |
 | `SPEC4001`, `SPEC4002` (`SPEC020`, `SPEC021`)                      | Companion. Exactly one `.feature` sits beside the specification, and every claim tag in it resolves to a § 3 claim.                                                                                                                            |
 | `SPEC4007`                                                         | Scenario titles. From schema `0.3.0`, with `matrix.scenarioTitles` on, each `;`-separated title in a § 9 Scenario cell names a `Scenario:` or `Scenario Outline:` that carries the row's claim tag.                                            |
 | `SPEC4008`                                                         | Scenarios. From schema `0.4.0`, every § 3 claim not withdrawn or superseded has its tag in the companion, unless its § 9 Status is `Missing` or `Waived`.                                                                                      |
@@ -39,8 +40,10 @@ under `.git`, `.artifacts`, `.claude`, `.skillfile`, `graphify-out`, `bin`,
 | `SPEC6001`–`SPEC6003` (`SPEC050`–`SPEC052`)                        | Dependencies. Every `depends_on` and `blocks` edge names a discovered specification, is declared from both ends, and forms no cycle.                                                                                                           |
 | `SPEC7001`, `SPEC7002` (`SPEC060`, `SPEC061`)                      | Approval. A done specification has no `Missing` cell in § 9, and an approved one no draft or blocked row in § 12. Before schema `0.3.0`, `SPEC060` reads an approved specification, not a done one.                                            |
 
-§ 3, § 9 and § 12 are the sections the manifest's `roles` name: by default
-`3. Acceptance Criteria`, `9. Traceability Matrix` and `12. Sign-off`. A
+§ 3, § 9 and § 12, and from schema `0.5.0` § 4 and § 11, are the sections the
+manifest's `roles` name: by default `3. Acceptance Criteria`,
+`9. Traceability Matrix` and `12. Sign-off`, and `4. Constraints` and
+`11. Open Questions`. A
 `Missing` cell in § 9 is not a violation until the specification's delivery
 `status` is `done`, the manifest's `markers.done`; before schema `0.3.0`, until
 its `spec_status` is approved.
