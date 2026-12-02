@@ -153,9 +153,9 @@ A work-item id is a citation target: a dependency, a parent or a commit subject 
 
 ## 6. Concern Separation
 
-<!-- last written by: implementer, 2026-12-02 (item 0472: designed, not built: SPEC5005, and SPEC5006's id, page and level) -->
+<!-- last written by: implementer, 2026-12-02 (item 0472 built: SPEC5005, and SPEC5006's id, page and level) -->
 
-Designed for item `0472`, not built. `SPEC5006`'s behaviour, and the rows it adds, are item `0473`'s.
+Built for item `0472`. `SPEC5006`'s behaviour, and the rows it adds, are item `0473`'s.
 
 | Concern                                                                                                                                   | Classification | Where                                                                                                                                                                                                   |
 | ----------------------------------------------------------------------------------------------------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -178,11 +178,11 @@ Designed for item `0472`, not built. `SPEC5006`'s behaviour, and the rows it add
 
 ## 7. Technical Design
 
-<!-- last written by: implementer, 2026-12-02 (item 0472: designed, not built: SPEC5005, and SPEC5006's id, page and level) -->
+<!-- last written by: implementer, 2026-12-02 (item 0472 built: SPEC5005, and SPEC5006's id, page and level) -->
 
 ### A work-item id claimed twice, `SPEC5005`, and `SPEC5006`'s entry (item `0472`)
 
-Designed, not built. B-001 to B-010, B-027, B-029 to B-033: from schema
+Built. B-001 to B-010, B-027, B-029 to B-033: from schema
 `0.5.0`, where the manifest declares work-item files, every file that claims a
 work-item id another file also claims carries one `SPEC5005` error, epics
 counted where the epic grammar is declared (decisions 0002, 0008, 0012).
@@ -193,8 +193,8 @@ it reports is item `0473`'s. Item `0470` gave the values
 `0.5.0`) and item `0471` the listing (`SpechtListing.WorkItemFiles`, ordinal,
 root-relative, outside the exclusions; `0001-F6` "Design for item `0471`").
 
-**The model.** `SpechtModel` gains `IReadOnlyList<string> WorkItemFiles { get;
-init; } = []`, declared as `OrphanCompanions` is, and
+**The model.** [`SpechtModel`](../../../Model/SpechtModel.cs) gains
+`WorkItemFiles`, declared as `OrphanCompanions` is, and
 `SpechtModelBuilder.Build` sets it from `listing.WorkItemFiles` beside
 `OrphanCompanions`. Paths only: the reader already lists them without loading
 them, and nothing adds them to the paths it loads (C-1). A model a test builds
@@ -228,7 +228,7 @@ branch of its own: it would be unreachable. An epic whose `id` the grammar
 does not match is not a claimant; its frontmatter is `SPEC1004`'s.
 
 **The rule.** `WorkItemIdClaimedTwiceRule`, sealed, in
-`src/specht/Rules/WorkItemIds/WorkItemIdClaimedTwiceRule.cs`, namespace
+[`WorkItemIdClaimedTwiceRule.cs`](../WorkItemIdClaimedTwiceRule.cs), namespace
 `Specht.Rules.WorkItemIds`, `Id` `SPEC045`, no constructor parameter, no
 state, `DefaultLevel` not overridden. `Evaluate(model)`:
 
@@ -335,9 +335,12 @@ Schema version `0.5.0`.
 - `SPEC5006: The sequence file is not behind`. Cause conditions and where
   each is reported, as B-017 to B-019 and B-034 state them: missing, at the
   manifest line naming it; not one work-item id, at the sequence file; behind
-  the highest id present, at the sequence file. The messages and the example
-  output are item `0473`'s design, and that item completes the page in place,
-  as `0.5.0` is unpublished.
+  the highest id present, at the sequence file. The rule-page tests
+  (`0001-F3` B-031) require an Example violation and a Corrected section with
+  a line the tool prints, so the page carries one for the behind case, with a
+  provisional message naming the held id and the highest id's file (B-020).
+  The messages are item `0473`'s design, and that item replaces the example in
+  place, as `0.5.0` is unpublished.
 
 `0001-F3` B-031 holds `0.5.0`'s pages to its vocabulary, one each, so both
 pages land with the map entries.
@@ -352,8 +355,9 @@ once more when it completes `SPEC5006.md`.
 **The docs.** `docs/what-it-checks.md` gains a row after `SPEC5001`-`SPEC5004`'s:
 `` `SPEC5005`, `SPEC5006` `` - "Work-item ids. From schema `0.5.0`, where the
 manifest declares work-item files, no work-item id is claimed by two files,
-an epic counting where the epic grammar is declared, and a named sequence file
-is present, holds one id and is not behind the highest id present."
+epics counting with the epic grammar, and a named sequence file exists, holds
+one id and is not behind the highest." The wording fits the table's existing
+column width, so no other row is realigned.
 `docs/cli.md` and `docs/configuration.md` do not change.
 
 **Determinism (C-9).** Work-item files in discovery's ordinal order, epics in
