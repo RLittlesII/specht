@@ -351,6 +351,98 @@ public sealed class CheckCommandIntegrationTests
                 3
             },
             {
+                "a manifest pinning schema 0.4.0 that declares work-item files (0001-F5 B-106, B-022, B-023)",
+                static tree =>
+                {
+                    tree.WriteRaw(
+                        SpechtTree.ManifestPath,
+                        """
+                        { "schemaVersion": "0.4.0", "workItemFiles": ["**/.issue/*.yml"],
+                          "workItemGrammar": "\\d{4}" }
+                        """);
+                    return tree.Root;
+                },
+                3
+            },
+            {
+                "a manifest pinning schema 0.5.0 whose work-item files have no id grammar (0001-F5 B-108, B-022, B-023)",
+                static tree =>
+                {
+                    tree.WriteRaw(SpechtTree.ManifestPath, """{ "schemaVersion": "0.5.0", "workItemFiles": ["**/.issue/*.yml"] }""");
+                    return tree.Root;
+                },
+                3
+            },
+            {
+                "a manifest pinning schema 0.5.0 whose work-item id grammar has no files (0001-F5 B-108, B-022, B-023)",
+                static tree =>
+                {
+                    tree.WriteRaw(SpechtTree.ManifestPath, """{ "schemaVersion": "0.5.0", "workItemGrammar": "\\d{4}" }""");
+                    return tree.Root;
+                },
+                3
+            },
+            {
+                "a manifest pinning schema 0.5.0 that names a sequence file and no work-item files (0001-F5 B-112, B-022, B-023)",
+                static tree =>
+                {
+                    tree.WriteRaw(SpechtTree.ManifestPath, """{ "schemaVersion": "0.5.0", "workItemSequence": ".issue/.sequence" }""");
+                    return tree.Root;
+                },
+                3
+            },
+            {
+                "a manifest pinning schema 0.5.0 whose list of work-item files is empty (0001-F5 B-113, B-022, B-023)",
+                static tree =>
+                {
+                    tree.WriteRaw(SpechtTree.ManifestPath, """{ "schemaVersion": "0.5.0", "workItemFiles": [], "workItemGrammar": "\\d{4}" }""");
+                    return tree.Root;
+                },
+                3
+            },
+            {
+                "a manifest pinning schema 0.5.0 whose sequence file path is absolute (0001-F5 B-114, B-022, B-023)",
+                static tree =>
+                {
+                    tree.WriteRaw(
+                        SpechtTree.ManifestPath,
+                        """
+                        { "schemaVersion": "0.5.0", "workItemFiles": ["**/.issue/*.yml"],
+                          "workItemGrammar": "\\d{4}", "workItemSequence": "/.issue/.sequence" }
+                        """);
+                    return tree.Root;
+                },
+                3
+            },
+            {
+                "a manifest pinning schema 0.5.0 whose sequence file path leaves the root (0001-F5 B-114, B-022, B-023)",
+                static tree =>
+                {
+                    tree.WriteRaw(
+                        SpechtTree.ManifestPath,
+                        """
+                        { "schemaVersion": "0.5.0", "workItemFiles": ["**/.issue/*.yml"],
+                          "workItemGrammar": "\\d{4}", "workItemSequence": "../.issue/.sequence" }
+                        """);
+                    return tree.Root;
+                },
+                3
+            },
+            {
+                "a manifest pinning schema 0.5.0 whose sequence file sits beside a grammar that is not digits only (0001-F5 B-115, B-022, B-023)",
+                static tree =>
+                {
+                    tree.WriteRaw(
+                        SpechtTree.ManifestPath,
+                        """
+                        { "schemaVersion": "0.5.0", "workItemFiles": ["**/.issue/*.yml"],
+                          "workItemGrammar": "[A-Z]\\d{4}", "workItemSequence": ".issue/.sequence" }
+                        """);
+                    return tree.Root;
+                },
+                3
+            },
+            {
                 "a manifest pinning a schema version the tool does not ship (0001-F7 B-003)",
                 static tree =>
                 {
