@@ -116,7 +116,7 @@ A constraint or open-question id is a citation target: `0001-F5 C-12` must name 
 
 ## 6. Concern Separation
 
-<!-- last written by: implementer, 2026-12-01 (item 0468 designed: SPEC3003 and SPEC3004) -->
+<!-- last written by: implementer, 2026-12-01 (item 0468 built: SPEC3003 and SPEC3004) -->
 
 | Concern                                                                                                           | Classification | Where                                                                                                                                                                                        |
 | ----------------------------------------------------------------------------------------------------------------- | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -137,26 +137,23 @@ A constraint or open-question id is a citation target: `0001-F5 C-12` must name 
 
 ## 7. Technical Design
 
-<!-- last written by: implementer, 2026-12-01 (item 0468 designed: SPEC3003 and SPEC3004) -->
+<!-- last written by: implementer, 2026-12-01 (item 0468 built: SPEC3003 and SPEC3004) -->
 
 ### A constraint or open-question id declared twice, `SPEC3003` and `SPEC3004` (item `0468`)
 
-Designed, not built. B-001 to B-015: from schema `0.5.0`, each § 4 row whose
+Built. B-001 to B-015: from schema `0.5.0`, each § 4 row whose
 first cell repeats the constraint id of an earlier § 4 row of the same
 specification is a `SPEC3003` error, and each § 11 row whose first cell
 repeats the open-question id of an earlier § 11 row is a `SPEC3004` error
 (decision 0004). Item `0465` added the two section roles and the `0.5.0`
-vocabulary arm this design fills.
+vocabulary arm this build fills.
 
 **The shared check.** `DuplicateRowIdCheck`, a sealed class in
 `src/specht/Rules/DuplicateIds/DuplicateRowIdCheck.cs`, namespace
 `Specht.Rules.DuplicateIds`, registered as a singleton. The two rules differ
 only by its arguments, the shape `DeclaredItemCheck` gives `SPEC040` and
-`SPEC041`. It holds no state. One method:
-
-```
-IEnumerable<SpechtFinding> Evaluate(SpechtModel model, string role, string idType, string noun)
-```
+`SPEC041`. It holds no state. One method, `Evaluate`, declared in
+`DuplicateRowIdCheck.cs`, takes the model and three arguments:
 
 | Argument | `SPEC3003`      | `SPEC3004`        |
 | -------- | --------------- | ----------------- |
@@ -307,11 +304,12 @@ and `./build.sh LockSchemaVersion` records the newest version again
 (`0001-F7` C-17, B-092). The `0.1.0` to `0.4.0` entries and files stay
 byte-identical (`0001-F7` C-1).
 
-**The docs.** `docs/what-it-checks.md` gains a row after `SPEC3002`'s:
+**The docs.** `docs/what-it-checks.md` holds a row after `SPEC3002`'s:
 `` `SPEC3003`, `SPEC3004` `` - "Constraint and open-question ids. From schema
 `0.5.0`, no constraint id is declared twice in a specification's § 4 and no
 open-question id twice in its § 11." Its sentence naming the sections the
-roles name adds § 4 and § 11 from `0.5.0`.
+roles name adds § 4 and § 11 from `0.5.0`. `docs/cli.md` and
+`docs/configuration.md` name no rule this adds and do not change.
 
 **Counts.** Under `0.5.0` every tree counts two more rules evaluated: the
 vocabulary growing, not a verdict. No test or golden report pins a `0.5.0`

@@ -10,6 +10,7 @@ using Specht.Model;
 using Specht.Report;
 using Specht.Resources;
 using Specht.Rules;
+using Specht.Rules.DuplicateIds;
 using Specht.Rules.Matrix;
 using Specht.Rules.NativeClaims;
 using Specht.Tree;
@@ -100,6 +101,9 @@ public static class SpechtEngineServiceCollectionExtensions
         services.AddSingleton<ISpechtRule, DependencyCycleRule>();
         services.AddSingleton<ISpechtRule, ApprovalCoverageRule>();
         services.AddSingleton<ISpechtRule, ApprovalSignOffRule>();
+        services.AddSingleton<DuplicateRowIdCheck>();
+        services.AddSingleton<ISpechtRule, DuplicateConstraintIdRule>();
+        services.AddSingleton<ISpechtRule, DuplicateOpenQuestionIdRule>();
 
         services.Decorate<ISpechtRule, FaultIsolatedRule>();
 
