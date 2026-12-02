@@ -178,7 +178,7 @@ Built for item `0472`. `SPEC5006`'s behaviour, and the rows it adds, are item `0
 
 ## 7. Technical Design
 
-<!-- last written by: implementer, 2026-12-02 (item 0472 built: SPEC5005, and SPEC5006's id, page and level) -->
+<!-- last written by: implementer, 2026-12-02 (item 0472 built: SPEC5005, and SPEC5006's id, page and level), 2026-12-02 (the testability row aligned with the amended B-010) -->
 
 ### A work-item id claimed twice, `SPEC5005`, and `SPEC5006`'s entry (item `0472`)
 
@@ -395,7 +395,7 @@ base and a branch both took is seen only in the merged tree (B-001, B-006).
   | the same tree with no epic grammar declared                            | none (B-033)                                                                   |
   | two epics `0101` and no `0101` item, epic grammar declared             | none (§ 5 row 13)                                                              |
   | grammar `\d+`, items `118-a.yml` and `0118-b.yml`                      | none (B-009)                                                                   |
-  | two child items carrying task id `0007-02`                             | no `SPEC5005`; `SPEC5004` once (B-010)                                         |
+  | two child items carrying task id `0007-02`                             | no `SPEC5005`; `SPEC5004` reports `0007-02` used twice (B-010)                 |
   | no work-item keys, `.issue/0118-a.yml` and `.issue/0118-b.yml` present | none (B-027)                                                                   |
   | `SPEC5005` and `SPEC5006` at `off` over a doubled id                   | none (B-031)                                                                   |
   | a `0.1.0` pin, no work-item keys (B-106 rejects them below `0.5.0`)    | neither id evaluated nor counted (B-032)                                       |
