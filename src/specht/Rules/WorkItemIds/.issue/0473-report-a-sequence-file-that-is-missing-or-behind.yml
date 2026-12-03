@@ -28,9 +28,10 @@ claims:
   - B-026
   - B-028
   - B-034
+  - B-035
 
 created: "2026-12-01"
-updated: "2026-12-02"
+updated: "2026-12-03"
 closed: "2026-12-02"
 
 summary: |
@@ -48,10 +49,12 @@ acceptance_criteria:
   - "B-018, B-025 - a sequence file that is not one id is reported once, on the sequence file."
   - "B-019 to B-021 - a sequence file behind the highest work item or epic is reported, naming what it holds and every file at the highest id."
   - "B-022 to B-024, B-026, B-028 - nothing is reported at or above the highest id, for a skipped number, with no ids, or with no sequence file named."
+  - "B-035 - an epic whose id is not a single run of digits is left out of the sequence rule (decision 0016)."
   - "§ 9 carries a row naming a test for each id above."
 
 decisions:
   - "2026-12-01, repository owner, recorded by spec-author: answered `0101-F8` OQ-9(c) with \"Manifest line\" (decision 0014). Cut on § 12's approving round with item 0472."
+  - "2026-12-03, recorded by spec-author on `0101-F8` review round 5: B-035, added 2026-12-02 by decision 0016, was built and tested in this item but not listed; added to `claims` and the criteria. Status stays done."
 
 out_of_scope:
   - "Writing the sequence file forward, or proposing an id (C-7)."

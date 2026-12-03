@@ -16,11 +16,12 @@ and epics summarize their children; they are not additional implementation work.
 ## 0.8.0 — Review groundwork
 
 The intended outcome is trustworthy specification references and duplicate-id
-diagnostics. Qualified-key resolution is still a specification spike. Of the
-duplicate-id work, the self-check over a pull request's merge with `main` is
-cut, and so are the rules for ids declared twice in a specification, for
-record numbers and for work-item ids, in schema `0.5.0`.
-Completing an agreement is not shipping its resolver or rules.
+diagnostics. Qualified-key resolution is specified, as the draft agreement
+`0228-F4`; its open questions stand and no delivery item is cut. The
+duplicate-id work is delivered: the self-check over a pull request's merge with
+`main`, and the rules for ids declared twice in a specification, for record
+numbers and for work-item ids, in schema `0.5.0`.
+Completing an agreement is not shipping its resolver.
 
 | Work                                                  | Agreement and delivery path                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -30,9 +31,12 @@ Completing an agreement is not shipping its resolver or rules.
 | Duplicate-id rules, epic `0101`                       | [0468](../src/specht/Rules/DuplicateIds/.issue/0468-report-a-constraint-or-open-question-id-declared-twice.yml) reports [an id declared twice in a specification](../src/specht/Rules/DuplicateIds/.spec/README.md), `SPEC3003` and `SPEC3004`; [0469](../src/specht/Rules/RecordNumbers/.issue/0469-report-a-record-number-claimed-twice.yml) reports [a record number claimed twice](../src/specht/Rules/RecordNumbers/.spec/README.md), `SPEC3005`. [0472](../src/specht/Rules/WorkItemIds/.issue/0472-report-a-work-item-id-claimed-twice.yml) reports [a work-item id claimed twice](../src/specht/Rules/WorkItemIds/.spec/README.md), `SPEC5005`, and [0473](../src/specht/Rules/WorkItemIds/.issue/0473-report-a-sequence-file-that-is-missing-or-behind.yml) a sequence file that is missing, not one id, or behind, `SPEC5006`. They replace [0128](../.issue/0128-detect-an-id-claimed-twice.yml), now closed. |
 
 [0460](../.issue/0460-decompose-id-uniqueness-release-agreements.yml) reconciled
-these agreements and cut the merge-tree slice; it delivers no rule. Until the
-rules ship, the merge-tree run reports only what today's rules find, such as a
-claim id declared twice. The release is complete only when the selected claims
+these agreements and cut the merge-tree slice; it delivers no rule. The
+merge-tree run reports whatever those rules find in the merged tree. This
+repository does not yet declare its own work-item files, so `SPEC5005` and
+`SPEC5006` do not check its items until
+[0475](../.issue/0475-adopt-the-work-item-id-rules-in-this-repository.yml),
+which is in no milestone. The release is complete only when the selected claims
 are proven and delivered. Presentation, all linting and formatting are not
 implied by these entries; their wider epics still need decomposition.
 

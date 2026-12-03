@@ -101,6 +101,7 @@ public sealed class WorkItemSequenceRule : ISpechtRule
     /// <implements epic="0101" feature="F8" claim="B-021" />
     /// <implements epic="0101" feature="F8" claim="B-026" />
     /// <implements epic="0101" feature="F8" claim="B-033" />
+    /// <implements epic="0101" feature="F8" claim="B-035" />
     private static IEnumerable<Claimant> Claimants(SpechtModel model, SpechtWorkItems workItems)
     {
         foreach (var path in model.WorkItemFiles)
@@ -127,6 +128,7 @@ public sealed class WorkItemSequenceRule : ISpechtRule
     }
 
     /// <implements epic="0101" feature="F8" claim="B-024" />
+    /// <implements epic="0101" feature="F8" claim="B-035" />
     private static BigInteger? Number(string id) =>
         BigInteger.TryParse(id, NumberStyles.None, CultureInfo.InvariantCulture, out var number) ? number : null;
 

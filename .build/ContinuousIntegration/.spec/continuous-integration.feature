@@ -202,13 +202,6 @@ Feature: Continuous integration
     When integration runs
     Then the violation names its file by the file's path in the repository
 
-  @B-022
-  Scenario: The merged tree's check does not gate before the self-check does
-    Given the self-check does not yet gate integration
-    And a pull request whose merged tree carries a specification violation
-    When integration runs
-    Then the macOS check does not fail because of it
-
   @B-023
   Scenario: A violation the merged tree carries fails the macOS check once the self-check gates
     Given the self-check gates integration
