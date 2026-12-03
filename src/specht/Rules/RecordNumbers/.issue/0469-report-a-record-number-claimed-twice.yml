@@ -2,7 +2,7 @@ id: "0469"
 type: task
 title: Report a record number claimed twice, SPEC3005, in schema 0.5.0
 
-status: ready-for-architecture
+status: done
 
 value: 3
 risk: 3
@@ -46,8 +46,8 @@ claims:
   - B-028
 
 created: "2026-12-01"
-updated: "2026-12-01"
-closed: null
+updated: "2026-12-02"
+closed: "2026-12-02"
 
 summary: |
   As whoever follows a decision, ADR or lesson number, I want a number two

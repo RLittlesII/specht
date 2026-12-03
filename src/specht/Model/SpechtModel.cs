@@ -115,6 +115,13 @@ public sealed class SpechtModel
     /// <implements epic="0101" feature="F8" claim="B-028" />
     public WorkItemSequenceFile? WorkItemSequence { get; init; }
 
+    /// <summary>
+    /// The record folders discovery found, each with its record type and the files directly in it, in ordinal order of
+    /// path; none in a model a test builds in memory (<c>0101-F7</c> C-4).
+    /// </summary>
+    /// <implements epic="0101" feature="F7" claim="B-013" />
+    public IReadOnlyList<SpechtRecordFolderFiles> RecordFolders { get; init; } = [];
+
     /// <summary>The configured matrix section of each Feature.</summary>
     public IReadOnlyDictionary<FeatureSpec, SpechtSection?> MatrixSections { get; }
 
