@@ -54,6 +54,14 @@ public sealed record SpechtListing(
     public IReadOnlyList<string> WorkItemFiles { get; init; } = [];
 
     /// <summary>
+    /// The resolved root-relative path of the loaded sequence file the manifest's <c>workItemSequence</c> names; null when
+    /// none is named or no file could be read there (<c>0101-F8</c> B-017, B-028).
+    /// </summary>
+    /// <implements epic="0101" feature="F8" claim="B-017" />
+    /// <implements epic="0101" feature="F8" claim="B-028" />
+    public string? WorkItemSequence { get; init; }
+
+    /// <summary>
     /// The record folders, each with its record type and the files directly in it, in ordinal order of path; empty below
     /// schema <c>0.5.0</c> (<c>0001-F6</c> B-016, B-017).
     /// </summary>

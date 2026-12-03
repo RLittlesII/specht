@@ -153,9 +153,9 @@ A work-item id is a citation target: a dependency, a parent or a commit subject 
 
 ## 6. Concern Separation
 
-<!-- last written by: implementer, 2026-12-02 (item 0472 built: SPEC5005, and SPEC5006's id, page and level), 2026-12-02 (item 0473 designed: SPEC5006's behaviour, not built) -->
+<!-- last written by: implementer, 2026-12-02 (item 0472 built: SPEC5005, and SPEC5006's id, page and level), 2026-12-02 (item 0473 designed: SPEC5006's behaviour, not built), 2026-12-02 (item 0473 built) -->
 
-Built for item `0472`. The rows whose concern opens "`SPEC5006`" are designed for item `0473`, not built.
+Built for items `0472` and `0473`; the rows whose concern opens "`SPEC5006`" are item `0473`'s.
 
 | Concern                                                                                                                                     | Classification | Where                                                                                                                                                                                                   |
 | ------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -188,7 +188,7 @@ Built for item `0472`. The rows whose concern opens "`SPEC5006`" are designed fo
 
 ## 7. Technical Design
 
-<!-- last written by: implementer, 2026-12-02 (item 0472 built: SPEC5005, and SPEC5006's id, page and level), 2026-12-02 (the testability row aligned with the amended B-010), 2026-12-02 (item 0473 designed: SPEC5006's behaviour, not built) -->
+<!-- last written by: implementer, 2026-12-02 (item 0472 built: SPEC5005, and SPEC5006's id, page and level), 2026-12-02 (the testability row aligned with the amended B-010), 2026-12-02 (item 0473 designed: SPEC5006's behaviour, not built), 2026-12-02 (item 0473 built) -->
 
 ### A work-item id claimed twice, `SPEC5005`, and `SPEC5006`'s entry (item `0472`)
 
@@ -452,7 +452,7 @@ docs row.
 
 ### A sequence file missing, not one id, or behind, `SPEC5006` (item `0473`)
 
-Designed, not built. B-017 to B-026, B-028 and B-034, and the sequence
+Built. B-017 to B-026, B-028 and B-034, and the sequence
 halves of B-005, B-007, B-030, B-031 and B-033: from schema `0.5.0`, where the
 manifest declares work-item files and names a sequence file, that file carries
 one `SPEC5006` error when it is missing, when it does not hold exactly one
@@ -473,7 +473,7 @@ run of ASCII digits (`GrammarOptions` is ECMAScript, where `\d` is `[0-9]`).
 **The sequence file in the model.** One new type and one model member:
 
 - `WorkItemSequenceFile(string RelativePath, string Text)`, a sealed positional
-  record in `src/specht/Model/WorkItemSequenceFile.cs`, named as `EpicFile`
+  record in [`WorkItemSequenceFile.cs`](../../../Model/WorkItemSequenceFile.cs), named as `EpicFile`
   and `RecordFile` are: the sequence file under its resolved root-relative
   path, with its decoded text.
 - `SpechtModel.WorkItemSequence`, `WorkItemSequenceFile?`, `init`, declared
@@ -530,7 +530,7 @@ place that holds both the text and the value, so the line is read once, where
 the value is built, and no second JSON reader enters the model reader.
 
 **The rule.** `WorkItemSequenceRule`, sealed, in
-`src/specht/Rules/WorkItemIds/WorkItemSequenceRule.cs`, namespace
+[`WorkItemSequenceRule.cs`](../WorkItemSequenceRule.cs), namespace
 `Specht.Rules.WorkItemIds`, `Id` `SPEC046`, no constructor parameter, no
 state, `DefaultLevel` not overridden (`Error`; B-030). `Evaluate(model)`
 yields at most one finding:
