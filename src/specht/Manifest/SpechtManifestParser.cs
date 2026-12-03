@@ -1,3 +1,5 @@
+using System.Text;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Specht.Discovery;
@@ -894,7 +896,8 @@ public sealed class SpechtManifestParser(SchemaVersions versions)
     /// <implements epic="0001" feature="F5" claim="B-114" />
     /// <implements epic="0001" feature="F5" claim="B-115" />
     /// <implements epic="0001" feature="F5" claim="B-116" />
-    private static SpechtWorkItems? WorkItems(JsonObject manifest, List<string> faults)
+    /// <implements epic="0101" feature="F8" claim="B-017" />
+    private static SpechtWorkItems? WorkItems(JsonObject manifest, string text, List<string> faults)
     {
         var files = manifest.ContainsKey("workItemFiles") ? Strings(Present(manifest["workItemFiles"])) : null;
         var grammar = manifest.ContainsKey("workItemGrammar") ? Present(manifest["workItemGrammar"]).GetValue<string>() : null;
@@ -949,7 +952,25 @@ public sealed class SpechtManifestParser(SchemaVersions versions)
             faults.Add($"the work-item grammar '{grammar}' in workItemGrammar does not compile");
         }
 
-        return faults.Count > start ? null : new SpechtWorkItems(files!, grammar!, sequence);
+        return faults.Count > start
+            ? null
+            : new SpechtWorkItems(files!, grammar!, sequence) { SequenceLine = sequence is null ? 0 : TopLevelLine(text, "workItemSequence") };
+    }
+
+    /// <implements epic="0101" feature="F8" claim="B-017" />
+    private static int TopLevelLine(string text, string member)
+    {
+        var utf8 = Encoding.UTF8.GetBytes(text);
+        var reader = new Utf8JsonReader(utf8);
+        while (reader.Read())
+        {
+            if (reader.TokenType == JsonTokenType.PropertyName && reader.CurrentDepth == 1 && reader.ValueTextEquals(member))
+            {
+                return 1 + utf8.AsSpan(0, checked((int) reader.TokenStartIndex)).Count((byte) '\n');
+            }
+        }
+
+        return 0;
     }
 
     /// <implements epic="0001" feature="F5" claim="B-103" />
@@ -1214,7 +1235,7 @@ public sealed class SpechtManifestParser(SchemaVersions versions)
         List<string> recordFolderFaults = [];
         if (workItems)
         {
-            structure = structure with { WorkItems = WorkItems(manifest, workItemFaults) };
+            structure = structure with { WorkItems = WorkItems(manifest, text, workItemFaults) };
         }
 
         if (recordFolders)

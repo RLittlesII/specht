@@ -54,6 +54,8 @@ public sealed class SpechtModelReader(
     /// <implements epic="0001" feature="F16" claim="B-034" />
     /// <implements epic="0001" feature="F16" claim="B-035" />
     /// <implements epic="0001" feature="F16" claim="B-036" />
+    /// <implements epic="0101" feature="F8" claim="B-017" />
+    /// <implements epic="0101" feature="F8" claim="B-028" />
     public SpechtModel Read(string root, SchemaSourceSelection? selection)
     {
         var schemas = ReadSchemas(root, selection);
@@ -76,6 +78,7 @@ public sealed class SpechtModelReader(
             .Where(location => !specifications.Any(specification => specification.Directory == location.Directory))
             .DistinctBy(static location => location.Directory, StringComparer.Ordinal);
         var workItemGlobs = structure.WorkItems?.Files ?? [];
+        var sequence = structure.WorkItems?.Sequence is { } named ? tree.TryLoad(root, named) : null;
         var items = discovery.FindChildItems(root, specifications.Concat(recordLocations), inputs, structure.Identifiers["task"], workItemGlobs);
         IReadOnlyList<string> epics = structure.EpicLess ? [] : discovery.FindEpics(root, inputs);
         var tests = structure.Tests is { } declared ? discovery.FindTestFiles(root, declared.Files, inputs.Exclusions) : [];
@@ -88,6 +91,7 @@ public sealed class SpechtModelReader(
                 .Except(claimFiles.SelectMany(static paths => paths), StringComparer.Ordinal)
                 .ToArray(),
             WorkItemFiles = discovery.FindWorkItems(root, workItemGlobs, inputs.Exclusions),
+            WorkItemSequence = sequence?.RelativePath,
             RecordFolders = structure.RecordFolders is { } folders
                 ? discovery.FindRecordFolders(root, specifications, folders.Names, folders.Roots, inputs.Exclusions)
                 : [],
@@ -104,6 +108,11 @@ public sealed class SpechtModelReader(
         foreach (var record in records.OfType<SpechtTreeFile>())
         {
             texts[record.RelativePath] = record.Text();
+        }
+
+        if (sequence is not null)
+        {
+            texts[sequence.RelativePath] = sequence.Text();
         }
 
         var recordFaults = sets.Select((set, index) => (set, Loaded: records[index]))
