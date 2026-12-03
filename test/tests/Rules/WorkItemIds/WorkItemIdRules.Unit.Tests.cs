@@ -1,4 +1,5 @@
 using System.IO.Abstractions.TestingHelpers;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using AwesomeAssertions;
 using Specht.Evaluation;
@@ -11,11 +12,12 @@ using Specht.Versioning;
 namespace Specht.Tests.Rules.WorkItemIds;
 
 /// <summary>
-/// <c>SPEC5005</c>, and <c>SPEC5006</c>'s entry, over a synthetic tree in an in-memory file system, read by the model reader
-/// and evaluated by the composed rules (<c>0101-F8</c> B-001 to B-010, B-027, B-029 to B-033; § 7, item <c>0472</c>): every
-/// file claiming a work-item id another file also claims is an error naming the id and every claimant in ordinal path
-/// order, an epic counting only where the epic grammar is declared; nothing else is a claimant; a task id stays
-/// <c>SPEC5004</c>'s; both ids are errors by default and the rule settings disable them; and below <c>0.5.0</c> neither is
+/// <c>SPEC5005</c> and <c>SPEC5006</c>, over a synthetic tree in an in-memory file system, read by the model reader and
+/// evaluated by the composed rules (<c>0101-F8</c> B-001 to B-010, B-017 to B-034; § 7, items <c>0472</c> and <c>0473</c>):
+/// every file claiming a work-item id another file also claims is an error naming the id and every claimant in ordinal
+/// path order, an epic counting only where the epic grammar is declared; nothing else is a claimant; a task id stays
+/// <c>SPEC5004</c>'s; a named sequence file that is missing, is not one id, or is behind the highest id present by number
+/// is one error; both ids are errors by default and the rule settings disable them; and below <c>0.5.0</c> neither is
 /// evaluated or counted. Unless a test says otherwise, the manifest pins <c>0.5.0</c> and excludes <c>obj</c> alone.
 /// </summary>
 [Trait("Tier", "Unit")]
@@ -40,6 +42,27 @@ public sealed class WorkItemIdRulesUnitTests
                 + $"first={violation.Expected?["firstDeclaration"]?.GetValue<string>()}")
             .Should()
             .Equal(expected);
+    }
+
+    [Theory]
+    [ClassData(typeof(SequenceTrees))]
+    public void SequenceFileTrees_WhenEvaluatedUnderZeroFiveZero_ShouldReportAnErrorOnASequenceFileThatIsMissingNotOneIdOrBehindTheHighestIdPresent(
+        string members, bool indented, string[] paths, string[] texts, string[] expected, string[] values)
+    {
+        // Given
+        var tree = paths.Zip(texts, static (path, text) => (Path: path, Text: text)).ToArray();
+
+        // When
+        var findings = Evaluate(members, tree, indented).Violations.Where(static violation => violation.RuleId is "SPEC5006" or "SPEC046").ToArray();
+
+        // Then
+        findings.Select(static violation =>
+                $"{violation.Severity} {violation.RuleId} {violation.File}({violation.Line}) [{violation.Identifier}] {violation.Message}")
+            .Should()
+            .Equal(expected);
+        findings.Select(static violation => violation.Expected)
+            .Should()
+            .Equal(values.Select(static value => JsonNode.Parse(value)), static (actual, value) => JsonNode.DeepEquals(actual, value));
     }
 
     [Fact]
@@ -67,8 +90,9 @@ public sealed class WorkItemIdRulesUnitTests
     public void ADoubledWorkItemId_WhenTheManifestSetsBothWorkItemIdRulesOff_ShouldReportNoWorkItemIdFinding()
     {
         // Given
-        (string Path, string Text)[] tree = [("a/.issue/0118-a.yml", string.Empty), ("b/.issue/0118-b.yml", string.Empty)];
-        var members = JsonNode.Parse(ClaimedTwiceTrees.WorkItems)!.AsObject();
+        (string Path, string Text)[] tree =
+            [("a/.issue/0118-a.yml", string.Empty), ("b/.issue/0118-b.yml", string.Empty), (".issue/.sequence", "0117")];
+        var members = JsonNode.Parse(SequenceTrees.Sequenced)!.AsObject();
         members["rules"] = new JsonObject { ["SPEC5005"] = "off", ["SPEC5006"] = "off" };
 
         // When
@@ -128,20 +152,22 @@ public sealed class WorkItemIdRulesUnitTests
             .Equal("SPEC5005 Error Error", "SPEC5006 Error Error");
     }
 
-    private static SpechtReport Evaluate(string members, (string Path, string Text)[] files)
+    private static SpechtReport Evaluate(string members, (string Path, string Text)[] files, bool indented = false)
     {
         var manifest = JsonNode.Parse(members)!.AsObject();
         manifest["schemaVersion"] ??= "0.5.0";
         manifest["exclusions"] = new JsonArray("obj");
 
         var fileSystem = new MockFileSystem(
-            files.Append((Path: SpechtTree.ManifestPath, Text: manifest.ToJsonString()))
+            files.Append((Path: SpechtTree.ManifestPath, Text: manifest.ToJsonString(indented ? Indented : null)))
                 .ToDictionary(
                     static file => Path.Combine(["repo", .. file.Path.Split('/')]),
                     static file => new MockFileData(file.Text)));
         var model = EngineServices.Reader(fileSystem).Read(fileSystem.Path.GetFullPath("repo"), null);
         return new SpechtEvaluator(EngineServices.Rules(), new SpechtViolationOrder()).Evaluate(model);
     }
+
+    private static readonly JsonSerializerOptions Indented = new() { WriteIndented = true };
 
     private static readonly string[] WorkItemIdRules = ["SPEC5005", "SPEC5006", "SPEC045", "SPEC046"];
 }

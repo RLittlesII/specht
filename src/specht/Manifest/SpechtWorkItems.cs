@@ -19,6 +19,10 @@ public sealed record SpechtWorkItems(IReadOnlyList<string> Files, string Grammar
     /// <implements epic="0001" feature="F5" claim="B-119" />
     public Regex Expression { get; } = new(Grammar, GrammarOptions);
 
+    /// <summary>The 1-based manifest line the top-level <c>workItemSequence</c> member begins on, or <c>0</c> when none is named.</summary>
+    /// <implements epic="0101" feature="F8" claim="B-017" />
+    public int SequenceLine { get; init; }
+
     /// <summary>The work-item id a file name claims: the longest prefix the grammar matches whole, or null when none does.</summary>
     /// <param name="fileName">The file name, the last segment of a work-item path.</param>
     /// <returns>The id, or null.</returns>

@@ -107,6 +107,14 @@ public sealed class SpechtModel
     /// <implements epic="0101" feature="F8" claim="B-027" />
     public IReadOnlyList<string> WorkItemFiles { get; init; } = [];
 
+    /// <summary>
+    /// The sequence file the manifest's <c>workItemSequence</c> names, or null when none is named or no file is at that path;
+    /// none in a model a test builds in memory (<c>0101-F8</c> B-017, B-028).
+    /// </summary>
+    /// <implements epic="0101" feature="F8" claim="B-017" />
+    /// <implements epic="0101" feature="F8" claim="B-028" />
+    public WorkItemSequenceFile? WorkItemSequence { get; init; }
+
     /// <summary>The configured matrix section of each Feature.</summary>
     public IReadOnlyDictionary<FeatureSpec, SpechtSection?> MatrixSections { get; }
 

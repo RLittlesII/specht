@@ -10,7 +10,7 @@ namespace Specht.Tests.Manifest;
 /// The work-item values at schema <c>0.5.0</c>, read in memory (<c>0001-F5</c> B-106 to B-108, B-112 to B-116, B-119, B-014;
 /// § 7 "The work-item values at schema 0.5.0"): <c>workItemFiles</c>, <c>workItemGrammar</c> and <c>workItemSequence</c>
 /// are read into <see cref="SpechtStructure.WorkItems"/> from <c>0.5.0</c>, never filled when left out, and each fault is
-/// rejected naming the key.
+/// rejected naming the key; the line <c>workItemSequence</c> is written on is kept for its finding (<c>0101-F8</c> B-017).
 /// </summary>
 [Trait("Tier", "Unit")]
 public sealed class SpechtManifestParserWorkItemsUnitTests
@@ -79,6 +79,17 @@ public sealed class SpechtManifestParserWorkItemsUnitTests
 
         // Then
         structure.WorkItems!.Sequence.Should().Be(".issue/.sequence");
+    }
+
+    [Theory]
+    [ClassData(typeof(WorkItemSequenceMembers))]
+    public void AManifestText_WhenParsedAtSchema050_ShouldRecordTheLineItsTopLevelWorkItemSequenceMemberBeginsOnOrZeroWithNone(string text, int line)
+    {
+        // When
+        var workItems = EngineServices.Parser().Parse(text).WorkItems;
+
+        // Then
+        workItems!.SequenceLine.Should().Be(line);
     }
 
     [Theory]
