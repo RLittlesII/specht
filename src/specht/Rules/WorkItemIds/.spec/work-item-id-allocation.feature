@@ -273,3 +273,13 @@ Feature: Work-item id allocation
     And the sequence file holds 0118
     When the check runs
     Then no sequence finding is reported
+
+  @B-035 @boundary
+  Scenario: An epic whose id is not a run of digits is left out of the sequence rule
+    Given the manifest says the repository has epics
+    And the manifest's epic ids may begin with a letter
+    And work items numbered 0117 and 0118
+    And an epic numbered E0132
+    And the sequence file holds 0118
+    When the check runs
+    Then no sequence finding is reported

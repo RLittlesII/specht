@@ -12,7 +12,7 @@ namespace Specht.Acceptance.WorkItemIds;
 
 /// <summary>
 /// Steps for <c>src/specht/Rules/WorkItemIds/.spec/work-item-id-allocation.feature</c> (<c>0101-F8</c>), bound for item
-/// <c>0472</c> and <c>0473</c>: B-001 to B-010 and B-017 to B-034. A root is a synthetic tree whose manifest, the default
+/// <c>0472</c> and <c>0473</c>: B-001 to B-010 and B-017 to B-035. A root is a synthetic tree whose manifest, the default
 /// copy, is pinned to <c>0.5.0</c> in memory and written indented when the check runs; it declares the
 /// work-item files <c>**/.issue/*.yml</c> with the grammar <c>\d{4}</c> and names <c>.issue/.sequence</c>. A work item is an
 /// empty file named for its id: in one folder, <c>.issue/</c>; each in its own folder, <c>src/a/.issue/</c>,
@@ -177,7 +177,10 @@ public sealed class WorkItemIdSteps
     [Given("the manifest does not say the repository has epics")]
     public void GivenTheManifestDoesNotSayTheRepositoryHasEpics() => Identifiers.Remove("epic");
 
-    [Given("^an epic(?: file)? numbered (\\d+)$")]
+    [Given("the manifest's epic ids may begin with a letter")]
+    public void GivenTheManifestsEpicIdsMayBeginWithALetter() => Identifiers["epic"] = "^[A-Z]?[0-9]{4}$";
+
+    [Given("^an epic(?: file)? numbered ([A-Z]?\\d+)$")]
     public void GivenAnEpicNumbered(string id)
     {
         Tree.WriteEpic(id);
