@@ -153,32 +153,42 @@ A work-item id is a citation target: a dependency, a parent or a commit subject 
 
 ## 6. Concern Separation
 
-<!-- last written by: implementer, 2026-12-02 (item 0472 built: SPEC5005, and SPEC5006's id, page and level) -->
+<!-- last written by: implementer, 2026-12-02 (item 0472 built: SPEC5005, and SPEC5006's id, page and level), 2026-12-02 (item 0473 designed: SPEC5006's behaviour, not built) -->
 
-Built for item `0472`. `SPEC5006`'s behaviour, and the rows it adds, are item `0473`'s.
+Built for item `0472`. The rows whose concern opens "`SPEC5006`" are designed for item `0473`, not built.
 
-| Concern                                                                                                                                   | Classification | Where                                                                                                                                                                                                   |
-| ----------------------------------------------------------------------------------------------------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Which files are work items: the declared globs, outside the exclusions; none where none is declared (C-3; B-007, B-027)                   | Business       | Discovery alone, `SpechtDiscovery.FindWorkItems` (`0001-F6` B-021, B-022), into `SpechtListing.WorkItemFiles`, copied onto `SpechtModel.WorkItemFiles` by `SpechtModelBuilder`                          |
-| A work item's id is its file name's prefix, read through the work-item grammar, and nothing in the file is read (C-1, C-4; decision 0005) | Business       | `SpechtWorkItems.IdOf(fileName)`, beside the grammar it reads; the reader loads no work-item file's text                                                                                                |
-| An epic claims its frontmatter id, read through the epic grammar, only where that grammar is declared (C-15; decision 0012; B-008, B-033) | Business       | `SpechtModel.Epics`, which `SpechtModelReader` leaves empty when `SpechtStructure.EpicLess`; `EpicFile.Id`, matched whole against `SpechtStructure.Identifiers["epic"]` in the rule                     |
-| Two ids are one only when their text is the same (C-5; decision 0010; B-009)                                                              | Business       | `WorkItemIdClaimedTwiceRule.Evaluate`: one grouping under `StringComparer.Ordinal`                                                                                                                      |
-| Uniqueness across the whole tree, never per folder (C-2; B-001)                                                                           | Business       | `WorkItemIdClaimedTwiceRule.Evaluate`: one grouping over every claimant the model holds                                                                                                                 |
-| One finding on each claimant, naming the id and every claimant in ordinal path order (B-002 to B-004)                                     | Business       | `WorkItemIdClaimedTwiceRule.Evaluate`, its message and `Expected`                                                                                                                                       |
-| Two epics sharing an id no work item carries are not a finding (§ 5 row 13; decision 0012)                                                | Business       | `WorkItemIdClaimedTwiceRule.Evaluate`: a group is reported only when a work item is in it                                                                                                               |
-| Child-item task ids stay `SPEC5004`'s (C-13; B-010; decision 0013)                                                                        | Business       | Nothing: the rule never reads `SpechtModel.Items`, and discovery keeps a file both shapes match out of the child items                                                                                  |
-| No replacement id, and no file written (C-7)                                                                                              | Business       | The message and `Expected` hold the id, the grammar and paths; the rule returns findings only                                                                                                           |
-| Paths root-relative, `/`-separated, compared by text (C-14; B-005)                                                                        | Technical      | The paths discovery returns, used unchanged; ordered with `StringComparer.Ordinal`                                                                                                                      |
-| The rule ids, and their absence below `0.5.0` (C-10; decision 0008; B-032)                                                                | Both           | `SchemaVersions.Shipped`'s `0.5.0` arm maps `SPEC045` to `SPEC5005` and `SPEC046` to `SPEC5006`; `SpechtEvaluator` runs only ids the pinned vocabulary holds                                            |
-| Error by default; the rule settings lower or disable each id (C-11; decision 0001; B-030, B-031)                                          | Both           | `ISpechtRule.DefaultLevel`'s default, `Error`; `"SPEC5005": "error"` and `"SPEC5006": "error"` in the shipped `0.5.0` manifest's `rules`; each page's Default severity; the evaluator's level selection |
-| The shipped manifest declares no work-item value (C-12; B-029)                                                                            | Business       | `src/tool/manifest/v0.5.0/manifest.json` gains two `rules` lines and no `workItem` key                                                                                                                  |
-| One tree, offline and deterministic (C-9)                                                                                                 | Technical      | The rule reads `SpechtModel` only; the evaluator's order sorts the report                                                                                                                               |
-| Registration in ordinal key order, wrapped by `FaultIsolatedRule`                                                                         | Technical      | `AddSpechtEngine`, after `ItemSequenceRule` (`SPEC044`) and before `DependencyTargetRule` (`SPEC050`)                                                                                                   |
-| The published contract: rule pages, the lock and the reference page (`0001-F3` B-031; `0001-F7` C-1, C-17)                                | Technical      | `docs/rules/v0.5.0/SPEC5005.md` and `SPEC5006.md`; `src/tool/schema/versions.lock.json` relocked by `LockSchemaVersion`; `docs/what-it-checks.md`                                                       |
+| Concern                                                                                                                                     | Classification | Where                                                                                                                                                                                                   |
+| ------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Which files are work items: the declared globs, outside the exclusions; none where none is declared (C-3; B-007, B-027)                     | Business       | Discovery alone, `SpechtDiscovery.FindWorkItems` (`0001-F6` B-021, B-022), into `SpechtListing.WorkItemFiles`, copied onto `SpechtModel.WorkItemFiles` by `SpechtModelBuilder`                          |
+| A work item's id is its file name's prefix, read through the work-item grammar, and nothing in the file is read (C-1, C-4; decision 0005)   | Business       | `SpechtWorkItems.IdOf(fileName)`, beside the grammar it reads; the reader loads no work-item file's text                                                                                                |
+| An epic claims its frontmatter id, read through the epic grammar, only where that grammar is declared (C-15; decision 0012; B-008, B-033)   | Business       | `SpechtModel.Epics`, which `SpechtModelReader` leaves empty when `SpechtStructure.EpicLess`; `EpicFile.Id`, matched whole against `SpechtStructure.Identifiers["epic"]` in the rule                     |
+| Two ids are one only when their text is the same (C-5; decision 0010; B-009)                                                                | Business       | `WorkItemIdClaimedTwiceRule.Evaluate`: one grouping under `StringComparer.Ordinal`                                                                                                                      |
+| Uniqueness across the whole tree, never per folder (C-2; B-001)                                                                             | Business       | `WorkItemIdClaimedTwiceRule.Evaluate`: one grouping over every claimant the model holds                                                                                                                 |
+| One finding on each claimant, naming the id and every claimant in ordinal path order (B-002 to B-004)                                       | Business       | `WorkItemIdClaimedTwiceRule.Evaluate`, its message and `Expected`                                                                                                                                       |
+| Two epics sharing an id no work item carries are not a finding (§ 5 row 13; decision 0012)                                                  | Business       | `WorkItemIdClaimedTwiceRule.Evaluate`: a group is reported only when a work item is in it                                                                                                               |
+| Child-item task ids stay `SPEC5004`'s (C-13; B-010; decision 0013)                                                                          | Business       | Nothing: the rule never reads `SpechtModel.Items`, and discovery keeps a file both shapes match out of the child items                                                                                  |
+| No replacement id, and no file written (C-7)                                                                                                | Business       | The message and `Expected` hold the id, the grammar and paths; the rule returns findings only                                                                                                           |
+| Paths root-relative, `/`-separated, compared by text (C-14; B-005)                                                                          | Technical      | The paths discovery returns, used unchanged; ordered with `StringComparer.Ordinal`                                                                                                                      |
+| The rule ids, and their absence below `0.5.0` (C-10; decision 0008; B-032)                                                                  | Both           | `SchemaVersions.Shipped`'s `0.5.0` arm maps `SPEC045` to `SPEC5005` and `SPEC046` to `SPEC5006`; `SpechtEvaluator` runs only ids the pinned vocabulary holds                                            |
+| Error by default; the rule settings lower or disable each id (C-11; decision 0001; B-030, B-031)                                            | Both           | `ISpechtRule.DefaultLevel`'s default, `Error`; `"SPEC5005": "error"` and `"SPEC5006": "error"` in the shipped `0.5.0` manifest's `rules`; each page's Default severity; the evaluator's level selection |
+| The shipped manifest declares no work-item value (C-12; B-029)                                                                              | Business       | `src/tool/manifest/v0.5.0/manifest.json` gains two `rules` lines and no `workItem` key                                                                                                                  |
+| One tree, offline and deterministic (C-9)                                                                                                   | Technical      | The rule reads `SpechtModel` only; the evaluator's order sorts the report                                                                                                                               |
+| Registration in ordinal key order, wrapped by `FaultIsolatedRule`                                                                           | Technical      | `AddSpechtEngine`, after `ItemSequenceRule` (`SPEC044`) and before `DependencyTargetRule` (`SPEC050`)                                                                                                   |
+| The published contract: rule pages, the lock and the reference page (`0001-F3` B-031; `0001-F7` C-1, C-17)                                  | Technical      | `docs/rules/v0.5.0/SPEC5005.md` and `SPEC5006.md`; `src/tool/schema/versions.lock.json` relocked by `LockSchemaVersion`; `docs/what-it-checks.md`                                                       |
+| `SPEC5006`: which file is the sequence file: the one path the manifest names, or none (B-017, B-028; C-12)                                  | Business       | `SpechtWorkItems.Sequence`; `SpechtModelReader` loads it with `SpechtTreeStore.TryLoad` into `SpechtModel.WorkItemSequence`, a `WorkItemSequenceFile`, null when none is named or no file is there      |
+| `SPEC5006`: a missing sequence file is reported on the manifest line that names it, naming the path (B-017, B-034; decision 0014)           | Business       | `SpechtWorkItems.SequenceLine`, set by `SpechtManifestParser` from the manifest text; `WorkItemSequenceRule.Evaluate` reports at `SpechtManifestStore.RelativePath` and that line                       |
+| `SPEC5006`: the content, white space aside, is exactly one id the work-item grammar matches whole (B-018; C-4)                              | Business       | `WorkItemSequenceRule.Evaluate`: `SpechtWorkItems.IdOf` of the trimmed text equals the trimmed text                                                                                                     |
+| `SPEC5006`: one finding for a file that is not one id, and no behind finding beside it (B-025)                                              | Business       | `WorkItemSequenceRule.Evaluate`: the not-one-id finding returns before any comparison                                                                                                                   |
+| `SPEC5006`: behind is judged by number, against a lower bound only, the highest id present (C-5, C-8; decision 0010; B-019, B-022 to B-024) | Business       | `WorkItemSequenceRule.Evaluate`: each id parsed to a `BigInteger` with `NumberStyles.None`; a finding only when the held number is below the highest                                                    |
+| `SPEC5006`: the claimants that count: work items, and epics where the epic grammar is declared (B-007, B-021, B-026, B-033; C-15)           | Business       | `SpechtModel.WorkItemFiles` and `SpechtModel.Epics`, read as `WorkItemIdClaimedTwiceRule` reads them; no claimant, no behind finding                                                                    |
+| `SPEC5006`: the behind message names the held id and every file at the highest number, by id and path, in ordinal path order (B-020; B-004) | Business       | `WorkItemSequenceRule.Evaluate`, its message and `Expected`                                                                                                                                             |
+| `SPEC5006`: line numbers in the manifest text                                                                                               | Technical      | `SpechtManifestParser`: a `Utf8JsonReader` walk to the top-level member, `\n` counted before its name                                                                                                   |
+| `SPEC5006`: registration in ordinal key order                                                                                               | Technical      | `AddSpechtEngine`, after `WorkItemIdClaimedTwiceRule` (`SPEC045`) and before `DependencyTargetRule` (`SPEC050`)                                                                                         |
+| `SPEC5006`: the page's example and messages, and the relock (`0001-F3` B-031; `0001-F7` C-1, C-17)                                          | Technical      | `docs/rules/v0.5.0/SPEC5006.md` replaced in place; `0.5.0`'s entry in `src/tool/schema/versions.lock.json` relocked by `LockSchemaVersion`                                                              |
 
 ## 7. Technical Design
 
-<!-- last written by: implementer, 2026-12-02 (item 0472 built: SPEC5005, and SPEC5006's id, page and level), 2026-12-02 (the testability row aligned with the amended B-010) -->
+<!-- last written by: implementer, 2026-12-02 (item 0472 built: SPEC5005, and SPEC5006's id, page and level), 2026-12-02 (the testability row aligned with the amended B-010), 2026-12-02 (item 0473 designed: SPEC5006's behaviour, not built) -->
 
 ### A work-item id claimed twice, `SPEC5005`, and `SPEC5006`'s entry (item `0472`)
 
@@ -439,6 +449,270 @@ docs row.
   lists no epic without it, so the branch could not be reached.
 - Reporting only the later claimants, as `SPEC4003` and `SPEC3003` do with
   rows: B-002 puts a finding on each claimant, as `SPEC3002` does.
+
+### A sequence file missing, not one id, or behind, `SPEC5006` (item `0473`)
+
+Designed, not built. B-017 to B-026, B-028 and B-034, and the sequence
+halves of B-005, B-007, B-030, B-031 and B-033: from schema `0.5.0`, where the
+manifest declares work-item files and names a sequence file, that file carries
+one `SPEC5006` error when it is missing, when it does not hold exactly one
+work-item id, or when the id it holds is lower by number than the highest id
+present, epics counted where the epic grammar is declared (decisions 0002,
+0010, 0012, 0014). Item `0472` put `SPEC5006` into the `0.5.0` vocabulary,
+the shipped manifest's `rules` at `error` and a provisional page; this item
+adds the rule class and what it reads.
+
+**What is guaranteed before the rule runs.** `SpechtWorkItems.Sequence` is
+non-null only under a pin at `0.5.0` or later with `workItemFiles` declared,
+a root-relative path that does not leave the root, and a `workItemGrammar`
+that is `\d+`, `[0-9]+`, `\d{n}` or `[0-9]{n}`, bare or anchored
+(`0001-F5` B-115, B-116; decision 0015): otherwise the manifest is rejected
+with exit `3` before any rule runs. So every work-item id the rule reads is a
+run of ASCII digits (`GrammarOptions` is ECMAScript, where `\d` is `[0-9]`).
+
+**The sequence file in the model.** One new type and one model member:
+
+- `WorkItemSequenceFile(string RelativePath, string Text)`, a sealed positional
+  record in `src/specht/Model/WorkItemSequenceFile.cs`, named as `EpicFile`
+  and `RecordFile` are: the sequence file under its resolved root-relative
+  path, with its decoded text.
+- `SpechtModel.WorkItemSequence`, `WorkItemSequenceFile?`, `init`, declared
+  as `WorkItemFiles` is: null when no sequence file is named and when no file
+  is at the named path; none in a model a test builds in memory or in
+  `SpechtFrontmatterCheck`'s.
+
+It reaches the model as a claim file set's `record` does (`0001-F16` B-033,
+B-035):
+
+1. `SpechtModelReader.Read` calls `tree.TryLoad(root, sequence)` when
+   `structure.WorkItems?.Sequence` is a path, and nothing otherwise (B-028).
+   `TryLoad` resolves `.` and `..` segments and returns null for a path that
+   names no file, names a directory, or cannot be read.
+2. `SpechtListing` gains `string? WorkItemSequence { get; init; }`, the loaded
+   file's resolved root-relative path or null, beside `ClaimRecords`; the
+   reader sets it and adds the file's `Text()` to `texts` under that path, as
+   it does for a record. `SpechtTreeFile.Text()` decodes as
+   `File.ReadAllText` does, dropping a byte-order mark.
+3. `SpechtModelBuilder.Build` sets `WorkItemSequence` to
+   `new WorkItemSequenceFile(path, texts[path])` when the listing holds a
+   path, beside `WorkItemFiles`.
+
+The file is read through the tree store, the reader's one way into the tree
+(ADR-0010 § "I/O is confined"); the rule reads the model only (C-9). The
+sequence file is not a work item, so C-1 (no work-item content read) and C-3
+(work items from discovery alone) are untouched: the sequence file is named by
+the manifest, never globbed, and discovery still lists it as no work item
+(`0001-F6` "Design for item `0471`").
+
+**The manifest line.** `SpechtWorkItems` gains
+`int SequenceLine { get; init; }`, the 1-based line of the manifest's
+top-level `workItemSequence` member, and `0` when no sequence is named. It is
+an `init` member, not a positional one, so the existing three-argument
+construction stays as it is. `SpechtManifestParser.WorkItems` gains the
+manifest text as a parameter and sets it when it builds the value:
+
+- A `Utf8JsonReader` over `Encoding.UTF8.GetBytes(text)` with default
+  options, the options `JsonNode.Parse(text)` already applied to the same
+  text, so a manifest the parser accepted reads the same way; the walk is the
+  one `ManifestPinEditor.Change` and `ManifestRuleEditor.Change` make: the
+  first `PropertyName` token at `CurrentDepth == 1` for which
+  `ValueTextEquals("workItemSequence")` holds. A `workItemSequence` nested in
+  another member is at a deeper depth and never matches.
+- The line is `1 +` the count of `\n` bytes in `utf8[..TokenStartIndex]`, the
+  line on which the member's name begins. A `\n` byte never occurs inside a
+  multi-byte UTF-8 sequence, so counting bytes counts characters' lines.
+- The text is what `SpechtManifestStore.ReadManifest` read, with
+  `File.ReadAllText`, so its lines are the file's.
+
+Nothing in the engine gave a JSON line before: `JsonNode` keeps no position,
+and `JsonException.LineNumber` exists only on a failure. The parser is the one
+place that holds both the text and the value, so the line is read once, where
+the value is built, and no second JSON reader enters the model reader.
+
+**The rule.** `WorkItemSequenceRule`, sealed, in
+`src/specht/Rules/WorkItemIds/WorkItemSequenceRule.cs`, namespace
+`Specht.Rules.WorkItemIds`, `Id` `SPEC046`, no constructor parameter, no
+state, `DefaultLevel` not overridden (`Error`; B-030). `Evaluate(model)`
+yields at most one finding:
+
+1. `workItems = model.Schemas.Structure.WorkItems`; null, or a null
+   `workItems.Sequence`, gives nothing (B-027, B-028). Below `0.5.0` the value
+   is null and the vocabulary keeps `SPEC046` from running (B-032).
+2. `model.WorkItemSequence` null: the missing finding (B-017, B-034), and
+   stop.
+3. `held = file.Text.Trim()`. Unless `workItems.IdOf(held)` equals `held`,
+   ordinally: the not-one-id finding (B-018), and stop, so no behind finding
+   sits beside it (B-025). `IdOf` returns the longest prefix the grammar
+   matches whole, so it equals `held` exactly when the grammar matches all of
+   `held`: empty or white-space-only text gives null (`nothing`); `0117\n0118`
+   or `0117 0118` gives `0117` (`two ids`); `next` gives null (`text`).
+4. Claimants, as `WorkItemIdClaimedTwiceRule` reads them: each path of
+   `model.WorkItemFiles` with `IdOf(fileName)` not null, then each
+   `model.Epics` entry whose `Id` the epic grammar matches whole,
+   `^(?:{Identifiers["epic"]})$` with `RegexOptions.CultureInvariant`.
+   `model.Epics` is empty unless the manifest declares the epic grammar
+   (B-033), and `model.WorkItemFiles` holds nothing under an exclusion
+   (B-007). Each claimant's number is
+   `BigInteger.TryParse(id, NumberStyles.None, CultureInfo.InvariantCulture)`;
+   a claimant whose id does not parse is not counted.
+5. No counted claimant: nothing (B-026).
+6. `highest` = the greatest number; `top` = the claimants at that number, in
+   `StringComparer.Ordinal` order of path (B-004). When the held number,
+   parsed the same way, is below `highest`: the behind finding (B-019 to
+   B-021). Equal or above: nothing (B-022, B-023). No number between two ids
+   is ever examined (B-024; C-8).
+
+`BigInteger` with `NumberStyles.None` reads only ASCII digits, of any length,
+with no overflow and no sign, and compares by number, so `0117` is below
+`118`, and `118` and `0118` are the same number and both in `top` (C-5;
+decision 0010). An ordinal comparison of the text is never used to rank (C-5).
+
+**The findings.**
+
+| Case       | `File`                                                      | `Line`                   | `Identifier` | `Message`                                                                                 | `Expected`                                                                                                                            |
+| ---------- | ----------------------------------------------------------- | ------------------------ | ------------ | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Missing    | `SpechtManifestStore.RelativePath`, `.specht/manifest.json` | `workItems.SequenceLine` | none         | `the sequence file '{workItems.Sequence}' that workItemSequence names is missing`         | `{ "workItemSequence": <workItems.Sequence> }`                                                                                        |
+| Not one id | `file.RelativePath`                                         | `0`                      | none         | `the sequence file does not hold exactly one work-item id matching '{workItems.Grammar}'` | `{ "grammar": <workItems.Grammar> }`                                                                                                  |
+| Behind     | `file.RelativePath`                                         | `0`                      | `held`       | `the sequence file holds '{held}', behind the highest id present: {top joined by ", "}`   | `{ "grammar": <workItems.Grammar>, "value": <held>, "highest": [ { "id": <id>, "path": <path> }, ... ] }`, `highest` in `top`'s order |
+
+Each entry of `top` in the behind message is `'{id}' ({path})`, so both
+`118` and `0118` appear, each with its own path (B-020). The missing message
+names the path as the manifest gives it (B-034); every other path is one the
+reader or discovery resolved: root-relative and `/`-separated (B-005; C-14).
+No message or `Expected` proposes an id, and nothing is written (C-7). Lines
+`0` print with no parenthesised line, as `SPEC5005`'s work-item findings do:
+
+```text
+.specht/manifest.json(12): error SPEC5006: the sequence file '.issue/.sequence' that workItemSequence names is missing
+.issue/.sequence: error SPEC5006: the sequence file does not hold exactly one work-item id matching '\d{4}'
+.issue/.sequence: error SPEC5006: the sequence file holds '0117', behind the highest id present: '0118' (src/a/.issue/0118-a.yml), '0118' (src/b/.issue/0118-b.yml) [0117]
+```
+
+**Registration and vocabulary.** `AddSpechtEngine` registers
+`WorkItemSequenceRule` after `WorkItemIdClaimedTwiceRule` and before
+`DependencyTargetRule`, the ordinal key order; `FaultIsolatedRule` wraps it.
+The `0.5.0` arm already maps `SPEC046` to `SPEC5006`, and the shipped manifest
+already holds `"SPEC5006": "error"`; neither changes. Under `0.5.0` the
+rules-evaluated count now holds `SPEC5006`, which item `0472` recorded as
+owed; no test or golden report pins a `0.5.0` count.
+
+**The rule page.** `docs/rules/v0.5.0/SPEC5006.md` is replaced in place, as
+`0.5.0` is unpublished (`0001-F7` C-1): the Cause table gains a Message
+column, as `SPEC5005.md`'s has, holding the three messages above; the Rule
+description adds that the content is read with surrounding white space
+aside, that ids compare by number, and that an epic counts only when its `id`
+is a run of digits the epic grammar matches whole; the Example violation is
+the behind line above for one `0118` item, `.issue/.sequence: error SPEC5006:
+the sequence file holds '0117', behind the highest id present: '0118'
+(.issue/0118-run-ci.yml) [0117]`, replacing the provisional one. Metadata,
+the Corrected section and How to fix stay.
+
+**The relock.** The page changes `0.5.0`'s digest, so by `0001-F7` decision
+0014's procedure the `0.5.0` entry in `src/tool/schema/versions.lock.json` is
+removed and `./build.sh LockSchemaVersion` records it again (C-17); the `0.1.0`
+to `0.4.0` entries and files stay byte-identical (`0001-F7` C-1). Item `0469`
+(`SPEC3005`) also relocks `0.5.0`: whichever merges second rebases and
+relocks.
+
+**The docs.** `docs/what-it-checks.md`'s `SPEC5005`, `SPEC5006` row already
+says what this rule checks, and `docs/configuration.md`'s `workItemSequence`
+entry says what the manifest accepts; neither changes.
+
+**Determinism (C-9).** One file read by a path the manifest names, claimants
+in discovery's and the model's order, `top` ordinal, at most one finding. No
+clock, network, git call or second revision.
+
+**The implementer's readings.** None changes a verdict a `@B-005`, `@B-007`,
+`@B-017` to `@B-026`, `@B-028`, `@B-030`, `@B-031`, `@B-033` or `@B-034`
+scenario states; each is one no claim fixes.
+
+| Case                                                                                | Reading                                                                                                                                           |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| "Surrounding white space"                                                           | What `string.Trim()` removes, `char.IsWhiteSpace`; a byte-order mark is already dropped by the decoding                                           |
+| A path that names a directory, or a file that cannot be read                        | Missing: `TryLoad` gives null for each, and B-017 asks for no third case                                                                          |
+| The sequence file under a directory the manifest excludes                           | Read: the manifest names it, and exclusions shape discovery (`0001-F6` C-1), which does not find it                                               |
+| The line on the sequence file                                                       | `0`: the finding is about the whole file, as `SPEC5005`'s work-item finding is, and the held id has no line a claim names                         |
+| `Identifier`                                                                        | The held id on a behind finding; none on the other two, which hold no id                                                                          |
+| The line of `workItemSequence`                                                      | The line its member name begins on, counted by `\n`; a lone `\r` is not a line break                                                              |
+| `workItemSequence` written twice at the top level                                   | The first member of that name in the text, so the line is deterministic                                                                           |
+| An epic whose `id` the epic grammar matches but which is not a single run of digits | Not counted toward the highest, and no finding. Decision 0010 requires a digit id for the comparison and names no outcome; raised for spec-author |
+| A held id or a claimant id of any length                                            | Compared exactly by number: `BigInteger`, no overflow                                                                                             |
+| The rule at `off`                                                                   | The reader still loads the named file; the evaluator skips the rule (B-031)                                                                       |
+
+**Testability.** The mechanisms that prove each claim, for `test-writer`'s
+§ 8 and § 9:
+
+- Unit, through the composed rules and `SpechtEvaluator`, over a model
+  `SpechtModelReader.Read` builds from a `MockFileSystem` tree pinned at
+  `0.5.0` with `workItemFiles`, `workItemGrammar` `\d{4}` and
+  `workItemSequence` `.issue/.sequence` declared, as
+  `WorkItemIdRulesUnitTests` does for `SPEC5005`. Severity, id, path, line,
+  identifier, message and `Expected` are all observable:
+
+  | Case                                                                               | Expected                                                                                          |
+  | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+  | `0117`, `0118`, no file at `.issue/.sequence`                                      | one error at `.specht/manifest.json`, the `workItemSequence` line, naming the path (B-017, B-034) |
+  | the same, the manifest written indented and written on one line                    | the line follows the member: its own line, then `1`                                               |
+  | sequence empty; white space only; `0117\n0118`; `next`                             | one not-one-id error on `.issue/.sequence`, line `0`, no behind finding (B-018, B-025)            |
+  | sequence ` 0118\n`                                                                 | none (B-018's white space; B-022)                                                                 |
+  | `0117`, `0118`, sequence `0117`                                                    | one behind error naming `'0117'` and `'0118' (.issue/0118-...)` (B-019, B-020; B-005)             |
+  | `0117` and two `0118` in two folders, sequence `0117`                              | one behind error naming both `0118` paths in ordinal order (B-020; B-004)                         |
+  | grammar `\d+`: `0117`, `118`, `0118`, sequence `0117`                              | one behind error naming `'0118'` then `'118'`, each with its path (B-020; C-5)                    |
+  | epic grammar declared, `0117`, `0118`, epic `0132`, sequence `0118`                | one behind error naming `'0132'` and the epic file (B-021)                                        |
+  | the same tree with no epic grammar declared                                        | none (B-033)                                                                                      |
+  | sequence `0118`; `0126`                                                            | none (B-022, B-023)                                                                               |
+  | `0064`, `0066`, sequence `0066`                                                    | none (B-024)                                                                                      |
+  | no work item, no epic, sequence `0002`                                             | none (B-026)                                                                                      |
+  | `0117`, `0118`, sequence `0118`, `obj/.issue/0140-x.yml` under the `obj` exclusion | none (B-007)                                                                                      |
+  | no `workItemSequence`, no sequence file                                            | none (B-028)                                                                                      |
+  | grammar `\d+`, a held id and a claimant id longer than 20 digits                   | compared by number with no overflow (the implementer's reading)                                   |
+  | `SPEC5005` and `SPEC5006` at `off`, sequence `0117` behind `0118`                  | none (B-031)                                                                                      |
+
+- The level: `WorkItemSequenceRule.DefaultLevel` is `Error` (B-030); the
+  existing shipped-manifest and `RuleEntriesReader` cases stand.
+- `SpechtManifestParser`: `WorkItems.SequenceLine` is the member's line,
+  ignores a nested `workItemSequence`, and is `0` with no sequence named.
+- `SpechtModelReader`: `WorkItemSequence` holds the resolved path and text
+  (`./.issue/.sequence` reads `.issue/.sequence`), and is null when none is
+  named or no file is there.
+- The composition id list gains `SPEC046`. The rule-page tests (`0001-F3`
+  B-031) and the lock tests take the replaced page and the relock with no new
+  test.
+- Acceptance: the 21 sequence scenarios of `work-item-id-allocation.feature`
+  bound in `test/acceptance/WorkItemIds/WorkItemIdSteps.cs`, the sequence
+  file written at `.issue/.sequence`; the B-017 step reads the expected line
+  from the manifest the step class writes.
+
+**Reuse.** `SpechtWorkItems.IdOf`, `Sequence` and `Grammar`,
+`SpechtTreeStore.TryLoad` and `SpechtTreeFile.Text`, the record path through
+`SpechtListing` and `texts`, `SpechtModel.WorkItemFiles` and `Epics`,
+`SpechtStructure.Identifiers`, `SpechtManifestStore.RelativePath`, the editors'
+top-level `Utf8JsonReader` walk, the evaluator's vocabulary gate and level
+selection, `FaultIsolatedRule`, `SchemaVersions.Shipped` and
+`LockSchemaVersion`. Added: one type, one model member, one listing member,
+one value member, one parser walk, one rule, one page replaced.
+
+**Rejected.**
+
+- Two model members, a path and a text: they would have to be null together;
+  the record keeps them one value, named as the model's other files are.
+- Holding the `SpechtTreeFile` on the model: the model holds decoded text, not
+  bytes, and no rule reads `Specht.Tree`.
+- The rule's file as the manifest writes it: `./.issue/.sequence` would print
+  as written, and B-005 asks for the root-relative path the reader resolves.
+- The model reader reading the manifest a second time for the line: the parser
+  already holds the text the value is built from.
+- Extracting the editors' member walk into a shared helper: each of the three
+  walks does a different thing at the member, and changing them is not this
+  claim's.
+- A new `SpechtWorkItems.IsId(text)`: `IdOf(held) == held` states the same
+  whole match with the method that exists.
+- An ordinal or length-then-ordinal comparison of the text: `BigInteger`
+  states "by number" directly (decision 0010).
+- A line of `1` on the sequence file: the held id need not be on the first
+  line, and `0` is how a whole-file finding prints.
+- A finding for a non-digit epic id: no claim states one; raised for
+  spec-author.
 
 ## 8. Testing Strategy
 
