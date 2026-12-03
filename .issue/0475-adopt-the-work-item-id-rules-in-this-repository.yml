@@ -1,0 +1,67 @@
+id: "0475"
+type: chore
+title: Adopt the work-item id rules in this repository
+
+status: ready
+
+value: 3
+risk: 2
+
+parent: null
+children: []
+
+depends_on: []
+spikes: []
+
+spec: null
+
+claims: []
+
+created: "2026-12-03"
+updated: "2026-12-03"
+closed: null
+
+summary: |
+  `SPEC5005` and `SPEC5006` shipped in schema `0.5.0` (items 0472 and 0473),
+  but they run only where a manifest declares work-item files (`0101-F8`
+  C-12), and `.specht/manifest.json` declares none, so this repository's own
+  `.issue/` items and `.issue/.sequence` go unchecked. `0101-F8` A-7, as
+  amended 2026-12-03, puts that adoption here (`0101-F8` decision 0017, the
+  repository owner's selection of "Cut an adoption item (Recommended)").
+
+  Two parts: declare the work-item files and the sequence file in this
+  repository's manifest, so the self-check runs both rules over its own tree;
+  and name the rules in `specht-conventions`' delivery reference, § "Reserve
+  an id before a branch claims it", which today says only that git does not
+  report a clash. The second carries item 0128's criterion that the delivery
+  reference names the rules, which no item held when 0128 closed.
+
+  The item sits in the repository-root `.issue/`: it changes this
+  repository's manifest and a skill reference, not any Feature's code, and
+  delivers no claim; `0101-F8` A-7 is the assumption it makes true.
+
+  Value 3 is item 0128's; risk 2 allows for findings the first run may
+  report on this tree. Both are spec-author's reading, not the owner's.
+  No milestone was chosen by the owner, so the id is in no milestone in
+  `.issue/.goal`.
+
+  No exemption line is claimed: none of AGENTS.md's closed categories
+  (refactor, rename, formatting, dependency bump) fits declaring rule
+  inputs in the manifest. If delivery treats the change as touching
+  behaviour, it needs a scenario or an owner ruling before it merges.
+
+acceptance_criteria:
+  - "`0101-F8` A-7 - `.specht/manifest.json` declares this repository's work-item files with their id grammar and names `.issue/.sequence`, under the keys `0001-F5` B-107 defines."
+  - "The self-check (`./build.sh Specht`) passes with both rules running; any `SPEC5005` or `SPEC5006` finding it reports on this tree is fixed, or recorded in this item's decisions with the owner's ruling."
+  - "`0001-F4` B-004's test still passes: the work-item keys are consumer configuration (`0101-F8` C-12), not tool-owned."
+  - "`0109-F1` B-015 still holds: the engine embeds `.specht/manifest.json` as its default manifest and `SpechtTreeGenerator` writes it into a generated tree with no sequence file, so a sequence key declared there would make that tree report `SPEC5006`."
+  - "The `specht-conventions` delivery reference names `SPEC5005` and `SPEC5006` where it says a clash is not reported (item 0128's criterion)."
+
+decisions:
+  - "2026-12-03, repository owner, recorded by spec-author: on `0101-F8` review round 5's blocking finding on A-7, selected \"Cut an adoption item (Recommended)\" (`0101-F8` decision 0017). Cut as this item; `.issue/.sequence` held 0474, no pull request was open."
+
+out_of_scope:
+  - "Any change to `SPEC5005` or `SPEC5006` themselves - `0101-F8`, everything in § 5."
+  - "`SPEC5004` reporting a skip for a doubled task id - bug item 0474."
+  - "Naming `SPEC3003` to `SPEC3005` in the delivery reference - not in the owner's selection; item 0128's criterion reads as covering them too, which is spec-author's reading and the owner's to rule on."
+  - "Placing this item in a milestone in `.issue/.goal` - the owner chose none."
