@@ -181,6 +181,9 @@ public sealed partial class ApiReferenceSteps : IDisposable
                 /// <returns>Zero.</returns>
                 public int Check() => 0;
             }
+            """);
+        Write("src/specht/UndisclosedEngine.cs", $$"""
+            namespace Fixture.Engine;
 
             /// <summary>{{InternalSummary}}</summary>
             internal sealed class {{InternalType}}
