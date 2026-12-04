@@ -2,7 +2,7 @@ id: "0407"
 type: task
 title: Build the documentation site with DocFX
 
-status: ready-for-architecture
+status: done
 
 value: 3
 risk: 2
@@ -19,8 +19,8 @@ claims:
   - B-001
 
 created: "2026-11-06"
-updated: "2026-11-06"
-closed: null
+updated: "2026-12-04"
+closed: "2026-12-04"
 
 summary: |
   A NUKE target builds a static site with DocFX from the API reference

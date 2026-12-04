@@ -14,5 +14,19 @@
       "disableGitFeatures": true,
       "dest": "../.artifacts/api"
     }
-  ]
+  ],
+  "build": {
+    "content": [
+      { "src": ".", "files": ["*.md"], "dest": "." },
+      {
+        "src": "../.artifacts/api",
+        "files": ["**/*.md", "toc.yml"],
+        "dest": "api"
+      },
+      { "src": "site", "files": ["toc.yml", "index.md"], "dest": "." }
+    ],
+    "template": ["default", "modern"],
+    "disableGitFeatures": true,
+    "output": "../.artifacts/site"
+  }
 }

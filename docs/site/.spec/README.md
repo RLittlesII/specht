@@ -20,7 +20,7 @@ depends_on: ["F1"]
 blocks: []
 spikes: []
 created: "2026-10-07"
-updated: "2026-11-06"
+updated: "2026-12-04"
 github_issue: null
 synced_at: null
 ---
@@ -80,31 +80,81 @@ A consumer adopting `specht` reads its API reference and its usage pages only by
 
 ## 6. Concern Separation
 
-<!-- last written by: spec-author, 2026-10-07 -->
+<!-- last written by: implementer, 2026-12-04 (item 0407, ADR-0037) -->
 
-Pending: owned by `implementer`; not pursued while this Feature is blocked.
+The concerns of B-002 are pending: publishing is item `0408`'s design.
+
+| #   | Concern                                                                                                     | Classification | Where                                                                                    |
+| --- | ----------------------------------------------------------------------------------------------------------- | -------------- | ---------------------------------------------------------------------------------------- |
+| 1   | What the site says: the usage pages and the API reference (B-001, C-1, § 5 row 1)                           | Business       | Top-level `docs/*.md` (`0002-F1`), and `.artifacts/api/` from `ApiReference` (`0002-F1`) |
+| 2   | Which files are content and which are not (B-001, § 5 row 2)                                                | Business       | The `build.content` entries of `docs/docfx.json`                                         |
+| 3   | How a reader moves through the site: the navigation and the landing page (B-001)                            | Both           | `docs/site/toc.yml`, `docs/site/index.md`                                                |
+| 4   | Which framework builds the site, at which version, with which templates (C-2)                               | Technical      | `.config/dotnet-tools.json`, the `build` section of `docs/docfx.json`, ADR-0037          |
+| 5   | Running the site build as a target, where it writes, that it carries no absolute path and publishes nothing | Technical      | `DocumentationSite` in `.build/SpechtBuild.Documentation.cs`, `.artifacts/site/`         |
 
 ## 7. Technical Design
 
-<!-- last written by: spec-author, 2026-10-07 -->
+<!-- last written by: implementer, 2026-12-04 (item 0407, ADR-0037) -->
 
-Pending: owned by `implementer`; not pursued while this Feature is blocked.
+The design for B-002 is pending: publishing is item `0408`'s.
+
+**The site (B-001; item 0407, [ADR-0037](../../../.spec/adr/0037-docfx-writes-the-api-reference-as-markdown-from-the-projects.md), accepted).** ADR-0037 is the record C-2 asks for: DocFX builds the site, from the pinned `docfx` `2.82.0` the reference already uses (decisions 1 and 6). Its decision 5 puts the site's `build` section in the same `docs/docfx.json`; its decision 6 leaves to this item how the site consumes the reference and how it keeps `source_base_path` out. Both are answered below, inside that record's scope, so this item adds no ADR.
+
+- **The configuration.** `docs/docfx.json` gains a `build` section beside its `metadata` section. Its `content` has three entries, each resolved against `docs/`:
+  - `src` `.`, `files` `["*.md"]`, `dest` `.`: the top-level `docs/*.md` pages, the documentation index `docs/README.md` among them (`0002-F1` C-6). The glob does not descend, so `docs/rules/`, `docs/schema/`, `docs/site/`, `docs/.spec/` and `docs/.issue/` are not content (§ 5 row 2).
+  - `src` `../.artifacts/api`, `files` `["**/*.md", "toc.yml"]`, `dest` `api`: `0002-F1`'s Markdown reference as `ApiReference` writes it, rendered as it lies (C-1). The site runs no `metadata` of its own and generates no ManagedReference YAML; the cross-reference map ADR-0037 § Consequences gives up is not one B-001 needs.
+  - `src` `site`, `files` `["toc.yml", "index.md"]`, `dest` `.`: the two configuration files below.
+
+  `template` is `["default", "modern"]`; `disableGitFeatures` is `true`, so no page carries a repository, branch or commit; `output` is `../.artifacts/site`.
+
+- **Configuration, not content.** B-001 allows no page written by hand in place of the content. Two files under `docs/site/` exist only because DocFX needs them, and neither says anything of the tool:
+  - `docs/site/toc.yml` is the site's navigation: two entries, `Documentation` to `../README.md`, the documentation index, and `API reference` to `../../.artifacts/api/`, the reference's own generated `toc.yml`. DocFX resolves a toc's links against the toc's source folder.
+  - `docs/site/index.md` is the landing page DocFX serves at the site's root. It is a YAML header and no body: the repository's `title`, `description` and `type`, and DocFX's `redirect_url: README.html`, from which DocFX writes `index.html` as a meta refresh to the documentation index.
+
+  Every other page is content: one `.html` per top-level `docs/*.md` page and per reference page.
+
+- **`docfx build` runs only the build.** With both sections in one file, `dotnet docfx build docs/docfx.json` reads the `build` section and does not run `metadata`; `dotnet docfx docs/docfx.json`, with no subcommand, runs both (checked 2026-12-04 on DocFX `2.82.0`). The site target therefore depends on `ApiReference` for the reference rather than regenerating it, and `ApiReference`'s `docfx metadata` still builds no site (`0002-F1` B-004).
+- **The target.** `DocumentationSite`, in `.build/SpechtBuild.Documentation.cs` beside `ApiReference`, depends on `ApiReference`, empties `.artifacts/site/`, runs `dotnet docfx build docs/docfx.json` from the root through NUKE's `DotNet`, then deletes `.artifacts/site/manifest.json`. It writes only under `.artifacts/` (`0055-F1` C-5); DocFX writes no cache beside the configuration.
+- **No absolute path, no timestamp (`0002-F1` C-4).** `manifest.json`'s `source_base_path` is the build folder's absolute path and the only one in the output; a static host does not read the manifest, so the target removes it, and no file left in `.artifacts/site/` carries a path. The output carries no timestamp, and two builds of one tree are byte-identical. DocFX's log names files by absolute path, as `ApiReference`'s does; that is the build log, not the artifact (ADR-0037 § Consequences).
+- **Warnings do not fail the target.** A build logs 81 warnings: the 27 "Duplicate parameter" warnings ADR-0037 records, and the rest invalid file links from top-level `docs/*.md` pages to files that are not content, such as `.spec/`, `.issue/`, `src/` and `docs/rules/`. The pages render and those links stay as written. No claim fails the build on a warning.
+- **Publishes nothing (B-001).** The target has no push, upload or deploy step. Publishing the site is B-002, item `0408`.
+- **Not in the default build.** `DocumentationSite` runs only when named. B-001 asks for the site, not for every build to carry it; `0408`'s workflow invokes it by name, which B-002's build in CI needs, and whether documentation joins `./build.sh`'s default target is `0002-F1` B-005, item `0406`.
+- **ADR-0025 stands.** The rule pages under `docs/rules/` are not content, and this item does not revisit ADR-0025.
 
 ## 8. Testing Strategy
 
-<!-- last written by: spec-author, 2026-10-07 -->
+<!-- last written by: test-writer, 2026-12-04 (item 0407) -->
 
-Pending: owned by `test-writer`; not pursued while this Feature is blocked.
+B-002 is item `0408`'s; its scenario's steps have no definitions, so `test/acceptance/reqnroll.json` (`missingOrPendingStepsOutcome: Ignore`) reports it skipped.
+
+- **The seam (B-001).** `test/acceptance/Docs/DocumentationSiteSteps.cs` writes a synthetic tree to a temporary directory: an engine and a tool project at the paths `docs/docfx.json` names, each with a documented public type; `docs/README.md` and a second top-level page; and, as content the site must not take, a rule page under `docs/rules/` and a specification under `docs/.spec/`. The repository's `docs/docfx.json`, `docs/site/toc.yml`, `docs/site/index.md`, tool manifest, `global.json` and NUKE files are copied beside them, with a `nuget.config` whose one source is NuGet's own package folder, so the run reaches no network. The repository's entry script runs `DocumentationSite` with `--root` at that tree, skipping the self-check, as `0002-F1`'s scenarios run `ApiReference`.
+- **Its content is that reference and those pages (B-001, C-1).** The target succeeds; `.artifacts/site/` has `README.html` and the second page carrying their text, and `api/<name>.html` for every page `ApiReference` wrote under `.artifacts/api/`, the public types' doc comments among them; no page carries the rule page's or the specification's text (§ 5 row 2).
+- **No page is written by hand in their place (B-001).** Every `.html` file under `.artifacts/site/` is `index.html`, a `toc.html`, a top-level page whose `docs/<name>.md` exists, or `api/<name>.html` whose `.artifacts/api/<name>.md` exists. `index.html` refreshes to `README.html` and has no body.
+- **No absolute path, no timestamp, not tracked (`0002-F1` C-4).** No file under `.artifacts/site/` carries the temporary directory's name or an ISO date-time, and `manifest.json` is absent. Asked of this repository's git, `.artifacts/site/` is ignored.
+- **Publishes nothing (item `0407`, § 7).** Only `DocumentationSite`, `ApiReference` and `Restore` succeed, and every file the run creates or changes outside `bin/`, `obj/` and `.nuke/temp/` is under `.artifacts/api/` or `.artifacts/site/`.
+- **The configuration (B-001, C-1, § 5 row 2, `0002-F1` C-4).** `DocumentationSiteIntegrationTests` reads the committed files: `docs/docfx.json`'s `build` section turns git features off and writes under `../.artifacts/`; of its content entries inside `docs/`, the one at `docs/` itself takes `*.md` alone and none takes a glob that descends; an entry reads `../.artifacts/api` and none reads `../src`; `docs/site/index.md` is a YAML header with `redirect_url: README.html` and no body; and every `href` of `docs/site/toc.yml` is `../README.md` or under `../../.artifacts/api/`. The synthetic tree has no git, so the scenario cannot see the first.
+
+One line per claim, its mechanism, and its unit test or why it has none:
+
+- **B-001** - mechanisms: the content mapping in `docs/docfx.json`'s `build` section, which decides what is a page; the two configuration files; and the target in `.build/SpechtBuild.Documentation.cs`, which empties `.artifacts/site/`, runs `dotnet docfx build docs/docfx.json` from the root and deletes `manifest.json`. The mapping and the configuration files are pinned by the integration tests and run as committed by the scenario. The target's emptying, command and deletion have no unit test: § 7 writes them inline in a NUKE target, where no test reaches them (see below).
+- **B-002** - item `0408`; no test yet.
+
+What the design makes hard to test, for `implementer`:
+
+- `DocumentationSite` (§ 7), like `ApiReference` (`0002-F1` § 8), empties a folder, runs DocFX and deletes `manifest.json` inline in a NUKE target, so neither the order nor the deletion C-4 depends on has a unit seam; each is seen only through a run of the entry script. `SelfCheckTool` in `.build/`, which takes an `IFileSystem` and a process delegate and is unit tested in `test/build.tests` over a `MockFileSystem`, is the shape that would give them one. Until it exists, B-001 stays `Partial`.
+- That `DocumentationSite` is not in the default build has no test: `Build`, `Default`'s target, is a member of the internal `SpechtBuild`, and no test in `test/build.tests` reads a target's dependencies. The scenario sees only that the site target pulls in no publishing target.
+- The scenario reads DocFX `2.82.0`'s output shape: a top-level `toc.html`, a meta-refresh `index.html` and `api/<name>.html` per Markdown page. A DocFX upgrade that changes these fails the scenario, loudly.
+- One scenario run builds the reference and the site through the real entry script; the two builds of one tree are not compared byte for byte, so C-4's determinism rests on the timestamp check, the configuration tests and ADR-0037's spike.
 
 ## 9. Traceability Matrix
 
-<!-- last written by: spec-author, 2026-10-07 -->
+<!-- last written by: spec-author, 2026-10-07; test-writer, 2026-12-04 (item 0407) -->
 
-| Claim ID | Scenario                                           | Test    | Status    |
-| -------- | -------------------------------------------------- | ------- | --------- |
-| B-001    | The site is built from the generated documentation | Missing | Missing   |
-| B-002    | The site is published to a stable public URL       | Missing | Missing   |
-| B-003    | Nothing starts before the deferral is lifted       | None    | Withdrawn |
+| Claim ID | Scenario                                           | Test                                                          | Status    |
+| -------- | -------------------------------------------------- | ------------------------------------------------------------- | --------- |
+| B-001    | The site is built from the generated documentation | `DocumentationSiteSteps`, `DocumentationSiteIntegrationTests` | Partial   |
+| B-002    | The site is published to a stable public URL       | Missing                                                       | Missing   |
+| B-003    | Nothing starts before the deferral is lifted       | None                                                          | Withdrawn |
 
 ## 10. Lessons / Spec Deltas
 
@@ -125,11 +175,13 @@ Pending: owned by `test-writer`; not pursued while this Feature is blocked.
 
 ## 12. Sign-off
 
-<!-- last written by: spec-author, 2026-10-07 -->
+<!-- last written by: spec-reviewer, 2026-12-04 (item 0407) -->
 
-| Section | Status | Reviewer      | Note                                                 |
-| ------- | ------ | ------------- | ---------------------------------------------------- |
-| 1-5     | 🟡     | spec-reviewer | Awaiting first review; blocked and deferred by owner |
+| Section     | Status | Reviewer      | Note                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ----------- | ------ | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1-5         | 🟢     | spec-reviewer | Round 1 (2026-12-04) - approved, reviewing `origin/main...5158a50f` for item 0407. The diff changes no claim, constraint, out-of-scope row or open question; B-003 stays withdrawn with its number retired, and no id is renumbered. Nothing in § 5 is delivered: the content globs take only top-level `docs/*.md`, so `docs/.spec/`, `docs/site/.spec/`, `docs/rules/` and `docs/.issue/` are not pages, and the API reference is read from `.artifacts/api` as `ApiReference` writes it (row 1, C-1). Publishing (B-002) is left to item `0408`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| 6-9, B-001  | 🟢     | spec-reviewer | Round 1 (2026-12-04) - approved for B-001; B-002 is still pending, so `spec_status` is not flipped. § 6 and § 7 match the diff and accepted ADR-0037, whose decisions 5 and 6 leave the site's `build` section and its handling of `source_base_path` to this item, so no ADR is owed (C-2): `docs/docfx.json` gains `build` with three content entries, `disableGitFeatures` `true` and output `../.artifacts/site`; `DocumentationSite` depends on `ApiReference`, empties `.artifacts/site/`, runs only `docfx build` and deletes `manifest.json`; no workflow and no default-build target names it. `docs/site/toc.yml` and `docs/site/index.md` are configuration: two links to the index and the generated reference, and a header with `redirect_url` and no body. The site on disk from this branch has 16 HTML pages at its root, 14 one per top-level `docs/*.md` plus `index.html` and `toc.html`; no machine path, no ISO timestamp, no `manifest.json`; its only repository links are in `docs/roadmap.md`'s own text (`0002-F1` C-4). The five `DocumentationSiteIntegrationTests` and the `@B-001` scenario ran and passed under `net11.0`, with `@B-002` skipped as § 8 says; the test class has its one `Tier` trait; the steps add nothing on `Never add`; no inline comment, absolute path or vendor name is committed; every commit opens `Delivers 0407`. § 9 `Partial` is right and matches `0002-F1`'s B-002 and B-004: § 8 names the code read, and the emptying, the `build`-only command and the `manifest.json` deletion are pinned only through a run of the entry script. Non-blocking (implementer, then test-writer): a seam shaped like `SelfCheckTool` with a unit test would make the row `Covered`. Non-blocking (test-writer): no test asserts that `DocumentationSite` stays out of `Default`, and no test runs the target twice to show C-4's byte-for-byte determinism; § 8 records both gaps. Non-blocking (implementer): `specht-conventions` § Build and test still lists neither `ApiReference` nor `DocumentationSite`. |
+| Tasks, 0407 | 🟡     | spec-reviewer | Round 1 (2026-12-04) - `0407` carries B-001 once and stores no `priority`, `rank` or `blocks`. Its § 9 criterion holds and C-1, C-2 and `0002-F1` C-4 are preserved. The item is still `in-progress` with `closed` `null`; it must be `done` with its `closed` date before the pull request opens. The reviewer did not run `./build.sh Format`, `./build.sh Specht` or `./build.sh`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 
 ## Tasks
 

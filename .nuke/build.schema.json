@@ -33,6 +33,7 @@
         "ContinuousIntegration",
         "CreateGitHubRelease",
         "CutSchemaVersion",
+        "DocumentationSite",
         "Format",
         "IntegrationTest",
         "LockSchemaVersion",
