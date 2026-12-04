@@ -2,7 +2,7 @@ id: "0405"
 type: task
 title: Generate the API reference with DocFX in a NUKE target
 
-status: in-progress
+status: done
 
 value: 4
 risk: 3
@@ -21,7 +21,7 @@ claims:
 
 created: "2026-11-06"
 updated: "2026-12-04"
-closed: null
+closed: "2026-12-04"
 
 summary: |
   A NUKE target generates the API reference of `src/specht` and `src/tool`
