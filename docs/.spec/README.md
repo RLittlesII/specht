@@ -152,9 +152,9 @@ The design for B-001 and B-005 is pending: items `0404` and `0406` are not desig
 
 ## 8. Testing Strategy
 
-<!-- last written by: test-writer, 2026-11-05 (front page review) -->
+<!-- last written by: test-writer, 2026-11-05 (front page review), 2026-12-04 (item 0405) -->
 
-B-001, B-002, B-004 and B-005 are not cut into an item; their strategy is pending, and their scenarios have no step definitions, so `test/acceptance/reqnroll.json` (`missingOrPendingStepsOutcome: Ignore`) reports them skipped.
+B-001 and B-005 are not cut into an item; their strategy is pending, and their scenarios' own steps have no definitions, so `test/acceptance/reqnroll.json` (`missingOrPendingStepsOutcome: Ignore`) reports them skipped. B-001's boundary scenario shares B-002's first step, which is bound.
 
 - **The seam.** `test/acceptance/Docs/CommandLineReferenceSteps.cs` launches the built tool through `AcceptanceTool.Launch`, so it reads the commands `Program.cs` registers. A test under `test/tests` registers its commands itself and would not see a new one. `acceptance.csproj` copies `docs/*.md`, `README.md` and `src/tool/README.md` beside the tests at their repository-relative paths, and the steps read them there.
 - **The command-line surface (A-6), as read.** `--help` gives the default command, `specht`, and its options; each name a help page's `COMMANDS:` block lists is appended to its parent command and launched with `--help`, recursively, including branches and their leaf commands. An option is a line of an `OPTIONS:` block that starts with `-`; its names are every `-x` and `--name` before the description, and the last of them, the long one, is the option B-007 looks for.
@@ -162,12 +162,19 @@ B-001, B-002, B-004 and B-005 are not cut into an item; their strategy is pendin
 - **An option entry (B-007, B-008).** A table row or a list item inside a command section whose first cell or first text is a code span starting with `-`: ``| `--root <DIR>` |``, `` - `-h, --help` ``. It documents every `-x` and `--name` in that code span; the value an option takes is not a name. Each long option of the command's help has an entry in that command's section, and every name in an entry is one that command's help lists.
 - **A name in the package readme (A-7, B-010).** Code is a code span, or a line of a fenced block. Code that begins `specht`, `dotnet specht` or `dotnet tool run specht` is a command line: the longest command prefix found in the recursively read help is the command, or the default one when no command name follows; every `-x` and `--name` on the line is an option of that command. Any other code that begins with `-` is an option on its own, checked against the options of every command. Prose, HTML, a path, and code that begins with anything else name nothing.
 - **Not a specification (B-003).** The page is found at `docs/cli.md`, and no line of it is `type: feature`, the frontmatter type every specification carries. This reading is `test-writer`'s.
+- **The API reference (B-002, B-004), at the acceptance tier.** A synthetic tree in a temporary directory holds an engine and a tool project at the two paths the repository's `docs/docfx.json` names, each with a public type and its doc comment, the engine also an internal type, and a page left under `.artifacts/api/` by an earlier run. The repository's `docs/docfx.json`, tool manifest, `global.json` and NUKE files are copied beside them, with a `nuget.config` whose one source is NuGet's own package folder, so the run reaches no network. The repository's entry script runs the documentation target with `--root` at that tree, as the build's own scenarios run theirs, skipping the self-check, which would pack the synthetic tool project.
+- **Written for the current public surface (B-002).** The target succeeds; under `.artifacts/api/` some file carries each public type's name and its doc comment's text; none carries the internal type; the earlier run's page is gone; and no file names the temporary directory, the absolute path C-4 rules out.
+- **No copy tracked (B-002).** Asked of this repository's git: `.artifacts/api/` is ignored, nothing under `.artifacts/` is tracked, and no tracked `.md` or `.yml` file is named for a public type or namespace of the engine or the tool, the name a generated page takes.
+- **Publishes nothing (B-004).** The run succeeds, no target beyond the documentation target and `Restore` succeeds, and every file it creates or changes outside `bin/`, `obj/` and `.nuke/temp/` is under `.artifacts/api/`: no site, no package.
+- **The configuration (B-002, C-4).** The repository's `docs/docfx.json` turns git features off in every `metadata` entry, and its tool manifest pins `docfx` to an exact version with `rollForward` `false`. The synthetic tree has no git, so the scenario cannot see the first; the second is what makes two machines run one generator.
 - **An unsupported command (B-008's boundary).** An invocation-local copy of the reference receives a section for `specht synthetic-unavailable-command`, first verified absent from the built help. The same section comparison must reject it. No real document is changed and no live backlog entry is required; delivering the last previously unbuilt command cannot invalidate this fixture.
 
 One line per claim, its mechanism, and its unit test or why it has none:
 
 - **B-003, B-006, B-007, B-008** compare the hand-written reference with the tool. The acceptance scenarios cover that comparison at the command boundary.
 - **B-010** compares the package readme with the tool. Review covers the repository front page.
+- **B-002** - mechanisms: the configuration's mapping from the two projects to `.artifacts/api/`, the tool pin, and the target's emptying of `.artifacts/api/` before it generates. The scenario runs the first two as committed; an integration test pins git features off and the exact pin, which the scenario cannot observe. The emptying and the command line the target builds have no unit test: § 7 writes both inline in the target, `.build/SpechtBuild.Documentation.cs`, where no test reaches them (see below).
+- **B-004** - mechanism: the target runs `docfx metadata` and no site build, push or upload. The scenario observes the outcome; the command it builds has no unit test, for the same reason as B-002's.
 - **The surface the pages are held to** - Spectre.Console.Cli renders it from `Program.cs` (`SetDefaultCommand<CheckCommand>()`, `AddCommand<InitCommand>("init")`) and from the `[CommandOption]` attributes on `CheckCommand.Settings` and `InitCommand.Settings` (all read). None of them holds a decision of this repository's about help; `0001-F2` § 8 gives the same verdict for B-008 there.
 
 What the design makes hard to test, for `implementer`:
@@ -176,24 +183,26 @@ What the design makes hard to test, for `implementer`:
 - The help is read as Spectre prints it at its default width: `OPTIONS:` and `COMMANDS:` blocks, ended by a blank line, with a command name at four spaces. A Spectre upgrade that moves these fails the scenarios, loudly.
 - A copied page is refreshed by the build. A page deleted from the repository stays in a stale output folder until it is cleaned; CI builds clean.
 - C-5's second half, that a page changes when what a command does changes, is `spec-reviewer`'s. No test sees prose.
+- `ApiReference` (§ 7) empties `.artifacts/api/` and runs `dotnet docfx metadata docs/docfx.json` inline in a NUKE target, so neither the emptying (B-002's "current") nor the command (B-004's "metadata only") has a unit seam; each is seen only through a run of the entry script. The build's own precedent, `SelfCheckTool` in `.build/`, takes an `IFileSystem` and a process delegate and is unit tested in `test/build.tests` over a `MockFileSystem`. The same shape here would let a unit test pin that the folder is emptied before the command runs and that the command is `metadata` over `docs/docfx.json` from the root. Until it exists, B-002 and B-004 stay `Partial`.
+- The scenarios run DocFX over two one-type projects, through the real entry script, twice; the spike measured about 17 seconds over the real projects, and the synthetic ones are smaller. Two runs are not compared byte for byte, so C-4's determinism rests on the configuration test and ADR-0037's spike.
 
 ## 9. Traceability Matrix
 
-<!-- last written by: test-writer, 2026-11-05 (front page review) -->
+<!-- last written by: test-writer, 2026-11-05 (front page review), 2026-12-04 (item 0405) -->
 
-| Claim ID | Scenario                                                        | Test                        | Status    |
-| -------- | --------------------------------------------------------------- | --------------------------- | --------- |
-| B-001    | An undocumented public member fails the build                   | Missing                     | Missing   |
-| B-002    | The API reference is generated from the doc comments            | Missing                     | Missing   |
-| B-003    | The command-line reference is one page                          | `CommandLineReferenceSteps` | Covered   |
-| B-004    | Documentation generation publishes nothing                      | Missing                     | Missing   |
-| B-005    | The default build runs documentation enforcement and generation | Missing                     | Missing   |
-| B-006    | Every command has a section in the reference                    | `CommandLineReferenceSteps` | Covered   |
-| B-007    | Every option has an entry under its command                     | `CommandLineReferenceSteps` | Covered   |
-| B-008    | The reference documents nothing the tool does not accept        | `CommandLineReferenceSteps` | Covered   |
-| B-009    | The front page shows only what the tool accepts                 | None                        | Withdrawn |
-| B-010    | The package readme shows only what the tool accepts             | `CommandLineReferenceSteps` | Covered   |
-| B-011    | The docs index connects the front page to the CLI reference     | None                        | Withdrawn |
+| Claim ID | Scenario                                                        | Test                                                | Status    |
+| -------- | --------------------------------------------------------------- | --------------------------------------------------- | --------- |
+| B-001    | An undocumented public member fails the build                   | Missing                                             | Missing   |
+| B-002    | The API reference is generated from the doc comments            | `ApiReferenceSteps`, `ApiReferenceIntegrationTests` | Partial   |
+| B-003    | The command-line reference is one page                          | `CommandLineReferenceSteps`                         | Covered   |
+| B-004    | Documentation generation publishes nothing                      | `ApiReferenceSteps`                                 | Partial   |
+| B-005    | The default build runs documentation enforcement and generation | Missing                                             | Missing   |
+| B-006    | Every command has a section in the reference                    | `CommandLineReferenceSteps`                         | Covered   |
+| B-007    | Every option has an entry under its command                     | `CommandLineReferenceSteps`                         | Covered   |
+| B-008    | The reference documents nothing the tool does not accept        | `CommandLineReferenceSteps`                         | Covered   |
+| B-009    | The front page shows only what the tool accepts                 | None                                                | Withdrawn |
+| B-010    | The package readme shows only what the tool accepts             | `CommandLineReferenceSteps`                         | Covered   |
+| B-011    | The docs index connects the front page to the CLI reference     | None                                                | Withdrawn |
 
 ## 10. Lessons / Spec Deltas
 
