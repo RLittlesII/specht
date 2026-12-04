@@ -2,7 +2,7 @@ id: "0404"
 type: task
 title: Fail the build on an undocumented public member of the engine and the tool
 
-status: ready-for-architecture
+status: in-progress
 
 value: 4
 risk: 2
@@ -19,7 +19,7 @@ claims:
   - B-001
 
 created: "2026-11-06"
-updated: "2026-11-06"
+updated: "2026-12-04"
 closed: null
 
 summary: |
