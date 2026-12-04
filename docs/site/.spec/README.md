@@ -20,7 +20,7 @@ depends_on: ["F1"]
 blocks: []
 spikes: []
 created: "2026-10-07"
-updated: "2026-11-06"
+updated: "2026-12-04"
 github_issue: null
 synced_at: null
 ---
@@ -80,15 +80,46 @@ A consumer adopting `specht` reads its API reference and its usage pages only by
 
 ## 6. Concern Separation
 
-<!-- last written by: spec-author, 2026-10-07 -->
+<!-- last written by: implementer, 2026-12-04 (item 0407, ADR-0037) -->
 
-Pending: owned by `implementer`; not pursued while this Feature is blocked.
+The concerns of B-002 are pending: publishing is item `0408`'s design.
+
+| #   | Concern                                                                                                     | Classification | Where                                                                                    |
+| --- | ----------------------------------------------------------------------------------------------------------- | -------------- | ---------------------------------------------------------------------------------------- |
+| 1   | What the site says: the usage pages and the API reference (B-001, C-1, § 5 row 1)                           | Business       | Top-level `docs/*.md` (`0002-F1`), and `.artifacts/api/` from `ApiReference` (`0002-F1`) |
+| 2   | Which files are content and which are not (B-001, § 5 row 2)                                                | Business       | The `build.content` entries of `docs/docfx.json`                                         |
+| 3   | How a reader moves through the site: the navigation and the landing page (B-001)                            | Both           | `docs/site/toc.yml`, `docs/site/index.md`                                                |
+| 4   | Which framework builds the site, at which version, with which templates (C-2)                               | Technical      | `.config/dotnet-tools.json`, the `build` section of `docs/docfx.json`, ADR-0037          |
+| 5   | Running the site build as a target, where it writes, that it carries no absolute path and publishes nothing | Technical      | `DocumentationSite` in `.build/SpechtBuild.Documentation.cs`, `.artifacts/site/`         |
 
 ## 7. Technical Design
 
-<!-- last written by: spec-author, 2026-10-07 -->
+<!-- last written by: implementer, 2026-12-04 (item 0407, ADR-0037) -->
 
-Pending: owned by `implementer`; not pursued while this Feature is blocked.
+The design for B-002 is pending: publishing is item `0408`'s.
+
+**The site (B-001; item 0407, [ADR-0037](../../../.spec/adr/0037-docfx-writes-the-api-reference-as-markdown-from-the-projects.md), accepted).** ADR-0037 is the record C-2 asks for: DocFX builds the site, from the pinned `docfx` `2.82.0` the reference already uses (decisions 1 and 6). Its decision 5 puts the site's `build` section in the same `docs/docfx.json`; its decision 6 leaves to this item how the site consumes the reference and how it keeps `source_base_path` out. Both are answered below, inside that record's scope, so this item adds no ADR.
+
+- **The configuration.** `docs/docfx.json` gains a `build` section beside its `metadata` section. Its `content` has three entries, each resolved against `docs/`:
+  - `src` `.`, `files` `["*.md"]`, `dest` `.`: the top-level `docs/*.md` pages, the documentation index `docs/README.md` among them (`0002-F1` C-6). The glob does not descend, so `docs/rules/`, `docs/schema/`, `docs/site/`, `docs/.spec/` and `docs/.issue/` are not content (§ 5 row 2).
+  - `src` `../.artifacts/api`, `files` `["**/*.md", "toc.yml"]`, `dest` `api`: `0002-F1`'s Markdown reference as `ApiReference` writes it, rendered as it lies (C-1). The site runs no `metadata` of its own and generates no ManagedReference YAML; the cross-reference map ADR-0037 § Consequences gives up is not one B-001 needs.
+  - `src` `site`, `files` `["toc.yml", "index.md"]`, `dest` `.`: the two configuration files below.
+
+  `template` is `["default", "modern"]`; `disableGitFeatures` is `true`, so no page carries a repository, branch or commit; `output` is `../.artifacts/site`.
+
+- **Configuration, not content.** B-001 allows no page written by hand in place of the content. Two files under `docs/site/` exist only because DocFX needs them, and neither says anything of the tool:
+  - `docs/site/toc.yml` is the site's navigation: two entries, `Documentation` to `../README.md`, the documentation index, and `API reference` to `../../.artifacts/api/`, the reference's own generated `toc.yml`. DocFX resolves a toc's links against the toc's source folder.
+  - `docs/site/index.md` is the landing page DocFX serves at the site's root. It is a YAML header and no body: the repository's `title`, `description` and `type`, and DocFX's `redirect_url: README.html`, from which DocFX writes `index.html` as a meta refresh to the documentation index.
+
+  Every other page is content: one `.html` per top-level `docs/*.md` page and per reference page.
+
+- **`docfx build` runs only the build.** With both sections in one file, `dotnet docfx build docs/docfx.json` reads the `build` section and does not run `metadata`; `dotnet docfx docs/docfx.json`, with no subcommand, runs both (checked 2026-12-04 on DocFX `2.82.0`). The site target therefore depends on `ApiReference` for the reference rather than regenerating it, and `ApiReference`'s `docfx metadata` still builds no site (`0002-F1` B-004).
+- **The target.** `DocumentationSite`, in `.build/SpechtBuild.Documentation.cs` beside `ApiReference`, depends on `ApiReference`, empties `.artifacts/site/`, runs `dotnet docfx build docs/docfx.json` from the root through NUKE's `DotNet`, then deletes `.artifacts/site/manifest.json`. It writes only under `.artifacts/` (`0055-F1` C-5); DocFX writes no cache beside the configuration.
+- **No absolute path, no timestamp (`0002-F1` C-4).** `manifest.json`'s `source_base_path` is the build folder's absolute path and the only one in the output; a static host does not read the manifest, so the target removes it, and no file left in `.artifacts/site/` carries a path. The output carries no timestamp, and two builds of one tree are byte-identical. DocFX's log names files by absolute path, as `ApiReference`'s does; that is the build log, not the artifact (ADR-0037 § Consequences).
+- **Warnings do not fail the target.** A build logs 81 warnings: the 27 "Duplicate parameter" warnings ADR-0037 records, and the rest invalid file links from top-level `docs/*.md` pages to files that are not content, such as `.spec/`, `.issue/`, `src/` and `docs/rules/`. The pages render and those links stay as written. No claim fails the build on a warning.
+- **Publishes nothing (B-001).** The target has no push, upload or deploy step. Publishing the site is B-002, item `0408`.
+- **Not in the default build.** `DocumentationSite` runs only when named. B-001 asks for the site, not for every build to carry it; `0408`'s workflow invokes it by name, which B-002's build in CI needs, and whether documentation joins `./build.sh`'s default target is `0002-F1` B-005, item `0406`.
+- **ADR-0025 stands.** The rule pages under `docs/rules/` are not content, and this item does not revisit ADR-0025.
 
 ## 8. Testing Strategy
 
