@@ -14,6 +14,7 @@ public sealed class GherkinClaimTextException : Exception
         Line = line;
     }
 
+    /// <summary>The path of the claim file refused, relative to the root, or <see langword="null"/> when the manifest's tag form is refused.</summary>
     public string? RelativePath { get; }
 
     /// <summary>The one-based line of the text refused, or <c>0</c> for a refusal of the whole file (<c>0001-F16</c> B-014, B-015).</summary>

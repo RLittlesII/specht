@@ -12,6 +12,7 @@ public sealed class GherkinClaimTextReader
     /// <implements epic="0201" feature="F7" claim="B-008" />
     public GherkinClaimTextReader(GherkinClaimTags tags) => Tags = tags;
 
+    /// <summary>The tag forms the reader recognises as claim declarations.</summary>
     public GherkinClaimTags Tags { get; }
 
     /// <implements epic="0201" feature="F7" claim="B-008" />

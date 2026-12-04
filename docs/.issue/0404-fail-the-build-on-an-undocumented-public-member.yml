@@ -2,7 +2,7 @@ id: "0404"
 type: task
 title: Fail the build on an undocumented public member of the engine and the tool
 
-status: ready-for-architecture
+status: done
 
 value: 4
 risk: 2
@@ -19,8 +19,8 @@ claims:
   - B-001
 
 created: "2026-11-06"
-updated: "2026-11-06"
-closed: null
+updated: "2026-12-04"
+closed: "2026-12-04"
 
 summary: |
   A public type or member of `src/specht` or `src/tool` with no XML doc
