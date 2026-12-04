@@ -2,7 +2,7 @@ id: "0407"
 type: task
 title: Build the documentation site with DocFX
 
-status: ready-for-architecture
+status: in-progress
 
 value: 3
 risk: 2
@@ -19,7 +19,7 @@ claims:
   - B-001
 
 created: "2026-11-06"
-updated: "2026-11-06"
+updated: "2026-12-04"
 closed: null
 
 summary: |
