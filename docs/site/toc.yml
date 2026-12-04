@@ -1,0 +1,4 @@
+- name: Documentation
+  href: ../README.md
+- name: API reference
+  href: ../../.artifacts/api/

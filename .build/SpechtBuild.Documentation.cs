@@ -6,11 +6,22 @@ internal partial class SpechtBuild
 {
     private AbsolutePath ApiReferenceDirectory => ArtifactsDirectory / "api";
 
+    private AbsolutePath DocumentationSiteDirectory => ArtifactsDirectory / "site";
+
     private Target ApiReference => definition => definition
         .DependsOn(Restore)
         .Executes(() =>
         {
             ApiReferenceDirectory.CreateOrCleanDirectory();
             DotNet("docfx metadata docs/docfx.json", RootDirectory);
+        });
+
+    private Target DocumentationSite => definition => definition
+        .DependsOn(ApiReference)
+        .Executes(() =>
+        {
+            DocumentationSiteDirectory.CreateOrCleanDirectory();
+            DotNet("docfx build docs/docfx.json", RootDirectory);
+            (DocumentationSiteDirectory / "manifest.json").DeleteFile();
         });
 }
