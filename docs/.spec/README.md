@@ -107,22 +107,34 @@ No Feature of epic `0001` names documentation as something it owns. Nothing requ
 
 ## 6. Concern Separation
 
-<!-- last written by: implementer, 2026-11-05 (front page review) -->
+<!-- last written by: implementer, 2026-11-05 (front page review), 2026-12-04 (item 0405, ADR-0037) -->
 
-The concerns of B-001, B-002, B-004 and B-005 are pending: they are not cut into an item.
+The concerns of B-001 and B-005 are pending: they are not designed yet (items `0404` and `0406`).
 
-| #   | Concern                                                                                           | Classification | Where                                        |
-| --- | ------------------------------------------------------------------------------------------------- | -------------- | -------------------------------------------- |
-| 1   | What a command does, prints and returns, as a consumer reads it (B-003, B-006, B-007)             | Business       | `docs/cli.md`                                |
-| 2   | Which commands and options exist (A-6)                                                            | Technical      | `src/tool/Program.cs` and each `Settings`    |
-| 3   | The short synopsis and the way to the reference (B-010, C-6, C-8)                                 | Business       | `README.md`, `src/tool/README.md`            |
-| 4   | What an exit code means, the manifest, the rules and the report document, which the page links to | Business       | `docs/exit-codes.md` and the pages beside it |
+| #   | Concern                                                                                                                | Classification | Where                                                                      |
+| --- | ---------------------------------------------------------------------------------------------------------------------- | -------------- | -------------------------------------------------------------------------- |
+| 1   | What a command does, prints and returns, as a consumer reads it (B-003, B-006, B-007)                                  | Business       | `docs/cli.md`                                                              |
+| 2   | Which commands and options exist (A-6)                                                                                 | Technical      | `src/tool/Program.cs` and each `Settings`                                  |
+| 3   | The short synopsis and the way to the reference (B-010, C-6, C-8)                                                      | Business       | `README.md`, `src/tool/README.md`                                          |
+| 4   | What an exit code means, the manifest, the rules and the report document, which the page links to                      | Business       | `docs/exit-codes.md` and the pages beside it                               |
+| 5   | What the API reference says of each public type and member (B-002)                                                     | Business       | The XML doc comments in `src/specht` and `src/tool`                        |
+| 6   | Which tool generates the reference, at which version, from which inputs, in which format (B-002)                       | Technical      | `.config/dotnet-tools.json`, `docs/docfx.json`, ADR-0037                   |
+| 7   | Running the generation as a build target, where it writes, and that it publishes nothing (B-002, B-004, C-1, C-2, C-4) | Technical      | `ApiReference` in `.build/SpechtBuild.Documentation.cs`, `.artifacts/api/` |
 
 ## 7. Technical Design
 
-<!-- last written by: implementer, 2026-11-05 (documentation index) -->
+<!-- last written by: implementer, 2026-11-05 (documentation index), 2026-12-04 (item 0405, ADR-0037) -->
 
-The design for B-001, B-002, B-004 and B-005 is pending: they are not cut into an item.
+The design for B-001 and B-005 is pending: items `0404` and `0406` are not designed yet.
+
+**The API reference (B-002, B-004; item 0405, [ADR-0037](../../.spec/adr/0037-docfx-writes-the-api-reference-as-markdown-from-the-projects.md), accepted).** DocFX generates it, the owner's ruling (decision 0002). ADR-0037 records the format, inputs and pin; this is the design built on it:
+
+- **The tool.** `docfx` `2.82.0`, `rollForward` `false`, in `.config/dotnet-tools.json`. `Restore`'s `dotnet tool restore` installs it; no global tool and no floating version.
+- **The configuration.** `docs/docfx.json` holds one `metadata` entry and nothing else: the source projects `src/specht/specht.csproj` and `src/tool/tool.csproj`, read from source, so no build or XML documentation file is needed first; `properties.TargetFramework` `net11.0`; `outputFormat` `markdown`; `disableGitFeatures` `true`; `dest` `../.artifacts/api`, which DocFX resolves against the configuration's folder. The site's `build` section is `0002-F2`'s, item `0407`.
+- **The target.** `ApiReference`, in a new partial `.build/SpechtBuild.Documentation.cs`, depends on `Restore`, empties `.artifacts/api/`, and runs `dotnet docfx metadata docs/docfx.json` from the root through NUKE's `DotNet`, as `nbgv` is run in `.build/SpechtBuild.Release.cs` (C-1). It writes only under `.artifacts/api/`, and `bin/` and `obj/` of the two projects (`0055-F1` C-5).
+- **The output.** One Markdown page per namespace and per public type, and a `toc.yml`, under `.artifacts/api/`. It carries no source location, repository path, branch, commit or timestamp, and two runs on one tree are byte-identical (C-4, ADR-0037 § Context). `.artifacts/` is ignored by git, so the reference is never committed and no hand-maintained copy exists.
+- **Publishes nothing (B-004, C-2).** The target runs only `docfx metadata`, which never builds a site, and has no push, upload or deploy step. The site and its publish step are `0002-F2` B-001 and B-002.
+- **Not in the default build.** `ApiReference` runs only when named; `0406` adds it to `./build.sh`'s default target (B-005).
 
 **No code (C-7).** Item 0181 adds no type, no build target and no package. The deliverable is the text of `docs/cli.md` and of the two readmes; the surface they are held to is already declared in `src/tool/Program.cs`, `src/tool/Features/Check/CheckCommand.cs` and `src/tool/Features/Init/InitCommand.cs`.
 
