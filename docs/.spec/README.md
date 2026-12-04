@@ -107,9 +107,9 @@ No Feature of epic `0001` names documentation as something it owns. Nothing requ
 
 ## 6. Concern Separation
 
-<!-- last written by: implementer, 2026-11-05 (front page review), 2026-12-04 (item 0405, ADR-0037) -->
+<!-- last written by: implementer, 2026-11-05 (front page review), 2026-12-04 (item 0405, ADR-0037), 2026-12-04 (item 0404) -->
 
-The concerns of B-001 and B-005 are pending: they are not designed yet (items `0404` and `0406`).
+The concerns of B-005 are pending: they are not designed yet (item `0406`).
 
 | #   | Concern                                                                                                                | Classification | Where                                                                      |
 | --- | ---------------------------------------------------------------------------------------------------------------------- | -------------- | -------------------------------------------------------------------------- |
@@ -120,12 +120,22 @@ The concerns of B-001 and B-005 are pending: they are not designed yet (items `0
 | 5   | What the API reference says of each public type and member (B-002)                                                     | Business       | The XML doc comments in `src/specht` and `src/tool`                        |
 | 6   | Which tool generates the reference, at which version, from which inputs, in which format (B-002)                       | Technical      | `.config/dotnet-tools.json`, `docs/docfx.json`, ADR-0037                   |
 | 7   | Running the generation as a build target, where it writes, and that it publishes nothing (B-002, B-004, C-1, C-2, C-4) | Technical      | `ApiReference` in `.build/SpechtBuild.Documentation.cs`, `.artifacts/api/` |
+| 8   | That every public type and member of the two projects is documented (B-001, A-5)                                       | Business       | The XML doc comments in `src/specht` and `src/tool`                        |
+| 9   | Which projects report `CS1591`, and as an error, on the public surface only (B-001, C-3)                               | Technical      | `Directory.Build.props`                                                    |
 
 ## 7. Technical Design
 
-<!-- last written by: implementer, 2026-11-05 (documentation index), 2026-12-04 (item 0405, ADR-0037) -->
+<!-- last written by: implementer, 2026-11-05 (documentation index), 2026-12-04 (item 0405, ADR-0037), 2026-12-04 (item 0404) -->
 
-The design for B-001 and B-005 is pending: items `0404` and `0406` are not designed yet.
+The design for B-005 is pending: item `0406` is not designed yet.
+
+**An undocumented public member fails the build (B-001, C-3; item 0404).** A build setting and doc comments; no type, target or package.
+
+- **The setting.** `Directory.Build.props` sets `GenerateDocumentationFile` and `TreatWarningsAsErrors` for every project, and adds `1591` to `NoWarn` for every project. The suppression moves into a `PropertyGroup` conditioned on `MSBuildProjectName` being neither `specht` nor `tool`; `GenerateDocumentationFile` stays global. The global `TreatWarningsAsErrors` then makes `CS1591` an error in those two projects only, and no `TreatWarningsAsErrors` or `WarningsAsErrors` setting changes (C-3).
+- **The public surface (A-5, C-3).** The compiler draws it: `CS1591` is reported only for publicly visible types and members, public ones and the protected members of public types, never for internal or private ones. A comment that is only `<inheritdoc />` or `<implements />` counts as documented.
+- **Everything else keeps the suppression.** `src/analyzers` compiles some of `src/specht/Model/*.cs` as linked files and is outside A-5, as are `src/codefixes`, `src/codeanalysis`, `src/mcp`, the tests and `.build`.
+- **The comments.** With the suppression lifted the build reports ten `CS1591` errors, and each gets a summary saying what the member does: in `src/specht/Model`, `GherkinClaimElement`'s `Feature`, `Rule`, `Scenario` and `ScenarioOutline`, `GherkinClaimTextException.RelativePath` and `GherkinClaimTextReader.Tags`; in `src/tool/Features/Evidence/Contract`, the four members of `TestEvidenceDiscoveryState`. No type is narrowed to `internal`, so the engine's contract is unchanged, and no verdict or golden baseline report changes.
+- **Not this claim.** DocFX's "Duplicate parameter" warnings from `<inheritdoc />` beside `<param>` in `src/specht/Discovery/SpechtDiscovery.cs` are not `CS1591` and stay as they are.
 
 **The API reference (B-002, B-004; item 0405, [ADR-0037](../../.spec/adr/0037-docfx-writes-the-api-reference-as-markdown-from-the-projects.md), accepted).** DocFX generates it, the owner's ruling (decision 0002). ADR-0037 records the format, inputs and pin; this is the design built on it:
 
