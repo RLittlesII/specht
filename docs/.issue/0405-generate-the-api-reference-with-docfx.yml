@@ -2,7 +2,7 @@ id: "0405"
 type: task
 title: Generate the API reference with DocFX in a NUKE target
 
-status: ready-for-architecture
+status: in-progress
 
 value: 4
 risk: 3
@@ -20,7 +20,7 @@ claims:
   - B-004
 
 created: "2026-11-06"
-updated: "2026-11-06"
+updated: "2026-12-04"
 closed: null
 
 summary: |
