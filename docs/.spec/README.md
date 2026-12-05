@@ -4,7 +4,7 @@ description: "Documentation checked inside the build: an XML doc comment on ever
 type: feature
 id: "F1"
 epic: "0002"
-spec_status: approved
+spec_status: draft
 status: ready-for-architecture
 priority: high
 value: 4
@@ -20,7 +20,7 @@ depends_on: []
 blocks: ["F2"]
 spikes: []
 created: "2026-10-07"
-updated: "2026-11-06"
+updated: "2026-12-05"
 github_issue: null
 synced_at: null
 ---
@@ -60,7 +60,7 @@ No Feature of epic `0001` names documentation as something it owns. Nothing requ
 
 ## 3. Acceptance Criteria
 
-<!-- last written by: spec-author, 2026-11-06 (B-004 amended, decision 0002) -->
+<!-- last written by: spec-author, 2026-11-06 (B-004 amended, decision 0002), 2026-12-05 (B-005 amended, decision 0003) -->
 
 | ID    | Claim                                                                                                                                                                                                                                | Source                                        | Status    |
 | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------- | --------- |
@@ -68,7 +68,7 @@ No Feature of epic `0001` names documentation as something it owns. Nothing requ
 | B-002 | Given the build's documentation target runs, this Feature writes an API reference generated from the XML doc comments of the current public surface under `.artifacts/`, and no hand-maintained copy of it exists in the repository. | owner requirements, 2026-09-29                | Active    |
 | B-003 | Given this repository, this Feature keeps the command-line reference as the page `docs/cli.md`, distinct from every command's `.spec/README.md`.                                                                                     | owner requirements, 2026-09-29; decision 0001 | Amended   |
 | B-004 | Given the build's documentation target runs, this Feature publishes nothing from it.                                                                                                                                                 | owner requirements, 2026-09-29; decision 0002 | Active    |
-| B-005 | Given `./build.sh` runs its default target, the documentation enforcement (B-001) and generation (B-002) run as part of it, with no separate manual step.                                                                            | owner requirements, 2026-09-29                | Active    |
+| B-005 | Given the release build, the `Release` target, runs, this Feature runs the documentation target (B-002) as part of it, with no separate manual step.                                                                                 | owner requirements, 2026-09-29; decision 0003 | Amended   |
 | B-006 | Given a command in the command-line surface (A-6), this Feature gives it a section of its own in `docs/cli.md`.                                                                                                                      | decision 0001                                 | Active    |
 | B-007 | Given an option the help of a command in the command-line surface lists, this Feature gives that option an entry in that command's section of `docs/cli.md`.                                                                         | decision 0001                                 | Active    |
 | B-008 | Given a command section or an option entry in `docs/cli.md`, what it documents is in the command-line surface (A-6).                                                                                                                 | decision 0001                                 | Active    |
@@ -231,7 +231,7 @@ What the design makes hard to test, for `implementer`:
 
 ## 10. Lessons / Spec Deltas
 
-<!-- last written by: spec-author, 2026-11-06 (OQ-1 resolved, decision 0002) -->
+<!-- last written by: spec-author, 2026-11-06 (OQ-1 resolved, decision 0002), 2026-12-05 (B-005 amended, decision 0003) -->
 
 - 2026-10-11, OQ-2 resolved by the repository owner ([decision 0001](decisions/0001-the-command-line-reference-is-one-hand-written-page-held-to-the-tool-by-a-test.md)): the command-line reference is one hand-written page, `docs/cli.md`, held to the tool's help by a test, and it and both readmes show only what the shipped tool accepts. B-003 amended: it placed a usage doc in each command folder "at the location the convention names (OQ-2)". C-5 amended to name the page. Need 3 and A-4 amended; need 6, A-6, A-7, B-006 to B-011, C-6 to C-8 and § 5 rows 6 and 7 added; § 5 row 3 reworded, with `--help` still Spectre's. The `@B-003` scenario is retitled and reworded, `@B-006` to `@B-011` are added, and the Feature's header no longer speaks of co-location. § 1 and the frontmatter description name the page. Spec-author's, not the owner's: A-6's reading of "accepts" as what the help lists, A-7's reading of "names", B-011 as a claim of its own, § 5 row 7, and the split of the owner's "missing from, or extra in" into B-006, B-007 and B-008. Owed to the `test-writer`: the tests for B-003 and B-006 to B-011, whose § 9 rows are added here as `Missing`.
 - 2026-10-11, § 5 row 7 amended in place: it excluded `AGENTS.md` § CLI whole. The repository owner approved, 2026-10-11, a plan whose step reads "`AGENTS.md` § CLI: mark `upgrade`, `--explain` and `--report` as specified and not built, as it already does for `manifest` and `rules`", and item 0181 made that one-paragraph edit. Row 7 now excludes the skills and any other change to `AGENTS.md`; decision 0001 records the approval as the owner's. OQ-3 opened, on exit `4` in `docs/exit-codes.md`; the page is not changed.
@@ -244,6 +244,8 @@ What the design makes hard to test, for `implementer`:
 - 2026-11-05, the owner withdrew B-009 and B-011 as acceptance claims. Review covers the repository front page under C-6 and C-8. [Decision 0001](decisions/0001-the-command-line-reference-is-one-hand-written-page-held-to-the-tool-by-a-test.md#front-page-review-2026-11-05).
 
 - 2026-11-06, OQ-1 resolved by the repository owner ([decision 0002](decisions/0002-docfx-generates-the-api-reference.md)): DocFX generates the API reference. DocFX is also the site framework `0002-F2` builds with, so B-004 and C-2 no longer rule out a site framework. B-004 read "Given this Feature is delivered, no hosted site, publish step or site framework exists in the repository or its CI"; it now holds this Feature's target to publishing nothing, and the site and its publish step are `0002-F2` B-001 and B-002. C-2's Rules Out drops "a site-framework dependency" and names a site build. § 1 and § 5 rows 1 and 2 no longer call `0002-F2` deferred. The `@B-004` scenario drops "no site framework is restored or invoked". No item cited B-004 before this change, so its Status stays `Active`.
+
+- 2026-12-05, B-005 amended by the repository owner's review of pull request #984 ([decision 0003](decisions/0003-the-api-reference-runs-in-the-release-build-not-every-build.md)): the API reference is part of the release build, not every build. B-005 read "Given `./build.sh` runs its default target, the documentation enforcement (B-001) and generation (B-002) run as part of it, with no separate manual step"; it now puts the documentation target on `Release`. Enforcement is B-001's and is unchanged. Its Status is `Amended`: item `0406` cites the old text. The `@B-005` scenario is retitled "The release build runs the documentation target", and an `@B-005 @boundary` scenario, "The default build does not run the documentation target", is added. `spec_status` returns to `draft`: § 6 rows 10 and 11 and § 7 are owed by `implementer`, and § 9's B-005 row by `test-writer`, before `spec-reviewer` re-judges. Spec-author's, not the owner's: naming `Release` as the release build, keeping enforcement on every compile, and the boundary scenario.
 
 ## 11. Open Questions
 
