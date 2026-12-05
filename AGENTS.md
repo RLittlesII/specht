@@ -71,7 +71,7 @@ the .NET 10 runtime beside the .NET 11 SDK.
 NUKE drives everything. `specht.slnx` is the solution.
 
 ```sh
-./build.sh             # Default = Compile + CodeAnalysis + Test
+./build.sh             # Default = Compile + CodeAnalysis + Test + ApiReference
 ./build.sh Format      # verify-only - fails on a diff
 ./build.sh CodeAnalysis # pack the current analyzer and check all three source projects
 ./build.sh Pack        # specht.tool, Specht.CodeAnalysis and specht.mcp packages
