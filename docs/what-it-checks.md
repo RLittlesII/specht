@@ -13,6 +13,10 @@ brackets below. No version accepts the other form.
 summarises them, each has a page under the pinned version's folder, such as
 [`rules/v0.5.0/`](rules/v0.5.0/), and each finding says what the rule expected.
 
+Specht checks structure, not meaning. A clean run proves the tree well-formed
+and traceable, not consistent or testable: `errors: 0` is not ready for review.
+The [rule pages](rules/v0.5.0/) say what is checked.
+
 A specification is a `<area>/.spec/README.md` beside the code it covers, with
 its `.feature` file in the same folder. The repository-root `.spec/` holds the
 schema, the templates and repo-wide records, and is never checked as a

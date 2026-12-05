@@ -23,6 +23,10 @@ traceability rows to claims, and verifies that feature dependencies agree in
 both directions. Checks run offline and report each violation with a
 repository-relative path, a line number, and a rule ID.
 
+Specht checks structure, not meaning. A clean run proves the tree well-formed
+and traceable, not consistent or testable: `errors: 0` is not ready for review.
+[What it checks](docs/what-it-checks.md) lists the rules.
+
 ```text
 src/checkout/.spec/README.md(42): error SPEC4004: claim 'B-007' has no row in § 9 - every § 3 claim appears there exactly once, with 'Missing' as its test until one exists [B-007]
 ```
