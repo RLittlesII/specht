@@ -1,7 +1,7 @@
 id: "0313"
 type: chore
 title: State the checker's limit in the user docs
-status: ready
+status: in-progress
 value: 3
 risk: 1
 parent: null
@@ -11,7 +11,7 @@ spikes: []
 spec: null
 claims: []
 created: "2026-10-28"
-updated: "2026-11-17"
+updated: "2026-12-04"
 closed: null
 summary: |
   A consumer ran ten specification review rounds. Each run specht reported
