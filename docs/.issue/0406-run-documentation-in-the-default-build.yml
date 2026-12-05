@@ -1,6 +1,6 @@
 id: "0406"
 type: task
-title: Run documentation enforcement and generation in the default build
+title: Run documentation generation in the release build
 
 status: in-progress
 
@@ -60,10 +60,17 @@ decisions:
     `0002`'s former candidate task `0002-04`; B-001 is `0404`'s alone, so
     this item carries only B-005. Not an owner ruling.
   - |
-    2026-12-05, repository owner, reviewing pull request #984: the API
-    reference is part of the build, not every build, and only relevant in
-    the release build, through NUKE targeting. B-005 amended in place;
-    decision 0003 records the ruling and what spec-author read into it.
+    2026-12-05, repository owner, review 6203821036 of pull request #984,
+    verbatim: "This seems fundamentally wrong. Yes we want the Api
+    Reference to be part of the build. But they way you have it configured
+    it's part of EVERY build. I feel like it's ONLY relevant in the release
+    build. Can we reconcile this and still use proper nuke targeting?"
+    Decision 0003 quotes it too.
+  - |
+    2026-12-05, spec-author: on that review, B-005 is amended in place to
+    put the documentation target on `Release` and off the default build,
+    and this item is reopened and retitled. Not an owner ruling; decision
+    0003 marks it spec-author's.
 
 out_of_scope:
   - "The enforcement itself — 0404."

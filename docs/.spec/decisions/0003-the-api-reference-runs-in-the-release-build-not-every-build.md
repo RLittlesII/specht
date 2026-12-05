@@ -7,25 +7,26 @@ type: decision
 # Decision 0003: The API reference runs in the release build, not every build
 
 **Date:** 2026-12-05
-**Decided by:** the repository owner; what is marked spec-author's below was not put to the owner
+**Decided by:** spec-author, on the repository owner's review of pull request #984 (review 6203821036); only the quoted words are the owner's, and what is marked spec-author's below was not put to the owner
 
 ## The call
 
-The repository owner wrote, reviewing pull request #984 on 2026-12-05:
+The repository owner wrote, reviewing pull request #984 on 2026-12-05 (review 6203821036):
 
 > This seems fundamentally wrong. Yes we want the Api Reference to be part of
 > the build. But they way you have it configured it's part of EVERY build. I
 > feel like it's ONLY relevant in the release build. Can we reconcile this and
 > still use proper nuke targeting?
 
-The owner's ruling, and nothing more:
+What the owner wrote, and nothing more:
 
-- The API reference is part of the build.
-- It is not part of every build.
-- It is relevant only in the release build.
-- It gets there through NUKE targeting.
+- A statement: the API reference is wanted as part of the build, and as
+  configured in pull request #984 it is part of every build.
+- A stated view, "I feel like": it is only relevant in the release build.
+- A request, put as a question: reconcile this and still use proper NUKE
+  targeting.
 
-Spec-author's, on that ruling, not the owner's:
+Spec-author's, reading that view and request, not the owner's:
 
 - **The release build is the `Release` target** in
   `.build/SpechtBuild.Release.cs`, and generation joins it as a dependency.
@@ -45,7 +46,7 @@ Spec-author's, on that ruling, not the owner's:
 
 ## Why
 
-The owner's words above. Spec-author's reading of "the build" in B-005's old
+The owner's words above, read by spec-author as the direction to follow. Spec-author's reading of "the build" in B-005's old
 text was `./build.sh` with no target; the owner's is the release build.
 
 ## Rejected
