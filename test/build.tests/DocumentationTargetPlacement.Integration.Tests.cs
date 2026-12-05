@@ -7,11 +7,11 @@ namespace Specht.Build.Tests;
 
 /// <summary>
 /// The build graph the build host declares, read from its own <c>--help</c>, which lists every target with its direct
-/// dependencies and marks the default one, and runs none of them: the default target reaches the compile that enforces
-/// doc comments and the target that generates the API reference (0002-F1 B-005, C-1).
+/// dependencies and marks the default one, and runs none of them: the release build reaches the target that generates
+/// the API reference, and the default build does not (0002-F1 B-005, decision 0003).
 /// </summary>
 [Trait("Tier", "Integration")]
-public sealed partial class DefaultBuildIntegrationTests : IDisposable
+public sealed partial class DocumentationTargetPlacementIntegrationTests : IDisposable
 {
     /// <inheritdoc />
     public void Dispose()
@@ -22,8 +22,9 @@ public sealed partial class DefaultBuildIntegrationTests : IDisposable
         }
     }
 
-    [Fact]
-    public async Task TheDefaultTarget_WhenItsDependenciesAreFollowed_ShouldReachDocumentationEnforcementAndGeneration()
+    [Theory]
+    [ClassData(typeof(DocumentationTargetBuilds))]
+    public async Task ABuild_WhenItsDependenciesAreFollowed_ShouldReachTheDocumentationTargetOnlyFromTheReleaseBuild(string build, bool reachesDocumentation)
     {
         // Given
         var start = new ProcessStartInfo("dotnet")
@@ -55,8 +56,10 @@ public sealed partial class DefaultBuildIntegrationTests : IDisposable
             .Select(static line => line.Groups["name"].Value)
             .ToList();
         defaults.Should().ContainSingle($"the build host marks one default target\n{output}");
+        var origin = build == "(default)" ? defaults.Single() : build;
+        targets.Should().ContainKey(origin, $"the build host declares the {build} target\n{output}");
         var reached = new HashSet<string>(StringComparer.Ordinal);
-        var pending = new Stack<string>(defaults);
+        var pending = new Stack<string>([origin]);
         while (pending.TryPop(out var target))
         {
             if (reached.Add(target))
@@ -69,12 +72,14 @@ public sealed partial class DefaultBuildIntegrationTests : IDisposable
         }
 
         // Then
-        reached.Should().Contain("Compile", $"the default build compiles, which is where CS1591 is an error (B-005, B-001)\n{output}");
-        reached.Should().Contain("ApiReference", $"the default build runs the documentation target, with no separate step (B-005, C-1)\n{output}");
+        reached.Contains("ApiReference").Should().Be(
+            reachesDocumentation,
+            $"the release build runs the documentation target and the default build does not (B-005); {build} reached "
+            + $"{string.Join(", ", reached.Order(StringComparer.Ordinal))}\n{output}");
     }
 
     [GeneratedRegex(@"^  (?<name>\w+)(?<default> \(default\))?[ ]*(?:-> (?<dependencies>.+?))?[ \r]*$", RegexOptions.Multiline)]
     private static partial Regex TargetLine();
 
-    private readonly string _scratch = Directory.CreateTempSubdirectory("specht-default-build-").FullName;
+    private readonly string _scratch = Directory.CreateTempSubdirectory("specht-documentation-target-").FullName;
 }
