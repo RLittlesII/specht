@@ -65,6 +65,10 @@ jobs:
         id: verifyTag
         run: |
           ./build.cmd --target VerifyTag --skip Restore
+      - name: Api Reference
+        id: apiReference
+        run: |
+          ./build.cmd --target ApiReference --skip Restore
       - name: Format
         id: format
         run: |
@@ -112,7 +116,7 @@ jobs:
       - name: Release
         id: release
         run: |
-          ./build.cmd --target Release --skip VerifyTag Pack
+          ./build.cmd --target Release --skip VerifyTag Pack ApiReference
   publish:
     needs:
       - build
