@@ -31,7 +31,8 @@ internal sealed partial class SpechtBuild
 {
     private Target Release => definition => definition
         .DependsOn(VerifyTag)
-        .DependsOn(Pack);
+        .DependsOn(Pack)
+        .DependsOn(ApiReference);
 
     private Target VerifyTag => definition => definition
         .DependsOn(Restore)
