@@ -65,6 +65,10 @@ jobs:
         id: verifyTag
         run: |
           ./build.cmd --target VerifyTag --skip Restore
+      - name: Api Reference
+        id: apiReference
+        run: |
+          ./build.cmd --target ApiReference --skip Restore
       - name: Format
         id: format
         run: |
@@ -96,7 +100,7 @@ jobs:
       - name: ⚙️ Build
         id: build
         run: |
-          ./build.cmd --target Build --skip Test
+          ./build.cmd --target Build --skip Test ApiReference
       - name: 📦 Pack
         id: pack
         run: |

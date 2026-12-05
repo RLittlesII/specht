@@ -100,6 +100,11 @@ jobs:
         if: ${{ steps.changes.outputs.build == 'true' }}
         run: |
           ./build.cmd --target Restore --skip Specht
+      - name: Api Reference
+        id: apiReference
+        if: ${{ steps.changes.outputs.build == 'true' }}
+        run: |
+          ./build.cmd --target ApiReference --skip Restore
       - name: Format
         id: format
         if: ${{ steps.changes.outputs.build == 'true' }}
@@ -153,7 +158,7 @@ jobs:
         id: build
         if: ${{ steps.changes.outputs.build == 'true' }}
         run: |
-          ./build.cmd --target Build --skip Test
+          ./build.cmd --target Build --skip Test ApiReference
       - name: Continuous Integration
         id: continuousIntegration
         if: ${{ steps.changes.outputs.build == 'true' }}

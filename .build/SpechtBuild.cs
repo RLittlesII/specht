@@ -152,7 +152,8 @@ internal partial class SpechtBuild : NukeBuild
         });
 
     private Target Build => definition => definition
-        .DependsOn(Test);
+        .DependsOn(Test)
+        .DependsOn(ApiReference);
 
     // 0055-F1 B-009 and 0201-F6 B-020: pack the tool, analysis and MCP packages at one version.
     private Target Pack => definition => definition
