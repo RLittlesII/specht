@@ -119,8 +119,9 @@ analysed as a Feature:
 
 ### Mappings and checker obligations
 
-`codeAnalysis.mappings` tells the analyzer where to read; the checker never
-reads it. A mapping does not change what `specht` requires. Id grammars
+`codeAnalysis.mappings` tells the analyzer, and `specht evidence`, where to
+read; no check rule reads it. A mapping does not change what the check
+requires. Id grammars
 describe the specification tree, so they stay at the top level, read by both
 ([ADR-0023](https://github.com/RLittlesII/specht/blob/main/.spec/adr/0023-codeanalysis-is-the-only-csharp-specific-manifest-section.md)):
 `identifiers.feature` and `identifiers.epic`, and from schema `0.4.0` the claim

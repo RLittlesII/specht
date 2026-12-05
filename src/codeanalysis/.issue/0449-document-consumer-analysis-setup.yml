@@ -1,7 +1,7 @@
 id: "0449"
 type: chore
 title: "Document XML binding parsing and analyzer setup requirements"
-status: in-progress
+status: done
 value: 3
 risk: 2
 parent: "0201"
@@ -12,7 +12,7 @@ spec: src/codeanalysis/.spec/README.md
 claims: []
 created: "2026-11-25"
 updated: "2026-12-04"
-closed: null
+closed: "2026-12-04"
 summary: |
   Adopt outside report https://github.com/RLittlesII/specht/issues/639
   and the documentation portions (6 and 7) of report #651.

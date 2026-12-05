@@ -347,7 +347,8 @@ declarations. `include` is required and nonempty; `exclude` is optional, and an
 absent `exclude` excludes nothing. A `verifies` entry takes only `testMethod`
 in `declarationKinds`. The ADR profile tells the analyzer which files to read and
 where to find each record's identity and lifecycle status. A mapping changes
-only where the analyzer reads: the checker reads the top-level keys alone, so a
+only where the analyzer and `specht evidence` read: the check reads the
+top-level keys alone, so a
 grammar declared there for the analyzer, such as `identifiers.epic`, carries
 its checker obligations too. See the
 [analyzer guide](../src/codeanalysis/README.md#compiler-and-build-setup) for
