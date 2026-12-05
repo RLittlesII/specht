@@ -5,7 +5,7 @@ type: feature
 id: "F1"
 epic: "0002"
 spec_status: approved
-status: in-progress
+status: done
 priority: high
 value: 4
 risk: 2
