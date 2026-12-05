@@ -20,7 +20,7 @@ depends_on: ["F1", "F2", "F3", "F5"]
 blocks: ["F7"]
 spikes: []
 created: "2026-10-17"
-updated: "2026-11-11"
+updated: "2026-12-04"
 github_issue: null
 synced_at: null
 ---
@@ -614,7 +614,29 @@ Measured at revision `bd384ed6` on Apple M1 Max, macOS Tahoe 26.4, .NET 10.0.12 
 
 ## 10. Lessons / Spec Deltas
 
-<!-- last written by: spec-author, 2026-11-11 (item 0434, decision 0008); spec-author, 2026-11-08 (decision 0004 amendment, item 0302 review round 1 finding 4) -->
+<!-- last written by: spec-author, 2026-12-04 (item 0449, analyzer setup documented); spec-author, 2026-11-11 (item 0434, decision 0008) -->
+
+2026-12-04: item 0449. The package guide, the SPCT0001 page and
+`docs/configuration.md` now document current setup: XML binding comments are
+read only with `GenerateDocumentationFile`, whose CS1591 a consumer may
+suppress through `NoWarn`; a diagnostic on an AdditionalFile takes a global
+analyzer configuration file or `NoWarn`, not an `.editorconfig` section; an
+`AdditionalFiles Update` setting `SpechtInputKind` and an added
+`SpechtInputExclude` pattern are workarounds; and a mapping moves only where
+the analyzer reads, never the checker's obligations
+([ADR-0023](../../../.spec/adr/0023-codeanalysis-is-the-only-csharp-specific-manifest-section.md)).
+A synthetic consumer of `0.8.5-preview-g3c1070dc0f`, packed from base
+`0e1b0c97`, confirmed each: without the property, SPCT0013 and no SPCT0004,
+and `DocumentationMode=Parse` alone changed nothing; with it, SPCT0004 and
+CS1591, then SPCT0004 alone under `NoWarn`; `.editorconfig` left SPCT0001 an
+error, a global configuration lowered it and `NoWarn` cleared it, while a
+source diagnostic followed `.editorconfig`; a renamed schema and an extra
+`.spec/README.md` reported SPCT0001 until each workaround; and the checker
+failed an `identifiers.epic` with no epic schema hash, and ignored one under
+`codeAnalysis`. No claim or scenario changed: behaviour is unchanged, and
+parse options, analyzer defaults, schema semantics and enforcement scope are
+out of the item's scope. Native schema-kind and exclusion support stay owed
+to items 0453 and 0454.
 
 2026-11-11: item 0434. B-028 reads an `enforcement` entry with no `exclude`
 as excluding no source, and B-029 makes a rejected policy field report SPCT0001

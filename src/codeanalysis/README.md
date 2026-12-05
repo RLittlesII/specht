@@ -50,5 +50,88 @@ surfaces with [SPCT0013](docs/SPCT0013.md), an enabled warning that needs no
 manifest or specification inputs. XML documentation (`///`) remains allowed;
 bodies, separate file headers and suppression explanations remain outside this rule.
 
+## Compiler and build setup
+
+The analyzer reads `<spec>`, `<implements>`, `<verifies>` and `<follows>` from
+structured XML documentation, which the compiler builds only when the project
+generates a documentation file. Without it `///` lines are ordinary comments:
+no binding is read, and SPCT0013 reports them on declarations. The package does
+not change parse options. Set the property in each project that carries links:
+
+```xml
+<PropertyGroup>
+  <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  <NoWarn>$(NoWarn);CS1591</NoWarn>
+</PropertyGroup>
+```
+
+Generating the file turns on CS1591 for every undocumented public member, an
+error under `TreatWarningsAsErrors`. Specht needs the parsing, not CS1591:
+add it to `NoWarn` unless the project already enforces documented members.
+Setting `DocumentationMode` alone has no effect.
+
+SPCT0001 is reported on an AdditionalFile, such as `.specht/manifest.json`,
+and SPCT0010 to SPCT0012 on a `.feature` claim file, not on C# source.
+`.editorconfig` sections, `[*]` included, do not reach them. Set their severity
+in a global analyzer configuration file, or suppress them with `NoWarn`. Under
+`TreatWarningsAsErrors` a `warning` still fails the build, so lower SPCT0001 to
+`suggestion` or `none`:
+
+```xml
+<ItemGroup>
+  <GlobalAnalyzerConfigFiles Include="$(MSBuildThisFileDirectory)specht.globalconfig" />
+</ItemGroup>
+```
+
+```ini
+is_global = true
+dotnet_diagnostic.SPCT0001.severity = suggestion
+```
+
+Diagnostics reported on C# source follow ordinary `.editorconfig` sections.
+
+### Current workarounds
+
+The package gives each file under `.specht/schema/` the kind `schema:` plus its
+file name without `.schema.json`, not the name `frontmatterSchemas` maps.
+Until [item 0453](https://github.com/RLittlesII/specht/blob/main/src/codeanalysis/.issue/0453-map-supplied-schema-input-kinds.yml)
+reads the manifest, set the kind of a renamed schema in the project body. Do
+not add a second copy of the schema:
+
+```xml
+<ItemGroup>
+  <AdditionalFiles Update="$(SpechtRoot)/.specht/schema/frontmatter/feature-spec.frontmatter.schema.json"
+                   SpechtInputKind="schema:feature" />
+</ItemGroup>
+```
+
+The package excludes build and tool folders from its inputs, not the
+manifest's `exclusions`. Until
+[item 0454](https://github.com/RLittlesII/specht/blob/main/src/codeanalysis/.issue/0454-honor-consumer-analysis-input-exclusions.yml)
+reads them, extend `SpechtInputExclude` so an excluded specification is not
+analysed as a Feature:
+
+```xml
+<PropertyGroup>
+  <SpechtInputExclude>$(SpechtInputExclude);$(SpechtRoot)/docs/**</SpechtInputExclude>
+</PropertyGroup>
+```
+
+### Mappings and checker obligations
+
+`codeAnalysis.mappings` tells the analyzer where to read; the checker never
+reads it. A mapping does not change what `specht` requires. Id grammars
+describe the specification tree, so they stay at the top level, read by both
+([ADR-0023](https://github.com/RLittlesII/specht/blob/main/.spec/adr/0023-codeanalysis-is-the-only-csharp-specific-manifest-section.md)):
+`identifiers.feature` and `identifiers.epic`, and from schema `0.4.0` the claim
+record `ids.claim`, mapped as `/ids/claim`
+([configuration](https://github.com/RLittlesII/specht/blob/main/docs/configuration.md#id-records)).
+Declaring `identifiers.epic` for the analyzer also makes the checker read the
+tree as having epics: it requires the epic frontmatter schema and, under a
+recorded `spechtSchema`, an `epic` hash. When the tree has epics, meet those
+obligations; when it has none, declare no epic grammar and select Features
+without `epic`. A grammar copied under `codeAnalysis` hides it from the checker
+and leaves two settings to disagree.
+
 See the [diagnostic reference](docs/README.md) for each published diagnostic,
 its reporting conditions, and available code fixes.
