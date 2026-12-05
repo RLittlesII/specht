@@ -62,12 +62,10 @@ public sealed class ProcessRunnerIntegrationTests : IDisposable
             Assert.Skip(UnixOnly);
         }
 
-        var (watcher, ready) = WatchForReady();
-        using var watching = watcher;
         using var caller = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         var running = new ProcessRunner(_root, new FakeTimeProvider())
             .RunAsync(Request("sleep 300 & echo $! > child.pid; echo $$ > shell.pid; : > ready; wait"), caller.Token);
-        await ready.WaitAsync(TestContext.Current.CancellationToken);
+        await Ready();
 
         // When
         await caller.CancelAsync();
@@ -91,13 +89,11 @@ public sealed class ProcessRunnerIntegrationTests : IDisposable
             Assert.Skip(UnixOnly);
         }
 
-        var (watcher, ready) = WatchForReady();
-        using var watching = watcher;
         var time = new ObservedTime();
         using var caller = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         var running = new ProcessRunner(_root, time)
             .RunAsync(Request("(sleep 300 & echo $! > orphan.pid); : > ready; exec sleep 301"), caller.Token);
-        await ready.WaitAsync(TestContext.Current.CancellationToken);
+        await Ready();
 
         // When
         await caller.CancelAsync();
@@ -151,13 +147,13 @@ public sealed class ProcessRunnerIntegrationTests : IDisposable
         }
     }
 
-    private (FileSystemWatcher Watcher, Task Ready) WatchForReady()
+    private async Task Ready()
     {
-        var created = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var watcher = new FileSystemWatcher(Path.Combine(_root, "work"), "ready");
-        watcher.Created += (_, _) => created.TrySetResult();
-        watcher.EnableRaisingEvents = true;
-        return (watcher, created.Task);
+        var marker = Path.Combine(_root, "work", "ready");
+        while (!File.Exists(marker))
+        {
+            await Task.Delay(ReadyPoll, TestContext.Current.CancellationToken);
+        }
     }
 
     private sealed class ObservedTime : TimeProvider
@@ -186,6 +182,7 @@ public sealed class ProcessRunnerIntegrationTests : IDisposable
     private const string ParentOnly = "SPECHT_RUNNER_PARENT_ONLY";
     private const string UnixOnly = "The runner proof starts sh, which Windows does not provide.";
 
+    private static readonly TimeSpan ReadyPoll = TimeSpan.FromMilliseconds(10);
     private static readonly string[] ShellOwned = ["PWD", "OLDPWD", "SHLVL", "_"];
 
     private readonly string _root = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
