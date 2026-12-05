@@ -24,7 +24,7 @@ both directions. Checks run offline and report each violation with a
 repository-relative path, a line number, and a rule ID.
 
 Specht checks structure, not meaning. A clean run proves the tree well-formed
-and traceable, not consistent or testable: `0 errors` is not ready for review.
+and traceable, not consistent or testable: `errors: 0` is not ready for review.
 [What it checks](docs/what-it-checks.md) lists the rules.
 
 ```text
