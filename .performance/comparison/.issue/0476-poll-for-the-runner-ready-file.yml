@@ -1,0 +1,64 @@
+id: "0476"
+type: bug
+title: Poll for the process runner tests' ready file instead of watching for it
+
+status: done
+
+value: 3
+risk: 1
+
+parent: null
+children: []
+
+depends_on: []
+spikes: []
+
+spec: .performance/comparison/.spec/README.md
+
+claims:
+  - B-004
+
+created: "2026-12-05"
+updated: "2026-12-05"
+closed: "2026-12-05"
+
+summary: |
+  Two `ProcessRunnerIntegrationTests` cases hit their 20-second limit on the
+  self-hosted macOS runner and pass on a rerun:
+  `CancelledChild_WhenItStartedItsOwnChild_ShouldKillBothAndRethrowTheCancellation`
+  (runs 47129436999 and 47534067158 on `main`, and pull request 985) and
+  `OrphanHoldingTheOutput_WhenTheChildIsKilled_ShouldStopWaitingWithinThirtySeconds`
+  (runs 47394962595 on `main` and 47539435630 on pull request 984). Neither
+  change touched the process runner.
+
+  The two cases share one step before the cancellation: they wait for the
+  child shell's `ready` file through a `FileSystemWatcher`. On macOS that
+  watcher is FSEvents, delivered by a system-wide daemon that coalesces
+  events, delays them under file-system load and may drop them. The wait
+  had no other way to finish, so a late or lost event held the case until
+  the test timeout. The runner host carries several runners' builds at once.
+
+  Measured locally with the real `ProcessRunner` and the same shell script:
+  idle, the event came at most 7 ms after the file existed; with 16 threads
+  churning files in the temporary folder and 16 runs in parallel, 104 ms at
+  the median and 763 ms at the worst of 600. Over 1,500 cancellations under
+  that load the kill never left a process behind and the runner never hung,
+  so the production behaviour `0109-F5` § 7 states holds and no claim
+  changes.
+
+  The cases now poll for the `ready` file every 10 ms, cancelled by the test
+  context's token, and no longer depend on file-system notifications. With
+  the change, 150 runs of the class in six parallel test hosts all passed.
+
+  Risk 1: test code only; `ProcessRunner` is unchanged.
+
+acceptance_criteria:
+  - "B-004 - `ProcessRunnerIntegrationTests` still pins the tree kill with rethrow and the bounded post-kill wait (`0109-F5` § 8), with each case's readiness found by polling the `ready` file, not by a file-system watcher."
+  - "No test in `Specht.Comparison.Tests` waits on a `FileSystemWatcher` event."
+  - "`ProcessRunner` and the `0109-F5` specification are unchanged."
+
+decisions: []
+
+out_of_scope:
+  - "Any change to `ProcessRunner`'s kill, grace wait or environment - the measurement found no fault there."
+  - "Raising the cases' 20-second timeout."
