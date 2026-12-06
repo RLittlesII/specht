@@ -20,7 +20,7 @@ depends_on: ["F1"]
 blocks: []
 spikes: []
 created: "2026-10-07"
-updated: "2026-12-04"
+updated: "2026-12-05"
 github_issue: null
 synced_at: null
 ---
@@ -35,7 +35,7 @@ A consumer adopting `specht` reads its API reference and its usage pages only by
 
 ## 2. User Needs
 
-<!-- last written by: spec-author, 2026-11-06 (A-1 to A-3 amended, decision 0001) -->
+<!-- last written by: spec-author, 2026-12-05 (A-3 amended, decision 0002) -->
 
 | #   | Persona                                      | Need                                                       | Pain Point Today                                                  |
 | --- | -------------------------------------------- | ---------------------------------------------------------- | ----------------------------------------------------------------- |
@@ -44,21 +44,21 @@ A consumer adopting `specht` reads its API reference and its usage pages only by
 
 ### Assumptions
 
-| ID  | Assumption                                                                                                                     |
-| --- | ------------------------------------------------------------------------------------------------------------------------------ |
-| A-1 | DocFX is the site framework (OQ-2, `0002-F1` decision 0002). astro.build, named in an offhand grooming remark, was not chosen. |
-| A-2 | This Feature consumes `0002-F1`'s generated reference and the `docs/*.md` pages; it generates no documentation content itself. |
-| A-3 | GitHub Pages hosts the site, published from CI (OQ-1, decision 0001).                                                          |
+| ID  | Assumption                                                                                                                             |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| A-1 | DocFX is the site framework (OQ-2, `0002-F1` decision 0002). astro.build, named in an offhand grooming remark, was not chosen.         |
+| A-2 | This Feature consumes `0002-F1`'s generated reference and the `docs/*.md` pages; it generates no documentation content itself.         |
+| A-3 | GitHub Pages hosts the site at the repository's default address, published from each release (OQ-1, OQ-3, OQ-4; decisions 0001, 0002). |
 
 ## 3. Acceptance Criteria
 
-<!-- last written by: spec-author, 2026-11-06 (B-001 amended, B-003 withdrawn, decision 0001) -->
+<!-- last written by: spec-author, 2026-12-05 (B-002 amended, decision 0002) -->
 
-| ID    | Claim                                                                                                                                                  | Source                                        | Status    |
-| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------- | --------- |
-| B-001 | Given `0002-F1`'s generated API reference and the `docs/*.md` pages, this Feature builds a static site with DocFX whose content comes from them alone. | owner requirements, 2026-09-29; decision 0001 | Active    |
-| B-002 | Given the site builds in CI, this Feature publishes it through a CI pipeline to a public URL that stays the same across releases.                      | owner requirements, 2026-09-29                | Active    |
-| B-003 | Given `0002-F1` has not shipped, or the owner has not lifted the deferral, no work on this Feature starts - no scaffold, no pipeline, no dependency.   | owner requirements, 2026-09-29; decision 0001 | Withdrawn |
+| ID    | Claim                                                                                                                                                                        | Source                                        | Status    |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- | --------- |
+| B-001 | Given `0002-F1`'s generated API reference and the `docs/*.md` pages, this Feature builds a static site with DocFX whose content comes from them alone.                       | owner requirements, 2026-09-29; decision 0001 | Active    |
+| B-002 | Given a release builds in CI, this Feature publishes that release's site to the repository's default GitHub Pages address, a public URL that stays the same across releases. | owner requirements, 2026-09-29; decision 0002 | Active    |
+| B-003 | Given `0002-F1` has not shipped, or the owner has not lifted the deferral, no work on this Feature starts - no scaffold, no pipeline, no dependency.                         | owner requirements, 2026-09-29; decision 0001 | Withdrawn |
 
 ## 4. Constraints
 
@@ -71,12 +71,14 @@ A consumer adopting `specht` reads its API reference and its usage pages only by
 
 ## 5. Out of Scope
 
-<!-- last written by: spec-author, 2026-11-06 (row 2 replaced, decision 0001) -->
+<!-- last written by: spec-author, 2026-12-05 (row 3 added, decision 0002) -->
 
-| #   | Item                                               | Exclusion Reason                                                  |
-| --- | -------------------------------------------------- | ----------------------------------------------------------------- |
-| 1   | Generating the API reference or writing usage docs | `0002-F1`; this Feature only publishes what `0002-F1` produces.   |
-| 2   | Any specification under `docs/` as site content    | A specification is the agreement, not a usage page (epic `0002`). |
+| #   | Item                                                        | Exclusion Reason                                                            |
+| --- | ----------------------------------------------------------- | --------------------------------------------------------------------------- |
+| 1   | Generating the API reference or writing usage docs          | `0002-F1`; this Feature only publishes what `0002-F1` produces.             |
+| 2   | Any specification under `docs/` as site content             | A specification is the agreement, not a usage page (epic `0002`).           |
+| 3   | Publishing the site on a push to `main`, or a custom domain | The owner ruled each release and the default Pages address (decision 0002). |
+| 4   | Enabling GitHub Pages in the repository's settings          | The owner's repository setting, not this Feature's code (decision 0002).    |
 
 ## 6. Concern Separation
 
@@ -158,20 +160,21 @@ What the design makes hard to test, for `implementer`:
 
 ## 10. Lessons / Spec Deltas
 
-<!-- last written by: spec-author, 2026-11-06 (decision 0001) -->
+<!-- last written by: spec-author, 2026-12-05 (decision 0002) -->
 
 - 2026-11-06, the repository owner lifted the deferral and resolved OQ-1 and OQ-2 ([decision 0001](decisions/0001-the-deferral-is-lifted-and-the-site-is-published-to-github-pages.md); `0002-F1` decision 0002 for DocFX). B-003 withdrawn, and its `@B-003` scenario removed; its § 9 row reads `Withdrawn`. B-001 amended: it read "the commands' usage docs" and "in the framework OQ-2 decides", and now names the `docs/*.md` pages and DocFX; no item cited it, so its Status stays `Active`. C-1 amended: it ruled out starting while `0002-F1` is not done, and now holds only the content dependency. C-2 amended: it ruled out any framework by default, and now names DocFX and keeps the ADR. A-1 to A-3 amended. § 1 no longer calls the Feature deferred. § 5 row 2, any work before the deferral was lifted, is replaced by the exclusion of specifications as site content. OQ-3 and OQ-4 opened.
+- 2026-12-05, the repository owner resolved OQ-3 and OQ-4 ([decision 0002](decisions/0002-the-site-publishes-from-each-release-to-the-default-pages-address.md)). Correction: decision 0001 and OQ-1's resolution say the repository is private; `gh repo view` reported it `PUBLIC` on 2026-12-05, and decision 0001 is left as written. B-002 amended: it read "Given the site builds in CI" and "through a CI pipeline to a public URL", and now names a release and the repository's default GitHub Pages address; item `0408` carries it and is in progress, so its Status stays `Active`. A-3 amended. § 5 rows 3 and 4 added. The `@B-002` scenario amended to match.
 
 ## 11. Open Questions
 
-<!-- last written by: spec-author, 2026-11-06 (OQ-1 and OQ-2 resolved, OQ-3 and OQ-4 opened, decision 0001) -->
+<!-- last written by: spec-author, 2026-12-05 (OQ-3 and OQ-4 resolved, decision 0002) -->
 
-| ID   | Question                                                                                                                                                                            | Blocks | Resolution                                                                                                                                                                                |
-| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| OQ-1 | Where is the site hosted and published - GitHub Pages or another target? Deferred until this Feature is unblocked.                                                                  | B-002  | Resolved 2026-11-06 by the repository owner (decision 0001): GitHub Pages, published from CI. The repository is private today, so a public URL depends on the owner's GitHub plan (OQ-3). |
-| OQ-2 | Which static-site framework? astro.build is a candidate only (A-1); the answer is an ADR with the alternatives considered (C-2).                                                    | B-001  | Resolved 2026-11-06 by the repository owner (`0002-F1` decision 0002): DocFX. Considered and turned down: Astro Starlight. The ADR C-2 asks for is still written before design starts.    |
-| OQ-3 | The repository is private. Does the owner's GitHub plan let a GitHub Pages site from it be read at a public URL, or does the repository become public before the site is published? | B-002  | Open. Raised 2026-11-06 with the owner's ruling on hosting, which noted it. Until the owner answers, B-002's public URL cannot be shown.                                                  |
-| OQ-4 | Does CI publish the site on each push to `main`, or from each release? The first shows what `main` builds; the second shows what the shipped tool accepts.                          | B-002  | Open. Raised 2026-11-06 by `spec-author`; the owner's ruling says "from CI" and names no trigger. The repository owner has not been asked.                                                |
+| ID   | Question                                                                                                                                                                            | Blocks | Resolution                                                                                                                                                                                                                       |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| OQ-1 | Where is the site hosted and published - GitHub Pages or another target? Deferred until this Feature is unblocked.                                                                  | B-002  | Resolved 2026-11-06 by the repository owner (decision 0001): GitHub Pages, published from CI. The repository is private today, so a public URL depends on the owner's GitHub plan (OQ-3).                                        |
+| OQ-2 | Which static-site framework? astro.build is a candidate only (A-1); the answer is an ADR with the alternatives considered (C-2).                                                    | B-001  | Resolved 2026-11-06 by the repository owner (`0002-F1` decision 0002): DocFX. Considered and turned down: Astro Starlight. The ADR C-2 asks for is still written before design starts.                                           |
+| OQ-3 | The repository is private. Does the owner's GitHub plan let a GitHub Pages site from it be read at a public URL, or does the repository become public before the site is published? | B-002  | Resolved 2026-12-05 by the repository owner (decision 0002): "the repository is public; the site is served at the default GitHub Pages address." Pages is not yet enabled on the repository; enabling it is the owner's setting. |
+| OQ-4 | Does CI publish the site on each push to `main`, or from each release? The first shows what `main` builds; the second shows what the shipped tool accepts.                          | B-002  | Resolved 2026-12-05 by the repository owner (decision 0002): "Publish from the Release target in release.yml." A push to `main` publishes nothing.                                                                               |
 
 ## 12. Sign-off
 

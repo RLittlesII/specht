@@ -4,7 +4,8 @@ Feature: Documentation site
   So that I read the commands, the rules and the API surface without cloning the repository
 
   # DocFX builds the site from 0002-F1's generated API reference and the
-  # docs/*.md pages, and CI publishes it to GitHub Pages (decision 0001).
+  # docs/*.md pages, and each release publishes it to the repository's
+  # default GitHub Pages address (decisions 0001 and 0002).
   # B-003, the deferral, is withdrawn and has no scenario.
 
   @B-001
@@ -17,6 +18,7 @@ Feature: Documentation site
 
   @B-002
   Scenario: The site is published to a stable public URL
-    Given the site builds in CI
-    When the publish pipeline runs
-    Then the site is reachable at a public URL that stays the same across releases
+    Given a release builds in CI
+    When the release publishes the site
+    Then the site is reachable at the repository's default GitHub Pages address
+    And that address stays the same across releases
