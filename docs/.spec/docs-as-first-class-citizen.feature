@@ -41,9 +41,14 @@ Feature: Docs as first-class citizen
     Then nothing is published
 
   @B-005
-  Scenario: The default build runs documentation enforcement and generation
-    When the default build runs
+  Scenario: The release build runs the documentation target
+    When the release build runs
     Then the documentation target runs as part of it
+
+  @B-005 @boundary
+  Scenario: The default build does not run the documentation target
+    When the default build runs
+    Then the documentation target does not run
 
   @B-006
   Scenario: Every command has a section in the reference
