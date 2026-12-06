@@ -1,10 +1,12 @@
 namespace Specht.Build.Tests;
 
-public sealed class DocumentationTargetBuilds : TheoryData<string, bool>
+public sealed class DocumentationTargetBuilds : TheoryData<string, string, bool>
 {
     public DocumentationTargetBuilds()
     {
-        Add("Release", true);
-        Add("(default)", false);
+        Add("Release", "ApiReference", true);
+        Add("(default)", "ApiReference", false);
+        Add("Release", "DocumentationSite", true);
+        Add("(default)", "DocumentationSite", false);
     }
 }
