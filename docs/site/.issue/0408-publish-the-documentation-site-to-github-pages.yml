@@ -2,7 +2,7 @@ id: "0408"
 type: task
 title: Publish the documentation site to GitHub Pages from CI
 
-status: in-progress
+status: in-review
 
 value: 3
 risk: 3
@@ -83,6 +83,13 @@ decisions:
     2026-12-05, checked, not a ruling: `gh repo view` reports the
     repository `PUBLIC`, correcting the first entry above; GitHub Pages is
     not yet enabled on it.
+  - |
+    2026-12-05, spec-author, a proposal pending the owner's ruling, not a
+    ruling: `0055-F6` decision 0011 proposes amending `0055-F6` C-7 so the
+    `pages` job may hold `id-token: write` beside `pages: write`. C-7 grants
+    `id-token: write` to `publish` alone, so the `pages` job breaks it as
+    written; this item waits on the owner's ruling. If the owner declines,
+    C-7 stays as it was and the `pages` job is withdrawn with it.
 
 out_of_scope:
   - "Building the site — 0407."
