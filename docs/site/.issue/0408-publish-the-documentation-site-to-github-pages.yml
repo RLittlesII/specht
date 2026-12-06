@@ -2,7 +2,7 @@ id: "0408"
 type: task
 title: Publish the documentation site to GitHub Pages from CI
 
-status: ready-for-architecture
+status: in-progress
 
 value: 3
 risk: 3
@@ -19,7 +19,7 @@ claims:
   - B-002
 
 created: "2026-11-06"
-updated: "2026-11-06"
+updated: "2026-12-05"
 closed: null
 
 summary: |
