@@ -32,7 +32,7 @@ internal sealed partial class SpechtBuild
     private Target Release => definition => definition
         .DependsOn(VerifyTag)
         .DependsOn(Pack)
-        .DependsOn(ApiReference);
+        .DependsOn(DocumentationSiteArchive);
 
     private Target VerifyTag => definition => definition
         .DependsOn(Restore)
@@ -182,6 +182,17 @@ internal sealed partial class SpechtBuild
                 {
                     ["include-hidden-files"] = "true",
                 },
+            });
+
+        var archiveStep = buildJob.Steps.Cast<BaseGitHubActionsStep>().Single(static z => z.Id == "documentationSiteArchive");
+        buildJob.Steps.Insert(
+            buildJob.Steps.IndexOf(archiveStep) + 1,
+            new UploadArtifactStep("Upload the site")
+            {
+                Name = PagesArtifact,
+                Path = PagesArchivePath,
+                IfNoFilesFound = "error",
+                RetentionDays = 1,
             });
 
         configuration.Permissions = Rocket.Surgery.Nuke.GithubActions.GitHubActionsPermissions.None with
@@ -336,6 +347,31 @@ internal sealed partial class SpechtBuild
             ],
         });
 
+        configuration.Jobs.Add(new PagesDeploymentJob
+        {
+            Needs = ["release"],
+            If = ReleaseCondition,
+            Permissions = Rocket.Surgery.Nuke.GithubActions.GitHubActionsPermissions.None with
+            {
+                Pages = GitHubActionsPermission.Write,
+                IdToken = GitHubActionsPermission.Write,
+            },
+            Concurrency = new RocketSurgeonsGithubActionsConcurrency
+            {
+                Group = "pages",
+                CancelInProgress = false,
+            },
+            Matrix = [RunnerPool],
+            Steps =
+            [
+                new UsingStep("Deploy the site to Pages")
+                {
+                    Id = "deployment",
+                    Uses = "actions/deploy-pages@v5",
+                },
+            ],
+        });
+
         return configuration;
     }
 
@@ -368,6 +404,10 @@ internal sealed partial class SpechtBuild
     private const string PackageArtifact = "nupkg";
 
     private const string PackagePath = ".artifacts/nupkg";
+
+    private const string PagesArtifact = "github-pages";
+
+    private const string PagesArchivePath = ".artifacts/pages/artifact.tar";
 
     private const string ComparatorBuildSucceeded = "${{ steps.comparatorBuild.outcome == 'success' }}";
 

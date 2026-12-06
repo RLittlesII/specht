@@ -8,7 +8,8 @@ namespace Specht.Build.Tests;
 /// <summary>
 /// The build graph the build host declares, read from its own <c>--help</c>, which lists every target with its direct
 /// dependencies and marks the default one, and runs none of them: the release build reaches the target that generates
-/// the API reference, and the default build does not (0002-F1 B-005, decision 0003).
+/// the API reference, the target that builds the site and the target that archives it for Pages, and the default build
+/// reaches none of them (0002-F1 B-005, decision 0003; 0002-F2 B-002, decision 0002).
 /// </summary>
 [Trait("Tier", "Integration")]
 public sealed partial class DocumentationTargetPlacementIntegrationTests : IDisposable
@@ -24,7 +25,10 @@ public sealed partial class DocumentationTargetPlacementIntegrationTests : IDisp
 
     [Theory]
     [ClassData(typeof(DocumentationTargetBuilds))]
-    public async Task ABuild_WhenItsDependenciesAreFollowed_ShouldReachTheDocumentationTargetOnlyFromTheReleaseBuild(string build, bool reachesDocumentation)
+    public async Task ABuild_WhenItsDependenciesAreFollowed_ShouldReachTheDocumentationTargetOnlyFromTheReleaseBuild(
+        string build,
+        string documentation,
+        bool reachesDocumentation)
     {
         // Given
         var start = new ProcessStartInfo("dotnet")
@@ -72,9 +76,9 @@ public sealed partial class DocumentationTargetPlacementIntegrationTests : IDisp
         }
 
         // Then
-        reached.Contains("ApiReference").Should().Be(
+        reached.Contains(documentation).Should().Be(
             reachesDocumentation,
-            $"the release build runs the documentation target and the default build does not (B-005); {build} reached "
+            $"the release build runs {documentation} and the default build does not (0002-F1 B-005, 0002-F2 B-002); {build} reached "
             + $"{string.Join(", ", reached.Order(StringComparer.Ordinal))}\n{output}");
     }
 

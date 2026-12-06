@@ -114,7 +114,7 @@ public sealed class ReleaseComparisonWorkflowIntegrationTests
     }
 
     [Fact]
-    public void WriteGrants_WhenGenerated_ShouldGiveContentsWriteToReleaseAndIdTokenWriteToPublishAlone()
+    public void WriteGrants_WhenGenerated_ShouldGiveContentsWriteToReleaseAndIdTokenWriteToPublishAndPagesAlone()
     {
         // Given
         var workflow = Workflow();
@@ -136,11 +136,15 @@ public sealed class ReleaseComparisonWorkflowIntegrationTests
             ["id-token"] = "write",
         });
         Granted((YamlMappingNode) workflow["permissions"]).Values.Should().NotContain("write");
-        jobs.Children.Where(static job => job.Key.ToString() is not "release" and not "publish")
+        jobs.Children.Where(static job => job.Key.ToString() is not "release" and not "publish" and not "pages")
             .Select(static job => (YamlMappingNode) job.Value)
             .Where(static job => job.Children.ContainsKey("permissions"))
             .SelectMany(static job => Granted((YamlMappingNode) job["permissions"]).Values)
             .Should().NotContain("write");
+        jobs.Children.Where(static job => ((YamlMappingNode) job.Value).Children.ContainsKey("permissions")
+                && Value((YamlMappingNode) ((YamlMappingNode) job.Value)["permissions"], "id-token") == "write")
+            .Select(static job => job.Key.ToString())
+            .Should().BeEquivalentTo("publish", "pages");
     }
 
     [Fact]
@@ -187,7 +191,7 @@ public sealed class ReleaseComparisonWorkflowIntegrationTests
         // Then
         text.Should().NotContain("needs.release.outputs");
         release.Children.ContainsKey("outputs").Should().BeFalse();
-        Jobs().Children.Keys.Select(static key => key.ToString()).Should().BeEquivalentTo("build", "publish", "release", "comparison");
+        Jobs().Children.Keys.Select(static key => key.ToString()).Should().BeEquivalentTo("build", "publish", "release", "comparison", "pages");
     }
 
     [Fact]
@@ -307,7 +311,7 @@ public sealed class ReleaseComparisonWorkflowIntegrationTests
             .Select(static step => ((YamlMappingNode) step["with"])["name"].ToString()).ToArray();
 
         // Then
-        uploads.Should().Equal("nupkg");
+        uploads.Should().BeEquivalentTo("nupkg", "github-pages");
         File.ReadAllText(WorkflowPath()).Should().NotContain("PublishComparator");
         foreach (var job in new[] { "release", "comparison" })
         {
@@ -319,12 +323,141 @@ public sealed class ReleaseComparisonWorkflowIntegrationTests
         }
     }
 
-    private static string WorkflowPath() => Path.Combine(FindRepositoryRoot(), ".github", "workflows", "release.yml");
+    [Fact]
+    public void BuildJob_WhenGenerated_ShouldUploadTheSiteArchiveAsThePagesArtifactAfterBuildingIt()
+    {
+        // Given
+        var steps = Steps("build");
 
-    private static YamlMappingNode Workflow()
+        // When
+        var archive = Array.FindIndex(steps, static step => Value(step, "run").Contains("--target DocumentationSiteArchive", StringComparison.Ordinal));
+        var upload = Array.FindIndex(steps, static step => Uses(step).StartsWith("actions/upload-artifact@", StringComparison.Ordinal)
+            && ((YamlMappingNode) step["with"])["name"].ToString() == "github-pages");
+
+        // Then
+        archive.Should().BeGreaterThan(-1);
+        upload.Should().BeGreaterThan(archive);
+        Entries((YamlMappingNode) steps[upload]["with"]).Should().BeEquivalentTo(new Dictionary<string, string>
+        {
+            ["name"] = "github-pages",
+            ["path"] = ".artifacts/pages/artifact.tar",
+            ["if-no-files-found"] = "error",
+            ["retention-days"] = "1",
+        });
+    }
+
+    [Fact]
+    public void PagesJob_WhenGenerated_ShouldNeedReleaseAndRunOnlyForATagPushOnTheSelfHostedPool()
+    {
+        // Given
+        const string tagPush = "${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') }}";
+
+        // When
+        var pages = Job("pages");
+
+        // Then
+        Scalars(pages["needs"]).Should().Equal("release");
+        pages["if"].ToString().Should().Be(tagPush);
+        Scalars(pages["runs-on"]).Should().Equal("self-hosted", "macOS", "ARM64");
+    }
+
+    [Fact]
+    public void PagesJob_WhenGenerated_ShouldBeGrantedOnlyPagesWriteAndIdTokenWrite()
+    {
+        // Given
+        var pages = Job("pages");
+
+        // When
+        var granted = Granted((YamlMappingNode) pages["permissions"]);
+
+        // Then
+        granted.Should().BeEquivalentTo(new Dictionary<string, string>
+        {
+            ["pages"] = "write",
+            ["id-token"] = "write",
+        });
+        pages.AllNodes.OfType<YamlScalarNode>().Select(static scalar => scalar.Value ?? string.Empty)
+            .Should().NotContain(static value => value.Contains("secrets.", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void PagesJob_WhenGenerated_ShouldDeployInTurnWithoutCancellingADeployInFlight()
+    {
+        // Given
+        var pages = Job("pages");
+
+        // When
+        var concurrency = (YamlMappingNode) pages["concurrency"];
+
+        // Then
+        concurrency["group"].ToString().Should().Be("pages");
+        concurrency["cancel-in-progress"].ToString().Should().Be("false");
+    }
+
+    [Fact]
+    public void PagesJob_WhenGenerated_ShouldTargetTheGithubPagesEnvironmentAtTheDeployedAddress()
+    {
+        // Given
+        var pages = Job("pages");
+
+        // When
+        var environment = (YamlMappingNode) pages["environment"];
+
+        // Then
+        environment["name"].ToString().Should().Be("github-pages");
+        environment["url"].ToString().Should().Be("${{ steps.deployment.outputs.page_url }}");
+    }
+
+    [Fact]
+    public void PagesJob_WhenGenerated_ShouldOnlyDeployThePagesArtifactWithoutACheckout()
+    {
+        // Given
+        var steps = Steps("pages");
+
+        // When
+        var deploy = steps[^1];
+
+        // Then
+        steps.Should().ContainSingle();
+        Uses(deploy).Should().Be("actions/deploy-pages@v5");
+        Value(deploy, "id").Should().Be("deployment");
+        Value(deploy, "run").Should().BeEmpty();
+        (deploy.Children.ContainsKey("with") ? Value((YamlMappingNode) deploy["with"], "artifact_name") : string.Empty)
+            .Should().BeOneOf(string.Empty, "github-pages");
+    }
+
+    [Theory]
+    [ClassData(typeof(GeneratedWorkflows))]
+    public void AnyJobButPages_WhenGenerated_ShouldHoldNoPagesGrant(string file)
+    {
+        // Given
+        var workflow = Load(WorkflowPath(file));
+
+        // When
+        var grants = ((YamlMappingNode) workflow["jobs"]).Children
+            .Where(job => file != "release.yml" || job.Key.ToString() != "pages")
+            .Select(static job => (YamlMappingNode) job.Value)
+            .Where(static job => job.Children.ContainsKey("permissions"))
+            .Select(static job => (YamlMappingNode) job["permissions"])
+            .Append((YamlMappingNode) workflow["permissions"])
+            .Select(static permissions => Value(permissions, "pages"))
+            .ToArray();
+
+        // Then
+        grants.Should().NotBeEmpty();
+        grants.Should().AllSatisfy(static grant => grant.Should().BeOneOf(string.Empty, "none"));
+    }
+
+    private static string WorkflowPath() => WorkflowPath("release.yml");
+
+    private static string WorkflowPath(string file) => Path.Combine(FindRepositoryRoot(), ".github", "workflows", file);
+
+    private static YamlMappingNode Workflow() => Load(WorkflowPath());
+
+    private static YamlMappingNode Load(string path)
     {
         var stream = new YamlStream();
-        using var input = File.OpenText(WorkflowPath());
+        using var input = File.OpenText(path);
         stream.Load(input);
         return (YamlMappingNode) stream.Documents[0].RootNode;
     }
@@ -344,6 +477,9 @@ public sealed class ReleaseComparisonWorkflowIntegrationTests
     private static Dictionary<string, string> Granted(YamlMappingNode permissions) => permissions.Children
         .Where(static permission => permission.Value.ToString() != "none")
         .ToDictionary(static permission => permission.Key.ToString(), static permission => permission.Value.ToString());
+
+    private static Dictionary<string, string> Entries(YamlMappingNode mapping) => mapping.Children
+        .ToDictionary(static entry => entry.Key.ToString(), static entry => entry.Value.ToString());
 
     private static string Uses(YamlMappingNode step) => Value(step, "uses");
 
