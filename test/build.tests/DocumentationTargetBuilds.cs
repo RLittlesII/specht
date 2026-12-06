@@ -8,5 +8,7 @@ public sealed class DocumentationTargetBuilds : TheoryData<string, string, bool>
         Add("(default)", "ApiReference", false);
         Add("Release", "DocumentationSite", true);
         Add("(default)", "DocumentationSite", false);
+        Add("Release", "DocumentationSiteArchive", true);
+        Add("(default)", "DocumentationSiteArchive", false);
     }
 }

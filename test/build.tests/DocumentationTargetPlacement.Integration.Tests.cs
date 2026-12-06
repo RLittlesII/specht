@@ -8,8 +8,8 @@ namespace Specht.Build.Tests;
 /// <summary>
 /// The build graph the build host declares, read from its own <c>--help</c>, which lists every target with its direct
 /// dependencies and marks the default one, and runs none of them: the release build reaches the target that generates
-/// the API reference and the target that builds the site, and the default build reaches neither (0002-F1 B-005, decision
-/// 0003; 0002-F2 B-002, decision 0002).
+/// the API reference, the target that builds the site and the target that archives it for Pages, and the default build
+/// reaches none of them (0002-F1 B-005, decision 0003; 0002-F2 B-002, decision 0002).
 /// </summary>
 [Trait("Tier", "Integration")]
 public sealed partial class DocumentationTargetPlacementIntegrationTests : IDisposable

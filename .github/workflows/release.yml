@@ -69,6 +69,21 @@ jobs:
         id: apiReference
         run: |
           ./build.cmd --target ApiReference --skip Restore
+      - name: Documentation Site
+        id: documentationSite
+        run: |
+          ./build.cmd --target DocumentationSite --skip ApiReference
+      - name: Documentation Site Archive
+        id: documentationSiteArchive
+        run: |
+          ./build.cmd --target DocumentationSiteArchive --skip DocumentationSite
+      - name: 🏺 Upload the site
+        uses: actions/upload-artifact@v4
+        with:
+          if-no-files-found: 'error'
+          name: 'github-pages'
+          path: '.artifacts/pages/artifact.tar'
+          retention-days: '1'
       - name: Format
         id: format
         run: |
@@ -116,7 +131,7 @@ jobs:
       - name: Release
         id: release
         run: |
-          ./build.cmd --target Release --skip VerifyTag Pack ApiReference
+          ./build.cmd --target Release --skip VerifyTag Pack DocumentationSiteArchive
   publish:
     needs:
       - build

@@ -34,6 +34,7 @@
         "CreateGitHubRelease",
         "CutSchemaVersion",
         "DocumentationSite",
+        "DocumentationSiteArchive",
         "Format",
         "IntegrationTest",
         "LockSchemaVersion",
