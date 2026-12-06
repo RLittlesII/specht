@@ -347,6 +347,31 @@ internal sealed partial class SpechtBuild
             ],
         });
 
+        configuration.Jobs.Add(new PagesDeploymentJob
+        {
+            Needs = ["release"],
+            If = ReleaseCondition,
+            Permissions = Rocket.Surgery.Nuke.GithubActions.GitHubActionsPermissions.None with
+            {
+                Pages = GitHubActionsPermission.Write,
+                IdToken = GitHubActionsPermission.Write,
+            },
+            Concurrency = new RocketSurgeonsGithubActionsConcurrency
+            {
+                Group = "pages",
+                CancelInProgress = false,
+            },
+            Matrix = [RunnerPool],
+            Steps =
+            [
+                new UsingStep("Deploy the site to Pages")
+                {
+                    Id = "deployment",
+                    Uses = "actions/deploy-pages@v5",
+                },
+            ],
+        });
+
         return configuration;
     }
 

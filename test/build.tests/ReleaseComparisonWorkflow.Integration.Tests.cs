@@ -114,7 +114,7 @@ public sealed class ReleaseComparisonWorkflowIntegrationTests
     }
 
     [Fact]
-    public void WriteGrants_WhenGenerated_ShouldGiveContentsWriteToReleaseAndIdTokenWriteToPublishAlone()
+    public void WriteGrants_WhenGenerated_ShouldGiveContentsWriteToReleaseAndIdTokenWriteToPublishAndPagesAlone()
     {
         // Given
         var workflow = Workflow();
@@ -136,11 +136,15 @@ public sealed class ReleaseComparisonWorkflowIntegrationTests
             ["id-token"] = "write",
         });
         Granted((YamlMappingNode) workflow["permissions"]).Values.Should().NotContain("write");
-        jobs.Children.Where(static job => job.Key.ToString() is not "release" and not "publish")
+        jobs.Children.Where(static job => job.Key.ToString() is not "release" and not "publish" and not "pages")
             .Select(static job => (YamlMappingNode) job.Value)
             .Where(static job => job.Children.ContainsKey("permissions"))
             .SelectMany(static job => Granted((YamlMappingNode) job["permissions"]).Values)
             .Should().NotContain("write");
+        jobs.Children.Where(static job => ((YamlMappingNode) job.Value).Children.ContainsKey("permissions")
+                && Value((YamlMappingNode) ((YamlMappingNode) job.Value)["permissions"], "id-token") == "write")
+            .Select(static job => job.Key.ToString())
+            .Should().BeEquivalentTo("publish", "pages");
     }
 
     [Fact]
@@ -187,7 +191,7 @@ public sealed class ReleaseComparisonWorkflowIntegrationTests
         // Then
         text.Should().NotContain("needs.release.outputs");
         release.Children.ContainsKey("outputs").Should().BeFalse();
-        Jobs().Children.Keys.Select(static key => key.ToString()).Should().BeEquivalentTo("build", "publish", "release", "comparison");
+        Jobs().Children.Keys.Select(static key => key.ToString()).Should().BeEquivalentTo("build", "publish", "release", "comparison", "pages");
     }
 
     [Fact]
@@ -340,6 +344,86 @@ public sealed class ReleaseComparisonWorkflowIntegrationTests
             ["if-no-files-found"] = "error",
             ["retention-days"] = "1",
         });
+    }
+
+    [Fact]
+    public void PagesJob_WhenGenerated_ShouldNeedReleaseAndRunOnlyForATagPushOnTheSelfHostedPool()
+    {
+        // Given
+        const string tagPush = "${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') }}";
+
+        // When
+        var pages = Job("pages");
+
+        // Then
+        Scalars(pages["needs"]).Should().Equal("release");
+        pages["if"].ToString().Should().Be(tagPush);
+        Scalars(pages["runs-on"]).Should().Equal("self-hosted", "macOS", "ARM64");
+    }
+
+    [Fact]
+    public void PagesJob_WhenGenerated_ShouldBeGrantedOnlyPagesWriteAndIdTokenWrite()
+    {
+        // Given
+        var pages = Job("pages");
+
+        // When
+        var granted = Granted((YamlMappingNode) pages["permissions"]);
+
+        // Then
+        granted.Should().BeEquivalentTo(new Dictionary<string, string>
+        {
+            ["pages"] = "write",
+            ["id-token"] = "write",
+        });
+        pages.AllNodes.OfType<YamlScalarNode>().Select(static scalar => scalar.Value ?? string.Empty)
+            .Should().NotContain(static value => value.Contains("secrets.", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void PagesJob_WhenGenerated_ShouldDeployInTurnWithoutCancellingADeployInFlight()
+    {
+        // Given
+        var pages = Job("pages");
+
+        // When
+        var concurrency = (YamlMappingNode) pages["concurrency"];
+
+        // Then
+        concurrency["group"].ToString().Should().Be("pages");
+        concurrency["cancel-in-progress"].ToString().Should().Be("false");
+    }
+
+    [Fact]
+    public void PagesJob_WhenGenerated_ShouldTargetTheGithubPagesEnvironmentAtTheDeployedAddress()
+    {
+        // Given
+        var pages = Job("pages");
+
+        // When
+        var environment = (YamlMappingNode) pages["environment"];
+
+        // Then
+        environment["name"].ToString().Should().Be("github-pages");
+        environment["url"].ToString().Should().Be("${{ steps.deployment.outputs.page_url }}");
+    }
+
+    [Fact]
+    public void PagesJob_WhenGenerated_ShouldOnlyDeployThePagesArtifactWithoutACheckout()
+    {
+        // Given
+        var steps = Steps("pages");
+
+        // When
+        var deploy = steps[^1];
+
+        // Then
+        steps.Should().ContainSingle();
+        Uses(deploy).Should().Be("actions/deploy-pages@v5");
+        Value(deploy, "id").Should().Be("deployment");
+        Value(deploy, "run").Should().BeEmpty();
+        (deploy.Children.ContainsKey("with") ? Value((YamlMappingNode) deploy["with"], "artifact_name") : string.Empty)
+            .Should().BeOneOf(string.Empty, "github-pages");
     }
 
     [Theory]
