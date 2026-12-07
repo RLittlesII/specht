@@ -1,0 +1,61 @@
+id: "0477"
+type: bug
+title: Poll for the cancel test's file of process ids instead of watching for it
+
+status: done
+
+value: 3
+risk: 1
+
+parent: null
+children: []
+
+depends_on: []
+spikes: []
+
+spec: src/mcp/.spec/README.md
+
+claims: [B-040, B-041]
+
+created: "2026-12-06"
+updated: "2026-12-06"
+closed: "2026-12-06"
+
+summary: |
+  `SystemProcessRunIntegrationTests.AProgramThatIsRunning_WhenTheRunIsCancelled_ShouldThrowCancelledAndLeaveNoProgramAlive`
+  hit its 30-second limit under `net11.0` on the self-hosted macOS runner
+  on 2026-12-06, on pull request 990 (run 47693773049), a change to
+  specification text only. A rerun passed.
+
+  The case waited for the shell's `pids` file through a `FileSystemWatcher`
+  of its temporary directory. On macOS that is FSEvents, which delays and
+  can drop events under file-system load; item `0476` measured the same
+  wait in `ProcessRunnerIntegrationTests` at up to 763 ms under load and
+  replaced it with a poll. This case is the last test that waited on a
+  watcher.
+
+  The case now polls for the file every 10 ms, still bounded at 10 seconds
+  by a token linked to the test's, so a file never written fails the case
+  at 10 seconds. The wait is on an observable file and bounded, so it is
+  not a stabilising delay; `0132-F3` § 8 records it as the exception
+  round 8 of that Feature's review asked for.
+
+  The failure was a 30-second timeout, not a failure at the wait's
+  10-second bound, so time was also spent after the wait: in the cancelled
+  run ending, or in the two 10-second waits for the shell and `sleep` to
+  exit. One run shows it; no other failed run of the last 40 does. If the
+  case times out again with the poll in place, the cause is in the
+  cancellation path (`0132-F3` § 7, item `0430`, lesson 0001), not the wait.
+
+  Risk 1: test code only; `SystemProcessRun` is unchanged.
+
+acceptance_criteria:
+  - "B-040, B-041 - the cancel test still pins the cancelled run's exception and that no program it started survives, with the file of process ids found by polling, not by a file-system watcher."
+  - "No test in `test/` waits on a `FileSystemWatcher` event."
+  - "`SystemProcessRun` and `0132-F3` § 3 are unchanged."
+
+decisions: []
+
+out_of_scope:
+  - "Any change to `SystemProcessRun`'s kill or its cancellation."
+  - "Raising the case's 30-second timeout or its 10-second bounds."

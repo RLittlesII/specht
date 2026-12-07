@@ -9,7 +9,7 @@ namespace Specht.Tests.Mcp;
 /// Holds <see cref="SystemProcessRun"/> against real programs started with <c>sh</c>: what a program writes and how it ends comes
 /// back as it was, a program never reads the session's standard input, and a program that does not exist is none (0132-F3 B-017);
 /// a cancelled run ends cancelled and leaves neither the program nor the program it started alive (0132-F3 B-040, B-041). The
-/// cancelled run waits for the file of process ids on an event of its directory, bounded by the test's token.
+/// cancelled run polls for the file of process ids every 10 ms, bounded at 10 seconds by a token linked to the test's.
 /// </summary>
 [Trait("Tier", "Integration")]
 public sealed class SystemProcessRunIntegrationTests
@@ -68,24 +68,12 @@ public sealed class SystemProcessRunIntegrationTests
         try
         {
             using (var waiting = CancellationTokenSource.CreateLinkedTokenSource(token))
-            using (var watcher = new FileSystemWatcher(directory))
             {
                 waiting.CancelAfter(TimeSpan.FromSeconds(10));
-                var seen = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-                void Look()
+                while (!File.Exists(pids))
                 {
-                    if (File.Exists(pids))
-                    {
-                        seen.TrySetResult();
-                    }
+                    await Task.Delay(ReadyPoll, waiting.Token);
                 }
-
-                watcher.Created += (_, _) => Look();
-                watcher.Renamed += (_, _) => Look();
-                watcher.Changed += (_, _) => Look();
-                watcher.EnableRaisingEvents = true;
-                Look();
-                await seen.Task.WaitAsync(waiting.Token);
             }
 
             var written = await File.ReadAllLinesAsync(pids, token);
@@ -129,4 +117,6 @@ public sealed class SystemProcessRunIntegrationTests
             Directory.Delete(directory, recursive: true);
         }
     }
+
+    private static readonly TimeSpan ReadyPoll = TimeSpan.FromMilliseconds(10);
 }
