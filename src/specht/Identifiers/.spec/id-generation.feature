@@ -536,7 +536,7 @@ Feature: Id generation
 
     Examples:
       | strategy |
-      | sequence |
+      | ulid     |
       | uuid     |
 
   @B-049 @boundary
@@ -809,3 +809,48 @@ Feature: Id generation
     And its id settings opt the name "widget" in to Nano ID with a size of 6
     When an id of the type "widget" is requested
     Then the request ends as it does for something named on the command line that is not found
+
+  @B-081
+  Scenario: Two worktrees of one clone are given different numbers
+    Given a manifest that opts ADR numbers in to the sequence strategy
+    And two worktrees of one clone of the repository
+    When an ADR number is requested in each worktree at the same time
+    Then the two ADR numbers printed are different
+
+  @B-082
+  Scenario: The next number follows the tree's highest
+    Given a manifest that opts ADR numbers in to the sequence strategy
+    And ADRs numbered up to 37
+    And no ADR number has been reserved in the clone
+    When an ADR number is requested
+    Then the number of the minted id is 38
+
+  @B-083
+  Scenario: The next number follows a number reserved in another worktree
+    Given a manifest that opts ADR numbers in to the sequence strategy
+    And ADRs numbered up to 37
+    And another worktree of the clone has been given ADR number 40
+    When an ADR number is requested
+    Then the number of the minted id is 41
+
+  @B-084 @boundary
+  Scenario: An abandoned number is not given again
+    Given a manifest that opts ADR numbers in to the sequence strategy
+    And ADRs numbered up to 37
+    And ADR number 38 has been given and no ADR has taken it
+    When an ADR number is requested
+    Then the number of the minted id is not 38
+
+  @B-085 @boundary
+  Scenario: A reservation writes only to the clone's shared git directory
+    Given a manifest that opts ADR numbers in to the sequence strategy
+    And ADRs that are already numbered
+    When an ADR number is requested
+    Then no file outside the clone's shared git directory has been created, modified or deleted
+
+  @B-086 @boundary
+  Scenario: Another clone of the repository is not coordinated
+    Given a manifest that opts ADR numbers in to the sequence strategy
+    And two clones of one repository
+    When an ADR number is requested in one clone
+    Then the numbers reserved in the other clone are unchanged

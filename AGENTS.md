@@ -254,7 +254,9 @@ for the manifest's exact pin without running a check. It is built (item `0040`).
   (`0001-F7` decision 0005), the set command, which changes only one rule's
   level in the manifest's `rules` (`0001-F11` decision 0001), the caller-named
   `--report` file, the caller-named `onboard --output` file (`0001-F15`
-  decision 0002) and, from epic
+  decision 0002), the reservation state `mint` keeps, untracked, in the
+  clone's git common directory for a type opted in to the sequence strategy
+  (`0001-F19` decision 0006, C-22) and, from epic
   `0101`, `format`, which only moves whole table rows and frontmatter keys
   (brief § 9; `0101-F5` decision 0001). `init` never overwrites.
 - **Deterministic and offline.** The check never touches the network and never
