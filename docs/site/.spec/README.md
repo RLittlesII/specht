@@ -20,7 +20,7 @@ depends_on: ["F1"]
 blocks: []
 spikes: []
 created: "2026-10-07"
-updated: "2026-12-05"
+updated: "2026-12-06"
 github_issue: null
 synced_at: null
 ---
@@ -99,7 +99,7 @@ A consumer adopting `specht` reads its API reference and its usage pages only by
 
 ## 7. Technical Design
 
-<!-- last written by: implementer, 2026-12-04 (item 0407, ADR-0037); implementer, 2026-12-05 (item 0408) -->
+<!-- last written by: implementer, 2026-12-04 (item 0407, ADR-0037); implementer, 2026-12-05 (item 0408); implementer, 2026-12-06 (item 0408, `0055-F6` decision 0011 accepted) -->
 
 **The site (B-001; item 0407, [ADR-0037](../../../.spec/adr/0037-docfx-writes-the-api-reference-as-markdown-from-the-projects.md), accepted).** ADR-0037 is the record C-2 asks for: DocFX builds the site, from the pinned `docfx` `2.82.0` the reference already uses (decisions 1 and 6). Its decision 5 puts the site's `build` section in the same `docs/docfx.json`; its decision 6 leaves to this item how the site consumes the reference and how it keeps `source_base_path` out. Both are answered below, inside that record's scope, so this item adds no ADR.
 
@@ -132,8 +132,7 @@ A consumer adopting `specht` reads its API reference and its usage pages only by
 - **The `pages` job deploys it.** Added to `release.yml` after `comparison`:
   - `needs` `release` and `if` `ReleaseCondition`: a pushed `v*` tag only, and only after the GitHub Release exists. A `workflow_dispatch` run or a push to `main` publishes nothing (§ 5 row 3). Waiting on `release` rather than on `build` is a judgement call: the site describes a release, so it goes live after the package is on NuGet and the GitHub Release is published, never ahead of a release that then fails.
   - Runs on the self-hosted pool, `RunnerPool`, as `build`, `release` and `comparison` do. `0109-F5` C-12 rules out a further runner provider in the release run for any job but `0055-F6`'s `publish`; building the archive in the `build` job is what lets the `pages` job stay on the pool.
-  - `permissions` `pages: write` and `id-token: write`, every other permission `none` (`0055-F6` C-7 grants `id-token: write` to `publish` alone; its amendment admitting this job is proposed in `0055-F6` decision 0011 and pending the owner's ruling). It checks nothing out, so it needs no `contents`; reading an artifact of its own run takes no permission.
-  - If the owner declines decision 0011, reverting commit `ef6249e6` removes the `pages` job; §§ 6 to 9 then need updating, because the `github-pages` upload in the `build` job would have no deployer.
+  - `permissions` `pages: write` and `id-token: write`, every other permission `none` (`0055-F6` C-7 as amended by `0055-F6` decision 0011, accepted by the owner and in force from 2026-12-06, grants `id-token: write` to `publish` and this job alone). It checks nothing out, so it needs no `contents`; reading an artifact of its own run takes no permission.
   - `concurrency` group `pages`, `cancel-in-progress` `false`: two tags pushed close together deploy in turn, and a deploy in flight is not cancelled.
   - `environment` `github-pages`, with `url` `${{ steps.deployment.outputs.page_url }}`: `actions/deploy-pages` deploys only from a job that targets that environment. `RocketSurgeonsGithubActionsJob` has no deployment-environment property - its `Environment` is the job's `env` - so `PagesDeploymentJob`, `.build/PagesDeploymentJob.cs`, writes that key after the base job's, as `TimeLimitedJob` writes `timeout-minutes`. It serves the one `pages` job; the job's name and the environment's name and URL are written in it, not passed in.
   - One step: `actions/deploy-pages@v5`, `id` `deployment`, which reads the run's `github-pages` artifact by default and deploys it. It is the action's current major, referenced by major tag as the workflow's other actions are. No checkout, no download and no `upload-pages-artifact`.
