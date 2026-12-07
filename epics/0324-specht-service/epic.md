@@ -8,7 +8,7 @@ priority: med
 milestone: null
 children: []
 created: "2026-10-30"
-updated: "2026-10-30"
+updated: "2026-12-07"
 github_issue: null
 ---
 
@@ -127,6 +127,20 @@ Independent local counters cannot provide that guarantee. Spike `0252` will
 examine mode switching and an unavailable online authority before the owner
 decides whether to adopt the mode.
 
+**Single-clone scope, 2026-12-07.** The owner ruled in session that
+sequential numeric ids may be minted safely across sessions in one
+repository, and selected "Worktrees of one clone", "Gaps are fine" and
+"Retire .issue/.sequence" among the options offered. That scope is
+delivered as `0001-F19`'s opt-in sequence strategy
+([`0001-F19` decision 0006](../../src/specht/Identifiers/.spec/decisions/0006-a-sequence-strategy-reserves-numbers-for-the-worktrees-of-one-clone.md);
+`0001-F19` B-081 to B-086, C-22 to C-24), reached through MCP by the
+existing `mint` tool. What stays with candidate F, as spec-author reads the
+ruling: separate clones on one machine, other machines and cloud sessions;
+any online authority; and allocation that does not depend on git, since
+`0001-F19`'s reservation state sits in the clone's git common directory,
+which the 2026-10-17 requirement above rules out for candidate F's own
+authority. Nothing above is amended by this paragraph.
+
 ## Service mode
 
 Moved from epic `0132` § "Related records", "Service requirements session,
@@ -240,6 +254,10 @@ of `0132` candidate F still names it.
 - **Candidate F was cut from epic `0132`'s candidates D and E.** It reserves
   identifiers, rather than exposing an existing tree write or reading delivery
   state; its machine-local reservations need their own state contract.
+- **Its single-clone part is `0001-F19`'s, 2026-12-07.** The worktrees of
+  one clone are served by `0001-F19`'s sequence strategy (`0001-F19`
+  decision 0006); the candidate keeps the rest of its scope, as
+  "Document sequence allocation" records.
 - **The service mode has no candidate.** The owner moved it here; no
   candidate has been proposed for it.
 - **The AGENTS.md "&" heuristic** found no conjunction in the candidate name.
