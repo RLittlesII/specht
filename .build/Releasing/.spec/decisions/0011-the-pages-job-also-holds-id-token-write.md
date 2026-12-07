@@ -1,17 +1,18 @@
 ---
-title: "Decision 0011 (proposed): the pages job also holds id-token write"
-description: "Proposed, not in force: 0002-F2's pages job in release.yml deploys the documentation site with GitHub's OIDC token, so C-7 would let it hold id-token write beside pages write and nothing else; proposed by spec-author from 0002-F2 decision 0002 and awaiting the owner's ruling"
+title: "Decision 0011: the pages job also holds id-token write"
+description: "Accepted by the owner 2026-12-06: 0002-F2's pages job in release.yml deploys the documentation site with GitHub's OIDC token, so C-7 lets it hold id-token write beside pages write and nothing else; proposed by spec-author from 0002-F2 decision 0002"
 type: decision
 ---
 
-# Decision 0011 (proposed): the pages job also holds id-token write
+# Decision 0011: the pages job also holds id-token write
 
-**Status:** proposed by spec-author; awaits the owner's ruling; not in force
-until the owner rules.
+**Status:** accepted 2026-12-06 by the repository owner: "Yes, approve C-7".
+In force from that date. The owner gave the ruling in a working session on
+2026-12-06, after PR #989 had merged; no pull-request review carries it.
 
-**Date:** 2026-12-05
-**Proposed by:** spec-author, reading `0002-F2` decision 0002 for item 0408;
-not an owner ruling
+**Date:** 2026-12-05, proposed; 2026-12-06, accepted
+**Proposed by:** spec-author, reading `0002-F2` decision 0002 for item 0408
+**Decided by:** the repository owner, 2026-12-06: "Yes, approve C-7"
 
 ## The question
 
@@ -22,22 +23,19 @@ reference now runs." (`0002-F2` decision 0002). Item 0408 builds it as a
 step, `actions/deploy-pages`, authenticates with the workflow's OIDC token, so
 the job needs `id-token: write` beside `pages: write`.
 
-C-7 grants `id-token: write` to the `publish` job only, and says every other
-job holds neither it nor contents write. The `pages` job breaks C-7 as
-written. The owner has ruled where the site publishes from, not on C-7.
+C-7, as it read on 2026-12-05, granted `id-token: write` to the `publish` job
+only, and said every other job held neither it nor contents write. The `pages`
+job broke C-7 as written. The owner had ruled where the site publishes from,
+not on C-7.
 
-## The proposal
+## The decision
 
-1. **The `pages` job would be allowed to hold `id-token: write`.** C-7 would
-   name it beside `publish` as the only jobs granted it.
-2. **The `pages` job would hold `pages: write` and `id-token: write` and no
-   other scope**: no contents write, no package write.
-3. **C-7's other grants would be unchanged.** `publish` keeps
-   `id-token: write`, `release` alone holds contents write, and no job holds
-   package write.
-
-If the owner declines, C-7 stays as it was, `id-token: write` in the
-`publish` job only, and item 0408's `pages` job is withdrawn with it.
+1. **The `pages` job may hold `id-token: write`.** C-7 names it beside
+   `publish` as the only jobs granted it.
+2. **The `pages` job holds `pages: write` and `id-token: write` and no other
+   scope**: no contents write, no package write.
+3. **C-7's other grants are unchanged.** `publish` keeps `id-token: write`,
+   `release` alone holds contents write, and no job holds package write.
 
 ## Why
 
@@ -74,10 +72,11 @@ in the release run for any job but `publish`, is untouched.
 
 ## Affects
 
-- `0055-F6`: C-7 amendment proposed, pending the owner's ruling; § 10 entry.
-- `0002-F2`: B-002 and item 0408, which this would permit.
-- `0055-F6` § 7 and § 8 say `id-token: write` appears in the `publish` job
-  alone; their owners follow in item 0408.
+- `0055-F6`: C-7 amended, in force from 2026-12-06; § 10 entry.
+- `0002-F2`: B-002 and item 0408, which this permits.
+- `0055-F6` § 7 and § 8, which said `id-token: write` appeared in the
+  `publish` job alone, now name the `pages` job beside it; their owners
+  updated them in item 0408.
 
 ## Reversal
 

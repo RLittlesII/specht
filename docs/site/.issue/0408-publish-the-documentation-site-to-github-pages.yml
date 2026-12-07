@@ -2,7 +2,7 @@ id: "0408"
 type: task
 title: Publish the documentation site to GitHub Pages from CI
 
-status: in-review
+status: done
 
 value: 3
 risk: 3
@@ -19,8 +19,8 @@ claims:
   - B-002
 
 created: "2026-11-06"
-updated: "2026-12-05"
-closed: null
+updated: "2026-12-06"
+closed: "2026-12-06"
 
 summary: |
   Each release publishes the site `0407` builds to the repository's default
@@ -90,6 +90,10 @@ decisions:
     `id-token: write` to `publish` alone, so the `pages` job breaks it as
     written; this item waits on the owner's ruling. If the owner declines,
     C-7 stays as it was and the `pages` job is withdrawn with it.
+  - |
+    2026-12-06, the repository owner, on `0055-F6` decision 0011:
+    "Yes, approve C-7". The C-7 amendment is in force, and the `pages` job
+    holds `id-token: write` beside `pages: write`.
 
 out_of_scope:
   - "Building the site — 0407."
