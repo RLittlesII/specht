@@ -7,23 +7,6 @@
 # Open finish lines name child items explicitly; Feature containers remain
 # delivery summaries so newly cut children do not silently enlarge a release.
 
-0.9.0
-# Onboarding report 0001-F15 and documentation 0002-F1 and 0002-F2.
-# The wider guided journey in epic 0196 remains unscheduled.
-# 0001-F15, the onboarding report.
-0385
-0386
-# 0002-F1 and 0002-F2, the documentation build and site.
-0404
-0405
-0406
-0407
-0408
-# Explain the scope of a clean check in the user docs.
-0313
-# Local documentation remedy for outside report #639 and setup points in #651.
-0449
-
 0.10.0
 # Analyzer adoption for consumers, from outside reports #639, #640, #651 and
 # #667. Parent 0451 is a container and is not listed.
