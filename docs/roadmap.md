@@ -13,24 +13,6 @@ and milestones mirror `main`. Run the
 for current priorities, dependency holds and shared write sets. Parent Features
 and epics summarize their children; they are not additional implementation work.
 
-## 0.9.0 — Onboarding report and documentation
-
-A newcomer can understand the findings from one check and read generated command
-and API documentation at a stable site. This release selects the onboarding
-report `0001-F15`, not the wider resumable journey proposed by epic `0196`.
-
-| Feature or slice                                                                | Delivery path                                                                                                  | Agreement boundary                                                                                                                        |
-| ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| [Onboarding report `0001-F15`](../src/tool/Features/Onboarding/.spec/README.md) | Terminal command `0385`, then Markdown report `0386`                                                           | Resolve OQ-2, the command's exit-code contract, before implementation. The report explains one check and changes no check verdict.        |
-| [Documentation build `0002-F1`](.spec/README.md)                                | Public documentation enforcement `0404` and DocFX API generation `0405`, then default-build integration `0406` | Design the existing claims; agreement edits to the shared specification are sequenced.                                                    |
-| [Documentation site `0002-F2`](site/.spec/README.md)                            | API generation `0405`, then site build `0407`, then Pages publication `0408`                                   | Keep site generation and publication separate; the site uses DocFX.                                                                       |
-| Checker's stated limit                                                          | [0313](../.issue/0313-state-the-checkers-limit-in-user-docs.yml)                                               | Explain structural validation without promising behavioral correctness.                                                                   |
-| Analyzer adoption guidance                                                      | [0449](../src/codeanalysis/.issue/0449-document-consumer-analysis-setup.yml)                                   | Use the documentation remedy allowed by outside report #639; cover the related setup guidance in #651 without changing analysis defaults. |
-
-The finish line is the selected items and their claim coverage, not closure of
-an epic or the count of its children. Maintenance does not enter this release
-implicitly when a new child is filed.
-
 ## 0.10.0 — Analyzer adoption for consumers
 
 A consumer can adopt the analyzer with agreed policy, inputs, evidence and
