@@ -18,7 +18,7 @@ spec: null
 claims: []
 
 created: "2026-12-03"
-updated: "2026-12-03"
+updated: "2026-12-09"
 closed: null
 
 summary: |
@@ -42,8 +42,7 @@ summary: |
 
   Value 3 is item 0128's; risk 2 allows for findings the first run may
   report on this tree. Both are spec-author's reading, not the owner's.
-  No milestone was chosen by the owner, so the id is in no milestone in
-  `.issue/.goal`.
+  The owner placed it in milestone 0.11.0 on 2026-12-09 (decisions).
 
   No exemption line is claimed: none of AGENTS.md's closed categories
   (refactor, rename, formatting, dependency bump) fits declaring rule
@@ -59,9 +58,9 @@ acceptance_criteria:
 
 decisions:
   - "2026-12-03, repository owner, recorded by spec-author: on `0101-F8` review round 5's blocking finding on A-7, selected \"Cut an adoption item (Recommended)\" (`0101-F8` decision 0017). Cut as this item; `.issue/.sequence` held 0474, no pull request was open."
+  - "2026-12-09, repository owner: schedule this item in 0.11.0 beside the adopted outside report #988 (item 0479)."
 
 out_of_scope:
   - "Any change to `SPEC5005` or `SPEC5006` themselves - `0101-F8`, everything in § 5."
   - "`SPEC5004` reporting a skip for a doubled task id - bug item 0474."
   - "Naming `SPEC3003` to `SPEC3005` in the delivery reference - not in the owner's selection; item 0128's criterion reads as covering them too, which is spec-author's reading and the owner's to rule on."
-  - "Placing this item in a milestone in `.issue/.goal` - the owner chose none."

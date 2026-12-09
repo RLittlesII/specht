@@ -1,7 +1,7 @@
 id: "0458"
 type: spike
 title: "Specify consumer folder-boundary analysis within one assembly"
-status: ready
+status: blocked
 value: 3
 risk: 3
 parent: "0201"
@@ -11,7 +11,7 @@ spikes: []
 spec: null
 claims: []
 created: "2026-11-25"
-updated: "2026-11-25"
+updated: "2026-12-09"
 closed: null
 summary: |
   Adopt https://github.com/RLittlesII/specht/issues/667.
@@ -27,5 +27,6 @@ acceptance_criteria:
   - "Record configuration ownership, severity/version compatibility and Feature decomposition; then cut claim-citing delivery items."
 decisions:
   - "2026-11-25, repository owner: adopt the outside-report reconciliation as local work; implementation follows its agreement."
+  - "2026-12-09, repository owner: 0458 leaves 0.10.0; it is held with epic 0201's deferrals until the epic's boundary (\"Out of this epic\" in epics/0201-spec-code-analysis/epic.md excludes generic convention analyzers and architectural conformance) and ADR-0023 (still Proposed) are ruled."
 out_of_scope:
   - "Product implementation in the organization change; new behavior requires its specification and scenarios first."

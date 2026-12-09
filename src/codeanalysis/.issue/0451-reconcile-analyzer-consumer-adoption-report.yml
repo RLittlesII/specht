@@ -1,7 +1,7 @@
 id: "0451"
 type: bug
 title: "Reconcile analyzer consumer adoption report 651"
-status: blocked
+status: ready
 value: 3
 risk: 1
 parent: "0201"
@@ -11,7 +11,7 @@ spikes: []
 spec: src/codeanalysis/.spec/README.md
 claims: []
 created: "2026-11-25"
-updated: "2026-11-25"
+updated: "2026-12-09"
 closed: null
 summary: |
   Adopt https://github.com/RLittlesII/specht/issues/651 as a local
@@ -33,5 +33,6 @@ acceptance_criteria:
 decisions:
   - "2026-11-25, repository owner: adopt the outside-report reconciliation as local work; implementation follows its agreement."
   - "2026-11-25, reconciliation: 0434 already delivered the agreed policy-message slice. Unconfigured analysis, lifecycle handling, runner opt-out and project selection remain policy questions, not adopted defaults."
+  - "2026-12-09, grooming: 0434 and 0449 are done; the rollup waits only on its children."
 out_of_scope:
   - "Product implementation in the organization change; new behavior requires its specification and scenarios first."

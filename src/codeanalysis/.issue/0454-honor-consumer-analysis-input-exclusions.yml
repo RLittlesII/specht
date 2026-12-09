@@ -11,7 +11,7 @@ spikes: []
 spec: src/codeanalysis/.spec/README.md
 claims: []
 created: "2026-11-25"
-updated: "2026-11-25"
+updated: "2026-12-09"
 closed: null
 summary: |
   Report #651 point 4, narrowed by the owner's correction: default
@@ -20,8 +20,13 @@ summary: |
   specifications still enter AdditionalFiles unless the consumer overrides
   the MSBuild delivery. This item owns custom input exclusion semantics,
   not a replacement for the existing default exclusion list.
+  Specht.CodeAnalysis.props assigns SpechtInputExclude with no empty-value
+  guard, so a value set before the import is overwritten, while extending it
+  in the project body works; the schema AdditionalFiles item carries no
+  Exclude.
 acceptance_criteria:
   - "Reproduce an otherwise valid consumer whose custom-excluded specification rejects analysis only when delivered."
+  - "Reproduce SpechtInputExclude set before the props import, which is overwritten, beside the same value extended in the project body, and a schema file under an excluded path, which the schema AdditionalFiles item still delivers."
   - "Agree manifest exclusions and explicit MSBuild selection precedence under 0201-F6, including path-root and glob semantics."
   - "Prove generated-folder defaults and explicit custom exclusions without changing the checker's discovery contract."
 decisions:

@@ -1,0 +1,40 @@
+id: "0478"
+type: chore
+title: Groom milestone 0.10.0
+status: done
+value: 3
+risk: 1
+parent: null
+children: []
+depends_on: []
+spikes: []
+spec: null
+claims: []
+created: "2026-12-09"
+updated: "2026-12-09"
+closed: "2026-12-09"
+summary: |
+  Groom milestone 0.10.0: verify each finish-line item against current
+  source, apply the owner's rulings below, and sweep the open GitHub issues
+  for reports no local item owns. Spikes run first; each spike's agreement
+  pull request adds the delivery items it cuts to the 0.10.0 finish line.
+  0458 leaves the release and is held with epic 0201's deferrals. The MTP
+  collector's first-export selection joins 0450 as a reproduction case.
+  Outside report #988 becomes local item 0479, scheduled with 0475 in
+  0.11.0.
+acceptance_criteria:
+  - "Each 0.10.0 finish-line item records the current-source facts its agreement must reproduce: 0450, 0452, 0454, 0455 and 0456."
+  - "The goal file removes 0458 from 0.10.0, states that spikes run first and that each spike's agreement pull request adds its cut items explicitly, and adds 0479 and 0475 to 0.11.0."
+  - "docs/roadmap.md matches the goal file: 0.10.0 without 0458, 0.11.0 with 0479 and 0475, #988 under outside reports, and 0458 under outside release finish lines with its hold."
+  - "0451 is ready, its blockers 0434 and 0449 done; 0458 is blocked on R2's hold."
+  - "The self-check passes."
+  - "No .feature change needed: scheduling documentation and tracker update; product behavior is unchanged. Constraints preserved: 0001-F1 C-5, C-9; 0055-F9 C-1, C-2, C-3."
+decisions:
+  - "2026-12-09, repository owner (R1): 0.10.0 ships behaviour: spikes go first, and each spike's agreement pull request adds the delivery items it cuts to the 0.10.0 finish line explicitly."
+  - "2026-12-09, repository owner (R2): 0458 leaves 0.10.0; it is held with epic 0201's deferrals until the epic's boundary (\"Out of this epic\" in epics/0201-spec-code-analysis/epic.md excludes generic convention analyzers and architectural conformance) and ADR-0023 (still Proposed) are ruled."
+  - "2026-12-09, repository owner (R3): the MTP collector's first-export selection concern folds into 0450 as a reproduction criterion."
+  - "2026-12-09, repository owner (R4): adopt outside report #988 as a local item; schedule it and 0475 in 0.11.0."
+  - "2026-12-09, delivery: main ends at 0477 and no pull request is open; this change allocates 0478 and 0479."
+out_of_scope:
+  - "Product implementation."
+  - "Hand edits to mirrored GitHub issues and milestones; the mirror applies the goal file after merge."
