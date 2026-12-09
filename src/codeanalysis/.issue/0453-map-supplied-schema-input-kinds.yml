@@ -9,7 +9,7 @@ children: []
 depends_on: []
 spikes: []
 spec: src/codeanalysis/.spec/README.md
-claims: []
+claims: ["B-030", "B-031", "B-032", "B-033", "B-034"]
 created: "2026-11-25"
 updated: "2026-12-09"
 closed: null
