@@ -1,7 +1,7 @@
 id: "0453"
 type: bug
 title: "Map supplied schema inputs through the consumer manifest"
-status: ready-for-architecture
+status: in-progress
 value: 3
 risk: 2
 parent: "0451"
@@ -11,7 +11,7 @@ spikes: []
 spec: src/codeanalysis/.spec/README.md
 claims: []
 created: "2026-11-25"
-updated: "2026-11-25"
+updated: "2026-12-09"
 closed: null
 summary: |
   Report #651 point 3, including the owner's correction:
