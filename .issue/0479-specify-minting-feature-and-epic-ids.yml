@@ -1,0 +1,37 @@
+id: "0479"
+type: spike
+title: "Specify minting Feature and Epic ids"
+status: ready
+value: 3
+risk: 2
+parent: "0001"
+children: []
+depends_on: []
+spikes: []
+spec: null
+claims: []
+created: "2026-12-09"
+updated: "2026-12-09"
+closed: null
+summary: |
+  Adopt https://github.com/RLittlesII/specht/issues/988 as a proposed
+  extension of 0001-F19. A consumer wants `specht mint` to draw `feature`
+  and `epic` ids with the `ids` strategies (`nanoid` or `snowflake`, with
+  alphabet and size), as the other record types do. Today `mint` refuses
+  `epic`, `feature` and `task` (docs/cli.md, `specht mint`): item 0421
+  delivered 0001-F19 B-018, B-061 and B-062, and § 5 row 10 leaves minting
+  the three types, and widening their frontmatter id patterns, to a later
+  slice (decision 0003; C-13). This revisits that row for `feature` and
+  `epic` only; task ids stay sequenced under their epic. A nanoid epic id
+  leaves the numeric work-item id space: the sequence rule leaves a
+  non-numeric epic id out (0101-F8 B-035), and such an id cannot equal a
+  numeric work-item id under the claimed-twice rule.
+acceptance_criteria:
+  - "Reproduce today's refusal of a `feature` and an `epic` request under a manifest that opts them in."
+  - "Agree under 0001-F19, and 0001-F7's schema compatibility (decision 0022), whether and how `feature` and `epic` join `ids`, including the collision check and the interplay with the `identifiers` grammars and frontmatter id patterns."
+  - "Cut delivery items only after the agreement; each new claim has a falsifiable scenario."
+decisions:
+  - "2026-12-09, repository owner: adopt the outside report as local work in 0.11.0; implementation follows its agreement."
+out_of_scope:
+  - "Minting `task` ids; they stay sequenced under their epic."
+  - "Product implementation in the organization change; new behavior requires its specification and scenarios first."

@@ -11,7 +11,7 @@ spikes: []
 spec: src/analyzers/Reconciliation/.spec/README.md
 claims: []
 created: "2026-11-25"
-updated: "2026-11-25"
+updated: "2026-12-09"
 closed: null
 summary: |
   Adopt https://github.com/RLittlesII/specht/issues/640.
@@ -24,13 +24,18 @@ summary: |
   0201-F5 technical design explicitly keeps a required implementation link
   missing when no current export carries it. This is an input/delivery gap,
   not permission to count missing input as covered.
+  The binding analyzer registers NamedType symbols, but the exporter reads
+  only ordinary methods, and 0201-F3 § 7 describes method-only binding
+  records; 0201-F5 OQ-5, resolved, already keeps the gap missing (B-037).
 acceptance_criteria:
   - "Reproduce type-level and method-level implements separately using a synthetic production project and test project against the current package."
+  - "Reproduce whether the MTP collector (src/testevidence.mtp/TestEvidenceMtpCollector.cs, FirstOrDefault over loaded assemblies carrying Specht.Generated.TestEvidenceCompilationExport) can select a referenced production assembly's export instead of the test project's."
   - "Agree the production compilation export path and amendment claims under 0201-F3, 0201-F5 and 0201-F6 before implementation; identify currentness and selected-project requirements."
   - "Cut delivery slices for the agreed input path, and require failing then passing coverage for a required implementation link."
   - "Keep missing, unavailable, resolved and passing evidence distinct; preserve 0201-F5 C-1 and C-2."
 decisions:
   - "2026-11-25, repository owner: adopt the outside-report reconciliation as local work; implementation follows its agreement."
   - "2026-11-25, reconciliation: source inspection confirms the type-level export gap; no fresh published-package reproduction or fixed verdict is claimed."
+  - "2026-12-09, repository owner: the MTP collector's first-export selection concern folds into 0450 as a reproduction criterion."
 out_of_scope:
   - "Product implementation in the organization change; new behavior requires its specification and scenarios first."

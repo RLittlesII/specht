@@ -11,7 +11,7 @@ spikes: []
 spec: null
 claims: []
 created: "2026-11-25"
-updated: "2026-11-25"
+updated: "2026-12-09"
 closed: null
 summary: |
   Report #651 point 1: AnalysisInputReader requires explicit mappings
@@ -20,8 +20,12 @@ summary: |
   installation alone versus selection of analysis needs an explicit boundary.
   The standalone declaration-comment analyzer must remain independently
   scoped. Do not assume absence means clean coverage.
+  With no .specht/manifest.json no analyzer loads: Specht.CodeAnalysis.props
+  adds the analyzers only when SpechtRoot resolves, and the targets warn.
+  A missing manifest and a manifest without codeAnalysis are distinct cases.
 acceptance_criteria:
   - "Reproduce an installed package with no policy, an explicitly selected scope with invalid input, and the standalone declaration-comment rule."
+  - "Reproduce and agree separately a consumer with no .specht/manifest.json, where no analyzer loads and the targets warn, and a manifest with no codeAnalysis section."
   - "Record an agreement deciding activation and the diagnostic outcome for absent policy, preserving 0201-F6 C-1 and C-3."
   - "Cut implementation items only after the policy boundary is agreed."
 decisions:
