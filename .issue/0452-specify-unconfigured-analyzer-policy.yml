@@ -1,7 +1,7 @@
 id: "0452"
 type: spike
 title: "Specify analyzer behavior before a consumer selects analysis policy"
-status: ready
+status: in-progress
 value: 3
 risk: 2
 parent: "0451"
@@ -11,7 +11,7 @@ spikes: []
 spec: null
 claims: []
 created: "2026-11-25"
-updated: "2026-12-09"
+updated: "2026-12-10"
 closed: null
 summary: |
   Report #651 point 1: AnalysisInputReader requires explicit mappings
