@@ -30,7 +30,7 @@
     <PackageVersion Include="Microsoft.CodeAnalysis.Common" Version="$(SpechtRoslynVersion)" />
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="$(SpechtRoslynVersion)" />
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="$(SpechtRoslynVersion)" />
-    <PackageVersion Include="System.Text.Json" Version="11.0.0" />
+    <PackageVersion Include="System.Text.Json" Version="11.0.1" />
     <PackageVersion Include="System.Collections.Immutable" Version="11.0.0" />
   </ItemGroup>
 
