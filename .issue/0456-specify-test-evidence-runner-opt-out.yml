@@ -1,7 +1,7 @@
 id: "0456"
 type: spike
 title: "Specify an opt-out for automatic test evidence runner integration"
-status: ready
+status: in-progress
 value: 3
 risk: 2
 parent: "0451"
@@ -11,7 +11,7 @@ spikes: []
 spec: null
 claims: []
 created: "2026-11-25"
-updated: "2026-12-09"
+updated: "2026-12-10"
 closed: null
 summary: |
   Report #651 point 8: Specht.CodeAnalysis.targets registers the
