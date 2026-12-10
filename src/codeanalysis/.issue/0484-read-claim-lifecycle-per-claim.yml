@@ -1,0 +1,39 @@
+id: "0484"
+type: feature
+title: "Read unrecognized claim lifecycle per claim and map consumer claim statuses"
+status: ready
+value: 3
+risk: 2
+parent: "0451"
+children: []
+depends_on: ["0455"]
+spikes: []
+spec: src/codeanalysis/.spec/README.md
+claims: ["B-035", "B-036", "B-037", "B-038", "B-039", "B-040"]
+created: "2026-12-10"
+updated: "2026-12-10"
+closed: null
+summary: |
+  As a consumer maintainer I want a claim status the analyzer does not
+  recognise to make only that claim ineligible so that one row no longer
+  makes the whole analysis snapshot unavailable.
+  Delivers 0201-F6 decision 0013: AnalysisRecordReader and
+  GherkinCatalogReader read an unknown claim or Feature lifecycle per claim
+  instead of throwing; AnalysisPolicyReader reads and validates
+  records.claimStatuses; an empty Status cell is an omitted lifecycle.
+  docs/configuration.md documents claimStatuses and that a configured
+  withdrawn or superseded marker already aliases a claim status. The
+  test-writer fills § 8 and § 9 for the claims below.
+  Depends on 0455, the spike whose agreement these claims are.
+acceptance_criteria:
+  - "B-035 — unknown claim status ineligible, snapshot available"
+  - "B-036 — unknown Feature lifecycle, table and native Gherkin paths"
+  - "B-037 — records.claimStatuses mapping"
+  - "B-038 — whole trimmed cell, ordinal"
+  - "B-039 — empty cell is omitted lifecycle"
+  - "B-040 — invalid claimStatuses entry named in SPCT0001"
+  - "docs/configuration.md documents claimStatuses and the marker alias."
+  - "§ 9 carries a row naming a test for each id above."
+decisions: []
+out_of_scope:
+  - "The boundaries of 0201-F6 § 5 row 8: ADR lifecycle, Feature lifecycle mapping, first-word or case-folded reading, native Gherkin claimStatuses, and a checker vocabulary or schema-version change."
