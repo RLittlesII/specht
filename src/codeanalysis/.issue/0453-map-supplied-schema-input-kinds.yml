@@ -1,7 +1,7 @@
 id: "0453"
 type: bug
 title: "Map supplied schema inputs through the consumer manifest"
-status: in-progress
+status: done
 value: 3
 risk: 2
 parent: "0451"
@@ -12,7 +12,7 @@ spec: src/codeanalysis/.spec/README.md
 claims: ["B-030", "B-031", "B-032", "B-033", "B-034"]
 created: "2026-11-25"
 updated: "2026-12-09"
-closed: null
+closed: "2026-12-09"
 summary: |
   Report #651 point 3, including the owner's correction:
   Specht.CodeAnalysis.props computes schema kinds from file names rather
