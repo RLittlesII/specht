@@ -327,3 +327,56 @@ Feature: Consumer analysis adoption
     And that file is not delivered
     When the consumer's project is analyzed
     Then no input failure is reported for the task schema
+
+  @B-060
+  Scenario Outline: Collection stays on by default
+    Given a consumer test project run by <runner> that says nothing about collecting test evidence
+    When the project is built
+    Then Specht evidence collection is registered with its runner
+    And the runner is told where to write the evidence
+
+    Examples:
+      | runner                     |
+      | Microsoft Testing Platform |
+      | VSTest                     |
+
+  @B-061
+  Scenario Outline: Opting a project out of runner collection
+    Given a consumer test project run by <runner> that opts out of collecting test evidence
+    When the project is built
+    Then no Specht evidence collector is registered with its runner
+    And no part of the collector is placed beside the project's tests
+
+    Examples:
+      | runner                     |
+      | Microsoft Testing Platform |
+      | VSTest                     |
+
+  @B-062
+  Scenario: No runner configuration when opted out
+    Given a consumer test project that opts out of collecting test evidence
+    When the project is built
+    Then no runner configuration is written for it
+
+  @B-063
+  Scenario: Supplied inputs survive the opt-out
+    Given a consumer test project that opts out of collecting test evidence
+    And the consumer supplies test evidence collected another way
+    When the consumer's project is analyzed
+    Then the supplied evidence and the consumer's specification inputs reach the analysis
+
+  @B-064
+  Scenario: An opted-out project reads as one with no evidence
+    Given a consumer test project with mandatory test bindings that opts out of collecting test evidence
+    And the consumer supplies no test evidence
+    When the project is built, its tests are run and evidence is reconciled
+    Then the build succeeds with test recognition provisional
+    And reconciliation is reported incomplete, as for a project whose evidence was never collected
+
+  @B-064 @boundary
+  Scenario: Opting out is neither coverage nor an exemption
+    Given a consumer test project that opts out of collecting test evidence
+    And the consumer supplies no test evidence
+    When evidence is reconciled
+    Then no claim is counted as covered or exempt because of the opt-out
+    And no finding reports the opt-out itself

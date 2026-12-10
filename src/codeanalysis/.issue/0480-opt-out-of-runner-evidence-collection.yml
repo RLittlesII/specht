@@ -1,0 +1,37 @@
+id: "0480"
+type: feature
+title: "Opt a test project out of runner evidence collection"
+status: ready
+value: 3
+risk: 2
+parent: "0451"
+children: []
+depends_on: []
+spikes: ["0456"]
+spec: src/codeanalysis/.spec/README.md
+claims: ["B-060", "B-061", "B-062", "B-063", "B-064"]
+created: "2026-12-10"
+updated: "2026-12-10"
+closed: null
+summary: |
+  As a consumer maintainer whose test run the Specht runner collector breaks
+  or is not wanted, I want to set one MSBuild property to keep the analyzer
+  and drop the runner integration, so that my tests run while analysis and
+  any evidence I supply still work. Report #651 point 8, agreed in spike 0456.
+  The change is in Specht.CodeAnalysis.targets and the package guide,
+  src/codeanalysis/README.md, which today names only the incidental
+  --logger, --settings and --test-adapter-path bypass.
+acceptance_criteria:
+  - "B-060 — collection on by default, both runners"
+  - "B-061 — no collector registered when opted out, MTP and VSTest"
+  - "B-062 — no runner configuration when opted out"
+  - "B-063 — supplied evidence and analysis inputs still delivered"
+  - "B-064 — opted out reads as no evidence collected"
+  - "The package guide documents SpechtCollectTestEvidence, its default and its effect on evidence completeness."
+  - "§ 9 carries a row naming a test for each id above."
+decisions:
+  - "2026-12-10, repository owner: one property for both runners, SpechtCollectTestEvidence defaulting to true, no artifact and no new diagnostic when opted out (0201-F6 decision 0014)."
+out_of_scope:
+  - "A per-runner switch, a diagnostic for opting out, and reading an opted-out project as covered or exempt: 0201-F6 § 5 rows 8 to 10."
+  - "The MTP collector's runtime-load and platform-version defects: 0201-F6 § 5 row 11; item 0481."
+  - "Requiring SpechtRoot for MTP registration: 0201-F6 OQ-4, proceeding on no change."
