@@ -168,7 +168,7 @@ public sealed class SchemaInputKindsUnitTests
         // Then
         snapshot.Available.Should().BeFalse();
         snapshot.Catalog.Should().BeNull();
-        snapshot.Failures.Should().ContainSingle();
+        snapshot.Failures.Should().ContainSingle().Which.RelativePath.Should().Be("config/consumer.json");
     }
 
     [Theory]

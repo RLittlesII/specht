@@ -401,8 +401,11 @@ public sealed class CodeAnalysisPackageSteps(PackedTool tool) : IDisposable
     }
 
     [Then("analysis reports an input failure")]
-    [Then("analysis reports an input failure for the missing Feature schema")]
     public void ThenAnInputFailure() => _analysis.Should().Contain("error SPCT0001");
+
+    [Then("analysis reports an input failure for the missing Feature schema")]
+    public void ThenAnInputFailureOnTheManifest() =>
+        _analysis.Should().MatchRegex(@"\.specht/manifest\.json\([^\r\n]*error SPCT0001");
 
     [Then("the default-named file is not used in its place")]
     public void ThenTheDefaultNamedFileIsNotUsed()

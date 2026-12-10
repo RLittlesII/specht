@@ -94,9 +94,10 @@ Diagnostics reported on C# source follow ordinary `.editorconfig` sections.
 
 The package delivers each file under `.specht/schema/` as a schema. A file the
 manifest's `frontmatterSchemas` names is the schema for each kind that names
-it; any other file is the schema its name gives, less `.schema.json`, unless
-`frontmatterSchemas` names a file for that kind. A file the manifest names for
-the Feature, ADR or configuration schema must be present, or SPCT0001 reports
+it; any other file is the schema its name gives, less `.schema.json` or
+`.json`, unless `frontmatterSchemas` names a file for that kind. A file the
+manifest names for the Feature, ADR or configuration schema must be present, or
+an input set explicitly to that kind must stand in for it, or SPCT0001 reports
 it. To use a schema from elsewhere, set its kind explicitly; that wins over the
 manifest:
 
