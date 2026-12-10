@@ -13,5 +13,6 @@ public sealed class FileNamedSchemas : TheoryData<string, string>
         Add(".specht/schema/configuration.schema.json", "configuration");
         Add(".specht/schema/frontmatter/adr.schema.json", "adr");
         Add(".specht/schema/frontmatter/feature.json", "feature");
+        Add(".specht/schema/frontmatter/feature", "feature");
     }
 }

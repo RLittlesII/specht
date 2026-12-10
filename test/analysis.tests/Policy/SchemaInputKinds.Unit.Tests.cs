@@ -205,4 +205,23 @@ public sealed class SchemaInputKindsUnitTests
         snapshot.Failures.Should().BeEmpty();
         snapshot.Available.Should().BeTrue();
     }
+
+    [Theory]
+    [ClassData(typeof(UnusableNamedSchemas))]
+    public void AFrontmatterSchemasValueThatIsNotAFileName_WhenRead_ShouldFailAtTheConfiguration(string value)
+    {
+        // Given
+        var inputs = new AnalysisInputs().Inputs;
+        var configuration = JsonNode.Parse(inputs[0].Text!)!;
+        configuration["frontmatterSchemas"] = new JsonObject { ["feature"] = JsonNode.Parse(value) };
+        inputs[0] = inputs[0] with { Text = configuration.ToJsonString() };
+
+        // When
+        var snapshot = new AnalysisInputReader().Read(inputs, TestContext.Current.CancellationToken);
+
+        // Then
+        snapshot.Available.Should().BeFalse();
+        snapshot.Catalog.Should().BeNull();
+        snapshot.Failures.Should().ContainSingle().Which.RelativePath.Should().Be("config/consumer.json");
+    }
 }
