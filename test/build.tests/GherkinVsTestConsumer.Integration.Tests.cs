@@ -30,7 +30,7 @@ public sealed partial class GherkinVsTestConsumerIntegrationTests(GherkinVsTestC
 
         // Then
         inputs.Should().Contain(["configuration|.specht/manifest.json", "scenario|" + ClaimFile, "feature|" + Record,
-            "schema:feature|.specht/schema/frontmatter/feature.schema.json"], evidence.Because);
+            "schema|.specht/schema/frontmatter/feature.schema.json"], evidence.Because);
     }
 
     [Fact]
