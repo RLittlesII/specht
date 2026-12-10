@@ -29,7 +29,7 @@
       <SpechtRelativePath>$([System.IO.Path]::GetRelativePath('$(SpechtRoot)', '%(FullPath)'))</SpechtRelativePath>
     </AdditionalFiles>
     <AdditionalFiles Include="$(SpechtRoot)/.specht/schema/**/*.json">
-      <SpechtInputKind>schema:$([System.String]::Copy('%(Filename)').Replace('.schema', ''))</SpechtInputKind>
+      <SpechtInputKind>schema</SpechtInputKind>
       <SpechtRelativePath>$([System.IO.Path]::GetRelativePath('$(SpechtRoot)', '%(FullPath)'))</SpechtRelativePath>
     </AdditionalFiles>
     <CompilerVisibleProperty Include="SpechtRoot" />

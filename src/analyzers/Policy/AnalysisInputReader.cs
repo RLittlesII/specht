@@ -47,14 +47,22 @@ public sealed class AnalysisInputReader
             var schemas = new Dictionary<string, JsonSchema>(StringComparer.Ordinal);
             var registry = new SchemaRegistry { Fetch = static (_, _) => null };
             var options = new BuildOptions { SchemaRegistry = registry };
-            foreach (var input in inputs.Where(static input => input.Kind.StartsWith("schema:", StringComparison.Ordinal)))
+            var named = (raw["frontmatterSchemas"] as JsonObject ?? new JsonObject()).ToDictionary(
+                static entry => entry.Key, static entry => entry.Value?.GetValue<string>() ?? throw new ArgumentException("A named schema is empty."),
+                StringComparer.Ordinal);
+            foreach (var (input, kind) in SchemaKinds(inputs, named))
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 path = input.RelativePath;
-                schemas.Add(input.Kind.Substring("schema:".Length), JsonSchema.FromText(input.Text!, options));
+                schemas.Add(kind, JsonSchema.FromText(input.Text!, options));
             }
 
             path = configuration.RelativePath;
+            if (named.Keys.Any(kind => kind is "feature" or "adr" or "configuration" && !schemas.ContainsKey(kind)))
+            {
+                throw new ArgumentException("A schema the manifest names is not supplied.");
+            }
+
             if (schemas.ContainsKey("configuration"))
             {
                 Validate(schemas, "configuration", raw);
@@ -172,6 +180,14 @@ public sealed class AnalysisInputReader
         return selected.Length == 1 ? selected[0] : throw new ArgumentException("A required analysis input is absent or duplicated.");
     }
 
+    private static string FileKind(string path)
+    {
+        var name = path.Substring(path.LastIndexOf('/') + 1);
+        return name.EndsWith(".schema.json", StringComparison.Ordinal) ? name.Substring(0, name.Length - ".schema.json".Length)
+            : name.EndsWith(".json", StringComparison.Ordinal) ? name.Substring(0, name.Length - ".json".Length)
+            : name;
+    }
+
     private static void Validate(IReadOnlyDictionary<string, JsonSchema> schemas, string kind, JsonNode? value)
     {
         if (!schemas.TryGetValue(kind, out var schema)
@@ -199,6 +215,22 @@ public sealed class AnalysisInputReader
 
         using var sha = SHA256.Create();
         return BitConverter.ToString(sha.ComputeHash(bytes.ToArray())).Replace("-", string.Empty).ToLowerInvariant();
+    }
+
+    private IEnumerable<(AnalysisInput Input, string Kind)> SchemaKinds(IReadOnlyList<AnalysisInput> inputs,
+        IReadOnlyDictionary<string, string> named)
+    {
+        var explicitKinds = inputs.Where(static input => input.Kind.StartsWith("schema:", StringComparison.Ordinal))
+            .Select(static input => (Input: input, Kind: input.Kind.Substring("schema:".Length))).ToArray();
+        var supplied = new HashSet<string>(explicitKinds.Select(static pair => pair.Kind), StringComparer.Ordinal);
+        var unqualified = inputs.Where(static input => input.Kind == "schema")
+            .Select(input => (Input: input, Path: _paths.Normalize(input.RelativePath))).ToArray();
+        var manifestKinds = unqualified.SelectMany(schema => named.Where(entry => schema.Path == ".specht/schema/frontmatter/" + entry.Value)
+            .Select(entry => (schema.Input, Kind: entry.Key))).Where(pair => !supplied.Contains(pair.Kind));
+        var fileKinds = unqualified.Where(schema => !named.Values.Any(value => schema.Path == ".specht/schema/frontmatter/" + value))
+            .Select(static schema => (schema.Input, Kind: FileKind(schema.Path)))
+            .Where(pair => !named.ContainsKey(pair.Kind) && !supplied.Contains(pair.Kind));
+        return explicitKinds.Concat(manifestKinds).Concat(fileKinds);
     }
 
     private readonly AnalysisPaths _paths = new();

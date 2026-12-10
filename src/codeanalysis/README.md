@@ -90,20 +90,24 @@ dotnet_diagnostic.SPCT0001.severity = suggestion
 
 Diagnostics reported on C# source follow ordinary `.editorconfig` sections.
 
-### Current workarounds
+### Schema files
 
-The package gives each file under `.specht/schema/` the kind `schema:` plus its
-file name without `.schema.json`, not the name `frontmatterSchemas` maps.
-Until [item 0453](https://github.com/RLittlesII/specht/blob/main/src/codeanalysis/.issue/0453-map-supplied-schema-input-kinds.yml)
-reads the manifest, set the kind of a renamed schema in the project body. Do
-not add a second copy of the schema:
+The package delivers each file under `.specht/schema/` as a schema. A file the
+manifest's `frontmatterSchemas` names is the schema for each kind that names
+it; any other file is the schema its name gives, less `.schema.json` or
+`.json`, unless `frontmatterSchemas` names a file for that kind. A file the
+manifest names for the Feature, ADR or configuration schema must be present, or
+an input set explicitly to that kind must stand in for it, or SPCT0001 reports
+it. To use a schema from elsewhere, set its kind explicitly; that wins over the
+manifest:
 
 ```xml
 <ItemGroup>
-  <AdditionalFiles Update="$(SpechtRoot)/.specht/schema/frontmatter/feature-spec.frontmatter.schema.json"
-                   SpechtInputKind="schema:feature" />
+  <SpechtAdditionalRecords Include="contracts/feature.json" SpechtInputKind="schema:feature" />
 </ItemGroup>
 ```
+
+### Current workarounds
 
 The package excludes build and tool folders from its inputs, not the
 manifest's `exclusions`. Until
