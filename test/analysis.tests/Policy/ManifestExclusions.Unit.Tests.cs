@@ -78,6 +78,50 @@ public sealed class ManifestExclusionsUnitTests
         snapshot.Catalog!.Features.Should().ContainSingle().Which.Claims.Select(static claim => claim.Id).Should().Equal("REQ-FIX-001");
     }
 
+    [Fact]
+    public void AClaimFileSetRecordUnderADirectoryAnExclusionNames_WhenRead_ShouldFailAtTheRecordPath()
+    {
+        // Given
+        var inputs = new GherkinInputs()
+            .Replace("feature", GherkinInputs.RecordPath, "---\nid: arithmetic\nspec_status: approved\n---\n# Arithmetic\n")
+            .Merge("""
+                {"exclusions":["/src/arithmetic"],
+                 "codeAnalysis":{"records":{"claimFileSets":[
+                  {"glob":".spec/features/arithmetic/*.feature","feature":"arithmetic","record":"src/arithmetic/.spec/README.md"}]}}}
+                """).Inputs;
+
+        // When
+        var snapshot = new AnalysisInputReader().Read(inputs, TestContext.Current.CancellationToken);
+
+        // Then
+        snapshot.Available.Should().BeFalse();
+        snapshot.Catalog.Should().BeNull();
+        snapshot.Failures.Should().ContainSingle().Which.RelativePath.Should().Be(GherkinInputs.RecordPath);
+    }
+
+    [Fact]
+    public void AClaimFileSetRecordUnderNoDirectoryAnExclusionNames_WhenRead_ShouldBeTheFeaturesRecord()
+    {
+        // Given
+        var inputs = new GherkinInputs()
+            .Replace("feature", GherkinInputs.RecordPath, "---\nid: arithmetic\nspec_status: approved\n---\n# Arithmetic\n")
+            .Merge("""
+                {"exclusions":["/src/other"],
+                 "codeAnalysis":{"records":{"claimFileSets":[
+                  {"glob":".spec/features/arithmetic/*.feature","feature":"arithmetic","record":"src/arithmetic/.spec/README.md"}]}}}
+                """).Inputs;
+
+        // When
+        var snapshot = new AnalysisInputReader().Read(inputs, TestContext.Current.CancellationToken);
+
+        // Then
+        snapshot.Failures.Should().BeEmpty();
+        snapshot.Available.Should().BeTrue();
+        var feature = snapshot.Catalog!.Features.Should().ContainSingle().Subject;
+        feature.RelativePath.Should().Be(GherkinInputs.RecordPath);
+        feature.State.Should().Be("approved");
+    }
+
     [Theory]
     [ClassData(typeof(MalformedExclusions))]
     public void AnExclusionsValueThatIsNotAListOfDirectoryEntries_WhenRead_ShouldFailAtTheManifest(string value)

@@ -573,6 +573,32 @@ public sealed class CodeAnalysisPackageSteps(PackedTool tool) : IDisposable
     [Given("a consumer whose analysis policy selects a Feature")]
     public async Task GivenASelectedFeature() => await GivenConsumerInstallingThePackage();
 
+    [Given("a consumer whose native Gherkin claim file set names a Feature as its record")]
+    public async Task GivenANativeClaimFileSetWithARecord()
+    {
+        await GivenConsumerInstallingThePackage();
+        var path = Path.Combine(_consumer!, ".specht", "manifest.json");
+        var manifest = JsonNode.Parse(await File.ReadAllTextAsync(path))!;
+        manifest["claimTag"] = new JsonObject { ["tag"] = "@{claim}" };
+        manifest["codeAnalysis"]!["mappings"]!["/claim"] = "/claimTag";
+        manifest["codeAnalysis"]!["records"]!["claimSource"] = "gherkin";
+        manifest["codeAnalysis"]!["records"]!["claimFileSets"] = JsonNode.Parse("""
+            [{"glob":"src/Feature/.spec/*.feature","feature":"F1","record":"src/Feature/.spec/README.md"}]
+            """);
+        await File.WriteAllTextAsync(path, manifest.ToJsonString());
+        await File.WriteAllTextAsync(Path.Combine(_consumer!, "src", "Feature", ".spec", "feature.feature"), """
+            Feature: Sample
+
+              @B-001
+              Scenario: Run
+                Given a sample
+            """);
+    }
+
+    [Then("analysis reports an input failure on that Feature's specification")]
+    public void ThenAnInputFailureOnTheFeatureSpecification() =>
+        _analysis.Should().MatchRegex(@"src/Feature/\.spec/README\.md\([^\r\n]*error SPCT0001");
+
     [Given("the manifest excludes the directory holding that Feature's specification")]
     public async Task GivenTheSelectedFeatureExcluded() => await Exclude(new JsonArray("/src/Feature"));
 
