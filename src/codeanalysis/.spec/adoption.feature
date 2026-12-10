@@ -412,3 +412,11 @@ Feature: Consumer analysis adoption
     When the consumer's project is analyzed
     Then analysis reports an input failure for the missing selected Feature
     And analysis is unavailable rather than clean
+
+  @B-049 @boundary
+  Scenario: A claim file set whose Feature record is excluded
+    Given a consumer whose native Gherkin claim file set names a Feature as its record
+    And the manifest excludes the directory holding that Feature's specification
+    When the consumer's project is analyzed
+    Then analysis reports an input failure on that Feature's specification
+    And analysis is unavailable rather than clean
