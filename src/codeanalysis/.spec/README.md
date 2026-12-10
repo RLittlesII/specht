@@ -95,7 +95,7 @@ Apply binding enforcement consistently to an explicitly selected consumer scope.
 
 ## 4. Constraints
 
-<!-- last written by: spec-author, 2026-12-10 (C-6, item 0456, decision 0014); spec-author, 2026-12-09 (C-5, item 0453, decision 0009); spec-author, 2026-11-11 (C-4, item 0434, decision 0008); spec-author, 2026-10-17 -->
+<!-- last written by: spec-author, 2026-12-10 (C-8, item 0456, decision 0014); spec-author, 2026-12-09 (C-5, item 0453, decision 0009); spec-author, 2026-11-11 (C-4, item 0434, decision 0008); spec-author, 2026-10-17 -->
 
 | ID  | Constraint                                                                                                           | Rules Out                                                                                                                                         |
 | --- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -104,11 +104,11 @@ Apply binding enforcement consistently to an explicitly selected consumer scope.
 | C-3 | Keep installation and policy explicit; reuse consumer grammar configuration rather than add analyzer regex settings. | Implicit enforcement scope or duplicate regex configuration.                                                                                      |
 | C-4 | An SPCT0001 message names analysis fields and faults only.                                                           | A path, a consumer value, a grammar pattern or a library's exception text in the message.                                                         |
 | C-5 | A supplied schema is read in place from the consumer's delivered file, whatever kind it is resolved to.              | A copied schema, an embedded or shipped substitute for a renamed file, and a schema fetched over a network.                                       |
-| C-6 | `SpechtCollectTestEvidence` governs only what the package registers with a runner and writes for it.                 | Removing supplied evidence or another analysis input with it, a diagnostic for opting out, and reading an opted-out project as covered or exempt. |
+| C-8 | `SpechtCollectTestEvidence` governs only what the package registers with a runner and writes for it.                 | Removing supplied evidence or another analysis input with it, a diagnostic for opting out, and reading an opted-out project as covered or exempt. |
 
 ## 5. Out of Scope
 
-<!-- last written by: spec-author, 2026-12-10 (rows 8 to 11, item 0456, decision 0014); spec-author, 2026-12-09 (rows 6 and 7, item 0453, decision 0009); spec-author, 2026-11-11 (row 5, item 0434, decision 0008); spec-author, 2026-11-08 (row 4, decision 0004 amendment, item 0302 review round 1 finding 4) -->
+<!-- last written by: spec-author, 2026-12-10 (rows 12 to 15, item 0456, decision 0014); spec-author, 2026-12-09 (rows 6 and 7, item 0453, decision 0009); spec-author, 2026-11-11 (row 5, item 0434, decision 0008); spec-author, 2026-11-08 (row 4, decision 0004 amendment, item 0302 review round 1 finding 4) -->
 
 | #   | Item                                                                                                                                                                            | Exclusion Reason                                                                                                                     |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
@@ -119,10 +119,10 @@ Apply binding enforcement consistently to an explicitly selected consumer scope.
 | 5   | A specific message for an input failure outside the policy, such as a missing or duplicated input, a mapping that cannot be projected, or a record its supplied schema rejects. | The owner limited specific messages to policy rejections (decision 0008); B-026's and 0201-F7's own messages stand.                  |
 | 6   | Reading the manifest in MSBuild evaluation to set a schema's input kind in the package props.                                                                                   | The analyzer resolves the kind from the supplied manifest (decision 0009).                                                           |
 | 7   | Filling `frontmatterSchemas` from a pinned schema version's defaults in the analyzer.                                                                                           | No shipped defaults are substituted for supplied inputs (§ 7); a file the manifest does not name takes its file-name kind (B-033).   |
-| 8   | A separate opt-out per runner, MTP or VSTest alone.                                                                                                                             | The owner selected one property for both runners (decision 0014).                                                                    |
-| 9   | A diagnostic or report entry saying a project opted out of collection.                                                                                                          | The owner selected no new diagnostic; an opted-out project reads as one with no evidence collected (B-064, decision 0014).           |
-| 10  | Counting an opted-out project's cases as covered or exempt.                                                                                                                     | An exemption is a reasoned `exemptions` entry (B-015); C-6.                                                                          |
-| 11  | The MTP collector's runtime-load and platform-version defects on a consumer's run.                                                                                              | `0201-F3` owns the runner collectors; the opt-out only lets a consumer avoid them (decision 0014).                                   |
+| 12  | A separate opt-out per runner, MTP or VSTest alone.                                                                                                                             | The owner selected one property for both runners (decision 0014).                                                                    |
+| 13  | A diagnostic or report entry saying a project opted out of collection.                                                                                                          | The owner selected no new diagnostic; an opted-out project reads as one with no evidence collected (B-064, decision 0014).           |
+| 14  | Counting an opted-out project's cases as covered or exempt.                                                                                                                     | An exemption is a reasoned `exemptions` entry (B-015); C-8.                                                                          |
+| 15  | The MTP collector's runtime-load and platform-version defects on a consumer's run.                                                                                              | `0201-F3` owns the runner collectors; the opt-out only lets a consumer avoid them (decision 0014).                                   |
 
 ## 6. Concern Separation
 
@@ -561,11 +561,11 @@ these:
 | Both   | The `SpechtTestEvidenceWriteRunnerConfig` run, so no `specht.test-evidence.config.json` (B-062)                                                                                                    |
 
 The `SpechtTestEvidence` and `SpechtAdditionalRecords` items and the default
-inputs still become AdditionalFiles (B-063, C-6). With no artifact supplied,
+inputs still become AdditionalFiles (B-063, C-8). With no artifact supplied,
 the analyzer's recognition stays provisional and `specht evidence` reports
 reconciliation incomplete, as `0201-F3` B-017 and B-022 state for a project
 with no evidence collected (B-064); no diagnostic names the opt-out (§ 5
-row 9). Whether MTP registration should also require `SpechtRoot` is OQ-4.
+row 13). Whether MTP registration should also require `SpechtRoot` is OQ-6.
 
 ### Implementation boundary
 
@@ -714,7 +714,7 @@ Measured at revision `bd384ed6` on Apple M1 Max, macOS Tahoe 26.4, .NET 10.0.12 
 2026-12-10: spike item 0456, outside report #651 point 8. The package
 registered its MTP and VSTest runner integration for every test project with
 no switch, so a consumer whose run the collector broke could not keep the
-analyzer without it. B-060 to B-064 and C-6 add `SpechtCollectTestEvidence`,
+analyzer without it. B-060 to B-064 and C-8 add `SpechtCollectTestEvidence`,
 default `true`: `false` removes both runners' integration and the runner
 configuration, keeps supplied evidence and analysis inputs, and leaves the
 project reading as one with no evidence collected
@@ -722,8 +722,8 @@ project reading as one with no evidence collected
 The repository owner ruled the same day, by selecting options to four
 questions: one property for both runners; that property and its default; no
 artifact and no new diagnostic; and the two reproduced runner defects cut as a
-bug of their own, owned by `0201-F3` (§ 5 row 11). B-015, B-016, B-025 and
-`0201-F3` B-017 and B-022 still hold. OQ-4 asks whether MTP registration should
+bug of their own, owned by `0201-F3` (§ 5 row 15). B-015, B-016, B-025 and
+`0201-F3` B-017 and B-022 still hold. OQ-6 asks whether MTP registration should
 also require `SpechtRoot`. Owed to the `test-writer`: § 8 and § 9's rows for
 B-060 to B-064. Owed to the `implementer`: the conditions in
 `Specht.CodeAnalysis.targets` and the package guide in
@@ -834,14 +834,14 @@ OQ-1 records explicit mappings over existing consumer configuration as the polic
 
 ## 11. Open Questions
 
-<!-- last written by: spec-author, 2026-12-10 (OQ-4 added, item 0456); spec-author, 2026-12-09 (OQ-3 added and resolved, item 0453); spec-author, 2026-10-18 -->
+<!-- last written by: spec-author, 2026-12-10 (OQ-6 added, item 0456); spec-author, 2026-12-09 (OQ-3 added and resolved, item 0453); spec-author, 2026-10-18 -->
 
 | ID   | Question                                                                                                                                                                   | Blocks                    | Resolution                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | OQ-1 | Which deployment identity, packages, input transport and configuration surface ship first?                                                                                 | None for policy transport | RESOLVED, 2026-10-17: decision 0005 selects private Specht.CodeAnalysis installation, aligned releases and manifest-owned policy. REOPENED IN PART, 2026-10-18: the owner requires consumer-supplied schemas and their versions, including bring-your-own schemas, with no imposed schema adoption, upgrade or pin change. Installation, aligned releases, MSBuild input delivery and Roslyn reporting remain settled. RESOLVED, 2026-10-18: the owner selected existing consumer configuration through explicit mappings. The owner subsequently confirmed a new codeAnalysis manifest section, without a schema 0.3.0 bump. Build integration supplies configuration and explicit mappings; consumer schema metadata retains its existing meanings. |
 | OQ-2 | What severities, exclusions and suppressions allow gradual adoption?                                                                                                       | None for policy           | RESOLVED, 2026-10-17: decisions 0001 through 0003 settle reporting and coverage. Decision 0005 retains MSBuild root/input delivery and standard Roslyn severity/suppression. Its 2026-10-18 reversal retains the new analysis section while removing a schema bump or consumer pin change; OQ-1 records the owner-selected explicit mappings over existing consumer configuration.                                                                                                                                                                                                                                                                                                                                                                    |
 | OQ-3 | When the manifest's `frontmatterSchemas` names a file for a kind that is not delivered, does a file whose name gives that kind supply it, or is the kind's schema missing? | B-034                     | Opened 2026-12-09, proceeding on the file-name source supplying the kind. RESOLVED, 2026-12-09: the repository owner selected "Fail with SPCT0001": the kind's schema is a missing input, reported as SPCT0001 with analysis unavailable, and no default-named file stands in for it (B-034, decision 0009). Narrowed, 2026-12-09: the owner selected "Only kinds analysis reads"; a named `task` or `epic` file that is not delivered is no failure.                                                                                                                                                                                                                                                                                                 |
-| OQ-4 | Should the package register the MTP collector only when `SpechtRoot` is set, as it registers the VSTest logger?                                                            | None for B-060 to B-064   | Opened 2026-12-10, proceeding on no change: MTP registration keeps today's condition, and the opt-out applies whatever `SpechtRoot` holds.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| OQ-6 | Should the package register the MTP collector only when `SpechtRoot` is set, as it registers the VSTest logger?                                                            | None for B-060 to B-064   | Opened 2026-12-10, proceeding on no change: MTP registration keeps today's condition, and the opt-out applies whatever `SpechtRoot` holds.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 
 ## 12. Sign-off
 

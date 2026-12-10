@@ -27,7 +27,7 @@ type: decision
   artifact. Recognition stays provisional and `specht evidence` reports
   incomplete exactly as when no evidence was collected (`0201-F3` B-017,
   B-022); opting out never counts as coverage or as an exemption, and adds no
-  diagnostic of its own (B-064, C-6). The repository owner selected this,
+  diagnostic of its own (B-064, C-8). The repository owner selected this,
   option "No artifact, no new diagnostic (Recommended)", in a structured
   question on 2026-12-10.
 - The two runner defects the spike reproduced are a bug of their own, cut
@@ -41,10 +41,10 @@ The design pass decided the rest:
   regard to letter case. Any other value, and no value, keeps collection on.
 - The opt-out removes runner integration only. Supplied `SpechtTestEvidence`
   items, `SpechtAdditionalRecords` and every other analysis input still reach
-  the analyzer (B-063, C-6): a consumer that opts out of collection may still
+  the analyzer (B-063, C-8): a consumer that opts out of collection may still
   supply evidence collected another way.
 - Whether MTP registration should also require `SpechtRoot`, as VSTest
-  registration does, is not decided here; OQ-4 asks it, proceeding on no
+  registration does, is not decided here; OQ-6 asks it, proceeding on no
   change.
 
 ## Why
@@ -84,7 +84,7 @@ a project with no collector is already a state the evidence contract reads.
 
 ## Affects
 
-B-060, B-061, B-062, B-063, B-064, C-6, § 5 rows 8 to 11, § 7, OQ-4.
+B-060, B-061, B-062, B-063, B-064, C-8, § 5 rows 12 to 15, § 7, OQ-6.
 
 ## Reversal
 

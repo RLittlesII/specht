@@ -32,6 +32,6 @@ acceptance_criteria:
 decisions:
   - "2026-12-10, repository owner: one property for both runners, SpechtCollectTestEvidence defaulting to true, no artifact and no new diagnostic when opted out (0201-F6 decision 0014)."
 out_of_scope:
-  - "A per-runner switch, a diagnostic for opting out, and reading an opted-out project as covered or exempt: 0201-F6 § 5 rows 8 to 10."
-  - "The MTP collector's runtime-load and platform-version defects: 0201-F6 § 5 row 11; item 0481."
-  - "Requiring SpechtRoot for MTP registration: 0201-F6 OQ-4, proceeding on no change."
+  - "A per-runner switch, a diagnostic for opting out, and reading an opted-out project as covered or exempt: 0201-F6 § 5 rows 12 to 14."
+  - "The MTP collector's runtime-load and platform-version defects: 0201-F6 § 5 row 15; item 0481."
+  - "Requiring SpechtRoot for MTP registration: 0201-F6 OQ-6, proceeding on no change."
