@@ -44,6 +44,8 @@ public sealed class AnalysisInputReader
             path = configuration.RelativePath;
             configurationPath = path;
             var raw = JsonNode.Parse(configuration.Text!) as JsonObject ?? throw new ArgumentException("Consumer configuration is not an object.");
+            var exclusions = Exclusions(raw);
+            var delivered = inputs.Where(input => input.Kind != "feature" || !Excluded(_paths.Normalize(input.RelativePath), exclusions)).ToArray();
             var schemas = new Dictionary<string, JsonSchema>(StringComparer.Ordinal);
             var registry = new SchemaRegistry { Fetch = static (_, _) => null };
             var options = new BuildOptions { SchemaRegistry = registry };
@@ -95,7 +97,7 @@ public sealed class AnalysisInputReader
                     throw new ArgumentException("A required consumer input could not be read.");
                 }
 
-                foreach (var input in inputs.Where(static input => input.Kind == "feature"))
+                foreach (var input in delivered.Where(static input => input.Kind == "feature"))
                 {
                     cancellationToken.ThrowIfCancellationRequested();
                     path = input.RelativePath;
@@ -115,7 +117,7 @@ public sealed class AnalysisInputReader
             }
             else
             {
-                var native = new GherkinCatalogReader().Read(policy, inputs, settings?["featureLifecycleKey"]?.GetValue<string>() ?? "spec_status",
+                var native = new GherkinCatalogReader().Read(policy, delivered, settings?["featureLifecycleKey"]?.GetValue<string>() ?? "spec_status",
                     (record, frontmatter) =>
                     {
                         path = record.RelativePath;
@@ -178,6 +180,37 @@ public sealed class AnalysisInputReader
     {
         var selected = inputs.Where(input => input.Kind == kind).ToArray();
         return selected.Length == 1 ? selected[0] : throw new ArgumentException("A required analysis input is absent or duplicated.");
+    }
+
+    private static IReadOnlyList<string> Exclusions(JsonObject raw)
+    {
+        if (!raw.TryGetPropertyValue("exclusions", out var value))
+        {
+            return Array.Empty<string>();
+        }
+
+        var entries = (value as JsonArray ?? throw new ArgumentException("Manifest exclusions are not a list."))
+            .Select(static entry => entry is JsonValue text && text.TryGetValue<string>(out var name)
+                ? name : throw new ArgumentException("A manifest exclusion is not a string.")).ToArray();
+        return entries.Any(static entry => !entry.StartsWith("/", StringComparison.Ordinal) && entry.Contains("/"))
+            ? throw new ArgumentException("A manifest exclusion names a nested path without a leading slash.")
+            : entries;
+    }
+
+    private static bool Excluded(string relative, IReadOnlyList<string> exclusions)
+    {
+        var directories = relative.Split('/');
+        for (var depth = 1; depth < directories.Length; depth++)
+        {
+            var directory = string.Join("/", directories, 0, depth);
+            var name = directories[depth - 1];
+            if (exclusions.Any(entry => entry.StartsWith("/", StringComparison.Ordinal) ? entry.Substring(1) == directory : entry == name))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static string FileKind(string path)
