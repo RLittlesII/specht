@@ -5,11 +5,11 @@ status: in-progress
 value: 3
 risk: 2
 parent: "0451"
-children: []
+children: ["0482"]
 depends_on: []
 spikes: []
-spec: null
-claims: []
+spec: src/codeanalysis/.spec/README.md
+claims: ["B-070", "B-071", "B-072", "B-073", "B-074", "B-075"]
 created: "2026-11-25"
 updated: "2026-12-10"
 closed: null
@@ -25,5 +25,15 @@ acceptance_criteria:
   - "Cut delivery items after agreement, without equating unselected with verified coverage."
 decisions:
   - "2026-11-25, repository owner: adopt the outside-report reconciliation as local work; implementation follows its agreement."
+  - |
+    2026-12-10, spec-author: reproduced through the binding and input
+    analyzers. An undeclared project, an undeclared target framework of a
+    declared project and an empty `projects` array each report nothing,
+    SPCT0001 included; `specht evidence` reads only declared projects.
+  - |
+    2026-12-10, repository owner, recorded by spec-author: selected "Keep
+    opt-in selection", "New Info diagnostic", "Stay unvalidated" and "Same as
+    undeclared". 0201-F6 C-3 is preserved. Claims B-070 to B-075 and
+    decision 0012 record the agreement; delivery is cut to 0482.
 out_of_scope:
   - "Product implementation in the organization change; new behavior requires its specification and scenarios first."
