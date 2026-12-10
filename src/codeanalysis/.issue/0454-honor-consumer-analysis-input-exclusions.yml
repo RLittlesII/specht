@@ -1,7 +1,7 @@
 id: "0454"
 type: bug
 title: "Honor consumer manifest exclusions in analyzer input delivery"
-status: ready-for-architecture
+status: in-progress
 value: 3
 risk: 2
 parent: "0451"
@@ -11,7 +11,7 @@ spikes: []
 spec: src/codeanalysis/.spec/README.md
 claims: []
 created: "2026-11-25"
-updated: "2026-12-09"
+updated: "2026-12-10"
 closed: null
 summary: |
   Report #651 point 4, narrowed by the owner's correction: default
