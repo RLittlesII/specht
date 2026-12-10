@@ -1,7 +1,7 @@
 id: "0454"
 type: bug
 title: "Honor consumer manifest exclusions in analyzer input delivery"
-status: in-progress
+status: done
 value: 3
 risk: 2
 parent: "0451"
@@ -12,7 +12,7 @@ spec: src/codeanalysis/.spec/README.md
 claims: ["B-041", "B-042", "B-043", "B-044", "B-045", "B-046", "B-047", "B-048", "B-049"]
 created: "2026-11-25"
 updated: "2026-12-10"
-closed: null
+closed: "2026-12-10"
 summary: |
   Report #651 point 4, narrowed by the owner's correction: default
   SpechtInputExclude already omits generated and tool folders. It does not
