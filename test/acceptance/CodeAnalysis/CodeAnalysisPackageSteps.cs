@@ -244,6 +244,7 @@ public sealed class CodeAnalysisPackageSteps(PackedTool tool) : IDisposable
     }
 
     [When("the consumer's project is analyzed")]
+    [When("the consumer's project is built")]
     public async Task WhenConsumerProjectIsAnalyzed()
     {
         var evidence = _evidence is null ? string.Empty : $"<ItemGroup><SpechtTestEvidence Include=\"{_evidence}\" /></ItemGroup>";
@@ -404,6 +405,7 @@ public sealed class CodeAnalysisPackageSteps(PackedTool tool) : IDisposable
     public void ThenAnInputFailure() => _analysis.Should().Contain("error SPCT0001");
 
     [Then("analysis reports an input failure for the missing Feature schema")]
+    [Then("analysis reports an input failure on the manifest")]
     public void ThenAnInputFailureOnTheManifest() =>
         _analysis.Should().MatchRegex(@"\.specht/manifest\.json\([^\r\n]*error SPCT0001");
 
@@ -413,6 +415,170 @@ public sealed class CodeAnalysisPackageSteps(PackedTool tool) : IDisposable
         _analysis.Should().Contain("|" + DefaultFeatureSchema);
         _analysis.Should().Contain("error SPCT0001");
     }
+
+    [Given("a consumer whose manifest excludes every directory named {string}")]
+    [Given("a consumer whose manifest excludes the root-relative directory {string}")]
+    public async Task GivenAManifestExclusion(string entry)
+    {
+        await GivenConsumerInstallingThePackage();
+        _excluded = entry;
+        await Exclude(new JsonArray(entry));
+    }
+
+    [Given("an otherwise invalid specification delivered from a nested {string} directory")]
+    public async Task GivenAnInvalidSpecificationInANestedDirectory(string name) =>
+        await WriteSpecification($"docs/{name}/old/.spec/README.md", RejectedSpecification);
+
+    [Given("an otherwise invalid specification delivered from that directory")]
+    public async Task GivenAnInvalidSpecificationInTheExcludedDirectory() =>
+        await WriteSpecification($"{_excluded!.TrimStart('/')}/old/.spec/README.md", RejectedSpecification);
+
+    [Given("an invalid specification delivered from a nested {string} directory elsewhere")]
+    public async Task GivenAnInvalidSpecificationElsewhere(string name) =>
+        await WriteSpecification($"docs/{name}/.spec/README.md", RejectedSpecification);
+
+    [Given("^an otherwise invalid specification in a \"([^\"]+)\" directory that the project delivers through "
+        + "(an additional record item|an additional file marked as a specification)$")]
+    public async Task GivenAnExplicitlyDeliveredInvalidSpecification(string name, string delivery)
+    {
+        var record = delivery == "an additional record item";
+        await WriteSpecification(record ? $"{name}/records/record.md" : $"{name}/notes/specification.md", RejectedSpecification);
+        _items = record
+            ? $"""<ItemGroup><SpechtAdditionalRecords Include="{_specification}" SpechtInputKind="feature" /></ItemGroup>"""
+            : $"""<ItemGroup><AdditionalFiles Include="{_specification}" SpechtInputKind="feature" SpechtRelativePath="{_specification}" /></ItemGroup>""";
+    }
+
+    [Given("a scenario file and an ADR delivered from a {string} directory")]
+    public async Task GivenAScenarioAndAnAdrInADirectory(string name)
+    {
+        var path = Path.Combine(_consumer!, ".specht", "manifest.json");
+        var manifest = JsonNode.Parse(await File.ReadAllTextAsync(path))!;
+        manifest["codeAnalysis"]!["records"]!["adrProfiles"] = JsonNode.Parse($$$"""
+            [{"glob":"{{{name}}}/.spec/adr/*.md","owner":"repository","identity":{"headingLevel":1,"separator":": "},
+              "lifecycle":{"section":"Status","firstWord":true}}]
+            """);
+        await File.WriteAllTextAsync(path, manifest.ToJsonString());
+        _scenario = $"{name}/.spec/drafted.feature";
+        _adr = $"{name}/.spec/adr/ADR-0002.md";
+        Directory.CreateDirectory(Path.Combine(_consumer!, name, ".spec", "adr"));
+        await File.WriteAllTextAsync(Path.Combine(_consumer!, _scenario), "Feature: Drafted scenarios\n");
+        await File.WriteAllTextAsync(Path.Combine(_consumer!, _adr), "# ADR-0002: Drafted decision\n\n## Status\n\nAccepted.\n");
+    }
+
+    [Then("that specification is not analyzed")]
+    public void ThenTheSpecificationIsNotAnalyzed()
+    {
+        _analysis.Should().Contain("SPECHT-INPUT:feature|" + _specification);
+        _analysis.Should().NotContain(_specification + "(");
+    }
+
+    [Then("that specification is analyzed")]
+    public async Task ThenTheSpecificationIsAnalyzed()
+    {
+        _analysis.Should().Contain("SPECHT-INPUT:feature|" + _specification);
+        await File.WriteAllTextAsync(Path.Combine(_consumer!, _specification!), RejectedSpecification);
+        var (rejected, _) = await Build();
+        rejected.Should().Contain(_specification + "(1,1): error SPCT0001");
+    }
+
+    [Then("the scenario file and the ADR are analyzed as delivered")]
+    public async Task ThenTheScenarioAndTheAdrAreAnalyzed()
+    {
+        _analysis.Should().Contain("SPECHT-INPUT:scenario|" + _scenario);
+        _analysis.Should().Contain("SPECHT-INPUT:adr|" + _adr);
+        _analysis.Should().NotContain("SPCT0001");
+        await File.WriteAllTextAsync(Path.Combine(_consumer!, _adr!), "# ADR-0002: Drafted decision\n\n## Status\n\nPending.\n");
+        var (rejected, _) = await Build();
+        rejected.Should().Contain(_adr + "(1,1): error SPCT0001");
+    }
+
+    [Given("a consumer project that sets its own input exclusion before the package's build integration is imported")]
+    public async Task GivenAnInputExclusionBeforeTheImport()
+    {
+        await GivenConsumerInstallingThePackage();
+        await File.WriteAllTextAsync(Path.Combine(_consumer!, "Directory.Build.props"), """
+            <Project>
+              <PropertyGroup><SpechtInputExclude>$(MSBuildThisFileDirectory)excluded/**</SpechtInputExclude></PropertyGroup>
+            </Project>
+            """);
+        await WriteSpecification("excluded/.spec/README.md", RejectedSpecification);
+        await WriteGeneratedAndToolFolderSpecifications();
+    }
+
+    [Then("a file under the consumer's excluded path is not delivered")]
+    public void ThenTheExcludedFileIsNotDelivered()
+    {
+        _analysis.Should().Contain("SPECHT-INPUT:feature|src/Feature/.spec/README.md");
+        _analysis.Should().NotContain(_specification!);
+    }
+
+    [Then("a file under a generated or tool folder is not delivered")]
+    [Then("files under generated and tool folders are still not delivered")]
+    public void ThenGeneratedAndToolFoldersAreNotDelivered()
+    {
+        _analysis.Should().Contain("SPECHT-INPUT:feature|src/Feature/.spec/README.md");
+        foreach (var path in GeneratedAndToolFolderSpecifications)
+        {
+            _analysis.Should().NotContain(path);
+        }
+    }
+
+    [Given("a consumer project whose input exclusion matches a schema file")]
+    public async Task GivenAnInputExclusionMatchingASchema()
+    {
+        await GivenConsumerInstallingThePackage();
+        _named = ".specht/schema/frontmatter/legacy/old.schema.json";
+        Directory.CreateDirectory(Path.Combine(_consumer!, ".specht", "schema", "frontmatter", "legacy"));
+        await File.WriteAllTextAsync(Path.Combine(_consumer!, _named), "{}");
+        _items = """
+            <PropertyGroup>
+              <SpechtInputExclude>$(SpechtInputExclude);$(SpechtRoot)/.specht/schema/frontmatter/legacy/**</SpechtInputExclude>
+            </PropertyGroup>
+            """;
+    }
+
+    [Then("that schema file is not delivered as an analysis input")]
+    public void ThenTheSchemaIsNotDelivered()
+    {
+        _analysis.Should().Contain("SPECHT-INPUT:schema|" + DefaultFeatureSchema);
+        _analysis.Should().NotContain(_named!);
+    }
+
+    [Given("^a consumer whose manifest exclusions are (not a list of directory entries|a list holding a path with no leading slash)$")]
+    public async Task GivenMalformedExclusions(string malformed)
+    {
+        await GivenConsumerInstallingThePackage();
+        await Exclude(malformed == "not a list of directory entries" ? JsonValue.Create("drafts") : new JsonArray("docs/drafts"));
+    }
+
+    [Given("a consumer whose manifest declares no exclusions")]
+    public async Task GivenNoExclusions()
+    {
+        await GivenConsumerInstallingThePackage();
+        await WriteGeneratedAndToolFolderSpecifications();
+    }
+
+    [Given("a specification delivered from a {string} directory")]
+    public async Task GivenASpecificationInADirectory(string name) => await WriteSpecification($"{name}/.spec/README.md", """
+        ---
+        id: F2
+        spec_status: draft
+        ---
+        ## Claims
+        | ID | Status |
+        | --- | --- |
+        | B-001 | Active |
+        """);
+
+    [Given("a consumer whose analysis policy selects a Feature")]
+    public async Task GivenASelectedFeature() => await GivenConsumerInstallingThePackage();
+
+    [Given("the manifest excludes the directory holding that Feature's specification")]
+    public async Task GivenTheSelectedFeatureExcluded() => await Exclude(new JsonArray("/src/Feature"));
+
+    [Then("analysis reports an input failure for the missing selected Feature")]
+    public void ThenAnInputFailureForTheMissingSelectedFeature() =>
+        _analysis.Should().MatchRegex(@"\.specht/manifest\.json\([^\r\n]*error SPCT0001: Required consumer input is missing");
 
     [Then("analysis is unavailable rather than clean")]
     public void ThenUnavailable() => _exitCode.Should().NotBe(0, _analysis);
@@ -468,6 +634,30 @@ public sealed class CodeAnalysisPackageSteps(PackedTool tool) : IDisposable
         }
     }
 
+    private async Task Exclude(JsonNode value)
+    {
+        var path = Path.Combine(_consumer!, ".specht", "manifest.json");
+        var manifest = JsonNode.Parse(await File.ReadAllTextAsync(path))!;
+        manifest["exclusions"] = value;
+        await File.WriteAllTextAsync(path, manifest.ToJsonString());
+    }
+
+    private async Task WriteSpecification(string path, string text)
+    {
+        _specification = path;
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(_consumer!, path))!);
+        await File.WriteAllTextAsync(Path.Combine(_consumer!, path), text);
+    }
+
+    private async Task WriteGeneratedAndToolFolderSpecifications()
+    {
+        foreach (var path in GeneratedAndToolFolderSpecifications)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(_consumer!, path))!);
+            await File.WriteAllTextAsync(Path.Combine(_consumer!, path), RejectedSpecification);
+        }
+    }
+
     private async Task NameSchemas(string names)
     {
         var path = Path.Combine(_consumer!, ".specht", "manifest.json");
@@ -490,8 +680,21 @@ public sealed class CodeAnalysisPackageSteps(PackedTool tool) : IDisposable
         {"type":"object","required":["id","spec_status"],"properties":{"id":{"type":"string"},"spec_status":{"type":"string"}}}
         """;
 
+    private const string RejectedSpecification = """
+        ---
+        id: F9
+        ---
+        ## Claims
+        | ID | Status |
+        | --- | --- |
+        | B-009 | Active |
+        """;
+
     private const string RejectingSchema = """{"not":{}}""";
     private const string DefaultFeatureSchema = ".specht/schema/frontmatter/feature.schema.json";
+
+    private static readonly string[] GeneratedAndToolFolderSpecifications =
+        [".artifacts/generated/.spec/README.md", ".claude/worktrees/copy/.spec/README.md", "tools/bin/copy/.spec/README.md"];
 
     private bool _privateReference;
     private bool _repositoryRelease;
@@ -506,4 +709,8 @@ public sealed class CodeAnalysisPackageSteps(PackedTool tool) : IDisposable
     private string _items = string.Empty;
     private string? _named;
     private string? _explicit;
+    private string? _excluded;
+    private string? _specification;
+    private string? _scenario;
+    private string? _adr;
 }
