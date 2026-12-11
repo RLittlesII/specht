@@ -252,6 +252,7 @@ public sealed class CodeAnalysisPackageSteps(PackedTool tool) : IDisposable
               <PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup>
               <ItemGroup><PackageReference Include="Specht.CodeAnalysis" Version="{VersionOf(_analysisPackage!, "Specht.CodeAnalysis.")}" /></ItemGroup>
               {evidence}
+              {_items}
               <Target Name="PrintSpechtInputs" BeforeTargets="CoreCompile">
                 <Message Importance="high" Text="SPECHT-INPUT:%(AdditionalFiles.SpechtInputKind)|%(AdditionalFiles.SpechtRelativePath)" />
               </Target>
@@ -267,21 +268,154 @@ public sealed class CodeAnalysisPackageSteps(PackedTool tool) : IDisposable
             await MatchEvidenceToTheCompilation(project);
         }
 
-        var build = await tool.DotNetAsync("build", project, "--no-restore", "-p:UseSharedCompilation=false");
-        build.ExitCode.Should().Be(0, build.Stdout + build.Stderr);
-        _analysis = build.Stdout + build.Stderr;
+        (_analysis, _exitCode) = await Build();
     }
 
     [Then("the test methods that evidence identifies are recognised as tests")]
     public void ThenEvidenceMethodsAreRecognisedAsTests()
     {
+        _exitCode.Should().Be(0, _analysis);
         _analysis.Should().NotContain("SPCT0001");
         _analysis.Should().Contain("warning SPCT0007: M:Sample.Run requires verifies");
     }
 
     [Then("the scenarios in that tree are delivered as scenario inputs")]
-    public void ThenCentralScenariosAreDelivered() =>
+    public void ThenCentralScenariosAreDelivered()
+    {
+        _exitCode.Should().Be(0, _analysis);
         _analysis.Should().Contain("SPECHT-INPUT:scenario|.spec/features/central.feature");
+    }
+
+    [Given("a consumer whose manifest names its own file for the Feature schema")]
+    [Given("a consumer whose manifest names one file for the Feature schema")]
+    public async Task GivenAManifestNamedFeatureSchema()
+    {
+        await GivenConsumerInstallingThePackage();
+        File.Delete(Path.Combine(_consumer!, DefaultFeatureSchema));
+        await NameSchemas("""{"feature":"capability.schema.json"}""");
+        _named = ".specht/schema/frontmatter/capability.schema.json";
+        await File.WriteAllTextAsync(Path.Combine(_consumer!, _named), FeatureSchema);
+    }
+
+    [Given("the consumer sets no input kind on that file")]
+    public void GivenNoInputKind() => _items.Should().BeEmpty();
+
+    [Given("the consumer explicitly marks a different schema file as the Feature schema")]
+    public async Task GivenADifferentExplicitFeatureSchema()
+    {
+        await File.WriteAllTextAsync(Path.Combine(_consumer!, _named!), RejectingSchema);
+        _explicit = "contracts/feature.json";
+        Directory.CreateDirectory(Path.Combine(_consumer!, "contracts"));
+        await File.WriteAllTextAsync(Path.Combine(_consumer!, _explicit), FeatureSchema);
+        _items = """<ItemGroup><SpechtAdditionalRecords Include="contracts/feature.json" SpechtInputKind="schema:feature" /></ItemGroup>""";
+    }
+
+    [Given("the consumer explicitly marks that same file as the Feature schema")]
+    public void GivenTheNamedFileExplicitlyMarked()
+    {
+        _explicit = _named;
+        _items = """
+            <ItemGroup>
+              <AdditionalFiles Update="$(SpechtRoot)/.specht/schema/frontmatter/capability.schema.json" SpechtInputKind="schema:feature" />
+            </ItemGroup>
+            """;
+    }
+
+    [Given("a consumer explicitly marking two schema files as the Feature schema")]
+    public async Task GivenTwoExplicitFeatureSchemas()
+    {
+        await GivenConsumerInstallingThePackage();
+        Directory.CreateDirectory(Path.Combine(_consumer!, "contracts"));
+        await File.WriteAllTextAsync(Path.Combine(_consumer!, "contracts", "feature.json"), FeatureSchema);
+        await File.WriteAllTextAsync(Path.Combine(_consumer!, "contracts", "other-feature.json"), FeatureSchema);
+        _items = """
+            <ItemGroup>
+              <SpechtAdditionalRecords Include="contracts/feature.json" SpechtInputKind="schema:feature" />
+              <SpechtAdditionalRecords Include="contracts/other-feature.json" SpechtInputKind="schema:feature" />
+            </ItemGroup>
+            """;
+    }
+
+    [Given("the default-named Feature schema file is still present")]
+    public async Task GivenAStaleDefaultNamedFeatureSchema() =>
+        await File.WriteAllTextAsync(Path.Combine(_consumer!, DefaultFeatureSchema), RejectingSchema);
+
+    [Given("the default-named Feature schema file is present")]
+    public async Task GivenADefaultNamedFeatureSchema() =>
+        await File.WriteAllTextAsync(Path.Combine(_consumer!, DefaultFeatureSchema), FeatureSchema);
+
+    [Given("that file is not delivered")]
+    public void GivenTheNamedFileIsNotDelivered() => File.Delete(Path.Combine(_consumer!, _named!));
+
+    [Given("a consumer whose manifest names its own file for the task schema")]
+    public async Task GivenAManifestNamedTaskSchema()
+    {
+        await GivenConsumerInstallingThePackage();
+        await NameSchemas("""{"task":"work.schema.json"}""");
+        _named = ".specht/schema/frontmatter/work.schema.json";
+        await File.WriteAllTextAsync(Path.Combine(_consumer!, _named), "{}");
+    }
+
+    [Given("a consumer whose manifest names no schema files")]
+    public async Task GivenNoManifestNamedSchemas()
+    {
+        await GivenConsumerInstallingThePackage();
+        Directory.CreateDirectory(Path.Combine(_consumer!, ".spec", "adr"));
+        await File.WriteAllTextAsync(Path.Combine(_consumer!, ".spec", "adr", "ADR-0001.md"), "# ADR-0001: Package inputs\n\n## Status\n\nAccepted.\n");
+    }
+
+    [Given("a schema file named {string}")]
+    public async Task GivenASchemaFileNamed(string file)
+    {
+        _named = ".specht/schema/frontmatter/" + file;
+        await File.WriteAllTextAsync(Path.Combine(_consumer!, _named), "{}");
+    }
+
+    [Then("the consumer's Feature records are validated against that file")]
+    [Then("the consumer's Feature records are validated against the file the manifest names")]
+    public async Task ThenValidatedAgainstTheNamedFile() => await ValidatedAgainst(_named!, "src/Feature/.spec/README.md");
+
+    [Then("the consumer's Feature records are validated against the explicitly marked file")]
+    public async Task ThenValidatedAgainstTheExplicitFile() => await ValidatedAgainst(_explicit!, "src/Feature/.spec/README.md");
+
+    [Then("the schema is read where the consumer keeps it, with no copy and no fetch")]
+    public void ThenReadInPlace() => _analysis!.Split('\n').Select(static line => line.Trim())
+        .Where(static line => line.StartsWith("SPECHT-INPUT:schema", StringComparison.Ordinal)).Distinct()
+        .Should().Equal("SPECHT-INPUT:schema|" + _named);
+
+    [Then("that file is read as the {word} schema")]
+    public async Task ThenReadAsTheKind(string kind) => await ValidatedAgainst(_named!, kind switch
+    {
+        "Feature" => "src/Feature/.spec/README.md",
+        "configuration" => ".specht/manifest.json",
+        "ADR" => ".spec/adr/ADR-0001.md",
+        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
+    });
+
+    [Then("no input failure is reported")]
+    [Then("no input failure is reported for the task schema")]
+    public void ThenNoInputFailure()
+    {
+        _analysis.Should().NotContain("SPCT0001");
+        _exitCode.Should().Be(0, _analysis);
+    }
+
+    [Then("analysis reports an input failure")]
+    public void ThenAnInputFailure() => _analysis.Should().Contain("error SPCT0001");
+
+    [Then("analysis reports an input failure for the missing Feature schema")]
+    public void ThenAnInputFailureOnTheManifest() =>
+        _analysis.Should().MatchRegex(@"\.specht/manifest\.json\([^\r\n]*error SPCT0001");
+
+    [Then("the default-named file is not used in its place")]
+    public void ThenTheDefaultNamedFileIsNotUsed()
+    {
+        _analysis.Should().Contain("|" + DefaultFeatureSchema);
+        _analysis.Should().Contain("error SPCT0001");
+    }
+
+    [Then("analysis is unavailable rather than clean")]
+    public void ThenUnavailable() => _exitCode.Should().NotBe(0, _analysis);
 
     private static XElement Metadata(ZipArchive archive)
     {
@@ -316,8 +450,48 @@ public sealed class CodeAnalysisPackageSteps(PackedTool tool) : IDisposable
         }
     }
 
+    private async Task ValidatedAgainst(string path, string rejectedRecord)
+    {
+        _analysis.Should().NotContain("SPCT0001");
+        _exitCode.Should().Be(0, _analysis);
+        var schema = Path.Combine(_consumer!, path);
+        var original = await File.ReadAllTextAsync(schema);
+        await File.WriteAllTextAsync(schema, RejectingSchema);
+        try
+        {
+            var (rejected, _) = await Build();
+            rejected.Should().Contain(rejectedRecord + "(1,1): error SPCT0001");
+        }
+        finally
+        {
+            await File.WriteAllTextAsync(schema, original);
+        }
+    }
+
+    private async Task NameSchemas(string names)
+    {
+        var path = Path.Combine(_consumer!, ".specht", "manifest.json");
+        var manifest = JsonNode.Parse(await File.ReadAllTextAsync(path))!;
+        manifest["frontmatterSchemas"] = JsonNode.Parse(names);
+        await File.WriteAllTextAsync(path, manifest.ToJsonString());
+    }
+
+    private async Task<(string Output, int ExitCode)> Build()
+    {
+        var (Stdout, Stderr, ExitCode) = await tool.DotNetAsync("build", Path.Combine(_consumer!, "Consumer.csproj"), "--no-restore",
+            "-p:UseSharedCompilation=false");
+        return (Stdout + Stderr, ExitCode);
+    }
+
     private ZipArchive OpenAnalysisPackage() =>
         ZipFile.OpenRead(_analysisPackage ?? throw new InvalidOperationException("No analysis package was produced."));
+
+    private const string FeatureSchema = """
+        {"type":"object","required":["id","spec_status"],"properties":{"id":{"type":"string"},"spec_status":{"type":"string"}}}
+        """;
+
+    private const string RejectingSchema = """{"not":{}}""";
+    private const string DefaultFeatureSchema = ".specht/schema/frontmatter/feature.schema.json";
 
     private bool _privateReference;
     private bool _repositoryRelease;
@@ -328,4 +502,8 @@ public sealed class CodeAnalysisPackageSteps(PackedTool tool) : IDisposable
     private string? _consumer;
     private string? _evidence;
     private string? _analysis;
+    private int _exitCode;
+    private string _items = string.Empty;
+    private string? _named;
+    private string? _explicit;
 }

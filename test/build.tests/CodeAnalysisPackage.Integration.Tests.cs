@@ -148,7 +148,7 @@ public sealed class CodeAnalysisPackageIntegrationTests
             designTime.Output.Should().Contain($"SPECHT-ROOT={consumer}");
             designTime.Output.Should().Contain("SPECHT-INPUT:configuration|.specht/manifest.json");
             designTime.Output.Should().Contain("SPECHT-INPUT:feature|src/Feature/.spec/README.md");
-            designTime.Output.Should().Contain("SPECHT-INPUT:schema:feature|.specht/schema/frontmatter/feature.schema.json");
+            designTime.Output.Should().Contain("SPECHT-INPUT:schema|.specht/schema/frontmatter/feature.schema.json");
             designTime.Output.Should().Contain("SPECHT-INPUT:scenario|src/Feature/.spec/adoption.feature");
             designTime.Output.Should().Contain("SPECHT-INPUT:adr|.spec/adr/ADR-0001.md");
             designTime.Output.Should().Contain("SPECHT-ANALYZER:").And.Contain("JsonSchema.Net.dll");

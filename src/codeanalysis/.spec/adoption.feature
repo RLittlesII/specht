@@ -260,3 +260,70 @@ Feature: Consumer analysis adoption
     Given a selected analysis scope with a missing manifest or specification input
     When the consumer's policy is read
     Then analysis reports an input failure with the message "Required consumer input is missing, invalid or incompatible with its explicit mappings."
+
+  @B-030
+  Scenario: A renamed schema named by the manifest
+    Given a consumer whose manifest names its own file for the Feature schema
+    And the consumer sets no input kind on that file
+    When the consumer's project is analyzed
+    Then the consumer's Feature records are validated against that file
+    And the schema is read where the consumer keeps it, with no copy and no fetch
+
+  @B-031
+  Scenario: An explicit input kind wins over the manifest
+    Given a consumer whose manifest names one file for the Feature schema
+    And the consumer explicitly marks a different schema file as the Feature schema
+    When the consumer's project is analyzed
+    Then the consumer's Feature records are validated against the explicitly marked file
+
+  @B-031
+  Scenario: The explicit input-kind workaround keeps working
+    Given a consumer whose manifest names its own file for the Feature schema
+    And the consumer explicitly marks that same file as the Feature schema
+    When the consumer's project is analyzed
+    Then the consumer's Feature records are validated against that file
+    And no input failure is reported
+
+  @B-031 @boundary
+  Scenario: Two schema files explicitly given one kind
+    Given a consumer explicitly marking two schema files as the Feature schema
+    When the consumer's project is analyzed
+    Then analysis reports an input failure
+
+  @B-032 @boundary
+  Scenario: A leftover default schema beside a renamed one
+    Given a consumer whose manifest names its own file for the Feature schema
+    And the default-named Feature schema file is still present
+    When the consumer's project is analyzed
+    Then the consumer's Feature records are validated against the file the manifest names
+    And no input failure is reported
+
+  @B-033
+  Scenario Outline: A schema file the manifest does not name
+    Given a consumer whose manifest names no schema files
+    And a schema file named "<file>"
+    When the consumer's project is analyzed
+    Then that file is read as the <kind> schema
+
+    Examples:
+      | file                      | kind          |
+      | feature.schema.json       | Feature       |
+      | configuration.schema.json | configuration |
+      | adr.schema.json           | ADR           |
+
+  @B-034 @boundary
+  Scenario: A manifest-named schema that is not delivered
+    Given a consumer whose manifest names its own file for the Feature schema
+    And that file is not delivered
+    And the default-named Feature schema file is present
+    When the consumer's project is analyzed
+    Then analysis reports an input failure for the missing Feature schema
+    And the default-named file is not used in its place
+    And analysis is unavailable rather than clean
+
+  @B-034 @boundary
+  Scenario: A manifest-named schema the analysis never reads
+    Given a consumer whose manifest names its own file for the task schema
+    And that file is not delivered
+    When the consumer's project is analyzed
+    Then no input failure is reported for the task schema
