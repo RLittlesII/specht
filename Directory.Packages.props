@@ -40,7 +40,7 @@
   </ItemGroup>
 
   <ItemGroup Label="Mcp">
-    <PackageVersion Include="ModelContextProtocol" Version="2.4.0" />
+    <PackageVersion Include="ModelContextProtocol" Version="2.4.1" />
   </ItemGroup>
 
   <ItemGroup Label="Build">
