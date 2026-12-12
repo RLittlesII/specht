@@ -1,18 +1,18 @@
 id: "0455"
 type: spike
 title: "Specify analyzer handling of consumer claim lifecycle vocabulary"
-status: ready
+status: done
 value: 3
 risk: 2
 parent: "0451"
-children: []
+children: ["0484"]
 depends_on: []
 spikes: []
-spec: null
-claims: []
+spec: src/codeanalysis/.spec/README.md
+claims: ["B-035", "B-036", "B-037", "B-038", "B-039", "B-040"]
 created: "2026-11-25"
-updated: "2026-12-09"
-closed: null
+updated: "2026-12-10"
+closed: "2026-12-10"
 summary: |
   Report #651 point 5: consumer statuses outside the normalized
   claim lifecycle can make the complete analysis snapshot unavailable.

@@ -327,3 +327,78 @@ Feature: Consumer analysis adoption
     And that file is not delivered
     When the consumer's project is analyzed
     Then no input failure is reported for the task schema
+
+  @B-035
+  Scenario Outline: An unrecognized claim status leaves analysis available
+    Given a consumer whose Feature has a claim with the status "<status>"
+    And the consumer maps no claim status spellings
+    And another claim of that Feature is Active
+    When the consumer's project is analyzed
+    Then no input failure is reported
+    And a binding to the claim with that status is reported as ineligible
+    And a binding to the Active claim is eligible
+
+    Examples:
+      | status  |
+      | Draft   |
+      | Retired |
+      | Actve   |
+      | active  |
+
+  @B-036
+  Scenario Outline: An unrecognized Feature lifecycle leaves analysis available
+    Given a consumer whose Feature has the lifecycle "retired"
+    And that Feature's claims are read from <source>
+    When the consumer's project is analyzed
+    Then no input failure is reported
+    And a binding to a claim of that Feature is reported as ineligible
+
+    Examples:
+      | source                     |
+      | its claims table           |
+      | native Gherkin claim files |
+
+  @B-037
+  Scenario Outline: A mapped claim status
+    Given a consumer that maps the claim status spelling "<spelling>" to the <state> state
+    And a claim of its Feature has the status "<spelling>"
+    When the consumer's project is analyzed
+    Then no input failure is reported
+    And a binding to that claim is reported as <verdict>
+
+    Examples:
+      | spelling | state     | verdict    |
+      | Proposed | active    | eligible   |
+      | Retired  | withdrawn | ineligible |
+
+  @B-038 @boundary
+  Scenario Outline: An annotated status is not read by its first word
+    Given a consumer whose Feature has a claim with the status "<status>"
+    When the consumer's project is analyzed
+    Then no input failure is reported
+    And a binding to that claim is reported as ineligible
+
+    Examples:
+      | status            |
+      | Active; see OQ-22 |
+      | Active (amended)  |
+
+  @B-039
+  Scenario: An empty claim status
+    Given a consumer whose Feature has a claim with an empty status
+    When the consumer's project is analyzed
+    Then no input failure is reported
+    And that claim's eligibility is the one the pinned schema gives an omitted lifecycle
+
+  @B-040
+  Scenario Outline: A rejected claim status mapping is named
+    Given a consumer whose claim status mapping <fault>
+    When the consumer's policy is read
+    Then analysis reports an input failure with the message "<message>"
+
+    Examples:
+      | fault                                           | message                                                                                         |
+      | maps an empty spelling                          | Records claimStatuses spellings must be nonempty with no surrounding whitespace.                |
+      | maps the built-in status Active                 | Records claimStatuses spellings must not repeat a built-in claim status or a configured marker. |
+      | maps the consumer's configured withdrawn marker | Records claimStatuses spellings must not repeat a built-in claim status or a configured marker. |
+      | maps a spelling to the state retired            | Records claimStatuses values must be active, amended, withdrawn or superseded.                  |
