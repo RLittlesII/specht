@@ -1,0 +1,33 @@
+id: "0487"
+type: bug
+title: "Settle analyzer exclusions when the manifest omits the exclusions key"
+status: ready-for-architecture
+value: 3
+risk: 2
+parent: "0451"
+children: []
+depends_on: []
+spikes: []
+spec: src/codeanalysis/.spec/README.md
+claims: []
+created: "2026-12-10"
+updated: "2026-12-10"
+closed: null
+summary: |
+  Found in item 0454 review round 1. With no top-level exclusions key in
+  .specht/manifest.json the checker fills the pinned schema version's shipped
+  default exclusions, among them /.spec, .skillfile and graphify-out, while
+  the analyzer applies none (0201-F6 B-048) and SpechtInputExclude omits only
+  generated and tool folders. A specification the checker skips by those
+  defaults, such as a root .spec/README.md, is still delivered and analysed,
+  so one manifest gives two verdicts. The repository owner selected "Record
+  gap, cut follow-up (Recommended)" on 2026-12-10 (0201-F6 OQ-5); 0201-F6
+  § 5 row 11 and decision 0010 name the gap.
+acceptance_criteria:
+  - "Reproduce a consumer whose manifest has no exclusions key and a root .spec/README.md the checker skips but the analyzer analyses."
+  - "Agree under 0201-F6 which defaults, if any, the analyzer applies with no exclusions key, amending B-048 and § 5 row 11, without a network fetch or a change to the checker's discovery contract (0201-F6 C-7)."
+  - "Prove the agreed behaviour with claims, scenarios and tests; § 9 carries a row naming a test for each claim the agreement adds or amends."
+decisions:
+  - '2026-12-10, repository owner: "Record gap, cut follow-up (Recommended)"; item 0454 records the gap and this item settles it.'
+out_of_scope:
+  - "Exclusion entry forms, explicit delivery precedence and the input kinds dropped, which item 0454 settled (0201-F6 decision 0010)."

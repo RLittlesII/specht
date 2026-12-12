@@ -327,3 +327,96 @@ Feature: Consumer analysis adoption
     And that file is not delivered
     When the consumer's project is analyzed
     Then no input failure is reported for the task schema
+
+  @B-041
+  Scenario: A named directory excludes a specification
+    Given a consumer whose manifest excludes every directory named "drafts"
+    And an otherwise invalid specification delivered from a nested "drafts" directory
+    When the consumer's project is analyzed
+    Then that specification is not analyzed
+    And no input failure is reported
+
+  @B-042
+  Scenario: An anchored path excludes a specification
+    Given a consumer whose manifest excludes the root-relative directory "/archive"
+    And an otherwise invalid specification delivered from that directory
+    When the consumer's project is analyzed
+    Then that specification is not analyzed
+    And no input failure is reported
+
+  @B-042 @boundary
+  Scenario: An anchored path excludes only that place
+    Given a consumer whose manifest excludes the root-relative directory "/archive"
+    And an invalid specification delivered from a nested "archive" directory elsewhere
+    When the consumer's project is analyzed
+    Then that specification is analyzed
+    And analysis reports an input failure
+
+  @B-043
+  Scenario Outline: An explicit delivery does not override an exclusion
+    Given a consumer whose manifest excludes every directory named "drafts"
+    And an otherwise invalid specification in a "drafts" directory that the project delivers through <delivery>
+    When the consumer's project is analyzed
+    Then that specification is not analyzed
+    And no input failure is reported
+
+    Examples:
+      | delivery                                      |
+      | an additional record item                     |
+      | an additional file marked as a specification  |
+
+  @B-044 @boundary
+  Scenario: Scenarios and ADRs stay as delivered
+    Given a consumer whose manifest excludes every directory named "drafts"
+    And a scenario file and an ADR delivered from a "drafts" directory
+    When the consumer's project is analyzed
+    Then the scenario file and the ADR are analyzed as delivered
+
+  @B-045
+  Scenario: A consumer input exclusion set before the package is imported
+    Given a consumer project that sets its own input exclusion before the package's build integration is imported
+    When the consumer's project is built
+    Then a file under the consumer's excluded path is not delivered
+    And a file under a generated or tool folder is not delivered
+
+  @B-046
+  Scenario: An excluded schema file is not delivered
+    Given a consumer project whose input exclusion matches a schema file
+    When the consumer's project is built
+    Then that schema file is not delivered as an analysis input
+
+  @B-047 @boundary
+  Scenario Outline: A malformed exclusion list
+    Given a consumer whose manifest exclusions are <malformed>
+    When the consumer's project is analyzed
+    Then analysis reports an input failure on the manifest
+    And analysis is unavailable rather than clean
+
+    Examples:
+      | malformed                                           |
+      | not a list of directory entries                     |
+      | a list holding a path with no leading slash         |
+
+  @B-048 @boundary
+  Scenario: No exclusions in the manifest
+    Given a consumer whose manifest declares no exclusions
+    And a specification delivered from a "drafts" directory
+    When the consumer's project is analyzed
+    Then that specification is analyzed
+    And files under generated and tool folders are still not delivered
+
+  @B-049 @boundary
+  Scenario: A selected Feature whose specification is excluded
+    Given a consumer whose analysis policy selects a Feature
+    And the manifest excludes the directory holding that Feature's specification
+    When the consumer's project is analyzed
+    Then analysis reports an input failure for the missing selected Feature
+    And analysis is unavailable rather than clean
+
+  @B-049 @boundary
+  Scenario: A claim file set whose Feature record is excluded
+    Given a consumer whose native Gherkin claim file set names a Feature as its record
+    And the manifest excludes the directory holding that Feature's specification
+    When the consumer's project is analyzed
+    Then analysis reports an input failure on that Feature's specification
+    And analysis is unavailable rather than clean
