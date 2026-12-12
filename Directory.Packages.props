@@ -74,7 +74,7 @@
 
   <ItemGroup Label="VSTest evidence fixture only">
     <PackageVersion Include="xunit" Version="2.9.3" />
-    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.1" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageVersion Include="Reqnroll.xUnit" Version="3.3.4" />
   </ItemGroup>
