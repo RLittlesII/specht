@@ -1,0 +1,45 @@
+id: "0481"
+type: bug
+title: "Fix the MTP collector's runtime load and platform version conflicts"
+status: ready
+value: 3
+risk: 3
+parent: "0451"
+children: []
+depends_on: []
+spikes: ["0456"]
+spec: src/analyzers/TestEvidence/.spec/README.md
+claims: []
+created: "2026-12-10"
+updated: "2026-12-10"
+closed: null
+summary: |
+  Report #651, found by spike 0456 on a synthetic consumer of the published
+  Specht.CodeAnalysis 0.9.1-preview, whose package targets match the source
+  at 506d03fe. The package's MTP runner integration breaks two consumer
+  shapes, and before 0480 no consumer can opt out:
+  1. A net10.0 xUnit v3 MTP test project: dotnet test aborts with exit 134,
+     a TypeInitializationException in the TestEvidenceMtpCollector static
+     constructor whose inner FileNotFoundException cannot load
+     System.Text.Json 11.0.0.0. The runner folder ships no System.Text.Json
+     and the collector needs 11.0; zero tests run.
+  2. A test project whose resolved Microsoft.Testing.Platform is 2.5.2
+     (xunit.v3.mtp-v2 4.0.3 without an explicit platform reference) fails to
+     compile with CS1705: Specht.TestEvidence.Mtp references
+     Microsoft.Testing.Platform 2.5.3.0, higher than the referenced 2.5.2.0,
+     with MSB3277 conflicts for Microsoft.Testing.Platform and
+     System.Text.Json.
+  0201-F3 § 7 "First-party build and runner collection" states no runtime or
+  platform-version compatibility for the collector, so the fix begins with a
+  0201-F3 specification delta, and the delivering pull request records a
+  lesson.
+acceptance_criteria:
+  - "Reproduce both failures in a synthetic packaged consumer, with repository-relative paths only."
+  - "Specify under 0201-F3 the target frameworks and Microsoft.Testing.Platform versions the MTP collector supports, with claims and scenarios, before changing the collector or its packaging."
+  - "A net10.0 MTP consumer runs its tests with the collector registered, and a consumer on a supported older Microsoft.Testing.Platform compiles, or the unsupported shape is reported as the specification states."
+  - "Record a lesson for the specification gap in the same pull request as the fix."
+decisions:
+  - "2026-12-10, repository owner: cut the two reproduced defects as one bug into 0.10.0, beside the opt-out delivery item (0201-F6 decision 0014)."
+out_of_scope:
+  - "The opt-out property itself: item 0480, 0201-F6 B-060 to B-064."
+  - "The VSTest logger, which runs on the SDK's runtime and was not shown to fail."

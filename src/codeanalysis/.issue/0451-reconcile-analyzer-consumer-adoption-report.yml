@@ -5,13 +5,13 @@ status: ready
 value: 3
 risk: 1
 parent: "0201"
-children: ["0452", "0453", "0454", "0455", "0456", "0457"]
+children: ["0452", "0453", "0454", "0455", "0456", "0457", "0480", "0481"]
 depends_on: ["0434", "0449"]
 spikes: []
 spec: src/codeanalysis/.spec/README.md
 claims: []
 created: "2026-11-25"
-updated: "2026-12-09"
+updated: "2026-12-10"
 closed: null
 summary: |
   Adopt https://github.com/RLittlesII/specht/issues/651 as a local
