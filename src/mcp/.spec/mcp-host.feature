@@ -60,6 +60,70 @@ Feature: The MCP host
       | in the repository, naming no root                |
       | in another directory, naming the repository root |
 
+  @B-042
+  Scenario Outline: A call's root argument names the directory it is answered for
+    Given the client starts the server <where>
+    When the client calls the check tool naming the repository as its root
+    Then the answer is for the repository
+
+    Examples:
+      | where                                         |
+      | in another directory, naming no root          |
+      | naming another repository as the server's root |
+
+  @B-043
+  Scenario: A relative root argument is read from the root the call would otherwise take
+    Given the client starts the server in the directory that holds the repository, naming no root
+    When the client calls the check tool naming the repository's folder name as its root
+    Then the answer is for the repository
+
+  @B-044
+  Scenario: A root argument that is no directory fails the call
+    When the client calls the check tool naming a root that is not a directory
+    Then the call fails with an error
+
+  @B-045 @boundary
+  Scenario: A root argument that is no directory runs no tool
+    When the client calls the check tool naming a root that is not a directory
+    Then no tool ran
+
+  @B-046
+  Scenario: The error for a root argument that is no directory names the argument
+    When the client calls the check tool naming a root that is not a directory
+    Then the error names the root argument
+
+  @B-051 @boundary
+  Scenario: The error for a root argument that is no directory does not repeat its value
+    When the client calls the check tool naming a root that is not a directory
+    Then the error does not repeat the root it was given
+
+  @B-047
+  Scenario: A call's root argument runs the version that directory pins
+    Given the repository pins the tool at a version other than the MCP's own
+    And the client starts the server in another directory, naming no root
+    When the client calls the check tool naming the repository as its root
+    Then the tool that ran is the pinned version
+
+  @B-048 @boundary
+  Scenario: A full path given as the root argument is never written out
+    Given the client starts the server in another directory, naming no root
+    When the client calls the check tool naming the repository's full path as its root
+    Then nothing the server wrote names a full path
+
+  @B-049 @boundary
+  Scenario: A client that offers its roots is never asked for them
+    Given the client starts the server in another directory, naming no root
+    And the client offers its workspace roots
+    When the client calls the check tool naming the repository as its root
+    Then the server has not asked the client for its roots
+
+  @B-050
+  Scenario: A root argument holds for its own call only
+    Given the client starts the server in the repository, naming no root
+    And the client has called the check tool naming another repository as its root
+    When the client calls the check tool naming no root
+    Then the answer is for the repository
+
   @B-010
   Scenario: A root that is not a directory stops the server
     Given the client names a root that is not a directory
