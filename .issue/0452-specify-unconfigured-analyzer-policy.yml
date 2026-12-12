@@ -1,18 +1,18 @@
 id: "0452"
 type: spike
 title: "Specify analyzer behavior before a consumer selects analysis policy"
-status: ready
+status: done
 value: 3
 risk: 2
 parent: "0451"
-children: []
+children: ["0483"]
 depends_on: []
 spikes: []
-spec: null
+spec: src/codeanalysis/.spec/README.md
 claims: []
 created: "2026-11-25"
-updated: "2026-12-09"
-closed: null
+updated: "2026-12-10"
+closed: "2026-12-10"
 summary: |
   Report #651 point 1: AnalysisInputReader requires explicit mappings
   and currently reports an unavailable snapshot when codeAnalysis is absent.
@@ -30,5 +30,7 @@ acceptance_criteria:
   - "Cut implementation items only after the policy boundary is agreed."
 decisions:
   - "2026-11-25, repository owner: adopt the outside-report reconciliation as local work; implementation follows its agreement."
+  - '2026-12-10, repository owner: chose "Inert, Info notice (Recommended)" for a manifest without codeAnalysis, "Warning only, inert (Recommended)" for no manifest, and "codeAnalysis key present (Recommended)" as the selection; recorded as 0201-F6 decision 0011, delivered by 0483.'
+  - "2026-12-10, reproduction: the no-manifest premise was wrong; the analyzers load by NuGet convention from analyzers/dotnet/cs/, so the input analyzer reports SPCT0001 rather than nothing loading."
 out_of_scope:
   - "Product implementation in the organization change; new behavior requires its specification and scenarios first."
