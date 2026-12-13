@@ -1,0 +1,38 @@
+id: "0483"
+type: bug
+title: "Report unconfigured analysis as information, not an input failure"
+status: ready
+value: 3
+risk: 2
+parent: "0451"
+children: []
+depends_on: []
+spikes: []
+spec: src/codeanalysis/.spec/README.md
+claims: []
+created: "2026-12-10"
+updated: "2026-12-10"
+closed: null
+summary: |
+  Report #651 point 1, agreed in 0201-F6 decision 0011 by spike 0452.
+  Installing Specht.CodeAnalysis fails every build until a codeAnalysis
+  section exists: with no manifest, and with a manifest lacking the section,
+  the input analyzer reports SPCT0001 and the build fails. The analyzers load
+  by NuGet convention from analyzers/dotnet/cs/ whatever SpechtRoot resolves to.
+  Decision 0011 makes the codeAnalysis key the selection: a manifest without it
+  reports SPCT0014 at information severity and nothing else, no manifest is
+  inert behind the existing MSBuild warning, and a present key, even empty or
+  invalid, keeps B-003 and B-017 unchanged. SPCT0013 is unaffected.
+acceptance_criteria:
+  - "Claims and scenarios first: adopt decision 0011's draft claims B-050 to B-054 into section 3, with section 5, section 7's selection qualifier and the .feature, before any code."
+  - "Add SPCT0014 with decision 0011's title, category, Info default severity and message, reported once per compilation at .specht/manifest.json, with src/codeanalysis/docs/SPCT0014.md and its row in the docs README registry."
+  - "A supplied manifest with no codeAnalysis key gives a not-configured snapshot state, distinct from available and unavailable: no SPCT0001, no binding diagnostic and no test-evidence export."
+  - "No .specht/manifest.json above the project: the MSBuild warning is the one signal; no SPCT0001, no SPCT0014, no binding diagnostic and no test-evidence export."
+  - "A present codeAnalysis key, empty or invalid, is a selection and its faults stay SPCT0001 under B-003 and B-017."
+  - "Reproduce the three consumers from decision 0011 in the package-fed acceptance tier, each with SPCT0013 still reported."
+decisions:
+  - "2026-12-10, repository owner, via spike 0452: selection is the codeAnalysis key; no section is inert with an Info notice; no manifest is the MSBuild warning only. Recorded as 0201-F6 decision 0011."
+out_of_scope:
+  - "Message text of other input failures: decision 0008 keeps the generic SPCT0001 text outside the policy reader."
+  - "Manifest exclusions (0454), lifecycle handling (0455), runner opt-out (0456) and project selection (0457)."
+  - "Any change to 0201-F8 or SPCT0013."
