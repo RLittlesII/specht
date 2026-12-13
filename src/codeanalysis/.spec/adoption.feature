@@ -327,3 +327,51 @@ Feature: Consumer analysis adoption
     And that file is not delivered
     When the consumer's project is analyzed
     Then no input failure is reported for the task schema
+
+  @B-070
+  Scenario: Unselected compilation is reported
+    Given a consumer whose analysis policy declares one project
+    And another of the consumer's projects that the policy does not declare
+    When the undeclared project is compiled
+    Then the consumer is told once that this project and target framework are not selected
+    And that no binding in it is validated or counted as coverage
+
+  @B-070 @boundary
+  Scenario: A selected compilation is not reported as unselected
+    Given a consumer whose analysis policy declares a project for one target framework
+    When that project is compiled for that target framework
+    Then the consumer is not told that the compilation is unselected
+
+  @B-071
+  Scenario: Unselected compilation is information by default
+    Given a compilation the consumer's analysis policy does not select
+    And no severity override for the unselected-compilation rule
+    When the consumer is told the compilation is not selected
+    Then the finding's default severity is information
+
+  @B-072
+  Scenario: Undeclared target framework is unselected
+    Given a consumer whose analysis policy declares a project for one target framework
+    When that project is compiled for a target framework the policy does not list
+    Then the consumer is told once that this project and target framework are not selected
+
+  @B-073
+  Scenario: Empty project list
+    Given a consumer whose analysis policy declares no projects
+    When each of the consumer's projects is compiled
+    Then the consumer is told for each compilation that it is not selected
+    And no input failure is reported
+
+  @B-074 @boundary
+  Scenario: Explicit binding in an unselected compilation
+    Given a compilation the consumer's analysis policy does not select
+    And a malformed binding in that compilation
+    When the compilation is analyzed
+    Then no finding is reported for that binding
+
+  @B-075 @boundary
+  Scenario: Unselected compilation is not coverage
+    Given a compilation the consumer's analysis policy does not select
+    And a test in it bound to a selected claim
+    When the consumer's evidence is reconciled
+    Then that binding does not count toward the claim's coverage
