@@ -25,6 +25,22 @@ Feature: Reading through MCP
     When the server lists what the verdict can be asked for with
     Then nothing it lists names a specification or a path
 
+  @B-027
+  Scenario: Each tool that runs the tool takes an optional root argument
+    When the tools the server offers are listed
+    Then each tool that runs the tool takes an optional argument naming the root
+
+  @B-027 @boundary
+  Scenario: The verdict's only argument naming a path is the root
+    When the server lists what the verdict can be asked for with, leaving out the root argument
+    Then nothing it lists names a specification or a path
+
+  @B-028
+  Scenario: A call naming a root is answered for that root
+    Given another repository with a violation the check reports
+    When the verdict is asked for naming the other repository as its root
+    Then the answer is exactly what the check writes as its JSON report for the other repository
+
   @B-003
   Scenario: A rule's text is what explaining it prints
     When the text of a rule the pinned version has is asked for
