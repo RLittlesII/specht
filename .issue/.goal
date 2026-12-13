@@ -17,6 +17,8 @@
 # #651, analysis policy agreements.
 0452
 0455
+# Delivery cut by spike 0455: claim lifecycle read per claim.
+0484
 0456
 # #651 point 8, cut by 0456: the runner opt-out and the MTP collector defects.
 0480
