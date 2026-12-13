@@ -107,13 +107,18 @@ manifest:
 </ItemGroup>
 ```
 
-### Current workarounds
+### Excluded inputs
 
-The package excludes build and tool folders from its inputs, not the
-manifest's `exclusions`. Until
-[item 0454](https://github.com/RLittlesII/specht/blob/main/src/codeanalysis/.issue/0454-honor-consumer-analysis-input-exclusions.yml)
-reads them, extend `SpechtInputExclude` so an excluded specification is not
-analysed as a Feature:
+The analyzer drops a delivered specification under a directory the manifest's
+`exclusions` names, the checker's two forms: a bare name at any depth, or a path
+from the root when the entry begins with `/`. It is dropped however it was
+delivered, `SpechtAdditionalRecords` included; a Feature the `codeAnalysis`
+policy selects whose specification is dropped is SPCT0001. Scenario and ADR
+inputs stay as delivered. With no `exclusions` key nothing more is dropped.
+
+`SpechtInputExclude` keeps the package's inputs, schema files included, out of
+the build; the package appends its build and tool folders to it. Set it before
+the import or extend it in the project body:
 
 ```xml
 <PropertyGroup>

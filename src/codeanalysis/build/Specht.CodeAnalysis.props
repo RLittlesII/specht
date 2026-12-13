@@ -6,7 +6,7 @@
     <SpechtFeatureInputs Condition="'$(SpechtFeatureInputs)' == ''">$(SpechtRoot)/**/.spec/README.md;$(SpechtRoot)/epics/**/spec.md</SpechtFeatureInputs>
     <SpechtScenarioInputs Condition="'$(SpechtScenarioInputs)' == ''">$(SpechtRoot)/**/.spec/*.feature;$(SpechtRoot)/epics/**/*.feature;$(SpechtRoot)/.spec/features/**/*.feature</SpechtScenarioInputs>
     <SpechtAdrInputs Condition="'$(SpechtAdrInputs)' == ''">$(SpechtRoot)/**/.spec/adr/**/*.md;$(SpechtRoot)/epics/**/adr/**/*.md</SpechtAdrInputs>
-    <SpechtInputExclude>$(SpechtRoot)/.artifacts/**;$(SpechtRoot)/.claude/**;$(SpechtRoot)/.codex/**;$(SpechtRoot)/.git/**;$(SpechtRoot)/**/bin/**;$(SpechtRoot)/**/obj/**;$(SpechtRoot)/**/node_modules/**</SpechtInputExclude>
+    <SpechtInputExclude>$(SpechtInputExclude);$(SpechtRoot)/.artifacts/**;$(SpechtRoot)/.claude/**;$(SpechtRoot)/.codex/**;$(SpechtRoot)/.git/**;$(SpechtRoot)/**/bin/**;$(SpechtRoot)/**/obj/**;$(SpechtRoot)/**/node_modules/**</SpechtInputExclude>
   </PropertyGroup>
 
   <ItemGroup Condition="'$(SpechtRoot)' != ''">
@@ -28,7 +28,7 @@
       <SpechtInputKind>adr</SpechtInputKind>
       <SpechtRelativePath>$([System.IO.Path]::GetRelativePath('$(SpechtRoot)', '%(FullPath)'))</SpechtRelativePath>
     </AdditionalFiles>
-    <AdditionalFiles Include="$(SpechtRoot)/.specht/schema/**/*.json">
+    <AdditionalFiles Include="$(SpechtRoot)/.specht/schema/**/*.json" Exclude="$(SpechtInputExclude)">
       <SpechtInputKind>schema</SpechtInputKind>
       <SpechtRelativePath>$([System.IO.Path]::GetRelativePath('$(SpechtRoot)', '%(FullPath)'))</SpechtRelativePath>
     </AdditionalFiles>

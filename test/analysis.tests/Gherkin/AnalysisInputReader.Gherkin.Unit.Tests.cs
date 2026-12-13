@@ -477,6 +477,25 @@ public sealed class AnalysisInputReaderGherkinUnitTests
         inputs.Inputs.Should().Equal(before);
     }
 
+    [Fact]
+    public void ClaimFileSetRecord_WhenTheRecordsNameALifecycleKey_ShouldTakeTheFeaturesStateFromThatKey()
+    {
+        // Given
+        var inputs = new GherkinInputs()
+            .Replace("feature", GherkinInputs.RecordPath, "---\nid: arithmetic\nspec_status: draft\nmaturity: approved\n---\n# Arithmetic\n")
+            .Merge("""
+                {"codeAnalysis":{"records":{"featureLifecycleKey":"maturity","claimFileSets":[
+                  {"glob":".spec/features/arithmetic/*.feature","feature":"arithmetic","record":"src/arithmetic/.spec/README.md"}]}}}
+                """);
+
+        // When
+        var snapshot = Read(inputs);
+
+        // Then
+        snapshot.Failures.Should().BeEmpty();
+        snapshot.Catalog!.Features.Should().ContainSingle().Which.State.Should().Be("approved");
+    }
+
     private static AnalysisSnapshot Read(GherkinInputs inputs) => Read(inputs.Inputs);
 
     private static AnalysisSnapshot Read(IReadOnlyList<AnalysisInput> inputs) =>

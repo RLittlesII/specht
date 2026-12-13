@@ -304,6 +304,87 @@ public sealed class CodeAnalysisPackageIntegrationTests
         }
     }
 
+    [Fact]
+    public async Task ConsumerRoot_WhenItSetsAnInputExclusionBeforeTheImport_ShouldKeepItAndAppendTheGeneratedAndToolFolderDefaults()
+    {
+        // Given
+        var consumer = Directory.CreateTempSubdirectory("specht-input-exclude-").FullName;
+
+        try
+        {
+            Directory.CreateDirectory(Path.Combine(consumer, ".specht"));
+            File.WriteAllText(Path.Combine(consumer, ".specht", "manifest.json"), "{}");
+            foreach (var folder in new[] { "src/Feature", "drafts/old", ".artifacts/generated", ".claude/worktrees/copy", "tools/bin/copy" })
+            {
+                Directory.CreateDirectory(Path.Combine(consumer, folder, ".spec"));
+                File.WriteAllText(Path.Combine(consumer, folder, ".spec", "README.md"), "# Specification\n");
+            }
+
+            File.WriteAllText(Path.Combine(consumer, "Probe.proj"), $"""
+                <Project>
+                  <PropertyGroup>
+                    <SpechtInputExclude>$(MSBuildThisFileDirectory)drafts/**</SpechtInputExclude>
+                  </PropertyGroup>
+                  <Import Project="{Path.Combine(FindRepositoryRoot(), "src", "codeanalysis", "build", "Specht.CodeAnalysis.props")}" />
+                  <Target Name="PrintSpechtInputs">
+                    <Message Importance="high" Text="SPECHT-INPUT:%(AdditionalFiles.SpechtInputKind)|%(AdditionalFiles.SpechtRelativePath)" />
+                  </Target>
+                </Project>
+                """);
+
+            // When
+            var output = await EvaluateScenarioInputs(consumer);
+
+            // Then
+            output.Should().Contain("SPECHT-INPUT:feature|src/Feature/.spec/README.md");
+            output.Should().NotContain("drafts/old/.spec/README.md");
+            output.Should().NotContain(".artifacts/generated/.spec/README.md");
+            output.Should().NotContain(".claude/worktrees/copy/.spec/README.md");
+            output.Should().NotContain("tools/bin/copy/.spec/README.md");
+        }
+        finally
+        {
+            Directory.Delete(consumer, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task SchemaFile_WhenUnderAPathTheInputExclusionMatches_ShouldNotBeDelivered()
+    {
+        // Given
+        var consumer = Directory.CreateTempSubdirectory("specht-schema-exclude-").FullName;
+
+        try
+        {
+            Directory.CreateDirectory(Path.Combine(consumer, ".specht", "schema", "frontmatter", "legacy"));
+            File.WriteAllText(Path.Combine(consumer, ".specht", "manifest.json"), "{}");
+            File.WriteAllText(Path.Combine(consumer, ".specht", "schema", "frontmatter", "feature.schema.json"), "{}");
+            File.WriteAllText(Path.Combine(consumer, ".specht", "schema", "frontmatter", "legacy", "feature.schema.json"), "{}");
+            File.WriteAllText(Path.Combine(consumer, "Probe.proj"), $"""
+                <Project>
+                  <Import Project="{Path.Combine(FindRepositoryRoot(), "src", "codeanalysis", "build", "Specht.CodeAnalysis.props")}" />
+                  <PropertyGroup>
+                    <SpechtInputExclude>$(SpechtInputExclude);$(SpechtRoot)/.specht/schema/frontmatter/legacy/**</SpechtInputExclude>
+                  </PropertyGroup>
+                  <Target Name="PrintSpechtInputs">
+                    <Message Importance="high" Text="SPECHT-INPUT:%(AdditionalFiles.SpechtInputKind)|%(AdditionalFiles.SpechtRelativePath)" />
+                  </Target>
+                </Project>
+                """);
+
+            // When
+            var output = await EvaluateScenarioInputs(consumer);
+
+            // Then
+            output.Should().Contain("SPECHT-INPUT:schema|.specht/schema/frontmatter/feature.schema.json");
+            output.Should().NotContain(".specht/schema/frontmatter/legacy/");
+        }
+        finally
+        {
+            Directory.Delete(consumer, recursive: true);
+        }
+    }
+
     private static void WriteCentralTree(string consumer)
     {
         Directory.CreateDirectory(Path.Combine(consumer, ".specht"));
