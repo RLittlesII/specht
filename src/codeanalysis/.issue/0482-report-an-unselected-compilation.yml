@@ -1,0 +1,53 @@
+id: "0482"
+type: feature
+title: "Report a compilation the analysis policy does not select"
+status: ready
+value: 3
+risk: 2
+parent: "0451"
+children: []
+depends_on: []
+spikes: []
+spec: src/codeanalysis/.spec/README.md
+claims: ["B-070", "B-071", "B-072", "B-073", "B-074", "B-075"]
+created: "2026-12-10"
+updated: "2026-12-10"
+closed: null
+summary: |
+  Cut from spike 0457, outside report #651 point 9. A compilation whose
+  project path and target framework match no `codeAnalysis.projects` entry,
+  or every compilation when the array is empty, is analysed for nothing and
+  says nothing. Add the unselected-compilation diagnostic decision 0012
+  agrees: once per compilation, information by default, naming the
+  root-relative project path and the target framework. Selection itself
+  does not change (C-3). The rule takes the next free `SPCT` id when it is
+  built; check `main` and open pull requests first, a sibling item may
+  add one.
+
+  Scope: the diagnostic in the analyzer, its page beside the other
+  `src/codeanalysis/docs/SPCT*.md` pages, a note in the package guide
+  `src/codeanalysis/README.md` that a project or target framework left out
+  of `projects` reports it, and the tests § 8 names.
+
+  Value 3: every consumer who omits a project or a target framework reads
+  silence as clean. Risk 2: one diagnostic in the binding analyzer beside
+  the existing selection, plus its descriptor, page and registry entry.
+acceptance_criteria:
+  - "B-070 - once per unselected compilation, naming project path and target framework."
+  - "B-071 - information by default; standard Roslyn severity raises it."
+  - "B-072 - an undeclared target framework of a declared project."
+  - "B-073 - an empty `projects` array, with no SPCT0001."
+  - "B-074 - no binding diagnostic for an explicit binding in an unselected compilation."
+  - "B-075 - nothing in an unselected compilation counts as coverage."
+  - "Invalid policy reports SPCT0001 and not the unselected-compilation diagnostic (§ 7 Unselected compilations)."
+  - "The rule's page and the package guide note exist; no message holds an absolute path."
+  - "§ 9 carries a row naming a test for each id above."
+decisions:
+  - |
+    2026-12-10, repository owner, recorded in decision 0012: selected "Keep
+    opt-in selection", "New Info diagnostic", "Stay unvalidated" and "Same
+    as undeclared".
+out_of_scope:
+  - "Analysing or enforcing an undeclared project: rejected in decision 0012; C-3 stands."
+  - "A manifest with no `codeAnalysis` section: spike 0452."
+  - "Minting the rule id in the specification: taken when built (§ 7 Unselected compilations)."
