@@ -999,6 +999,7 @@ assembly is built against.
 - [0260: Collect VSTest evidence with case categories, selection and ownership](../.issue/0260-vstest-evidence-categories-and-ownership.yml)
 - [0261: Bootstrap evidence on a clean checkout](../.issue/0261-clean-checkout-evidence-bootstrap.yml)
 - [0265: Carry the 0260 review's medium and low findings through tests, docs and records](../.issue/0265-vstest-evidence-review-follow-through.yml)
+- [0481: Fix the MTP collector's runtime load and platform version conflicts](../.issue/0481-mtp-collector-runtime-and-platform-version-defects.yml)
 
 ## Scoring
 
