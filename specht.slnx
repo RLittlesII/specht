@@ -24,6 +24,7 @@
     <Project Path="src/codeanalysis/codeanalysis.csproj" />
     <Project Path="src/mcp/mcp.csproj" />
     <Project Path="src/testevidence.mtp/testevidence.mtp.csproj" />
+    <Project Path="src/testevidence.mtp.collector/testevidence.mtp.collector.csproj" />
     <Project Path="src/testevidence.vstest/testevidence.vstest.csproj" />
     <Project Path="src/specht/specht.csproj" />
     <Project Path="src\tool\tool.csproj" />

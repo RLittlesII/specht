@@ -7,6 +7,22 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Testing.Platform" />
-    <ProjectReference Include="../analyzers/analyzers.csproj" />
+    <ProjectReference Include="../testevidence.mtp.collector/testevidence.mtp.collector.csproj" ReferenceOutputAssembly="false" Private="false" />
+    <InternalsVisibleTo Include="specht.test-evidence.mtp.tests" />
   </ItemGroup>
+
+  <Target Name="CopyTestEvidenceCollector" AfterTargets="Build" Condition="'$(TargetFramework)' != ''">
+    <MSBuild Projects="../testevidence.mtp.collector/testevidence.mtp.collector.csproj" Targets="GetTargetPath"
+             Properties="Configuration=$(Configuration);TargetFramework=$(TargetFramework)">
+      <Output TaskParameter="TargetOutputs" PropertyName="_TestEvidenceCollectorPath" />
+    </MSBuild>
+    <PropertyGroup>
+      <_TestEvidenceCollectorDirectory>$([System.IO.Path]::GetDirectoryName('$(_TestEvidenceCollectorPath)'))/</_TestEvidenceCollectorDirectory>
+    </PropertyGroup>
+    <ItemGroup>
+      <_TestEvidenceCollectorAssembly Include="$(_TestEvidenceCollectorDirectory)*.dll"
+                                      Exclude="$(_TestEvidenceCollectorDirectory)Microsoft.Testing.Platform.dll;$(_TestEvidenceCollectorDirectory)Microsoft.CodeAnalysis*.dll" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_TestEvidenceCollectorAssembly)" DestinationFolder="$(OutDir)collector" SkipUnchangedFiles="true" />
+  </Target>
 </Project>

@@ -3,7 +3,7 @@ using Microsoft.Testing.Platform.Extensions;
 using Microsoft.Testing.Platform.Extensions.TestHost;
 using Microsoft.Testing.Platform.Services;
 
-namespace Specht.TestEvidence.Mtp;
+namespace Specht.TestEvidence.Mtp.Collector;
 
 public sealed class TestEvidenceMtpSessionHandler : ITestSessionLifetimeHandler
 {

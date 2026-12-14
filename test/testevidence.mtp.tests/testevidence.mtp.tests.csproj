@@ -9,13 +9,14 @@
     <SpechtFeatureInputs>$(SpechtRoot)/src/analyzers/Bindings/.spec/README.md;$(SpechtRoot)/src/analyzers/Bindings/Gherkin/.spec/README.md;$(SpechtRoot)/src/analyzers/TestEvidence/.spec/README.md;$(SpechtRoot)/src/specht/.spec/README.md;$(SpechtRoot)/src/tool/Features/Check/.spec/README.md</SpechtFeatureInputs>
     <SpechtScenarioInputs />
     <SpechtAdrInputs>$(SpechtRoot)/.artifacts/0244/no-adrs.md</SpechtAdrInputs>
+    <SpechtTestEvidenceRunnerDirectory>$(SpechtRoot)/src/testevidence.mtp/bin/$(Configuration)/$(TargetFramework)/</SpechtTestEvidenceRunnerDirectory>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="AwesomeAssertions" />
     <PackageReference Include="Microsoft.Playwright.Xunit.v3" />
     <PackageReference Include="xunit.v3.mtp-v2" />
     <ProjectReference Include="../../src/analyzers/analyzers.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
-    <ProjectReference Include="../../src/testevidence.mtp/testevidence.mtp.csproj" />
+    <ProjectReference Include="../../src/testevidence.mtp/testevidence.mtp.csproj" ReferenceOutputAssembly="false" />
     <Using Include="Xunit" />
   </ItemGroup>
   <Target Name="IncludeCompilerAnalyzerDependencies" BeforeTargets="CoreCompile" DependsOnTargets="ResolveProjectReferences">
