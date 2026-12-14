@@ -5,7 +5,6 @@
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
     <SpechtRoslynVersion>5.9.0</SpechtRoslynVersion>
     <SpechtRoslynVersion Condition="$([MSBuild]::MakeRelative('$(MSBuildThisFileDirectory)', '$(MSBuildProjectDirectory)').StartsWith('test'))">5.12.0</SpechtRoslynVersion>
-    <!-- The MTP runner assemblies build against the lowest 2.x so every later 2.x consumer can reference them (0201-F3 decision 0011). -->
     <SpechtTestingPlatformVersion>2.5.3</SpechtTestingPlatformVersion>
     <SpechtTestingPlatformVersion Condition="'$(MSBuildProjectName)' == 'testevidence.mtp' or '$(MSBuildProjectName)' == 'testevidence.mtp.collector'">2.0.0</SpechtTestingPlatformVersion>
   </PropertyGroup>

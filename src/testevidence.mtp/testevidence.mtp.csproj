@@ -11,7 +11,7 @@
     <InternalsVisibleTo Include="specht.test-evidence.mtp.tests" />
   </ItemGroup>
 
-  <Target Name="CopyTestEvidenceCollector" AfterTargets="Build" Condition="'$(TargetFramework)' != ''">
+  <Target Name="CopyTestEvidenceCollector" AfterTargets="CopyFilesToOutputDirectory" Condition="'$(TargetFramework)' != ''">
     <MSBuild Projects="../testevidence.mtp.collector/testevidence.mtp.collector.csproj" Targets="GetTargetPath"
              Properties="Configuration=$(Configuration);TargetFramework=$(TargetFramework)">
       <Output TaskParameter="TargetOutputs" PropertyName="_TestEvidenceCollectorPath" />
@@ -23,6 +23,8 @@
       <_TestEvidenceCollectorAssembly Include="$(_TestEvidenceCollectorDirectory)*.dll"
                                       Exclude="$(_TestEvidenceCollectorDirectory)Microsoft.Testing.Platform.dll;$(_TestEvidenceCollectorDirectory)Microsoft.CodeAnalysis*.dll" />
     </ItemGroup>
-    <Copy SourceFiles="@(_TestEvidenceCollectorAssembly)" DestinationFolder="$(OutDir)collector" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(_TestEvidenceCollectorAssembly)" DestinationFolder="$(OutDir)collector" SkipUnchangedFiles="true">
+      <Output TaskParameter="DestinationFiles" ItemName="FileWrites" />
+    </Copy>
   </Target>
 </Project>
