@@ -1,7 +1,7 @@
 id: "0450"
 type: bug
 title: "Reconcile implementation bindings from current compilation evidence"
-status: ready-for-architecture
+status: in-progress
 value: 3
 risk: 3
 parent: "0201"
@@ -11,7 +11,7 @@ spikes: []
 spec: src/analyzers/Reconciliation/.spec/README.md
 claims: []
 created: "2026-11-25"
-updated: "2026-12-09"
+updated: "2026-12-14"
 closed: null
 summary: |
   Adopt https://github.com/RLittlesII/specht/issues/640.
