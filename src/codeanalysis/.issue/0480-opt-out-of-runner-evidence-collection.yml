@@ -1,7 +1,7 @@
 id: "0480"
 type: feature
 title: "Opt a test project out of runner evidence collection"
-status: ready
+status: in-progress
 value: 3
 risk: 2
 parent: "0451"
@@ -11,7 +11,7 @@ spikes: ["0456"]
 spec: src/codeanalysis/.spec/README.md
 claims: ["B-060", "B-061", "B-062", "B-063", "B-064"]
 created: "2026-12-10"
-updated: "2026-12-10"
+updated: "2026-12-13"
 closed: null
 summary: |
   As a consumer maintainer whose test run the Specht runner collector breaks
