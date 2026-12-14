@@ -703,7 +703,7 @@ artifact. Reconciliation runs in process through `EvidenceReconciler`.
 
 ## 8. Testing Strategy
 
-<!-- last written by: test-writer, 2026-10-24, 2026-11-06 (decision 0010), 2026-12-13 (item 0481) -->
+<!-- last written by: test-writer, 2026-10-24, 2026-11-06 (decision 0010), 2026-12-13 (item 0481; the collector tests recorded as delivered) -->
 
 The B-001 to B-009 scenarios exercise the artifact reader and the common runner
 normalizer with synthetic xUnit fact/theory, Playwright .NET and custom producer
@@ -826,33 +826,39 @@ collector assemblies are overwritten after the build so they cannot load.
 `TestEvidenceMtpConsumerIntegrationTests` in `test/build.tests` does this,
 once per run in the .NET 11 test gate, and records each consumer's restore,
 reference resolution, build and test output, with its paths replaced, under
-`.artifacts/testevidence-mtp/<run>/`. Every row is `Partial`. The tests
-of B-031 to B-033, B-035 and B-036 are red until item 0481's fix turns them
-green. B-034's rows and B-037 are green before the fix, because today's
-package moves no resolved version and a session that aborts writes no
-artifact, and they stay as guards. B-031, B-036 and B-037 stay `Partial`
-until the unit tests owed below exist. The scenarios have no step class:
-`test/acceptance` ignores a missing step, and a second packed consumer there
-would repeat this one.
+`.artifacts/testevidence-mtp/<run>/`. Its 21 cases pass on net11.0.
 
-| Claim | Mechanism                                                                                                                                        | Unit test, or why none                                                                                                                                                                                                                                     |
-| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| B-031 | The registration loading the collector's closure in an isolated load context that resolves from its folder and defers the platform and framework | None yet: the load context does not exist. Owed by `implementer` with it: the decision of which assembly names resolve from the collector folder, pinned in `test/testevidence.mtp.tests`                                                                  |
-| B-032 | The registration assembly compiled against Microsoft.Testing.Platform 2.0.0 and the shared framework only                                        | A build property; `TestEvidenceMtpConsumerIntegrationTests.RegistrationAssembly_WhenCopiedToASupportedConsumersOutput_ShouldReferenceThePlatformAtTwoZeroZeroAndNoCollectorAssembly` reads the registration assembly's references from a consumer's output |
-| B-033 | The `Reference` item `Specht.CodeAnalysis.targets` adds for a testing-platform application                                                       | MSBuild evaluation of the package targets; its finest tier is the packed consumer build                                                                                                                                                                    |
-| B-034 | No package dependency and no compile reference that moves a consumer's resolved version (C-6)                                                    | MSBuild and NuGet resolution in the consumer; its finest tier is the packed consumer build                                                                                                                                                                 |
-| B-035 | The target-framework condition on the `TestingPlatformBuilderHook` and the reference                                                             | MSBuild evaluation of the package targets; its finest tier is the packed consumer build                                                                                                                                                                    |
-| B-036 | The registration's guarded load and the collector's guarded consumption and write                                                                | None yet: the registration has no seam for a failing load. Owed by `implementer`: a loader seam a unit test in `test/testevidence.mtp.tests` can make throw                                                                                                |
-| B-037 | The guarded write: a failed collector writes nothing                                                                                             | As B-036                                                                                                                                                                                                                                                   |
+Beneath them, `test/testevidence.mtp.tests` pins the registration's own
+mechanisms without a consumer: `CollectorLoadContextUnitTests`, eight rows
+over `CollectorLoadContext.ResolvesFromFolder`, the names the collector folder
+supplies and the ones it defers; and `TestEvidenceBuilderHookUnitTests`, six
+facts over `TestEvidenceBuilderHook.Load` with a loader delegate that throws,
+and over the `GuardedCollector` it returns around a fake collector that throws
+at its identity, session start, consumption or write, or succeeds. The packed
+consumer's broken application fails at load, so a failure during the session
+(B-037) is pinned by the unit facts.
 
-Testability findings for `implementer`, item 0481:
+The seven scenarios have no step class and no Reqnroll binding matches their
+steps: `test/acceptance` sets `missingOrPendingStepsOutcome` to `Ignore`, so
+they are discovered and report nothing, and a second packed consumer there
+would repeat the one above. Their § 9 rows say so and name the integration
+and unit tests that prove each claim.
 
-- The collector's static state and the builder hook's static fields leave no
-  seam for a failing load or a failing collector, so B-036 and B-037 are
-  pinned only by the packed consumer until the registration takes one.
+| Claim | Mechanism                                                                                                                                        | Unit test, or why none                                                                                                                                                                                                                                                                                                                      |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| B-031 | The registration loading the collector's closure in an isolated load context that resolves from its folder and defers the platform and framework | `CollectorLoadContextUnitTests.AssemblyTheFolderCarries_WhenResolved_ShouldLoadFromTheCollectorFolder` and `PlatformOrAssemblyTheFolderLacks_WhenResolved_ShouldDeferToTheApplicationsContext`; `TestEvidenceBuilderHookUnitTests.CollectorThatSucceeds_WhenTheSessionRuns_ShouldForwardEveryCallAndItsIdentity` for the guard's forwarding |
+| B-032 | The registration assembly compiled against Microsoft.Testing.Platform 2.0.0 and the shared framework only                                        | A build property; `TestEvidenceMtpConsumerIntegrationTests.RegistrationAssembly_WhenCopiedToASupportedConsumersOutput_ShouldReferenceThePlatformAtTwoZeroZeroAndNoCollectorAssembly` reads the registration assembly's references from a consumer's output                                                                                  |
+| B-033 | The `Reference` item `Specht.CodeAnalysis.targets` adds for a testing-platform application                                                       | MSBuild evaluation of the package targets; its finest tier is the packed consumer build                                                                                                                                                                                                                                                     |
+| B-034 | No package dependency and no compile reference that moves a consumer's resolved version (C-6)                                                    | MSBuild and NuGet resolution in the consumer; its finest tier is the packed consumer build                                                                                                                                                                                                                                                  |
+| B-035 | The target-framework condition on the `TestingPlatformBuilderHook` and the reference                                                             | MSBuild evaluation of the package targets; its finest tier is the packed consumer build                                                                                                                                                                                                                                                     |
+| B-036 | The registration's guarded load and the collector's guarded consumption and write                                                                | `TestEvidenceBuilderHookUnitTests.LoaderThatThrows_WhenTheHookLoadsTheCollector_ShouldRegisterNothingAndNotThrow`, `CollectorWhoseIdentityThrows_WhenTheHookLoadsIt_ShouldRegisterNothingAndNotThrow` and `CollectorThatThrowsWhileWriting_WhenTheSessionFinishes_ShouldNotThrow`                                                           |
+| B-037 | The guarded write: a failed collector writes nothing                                                                                             | `TestEvidenceBuilderHookUnitTests.CollectorThatThrowsOnConsume_WhenTheSessionFinishes_ShouldCompleteEveryCallAndNeverAskTheCollectorToWrite` and `CollectorThatThrowsOnSessionStart_WhenTheSessionRuns_ShouldNeitherConsumeNorWrite`                                                                                                        |
+
+Testability findings, item 0481:
+
 - No `xunit.v3.mtp-v2` version resolves Microsoft.Testing.Platform 2.0.0; the
-  lowest is 2.0.1 (3.2.0). The scenario's `2.0.0` rows are run at 2.0.1, the
-  nearest an xUnit v3 MTP application reaches; reported to `spec-author`.
+  lowest is 2.0.1 (3.2.0), which the B-031 Examples name. 2.0.0 itself is
+  pinned only through the registration assembly's reference (B-032).
 
 ## 9. Traceability Matrix
 
