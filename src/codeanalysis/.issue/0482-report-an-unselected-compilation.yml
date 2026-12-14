@@ -1,7 +1,7 @@
 id: "0482"
 type: feature
 title: "Report a compilation the analysis policy does not select"
-status: ready
+status: in-progress
 value: 3
 risk: 2
 parent: "0451"
@@ -11,7 +11,7 @@ spikes: []
 spec: src/codeanalysis/.spec/README.md
 claims: ["B-070", "B-071", "B-072", "B-073", "B-074", "B-075"]
 created: "2026-12-10"
-updated: "2026-12-10"
+updated: "2026-12-14"
 closed: null
 summary: |
   Cut from spike 0457, outside report #651 point 9. A compilation whose
