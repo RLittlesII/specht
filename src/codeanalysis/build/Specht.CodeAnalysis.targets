@@ -18,14 +18,23 @@
     <SpechtTestEvidenceOutput>$([System.IO.Path]::GetFullPath('$(SpechtTestEvidenceOutput)').Replace('\', '/'))</SpechtTestEvidenceOutput>
   </PropertyGroup>
 
-  <ItemGroup Condition="'$(IsTestingPlatformApplication)' == 'true' and '$(SpechtCollectTestEvidence)' != 'false'">
-    <Reference Include="$(MSBuildThisFileDirectory)runner/$(TargetFramework)/*.dll"
-               Condition="Exists('$(MSBuildThisFileDirectory)runner/$(TargetFramework)/Specht.TestEvidence.Mtp.dll')" />
-    <TestingPlatformBuilderHook Include="D8CB5E70-324E-42A5-9A61-75B6D2AC1084">
-      <DisplayName>Specht test evidence</DisplayName>
-      <TypeFullName>Specht.TestEvidence.Mtp.TestEvidenceBuilderHook</TypeFullName>
-    </TestingPlatformBuilderHook>
-  </ItemGroup>
+  <PropertyGroup>
+    <SpechtTestEvidenceRunnerDirectory Condition="'$(SpechtTestEvidenceRunnerDirectory)' == ''">$(MSBuildThisFileDirectory)runner/$(TargetFramework)/</SpechtTestEvidenceRunnerDirectory>
+  </PropertyGroup>
+
+  <Target Name="SpechtTestEvidenceRegisterCollector" BeforeTargets="ResolveAssemblyReferences"
+          Condition="'$(SpechtCollectTestEvidence)' != 'false' and '$(IsTestingPlatformApplication)' == 'true' and '$(TargetFramework)' != '' and Exists('$(SpechtTestEvidenceRunnerDirectory)Specht.TestEvidence.Mtp.dll')">
+    <ItemGroup>
+      <Reference Include="$(SpechtTestEvidenceRunnerDirectory)Specht.TestEvidence.Mtp.dll" />
+      <TestingPlatformBuilderHook Include="D8CB5E70-324E-42A5-9A61-75B6D2AC1084">
+        <DisplayName>Specht test evidence</DisplayName>
+        <TypeFullName>Specht.TestEvidence.Mtp.TestEvidenceBuilderHook</TypeFullName>
+      </TestingPlatformBuilderHook>
+      <SpechtTestEvidenceCollector Include="$(SpechtTestEvidenceRunnerDirectory)collector/*.dll" />
+      <ContentWithTargetPath Include="@(SpechtTestEvidenceCollector)" TargetPath="specht-collector/%(Filename)%(Extension)"
+                             CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
 
   <PropertyGroup Condition="'$(SpechtCollectTestEvidence)' != 'false' and '$(IsTestProject)' == 'true' and '$(IsTestingPlatformApplication)' != 'true' and '$(SpechtRoot)' != '' and '$(TargetPath)' != ''">
     <SpechtVsTestLoggerDirectory>$(MSBuildThisFileDirectory)vstest/net$(BundledNETCoreAppTargetFrameworkVersion)</SpechtVsTestLoggerDirectory>

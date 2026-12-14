@@ -10,7 +10,7 @@ using Microsoft.Testing.Platform.Extensions;
 using Microsoft.Testing.Platform.Extensions.Messages;
 using Specht.Analysis.TestEvidence;
 
-namespace Specht.TestEvidence.Mtp;
+namespace Specht.TestEvidence.Mtp.Collector;
 
 public sealed class TestEvidenceMtpCollector : IDataConsumer
 {

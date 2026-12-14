@@ -5,6 +5,8 @@
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
     <SpechtRoslynVersion>5.9.0</SpechtRoslynVersion>
     <SpechtRoslynVersion Condition="$([MSBuild]::MakeRelative('$(MSBuildThisFileDirectory)', '$(MSBuildProjectDirectory)').StartsWith('test'))">5.12.0</SpechtRoslynVersion>
+    <SpechtTestingPlatformVersion>2.5.3</SpechtTestingPlatformVersion>
+    <SpechtTestingPlatformVersion Condition="'$(MSBuildProjectName)' == 'testevidence.mtp' or '$(MSBuildProjectName)' == 'testevidence.mtp.collector'">2.0.0</SpechtTestingPlatformVersion>
   </PropertyGroup>
 
   <ItemGroup Label="Analyzers">
@@ -26,7 +28,7 @@
 
   <ItemGroup Label="Compiler components">
     <PackageVersion Include="JsonPointer.Net" Version="7.1.0" />
-    <PackageVersion Include="Microsoft.Testing.Platform" Version="2.5.3" />
+    <PackageVersion Include="Microsoft.Testing.Platform" Version="$(SpechtTestingPlatformVersion)" />
     <PackageVersion Include="Microsoft.CodeAnalysis.Common" Version="$(SpechtRoslynVersion)" />
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="$(SpechtRoslynVersion)" />
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="$(SpechtRoslynVersion)" />
