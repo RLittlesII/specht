@@ -1,7 +1,7 @@
 id: "0481"
 type: bug
 title: "Fix the MTP collector's runtime load and platform version conflicts"
-status: ready
+status: in-progress
 value: 3
 risk: 3
 parent: "0451"
@@ -11,7 +11,7 @@ spikes: ["0456"]
 spec: src/analyzers/TestEvidence/.spec/README.md
 claims: []
 created: "2026-12-10"
-updated: "2026-12-10"
+updated: "2026-12-13"
 closed: null
 summary: |
   Report #651, found by spike 0456 on a synthetic consumer of the published
