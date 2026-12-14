@@ -211,10 +211,12 @@ Feature: Test evidence adapters
 
     Examples:
       | framework | platform |
-      | net10.0   | 2.0.0    |
+      | net10.0   | 2.0.1    |
       | net10.0   | 2.5.2    |
-      | net11.0   | 2.0.0    |
+      | net10.0   | 2.5.3    |
+      | net11.0   | 2.0.1    |
       | net11.0   | 2.5.2    |
+      | net11.0   | 2.5.3    |
 
   @B-032
   Scenario: Older supported platform version

@@ -944,7 +944,10 @@ Microsoft.Testing.Platform 2.x from 2.0.0, with the collector isolated from the
 consumer's dependencies. B-031 to B-037 state it, C-6 keeps the consumer's
 resolved dependency versions, § 5 rows 10 and 11 exclude other platform majors
 and the VSTest logger's runtime, and OQ-12 asks whether a collector failure is
-reported. Lesson 0001 records the gap. No existing claim changed.
+reported. Lesson 0001 records the gap. No existing claim changed. The B-031
+Examples use 2.0.1, 2.5.2 and 2.5.3, the versions an xUnit consumer resolves;
+none resolves 2.0.0, which bounds the claim as the version the registration
+assembly is built against.
 
 ## 11. Open Questions
 
