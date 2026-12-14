@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text.Json.Nodes;
@@ -615,7 +616,12 @@ public sealed class CodeAnalysisPackageSteps(PackedTool tool) : IDisposable
 
     [Given("a consumer whose analysis policy declares one project")]
     [Given("a consumer whose analysis policy declares a project for one target framework")]
-    public async Task GivenAPolicyDeclaringOneProject() => await GivenConsumerInstallingThePackage();
+    public async Task GivenAPolicyDeclaringOneProject()
+    {
+        await GivenConsumerInstallingThePackage();
+        _framework = await BundledFramework();
+        await DeclareConsumerFrameworks(_framework);
+    }
 
     [Given("another of the consumer's projects that the policy does not declare")]
     public void GivenAnUndeclaredProject() => _undeclared = UndeclaredProject;
@@ -623,7 +629,7 @@ public sealed class CodeAnalysisPackageSteps(PackedTool tool) : IDisposable
     [Given("a compilation the consumer's analysis policy does not select")]
     public async Task GivenAnUnselectedCompilation()
     {
-        await GivenConsumerInstallingThePackage();
+        await GivenAPolicyDeclaringOneProject();
         GivenAnUndeclaredProject();
     }
 
@@ -671,7 +677,7 @@ public sealed class CodeAnalysisPackageSteps(PackedTool tool) : IDisposable
         {
             ["format"] = "specht.test-evidence",
             ["formatVersion"] = 1,
-            ["project"] = new JsonObject { ["path"] = _undeclared, ["targetFramework"] = "net10.0" },
+            ["project"] = new JsonObject { ["path"] = _undeclared, ["targetFramework"] = _framework },
             ["configuration"] = new JsonObject { ["name"] = "Debug", ["fingerprint"] = new string('c', 64) },
             ["assembly"] = new JsonObject { ["name"] = "Other", ["sha256"] = Sha256(assembly), ["path"] = assembly },
             ["sourceFingerprint"] = fingerprint.ComputeDigests(inputs.Where(static input => input.Kind == "source")),
@@ -741,20 +747,24 @@ public sealed class CodeAnalysisPackageSteps(PackedTool tool) : IDisposable
     [When("the undeclared project is compiled")]
     [When("the consumer is told the compilation is not selected")]
     [When("the compilation is analyzed")]
-    public async Task WhenTheUndeclaredProjectIsCompiled() => await Compile(_undeclared!, "net10.0");
+    public async Task WhenTheUndeclaredProjectIsCompiled() => await Compile(_undeclared!);
 
     [When("that project is compiled for that target framework")]
-    public async Task WhenTheDeclaredProjectIsCompiledForItsFramework() => await Compile(DeclaredProject, "net10.0");
+    public async Task WhenTheDeclaredProjectIsCompiledForItsFramework() => await Compile(DeclaredProject);
 
     [When("that project is compiled for a target framework the policy does not list")]
-    public async Task WhenTheDeclaredProjectIsCompiledForAnUnlistedFramework() =>
-        await Compile(DeclaredProject, "net$(BundledNETCoreAppTargetFrameworkVersion)");
+    public async Task WhenTheDeclaredProjectIsCompiledForAnUnlistedFramework()
+    {
+        var major = int.Parse(_framework!["net".Length.._framework!.IndexOf('.', StringComparison.Ordinal)], CultureInfo.InvariantCulture);
+        await DeclareConsumerFrameworks($"net{major - 1}.0");
+        await Compile(DeclaredProject);
+    }
 
     [When("each of the consumer's projects is compiled")]
     public async Task WhenEachProjectIsCompiled()
     {
-        await Compile(DeclaredProject, "net10.0");
-        await Compile(UndeclaredProject, "net10.0");
+        await Compile(DeclaredProject);
+        await Compile(UndeclaredProject);
     }
 
     [When("the consumer's evidence is reconciled")]
@@ -827,14 +837,34 @@ public sealed class CodeAnalysisPackageSteps(PackedTool tool) : IDisposable
         unselected.Message.Should().NotContain(_consumer!);
     }
 
-    private async Task Compile(string project, string framework)
+    private async Task<string> BundledFramework()
+    {
+        var probe = Path.Combine(_consumer!, "obj", "probe", "Probe.csproj");
+        var result = Path.Combine(_consumer!, "obj", "probe", "bundled.txt");
+        Directory.CreateDirectory(Path.GetDirectoryName(probe)!);
+        await File.WriteAllTextAsync(probe, "<Project Sdk=\"Microsoft.NET.Sdk\" />");
+        var (Stdout, Stderr, ExitCode) = await tool.DotNetAsync("msbuild", probe, "-getProperty:BundledNETCoreAppTargetFrameworkVersion",
+            $"-getResultOutputFile:{result}", "-nologo");
+        ExitCode.Should().Be(0, Stdout + Stderr);
+        return "net" + (await File.ReadAllTextAsync(result)).Trim();
+    }
+
+    private async Task DeclareConsumerFrameworks(string framework)
+    {
+        var path = Path.Combine(_consumer!, ".specht", "manifest.json");
+        var manifest = JsonNode.Parse(await File.ReadAllTextAsync(path))!;
+        manifest["codeAnalysis"]!["projects"]![0]!["targetFrameworks"] = new JsonArray(framework);
+        await File.WriteAllTextAsync(path, manifest.ToJsonString());
+    }
+
+    private async Task Compile(string project)
     {
         var path = Path.Combine(_consumer!, project);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         await File.WriteAllTextAsync(path, $"""
             <Project Sdk="Microsoft.NET.Sdk">
               <PropertyGroup>
-                <TargetFramework>{framework}</TargetFramework>
+                <TargetFramework>net$(BundledNETCoreAppTargetFrameworkVersion)</TargetFramework>
                 <GenerateDocumentationFile>true</GenerateDocumentationFile>
                 <NoWarn>$(NoWarn);CS1591</NoWarn>
               </PropertyGroup>
@@ -999,5 +1029,6 @@ public sealed class CodeAnalysisPackageSteps(PackedTool tool) : IDisposable
     private string? _scenario;
     private string? _adr;
     private string? _undeclared;
+    private string? _framework;
     private EvidenceResult? _reconciled;
 }
