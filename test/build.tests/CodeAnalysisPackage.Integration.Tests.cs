@@ -403,6 +403,7 @@ public sealed class CodeAnalysisPackageIntegrationTests
             Identities(evaluated, "TestingPlatformBuilderHook").Should().Contain("D8CB5E70-324E-42A5-9A61-75B6D2AC1084");
             Identities(evaluated, "Reference").Should()
                 .Contain(static reference => reference.EndsWith("Specht.TestEvidence.Mtp.dll", StringComparison.Ordinal));
+            TargetPaths(evaluated).Should().Contain("specht-collector/Specht.TestEvidence.Collector.dll");
             File.Exists(Path.Combine(consumer, "bin", "specht.test-evidence.config.json")).Should().BeTrue();
         }
         finally
@@ -453,6 +454,7 @@ public sealed class CodeAnalysisPackageIntegrationTests
             // Then
             Identities(evaluated, "TestingPlatformBuilderHook").Should().NotContain("D8CB5E70-324E-42A5-9A61-75B6D2AC1084");
             Identities(evaluated, "Reference").Should().NotContain(static reference => reference.Contains("build/runner/", StringComparison.Ordinal));
+            TargetPaths(evaluated).Should().NotContain(static path => path.StartsWith("specht-collector/", StringComparison.Ordinal));
             Property(evaluated, "VSTestLogger").Split(';').Should().NotContain("specht");
             Property(evaluated, "VSTestTestAdapterPath").Should().NotContain("build/vstest/");
         }
@@ -532,11 +534,12 @@ public sealed class CodeAnalysisPackageIntegrationTests
     private static void WriteRunnerProbe(string consumer, string runner, string? collect, string imports = "")
     {
         var build = Path.Combine(consumer, "build");
-        Directory.CreateDirectory(Path.Combine(build, "runner", "net10.0"));
+        Directory.CreateDirectory(Path.Combine(build, "runner", "net10.0", "collector"));
         Directory.CreateDirectory(Path.Combine(build, "vstest", "net10.0"));
         File.Copy(Path.Combine(FindRepositoryRoot(), "src", "codeanalysis", "build", "Specht.CodeAnalysis.targets"),
             Path.Combine(build, "Specht.CodeAnalysis.targets"));
         File.WriteAllText(Path.Combine(build, "runner", "net10.0", "Specht.TestEvidence.Mtp.dll"), string.Empty);
+        File.WriteAllText(Path.Combine(build, "runner", "net10.0", "collector", "Specht.TestEvidence.Collector.dll"), string.Empty);
         File.WriteAllText(Path.Combine(build, "vstest", "net10.0", "Specht.TestEvidence.VsTest.TestLogger.dll"), string.Empty);
         var setting = collect is null ? string.Empty : $"<SpechtCollectTestEvidence>{collect}</SpechtCollectTestEvidence>";
         File.WriteAllText(Path.Combine(consumer, "Probe.proj"), $"""
@@ -562,14 +565,18 @@ public sealed class CodeAnalysisPackageIntegrationTests
     {
         var result = Path.Combine(consumer, "evaluation.json");
         var (ExitCode, Output) = await Run(consumer, "msbuild", Path.Combine(consumer, "Probe.proj"), "-target:ResolveAssemblyReferences;Build",
-            "-getItem:TestingPlatformBuilderHook", "-getItem:Reference", "-getItem:AdditionalFiles", "-getProperty:VSTestLogger",
-            "-getProperty:VSTestTestAdapterPath", $"-getResultOutputFile:{result}", "-nologo");
+            "-getItem:TestingPlatformBuilderHook", "-getItem:Reference", "-getItem:ContentWithTargetPath", "-getItem:AdditionalFiles",
+            "-getProperty:VSTestLogger", "-getProperty:VSTestTestAdapterPath", $"-getResultOutputFile:{result}", "-nologo");
         ExitCode.Should().Be(0, Output);
         return JsonNode.Parse(File.ReadAllText(result))!;
     }
 
     private static string[] Identities(JsonNode evaluated, string item) =>
         evaluated["Items"]?[item]?.AsArray().Select(static node => node!["Identity"]!.GetValue<string>().Replace('\\', '/')).ToArray() ?? [];
+
+    private static string[] TargetPaths(JsonNode evaluated) =>
+        evaluated["Items"]?["ContentWithTargetPath"]?.AsArray()
+            .Select(static node => node!["TargetPath"]!.GetValue<string>().Replace('\\', '/')).ToArray() ?? [];
 
     private static string Property(JsonNode evaluated, string property) =>
         evaluated["Properties"]![property]!.GetValue<string>().Replace('\\', '/');

@@ -39,9 +39,9 @@ replaces the registered logger, so no evidence is written unless the command als
 names `--logger specht`.
 
 `SpechtCollectTestEvidence` defaults to `true`. Set it to `false`, in any letter
-case, to drop the runner integration and keep the analyzer: no MTP builder hook
-or `build/runner/` references, no `specht` logger or `build/vstest/` adapter path,
-and no runner configuration. `SpechtTestEvidence` and every other input still
+case, to drop the runner integration and keep the analyzer: no MTP builder hook,
+`Specht.TestEvidence.Mtp.dll` reference or `specht-collector/` output files, no
+`specht` logger or `build/vstest/` adapter path, and no runner configuration. `SpechtTestEvidence` and every other input still
 reach the analysis, so evidence collected another way still counts. An opted-out
 project reads as one with no evidence collected: recognition stays provisional
 and `specht evidence` reports incomplete.

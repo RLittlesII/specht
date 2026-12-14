@@ -96,9 +96,12 @@ public sealed partial class CodeAnalysisPackageSteps
     }
 
     [Then("no part of the collector is placed beside the project's tests")]
-    public void ThenNoCollectorFileInTheOutput() =>
+    public void ThenNoCollectorFileInTheOutput()
+    {
         Directory.GetFiles(Output()).Select(Path.GetFileName).Should()
             .NotContain(static file => file!.StartsWith("Specht.TestEvidence.", StringComparison.Ordinal));
+        Directory.Exists(Path.Combine(Output(), "specht-collector")).Should().BeFalse();
+    }
 
     [Then("no runner configuration is written for it")]
     public void ThenNoRunnerConfiguration()
