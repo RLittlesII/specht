@@ -42,7 +42,7 @@ public sealed partial class CodeAnalysisPackageSteps
     [Given("the consumer supplies no test evidence")]
     public void GivenNoTestEvidence() => _evidence = null;
 
-    [When("the project is built, its tests are run and evidence is reconciled")]
+    [When("the project is built and evidence is reconciled")]
     public async Task WhenBuiltAndReconciled()
     {
         await WhenConsumerProjectIsAnalyzed();
