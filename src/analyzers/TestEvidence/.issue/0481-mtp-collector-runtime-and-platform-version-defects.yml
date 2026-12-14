@@ -1,7 +1,7 @@
 id: "0481"
 type: bug
 title: "Fix the MTP collector's runtime load and platform version conflicts"
-status: in-progress
+status: done
 value: 3
 risk: 3
 parent: "0451"
@@ -12,7 +12,7 @@ spec: src/analyzers/TestEvidence/.spec/README.md
 claims: ["B-031", "B-032", "B-033", "B-034", "B-035", "B-036", "B-037"]
 created: "2026-12-10"
 updated: "2026-12-13"
-closed: null
+closed: "2026-12-13"
 summary: |
   Report #651, found by spike 0456 on a synthetic consumer of the published
   Specht.CodeAnalysis 0.9.1-preview, whose package targets match the source
