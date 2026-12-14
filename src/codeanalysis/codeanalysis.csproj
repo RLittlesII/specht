@@ -38,10 +38,14 @@
       <None Remove="../analyzers/bin/$(Configuration)/netstandard2.0/Microsoft.CodeAnalysis.dll;../analyzers/bin/$(Configuration)/netstandard2.0/Microsoft.CodeAnalysis.CSharp.dll" />
       <None Include="../codefixes/bin/$(Configuration)/netstandard2.0/Specht.Codefixes.dll"
             Pack="true" PackagePath="analyzers/dotnet/cs/" Visible="false" />
-      <None Include="../testevidence.mtp/bin/$(Configuration)/net10.0/*.dll"
+      <None Include="../testevidence.mtp/bin/$(Configuration)/net10.0/Specht.TestEvidence.Mtp.dll"
             Pack="true" PackagePath="build/runner/net10.0/" Visible="false" />
-      <None Include="../testevidence.mtp/bin/$(Configuration)/net11.0/*.dll"
+      <None Include="../testevidence.mtp/bin/$(Configuration)/net10.0/collector/*.dll"
+            Pack="true" PackagePath="build/runner/net10.0/collector/" Visible="false" />
+      <None Include="../testevidence.mtp/bin/$(Configuration)/net11.0/Specht.TestEvidence.Mtp.dll"
             Pack="true" PackagePath="build/runner/net11.0/" Visible="false" />
+      <None Include="../testevidence.mtp/bin/$(Configuration)/net11.0/collector/*.dll"
+            Pack="true" PackagePath="build/runner/net11.0/collector/" Visible="false" />
       <None Include="../testevidence.vstest/bin/$(Configuration)/net10.0/Specht.TestEvidence.VsTest.TestLogger.dll;../testevidence.vstest/bin/$(Configuration)/net10.0/Specht.Analysis.dll;../testevidence.vstest/bin/$(Configuration)/net10.0/TestableIO.System.IO.Abstractions.Wrappers.dll;../testevidence.vstest/bin/$(Configuration)/net10.0/Testably.Abstractions.FileSystem.Interface.dll"
             Pack="true" PackagePath="build/vstest/net10.0/" Visible="false" />
       <None Include="../testevidence.vstest/bin/$(Configuration)/net11.0/Specht.TestEvidence.VsTest.TestLogger.dll;../testevidence.vstest/bin/$(Configuration)/net11.0/Specht.Analysis.dll;../testevidence.vstest/bin/$(Configuration)/net11.0/TestableIO.System.IO.Abstractions.Wrappers.dll;../testevidence.vstest/bin/$(Configuration)/net11.0/Testably.Abstractions.FileSystem.Interface.dll"

@@ -9,6 +9,7 @@
     <SpechtFeatureInputs>$(SpechtRoot)/src/analyzers/Bindings/.spec/README.md;$(SpechtRoot)/src/analyzers/Bindings/Gherkin/.spec/README.md;$(SpechtRoot)/src/analyzers/TestEvidence/.spec/README.md;$(SpechtRoot)/src/specht/.spec/README.md;$(SpechtRoot)/src/tool/Features/Check/.spec/README.md</SpechtFeatureInputs>
     <SpechtScenarioInputs />
     <SpechtAdrInputs>$(SpechtRoot)/.artifacts/0244/no-adrs.md</SpechtAdrInputs>
+    <SpechtTestEvidenceRunnerDirectory>$(SpechtRoot)/src/testevidence.mtp/bin/$(Configuration)/$(TargetFramework)/</SpechtTestEvidenceRunnerDirectory>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="AwesomeAssertions" />
