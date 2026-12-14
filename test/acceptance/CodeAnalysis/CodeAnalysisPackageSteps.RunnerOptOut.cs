@@ -171,7 +171,7 @@ public sealed partial class CodeAnalysisPackageSteps
     private async Task<JsonNode> Registration()
     {
         var result = Path.Combine(_consumer!, "obj", "specht-runner-registration.json");
-        var (Stdout, Stderr, ExitCode) = await tool.DotNetAsync("msbuild", Path.Combine(_consumer!, "Consumer.csproj"),
+        var (Stdout, Stderr, ExitCode) = await tool.DotNetAsync("msbuild", Path.Combine(_consumer!, "Consumer.csproj"), "-target:ResolveAssemblyReferences",
             "-getItem:TestingPlatformBuilderHook", "-getItem:Reference", "-getProperty:VSTestLogger", "-getProperty:VSTestTestAdapterPath",
             $"-getResultOutputFile:{result}", "-nologo");
         ExitCode.Should().Be(0, Stdout + Stderr);

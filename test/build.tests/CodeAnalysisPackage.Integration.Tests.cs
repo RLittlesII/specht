@@ -552,6 +552,7 @@ public sealed class CodeAnalysisPackageIntegrationTests
               </PropertyGroup>
               {imports}
               <Import Project="build/Specht.CodeAnalysis.targets" />
+              <Target Name="ResolveAssemblyReferences" />
               <Target Name="Build" />
             </Project>
             """);
@@ -560,7 +561,7 @@ public sealed class CodeAnalysisPackageIntegrationTests
     private static async Task<JsonNode> EvaluateRunnerIntegration(string consumer)
     {
         var result = Path.Combine(consumer, "evaluation.json");
-        var (ExitCode, Output) = await Run(consumer, "msbuild", Path.Combine(consumer, "Probe.proj"), "-target:Build",
+        var (ExitCode, Output) = await Run(consumer, "msbuild", Path.Combine(consumer, "Probe.proj"), "-target:ResolveAssemblyReferences;Build",
             "-getItem:TestingPlatformBuilderHook", "-getItem:Reference", "-getItem:AdditionalFiles", "-getProperty:VSTestLogger",
             "-getProperty:VSTestTestAdapterPath", $"-getResultOutputFile:{result}", "-nologo");
         ExitCode.Should().Be(0, Output);

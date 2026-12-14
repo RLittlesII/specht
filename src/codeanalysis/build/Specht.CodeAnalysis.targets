@@ -18,7 +18,7 @@
     <SpechtTestEvidenceOutput>$([System.IO.Path]::GetFullPath('$(SpechtTestEvidenceOutput)').Replace('\', '/'))</SpechtTestEvidenceOutput>
   </PropertyGroup>
 
-  <ItemGroup Condition="'$(IsTestingPlatformApplication)' == 'true'">
+  <ItemGroup Condition="'$(IsTestingPlatformApplication)' == 'true' and '$(SpechtCollectTestEvidence)' != 'false'">
     <Reference Include="$(MSBuildThisFileDirectory)runner/$(TargetFramework)/*.dll"
                Condition="Exists('$(MSBuildThisFileDirectory)runner/$(TargetFramework)/Specht.TestEvidence.Mtp.dll')" />
     <TestingPlatformBuilderHook Include="D8CB5E70-324E-42A5-9A61-75B6D2AC1084">
@@ -27,7 +27,7 @@
     </TestingPlatformBuilderHook>
   </ItemGroup>
 
-  <PropertyGroup Condition="'$(IsTestProject)' == 'true' and '$(IsTestingPlatformApplication)' != 'true' and '$(SpechtRoot)' != '' and '$(TargetPath)' != ''">
+  <PropertyGroup Condition="'$(SpechtCollectTestEvidence)' != 'false' and '$(IsTestProject)' == 'true' and '$(IsTestingPlatformApplication)' != 'true' and '$(SpechtRoot)' != '' and '$(TargetPath)' != ''">
     <SpechtVsTestLoggerDirectory>$(MSBuildThisFileDirectory)vstest/net$(BundledNETCoreAppTargetFrameworkVersion)</SpechtVsTestLoggerDirectory>
     <SpechtVsTestLoggerDirectory Condition="!Exists('$(SpechtVsTestLoggerDirectory)/Specht.TestEvidence.VsTest.TestLogger.dll')">$(MSBuildThisFileDirectory)vstest/net10.0</SpechtVsTestLoggerDirectory>
     <VSTestTestAdapterPath Condition="'$(VSTestTestAdapterPath)' == ''">$(SpechtVsTestLoggerDirectory)</VSTestTestAdapterPath>
@@ -37,7 +37,7 @@
   </PropertyGroup>
 
   <Target Name="SpechtTestEvidenceWriteRunnerConfig" AfterTargets="Build"
-          Condition="('$(IsTestingPlatformApplication)' == 'true' or '$(SpechtVsTestLoggerDirectory)' != '') and '$(SpechtRoot)' != '' and '$(TargetPath)' != ''">
+          Condition="'$(SpechtCollectTestEvidence)' != 'false' and ('$(IsTestingPlatformApplication)' == 'true' or '$(SpechtVsTestLoggerDirectory)' != '') and '$(SpechtRoot)' != '' and '$(TargetPath)' != ''">
     <PropertyGroup>
       <SpechtTestEvidenceAssemblyPath>$([System.IO.Path]::GetRelativePath('$(SpechtRoot)', '$(TargetPath)').Replace('\', '/'))</SpechtTestEvidenceAssemblyPath>
     </PropertyGroup>
