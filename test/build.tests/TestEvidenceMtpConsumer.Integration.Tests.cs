@@ -159,7 +159,7 @@ public sealed partial class TestEvidenceMtpConsumerIntegrationTests(TestEvidence
     }
 
     [Fact]
-    public async Task CollectorThatFailsInTheSession_WhenTestsRun_ShouldWriteNoEvidenceArtifact()
+    public async Task CollectorThatCannotBeLoaded_WhenTestsRun_ShouldWriteNoEvidenceArtifact()
     {
         // Given
         var shape = new ConsumerShape(BrokenFramework, NewestXunit, Package: true, BreakCollector: true);
