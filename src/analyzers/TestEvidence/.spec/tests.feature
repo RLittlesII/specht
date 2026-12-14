@@ -200,3 +200,55 @@ Feature: Test evidence adapters
     When the Release configuration is built
     Then the Debug evidence artifact is not used as Release evidence
     And the build succeeds without a diagnostic suppression
+
+  @B-031
+  Scenario Outline: Collector on a supported test application
+    Given a Microsoft.Testing.Platform test application targeting "<framework>" on Microsoft.Testing.Platform "<platform>"
+    And the package is referenced
+    When its tests are run
+    Then the tests run with the collector registered
+    And an evidence artifact records the outcomes of the tests it ran
+
+    Examples:
+      | framework | platform |
+      | net10.0   | 2.0.0    |
+      | net10.0   | 2.5.2    |
+      | net11.0   | 2.0.0    |
+      | net11.0   | 2.5.2    |
+
+  @B-032
+  Scenario: Older supported platform version
+    Given a Microsoft.Testing.Platform test application whose resolved Microsoft.Testing.Platform is a 2.x below the version the package is built with
+    When it is built with the package referenced
+    Then the build reports no compiler error and no assembly version conflict from the package
+
+  @B-033
+  Scenario: Only the registration assembly is referenced
+    Given a Microsoft.Testing.Platform test application on a supported target framework
+    When it is built with the package referenced
+    Then the only assembly the package adds to its compile references is the collector's registration assembly
+
+  @B-034
+  Scenario: Resolved dependency versions unchanged
+    Given a Microsoft.Testing.Platform test application that resolves its own System.Text.Json and Microsoft.Testing.Platform versions
+    When it is built with the package referenced
+    Then it resolves the same versions of both as it does without the package
+
+  @B-035 @boundary
+  Scenario: Unsupported target framework
+    Given a Microsoft.Testing.Platform test application targeting a framework other than net10.0 or net11.0
+    When it is built and its tests are run with the package referenced
+    Then no collector is registered
+    And it builds and runs its tests as it does without the package
+
+  @B-036 @boundary
+  Scenario: A failing collector never fails the session
+    Given a supported test application whose collector cannot be loaded
+    When its tests are run
+    Then the tests run and the session's outcome is the same as without the collector
+
+  @B-037 @boundary
+  Scenario: A failing collector writes no artifact
+    Given a supported test application whose collector fails during the session
+    When its tests are run
+    Then no evidence artifact is written for that session
