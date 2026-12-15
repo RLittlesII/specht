@@ -53,7 +53,7 @@ public sealed class ClaimLifecycleReadingUnitTests
 
     [Theory]
     [ClassData(typeof(MappedClaimStatuses))]
-    public void MappedClaimStatus_WhenRead_ShouldReadTheCellAsItsMappedState(string spelling, string state, bool eligible)
+    public void MappedClaimStatus_WhenRead_ShouldReadTheCellAsItsMappedState(string spelling, string state, string builtIn, bool eligible)
     {
         // Given
         var inputs = new AnalysisInputs().Inputs;
@@ -71,6 +71,7 @@ public sealed class ClaimLifecycleReadingUnitTests
         snapshot.Available.Should().BeTrue();
         var result = new BindingResolver(snapshot.Catalog!, snapshot.Policy!.Bindings).Resolve(new ClaimReference(null, "cap:read", "need/7"));
         result.Status.Should().Be(BindingResolution.Resolved);
+        result.Target!.State.Should().Be(builtIn);
         result.IsEligible.Should().Be(eligible);
     }
 
