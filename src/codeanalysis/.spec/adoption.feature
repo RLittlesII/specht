@@ -503,6 +503,7 @@ Feature: Consumer analysis adoption
     When the consumer's project is compiled
     Then the consumer is told once, at the manifest, that analysis is not configured
     And that finding's default severity is information
+    And an ordinary comment on a declaration surface is still reported
 
   @B-050 @boundary
   Scenario: A configured manifest is not reported as unconfigured
@@ -519,6 +520,7 @@ Feature: Consumer analysis adoption
     When the consumer's project is compiled
     Then no input failure is reported
     And no finding is reported for that binding
+    And an ordinary comment on a declaration surface is still reported
 
   @B-052
   Scenario: An unconfigured manifest exports no test evidence
@@ -537,6 +539,7 @@ Feature: Consumer analysis adoption
     And no input failure is reported
     And the consumer is not told that analysis is not configured
     And no finding is reported for that binding
+    And an ordinary comment on a declaration surface is still reported
 
   @B-054
   Scenario Outline: An empty or invalid analysis section is a selection
@@ -546,6 +549,7 @@ Feature: Consumer analysis adoption
     Then analysis reports an input failure on the manifest
     And analysis is unavailable rather than clean
     And the consumer is not told that analysis is not configured
+    And an ordinary comment on a declaration surface is still reported
 
     Examples:
       | section |
