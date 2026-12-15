@@ -64,6 +64,24 @@ public sealed class AnalysisSelectionUnitTests
     }
 
     [Fact]
+    public async Task AManifestWithNoCodeAnalysisKeyAndAnExplicitMappingsInput_WhenAMalformedBindingIsAnalyzed_ShouldReportOnlyTheNotice()
+    {
+        // Given
+        var inputs = new UnconfiguredAnalysisInputs().Inputs;
+        inputs.Add(new AnalysisInputs().Inputs.Single(static input => input.Kind == "mappings"));
+
+        // When
+        var snapshot = new AnalysisInputReader().Read(inputs, TestContext.Current.CancellationToken);
+        var diagnostics = await Analyze(inputs, MalformedBinding, true);
+
+        // Then
+        snapshot.Failures.Should().BeEmpty();
+        snapshot.Available.Should().BeFalse();
+        diagnostics.Where(static diagnostic => diagnostic.Id != "SPCT0013").Select(static diagnostic => diagnostic.Id)
+            .Should().Equal("SPCT0014");
+    }
+
+    [Fact]
     public async Task NoManifestAboveTheProject_WhenAMalformedBindingIsAnalyzed_ShouldReportNoInputFailureNoNoticeAndNoBindingDiagnostic()
     {
         // Given
