@@ -496,6 +496,62 @@ Feature: Consumer analysis adoption
     Then analysis reports an input failure on that Feature's specification
     And analysis is unavailable rather than clean
 
+  @B-050
+  Scenario: An unconfigured manifest is reported as information
+    Given a consumer with the analysis package installed
+    And a manifest that holds no analysis section
+    When the consumer's project is compiled
+    Then the consumer is told once, at the manifest, that analysis is not configured
+    And that finding's default severity is information
+
+  @B-050 @boundary
+  Scenario: A configured manifest is not reported as unconfigured
+    Given a consumer with the analysis package installed
+    And a manifest whose analysis section is valid
+    When the consumer's project is compiled
+    Then the consumer is not told that analysis is not configured
+
+  @B-051
+  Scenario: An unconfigured manifest reports no failure or finding
+    Given a consumer with the analysis package installed
+    And a manifest that holds no analysis section
+    And a malformed binding in the consumer's project
+    When the consumer's project is compiled
+    Then no input failure is reported
+    And no finding is reported for that binding
+
+  @B-052
+  Scenario: An unconfigured manifest exports no test evidence
+    Given a consumer test project with the analysis package installed
+    And a manifest that holds no analysis section
+    When the consumer's project is compiled
+    Then no test evidence is exported for that project
+
+  @B-053
+  Scenario: No manifest leaves the build warning alone
+    Given a consumer with the analysis package installed
+    And no manifest above the consumer's project
+    And a malformed binding in the consumer's project
+    When the consumer's project is compiled
+    Then the build warns that no manifest was found
+    And no input failure is reported
+    And the consumer is not told that analysis is not configured
+    And no finding is reported for that binding
+
+  @B-054
+  Scenario Outline: An empty or invalid analysis section is a selection
+    Given a consumer with the analysis package installed
+    And a manifest whose analysis section is <section>
+    When the consumer's project is compiled
+    Then analysis reports an input failure on the manifest
+    And analysis is unavailable rather than clean
+    And the consumer is not told that analysis is not configured
+
+    Examples:
+      | section |
+      | empty   |
+      | invalid |
+
   @B-060
   Scenario Outline: Collection stays on by default
     Given a consumer test project run by <runner> that says nothing about collecting test evidence
