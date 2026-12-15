@@ -105,6 +105,12 @@ public sealed partial class CodeAnalysisPackageSteps
         Exports().Should().ContainSingle(configured);
     }
 
+    [Then("an ordinary comment on a declaration surface is still reported")]
+    public async Task ThenTheSurfaceCommentIsStillReported() =>
+        (await Results("SPCT0013")).Should().ContainSingle(_analysis)
+            .Which["locations"]![0]!["physicalLocation"]!["artifactLocation"]!["uri"]!.GetValue<string>()
+            .Should().EndWith("/" + SurfaceComment);
+
     private async Task InstallForSelection(string testProject)
     {
         await GivenConsumerInstallingThePackage();
@@ -131,6 +137,15 @@ public sealed partial class CodeAnalysisPackageSteps
         var framework = "net" + (await File.ReadAllTextAsync(result)).Trim();
         await ChangeManifest(manifest => manifest["codeAnalysis"]!["projects"]![0]!["targetFrameworks"] = new JsonArray(framework));
         _configured = await File.ReadAllTextAsync(Path.Combine(_consumer!, ".specht", "manifest.json"));
+        Directory.CreateDirectory(Path.Combine(_consumer!, "src"));
+        await File.WriteAllTextAsync(Path.Combine(_consumer!, SurfaceComment), """
+            namespace Consumer;
+
+            // an ordinary surface comment
+            public sealed class Gadget
+            {
+            }
+            """);
     }
 
     private async Task ChangeManifest(Action<JsonNode> change)
@@ -180,6 +195,7 @@ public sealed partial class CodeAnalysisPackageSteps
     }
 
     private const string MalformedBinding = "src/Widget.cs";
+    private const string SurfaceComment = "src/Gadget.cs";
 
     private static readonly string[] BindingDiagnostics =
         ["SPCT0002", "SPCT0003", "SPCT0004", "SPCT0005", "SPCT0006", "SPCT0007", "SPCT0008", "SPCT0009", "SPCT0010", "SPCT0011", "SPCT0012"];
