@@ -1,7 +1,7 @@
 id: "0483"
 type: bug
 title: "Report unconfigured analysis as information, not an input failure"
-status: in-progress
+status: done
 value: 3
 risk: 2
 parent: "0451"
@@ -12,7 +12,7 @@ spec: src/codeanalysis/.spec/README.md
 claims: ["B-050", "B-051", "B-052", "B-053", "B-054"]
 created: "2026-12-10"
 updated: "2026-12-14"
-closed: null
+closed: "2026-12-14"
 summary: |
   Report #651 point 1, agreed in 0201-F6 decision 0011 by spike 0452.
   Installing Specht.CodeAnalysis fails every build until a codeAnalysis
