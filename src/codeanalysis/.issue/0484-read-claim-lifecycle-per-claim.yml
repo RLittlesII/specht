@@ -1,7 +1,7 @@
 id: "0484"
 type: feature
 title: "Read unrecognized claim lifecycle per claim and map consumer claim statuses"
-status: ready
+status: in-progress
 value: 3
 risk: 2
 parent: "0451"
@@ -11,7 +11,7 @@ spikes: []
 spec: src/codeanalysis/.spec/README.md
 claims: ["B-035", "B-036", "B-037", "B-038", "B-039", "B-040"]
 created: "2026-12-10"
-updated: "2026-12-10"
+updated: "2026-12-14"
 closed: null
 summary: |
   As a consumer maintainer I want a claim status the analyzer does not
