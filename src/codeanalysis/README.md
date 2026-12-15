@@ -59,6 +59,12 @@ for manifest settings and the clean-checkout evidence sequence.
 Diagnostic severity and suppression use standard Roslyn configuration. The
 package adds no application runtime dependency.
 
+Only a project and target framework that a `codeAnalysis.projects` entry
+declares is analysed. A project or target framework left out of `projects`,
+or every compilation when `projects` is empty, reports
+[SPCT0015](docs/SPCT0015.md) once, at information severity: its bindings are
+not validated and nothing in it counts as coverage.
+
 The package also rejects ordinary `//` comments on class and method declaration
 surfaces with [SPCT0013](docs/SPCT0013.md), an enabled warning that needs no
 manifest or specification inputs. XML documentation (`///`) remains allowed;
