@@ -145,4 +145,23 @@ public sealed class ClaimLifecycleReadingUnitTests
         snapshot.Available.Should().BeFalse();
         snapshot.Failures.Should().Equal(new AnalysisInputFailure("config/consumer.json", message));
     }
+
+    [Theory]
+    [ClassData(typeof(NonObjectClaimStatusMappings))]
+    public void ClaimStatusMappingThatIsNotAnObject_WhenRead_ShouldFailWithTheGenericInputFailure(string claimStatuses)
+    {
+        // Given
+        var inputs = new AnalysisInputs().Inputs;
+        var configuration = JsonNode.Parse(inputs[0].Text!)!;
+        configuration["codeAnalysis"]!["records"]!["claimStatuses"] = JsonNode.Parse(claimStatuses);
+        inputs[0] = inputs[0] with { Text = configuration.ToJsonString() };
+
+        // When
+        var snapshot = new AnalysisInputReader().Read(inputs, TestContext.Current.CancellationToken);
+
+        // Then
+        snapshot.Available.Should().BeFalse();
+        snapshot.Failures.Should().ContainSingle().Which.Message.Should()
+            .Be("Required consumer input is missing, invalid or incompatible with its explicit mappings.");
+    }
 }
