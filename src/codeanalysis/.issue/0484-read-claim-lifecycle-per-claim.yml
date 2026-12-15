@@ -1,7 +1,7 @@
 id: "0484"
 type: feature
 title: "Read unrecognized claim lifecycle per claim and map consumer claim statuses"
-status: in-progress
+status: done
 value: 3
 risk: 2
 parent: "0451"
@@ -12,7 +12,7 @@ spec: src/codeanalysis/.spec/README.md
 claims: ["B-035", "B-036", "B-037", "B-038", "B-039", "B-040"]
 created: "2026-12-10"
 updated: "2026-12-14"
-closed: null
+closed: "2026-12-14"
 summary: |
   As a consumer maintainer I want a claim status the analyzer does not
   recognise to make only that claim ineligible so that one row no longer
