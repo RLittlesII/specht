@@ -160,6 +160,7 @@ public sealed class AnalysisPolicyReader
         }
 
         var markers = Named(projection["markers"]);
+        ClaimStatuses(policy["records"]?["claimStatuses"], markers);
         var omissions = projection["omissions"];
         var gherkin = new GherkinClaimPolicyReader().Read(projection["claim"], policy["records"] as JsonObject,
             policy["scenarioScopes"] as JsonObject, identifiers, epics);
@@ -234,6 +235,30 @@ public sealed class AnalysisPolicyReader
             || !new Regex("\\A(?:" + grammar + ")\\z", RegexOptions.CultureInvariant).IsMatch(value))
         {
             throw Reject(field + " must match its identifiers grammar.");
+        }
+    }
+
+    private static void ClaimStatuses(JsonNode? statuses, IReadOnlyDictionary<string, string> markers)
+    {
+        foreach (var entry in statuses?.AsObject() ?? new JsonObject())
+        {
+            if (entry.Key.Length == 0 || entry.Key.Trim().Length != entry.Key.Length)
+            {
+                throw Reject("Records claimStatuses spellings must be nonempty with no surrounding whitespace.");
+            }
+
+            if (entry.Key is "Active" or "Amended" or "Withdrawn" or "Superseded"
+                || markers.TryGetValue("withdrawn", out var withdrawn) && withdrawn == entry.Key
+                || markers.TryGetValue("superseded", out var superseded) && superseded == entry.Key)
+            {
+                throw Reject("Records claimStatuses spellings must not repeat a built-in claim status or a configured marker.");
+            }
+
+            if (!(entry.Value is JsonValue value && value.TryGetValue<string>(out var state)
+                && state is "active" or "amended" or "withdrawn" or "superseded"))
+            {
+                throw Reject("Records claimStatuses values must be active, amended, withdrawn or superseded.");
+            }
         }
     }
 

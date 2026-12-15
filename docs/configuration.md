@@ -346,7 +346,27 @@ The `enforcement` entry requires implementation links on the selected C#
 declarations. `include` is required and nonempty; `exclude` is optional, and an
 absent `exclude` excludes nothing. A `verifies` entry takes only `testMethod`
 in `declarationKinds`. The ADR profile tells the analyzer which files to read and
-where to find each record's identity and lifecycle status. A mapping changes
+where to find each record's identity and lifecycle status.
+
+The analyzer reads a claim's Status cell whole, trimmed and case-sensitive. It
+knows `Active`, `Amended`, `Withdrawn` and `Superseded`, and the configured
+`withdrawn` and `superseded` markers, which are claim statuses too.
+`codeAnalysis.records.claimStatuses` adds your own spellings, each mapped to
+`active`, `amended`, `withdrawn` or `superseded`:
+
+```json
+{ "claimStatuses": { "Proposed": "active", "Retired": "withdrawn" } }
+```
+
+A spelling must be nonempty with no surrounding white space, and must not
+repeat a known status or a configured marker; a mapping that breaks this is
+`SPCT0001` naming the fault. A cell no spelling matches, such as
+`Active; see OQ-22`, makes only that claim ineligible, as does a Feature
+lifecycle the analyzer does not know; an empty cell is an omitted lifecycle.
+Native Gherkin claims carry no Status cell, so `claimStatuses` does not apply
+to them.
+
+A mapping changes
 only where the analyzer and `specht evidence` read: the check reads the
 top-level keys alone, so a
 grammar declared there for the analyzer, such as `identifiers.epic`, carries

@@ -135,7 +135,7 @@ A consumer whose claims are authored only as tagged Gherkin scenarios cannot use
 
 ## 7. Technical Design
 
-<!-- last written by: implementer, 2026-11-07 (item 0409: the reader types are public); implementer, 2026-10-23, 2026-11-06 (item 0411: the reader moves into the engine; the catalogue export is withdrawn) -->
+<!-- last written by: implementer, 2026-12-14 (item 0484: an unknown record lifecycle is an unrecognized, ineligible lifecycle, not an input failure, 0201-F6 B-036); implementer, 2026-11-07 (item 0409: the reader types are public); implementer, 2026-10-23, 2026-11-06 (item 0411: the reader moves into the engine; the catalogue export is withdrawn) -->
 
 Records: [decision 0002](decisions/0002-a-claim-tag-is-the-existing-claim-tag-form.md)
 (what a claim tag is), [decision 0004](decisions/0004-the-gherkin-claim-reader-lives-in-the-engine.md)
@@ -339,11 +339,17 @@ A **claim file set** is `{ glob, feature, epic?, record? }`:
   `identifiers.epic` is declared and must then match it; with no epic grammar
   the key is forbidden and a claim resolves by Feature alone (B-007).
 - `record` is optional and is the root-relative path of a delivered `feature`
-  input. Its `featureLifecycleKey` value is the Feature lifecycle, validated as the
-  Markdown path validates it; its claims table, if any, is never read (B-005,
+  input. Its `featureLifecycleKey` value is the Feature lifecycle, read as the
+  Markdown path reads it; its claims table, if any, is never read (B-005,
   B-022). With no `record`, the Feature state is the new value `current`, which
-  `BindingResolver.Eligible` treats as eligible; the Markdown path rejects that
-  value, so no existing record can carry it.
+  `BindingResolver.Eligible` treats as eligible. A record value outside
+  `draft`, `in-review`, `approved`, `superseded` and the configured `approved`
+  and `superseded` markers, an authored `current` included, is an unrecognized
+  lifecycle (0201-F6 B-036): `BindingFeature.LifecycleUnrecognized` is set, the
+  raw value is kept as the state, and every claim of the Feature resolves and is
+  ineligible, so an authored `current` never reaches the resolver as the
+  record-less state. `BindingPolicy.RecognizesFeatureLifecycle` is the one test
+  both paths use.
 - Two sets may not name one Feature identity, and one file may not match two
   sets. Selected Features (`codeAnalysis.features`) must each be named by a set.
 
@@ -451,7 +457,7 @@ failure, as today):
 5. each selected Feature without a set fails.
 
 It then builds one `BindingFeature` per set: identity from the set, state from
-the record or `current`, `RelativePath` the record's path or else the ordinal-first
+the record or `current`, unrecognized when the record's value is (0201-F6 B-036), `RelativePath` the record's path or else the ordinal-first
 claim file, and the `BindingClaim`s of its files. `BindingResolver` uses
 `claim.RelativePath ?? feature.RelativePath` and `claim.Line` as the target's
 provenance (B-008, C-2), and `BindingCatalog` validates every claim path with the
@@ -493,7 +499,6 @@ argument. A `null` path is the manifest.
 | claim file rejected by the reader for a listed cause            | the file        | `Claim file is not valid Gherkin.`                                        | B-014 |
 | Feature or epic tag differs from the set                        | the file        | `Feature or epic tag names a different identity than its claim file set.` | B-023 |
 | `record` is not a delivered `feature` input                     | the record path | `Feature record is not a supplied feature input.`                         |       |
-| record lifecycle value unknown                                  | the record path | `A supplied Feature has an unknown lifecycle value.`                      |       |
 | a selected Feature has no set                                   | manifest        | `A selected consumer Feature has no claim file set.`                      |       |
 
 The language row is tested before the reader's other causes, so a file in
