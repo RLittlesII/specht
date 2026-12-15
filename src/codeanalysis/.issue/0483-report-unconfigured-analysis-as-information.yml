@@ -1,7 +1,7 @@
 id: "0483"
 type: bug
 title: "Report unconfigured analysis as information, not an input failure"
-status: ready
+status: in-progress
 value: 3
 risk: 2
 parent: "0451"
@@ -11,7 +11,7 @@ spikes: []
 spec: src/codeanalysis/.spec/README.md
 claims: []
 created: "2026-12-10"
-updated: "2026-12-10"
+updated: "2026-12-14"
 closed: null
 summary: |
   Report #651 point 1, agreed in 0201-F6 decision 0011 by spike 0452.
