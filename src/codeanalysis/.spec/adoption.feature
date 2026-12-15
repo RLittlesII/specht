@@ -597,7 +597,7 @@ Feature: Consumer analysis adoption
   Scenario: An opted-out project reads as one with no evidence
     Given a consumer test project with mandatory test bindings that opts out of collecting test evidence
     And the consumer supplies no test evidence
-    When the project is built, its tests are run and evidence is reconciled
+    When the project is built and evidence is reconciled
     Then the build succeeds with test recognition provisional
     And reconciliation is reported incomplete, as for a project whose evidence was never collected
 
