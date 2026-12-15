@@ -364,10 +364,10 @@ repeat a known status or a configured marker; a mapping that breaks this is
 `Active; see OQ-22`, makes only that claim ineligible, as does a Feature
 lifecycle the analyzer does not know; an empty cell is an omitted lifecycle.
 Native Gherkin claims carry no Status cell, so `claimStatuses` does not apply
-to them.
+to them. Only the analyzer reads `claimStatuses`; `specht evidence` still
+reads a claim as current only when its cell is `Active` or `Amended`.
 
-A mapping changes
-only where the analyzer and `specht evidence` read: the check reads the
+The `mappings` entries change only where the analyzer and `specht evidence` read: the check reads the
 top-level keys alone, so a
 grammar declared there for the analyzer, such as `identifiers.epic`, carries
 its checker obligations too. See the
