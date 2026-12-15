@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.IO.Compression;
+using System.Text.Json.Nodes;
 using System.Xml.Linq;
 using AwesomeAssertions;
 
@@ -384,6 +385,201 @@ public sealed class CodeAnalysisPackageIntegrationTests
             Directory.Delete(consumer, recursive: true);
         }
     }
+
+    [Fact]
+    public async Task MtpTestProject_WhenItDoesNotSetCollectTestEvidence_ShouldRegisterTheBuilderHookReferenceTheCollectorAndWriteTheRunnerConfiguration()
+    {
+        // Given
+        var consumer = Directory.CreateTempSubdirectory("specht-runner-integration-").FullName;
+
+        try
+        {
+            WriteRunnerProbe(consumer, "MTP", null);
+
+            // When
+            var evaluated = await EvaluateRunnerIntegration(consumer);
+
+            // Then
+            Identities(evaluated, "TestingPlatformBuilderHook").Should().Contain("D8CB5E70-324E-42A5-9A61-75B6D2AC1084");
+            Identities(evaluated, "Reference").Should()
+                .Contain(static reference => reference.EndsWith("Specht.TestEvidence.Mtp.dll", StringComparison.Ordinal));
+            TargetPaths(evaluated).Should().Contain("specht-collector/Specht.TestEvidence.Collector.dll");
+            File.Exists(Path.Combine(consumer, "bin", "specht.test-evidence.config.json")).Should().BeTrue();
+        }
+        finally
+        {
+            Directory.Delete(consumer, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task VsTestProject_WhenItDoesNotSetCollectTestEvidence_ShouldRegisterTheSpechtLoggerItsAdapterPathAndWriteTheRunnerConfiguration()
+    {
+        // Given
+        var consumer = Directory.CreateTempSubdirectory("specht-runner-integration-").FullName;
+
+        try
+        {
+            WriteRunnerProbe(consumer, "VSTest", null);
+
+            // When
+            var evaluated = await EvaluateRunnerIntegration(consumer);
+
+            // Then
+            Property(evaluated, "VSTestLogger").Split(';').Should().Contain("specht");
+            Property(evaluated, "VSTestTestAdapterPath").Split(';').Should()
+                .Contain(static path => path.EndsWith("build/vstest/net10.0", StringComparison.Ordinal));
+            File.Exists(Path.Combine(consumer, "bin", "specht.test-evidence.config.json")).Should().BeTrue();
+        }
+        finally
+        {
+            Directory.Delete(consumer, recursive: true);
+        }
+    }
+
+    [Theory]
+    [ClassData(typeof(CollectTestEvidenceOptOuts))]
+    public async Task TestProject_WhenItSetsCollectTestEvidenceToFalse_ShouldRegisterNoEvidenceCollectorWithItsRunner(string runner, string value)
+    {
+        // Given
+        var consumer = Directory.CreateTempSubdirectory("specht-runner-opt-out-").FullName;
+
+        try
+        {
+            WriteRunnerProbe(consumer, runner, value);
+
+            // When
+            var evaluated = await EvaluateRunnerIntegration(consumer);
+
+            // Then
+            Identities(evaluated, "TestingPlatformBuilderHook").Should().NotContain("D8CB5E70-324E-42A5-9A61-75B6D2AC1084");
+            Identities(evaluated, "Reference").Should().NotContain(static reference => reference.Contains("build/runner/", StringComparison.Ordinal));
+            TargetPaths(evaluated).Should().NotContain(static path => path.StartsWith("specht-collector/", StringComparison.Ordinal));
+            Property(evaluated, "VSTestLogger").Split(';').Should().NotContain("specht");
+            Property(evaluated, "VSTestTestAdapterPath").Should().NotContain("build/vstest/");
+        }
+        finally
+        {
+            Directory.Delete(consumer, recursive: true);
+        }
+    }
+
+    [Theory]
+    [ClassData(typeof(CollectTestEvidenceOptOuts))]
+    public async Task TestProject_WhenItSetsCollectTestEvidenceToFalse_ShouldWriteNoRunnerConfiguration(string runner, string value)
+    {
+        // Given
+        var consumer = Directory.CreateTempSubdirectory("specht-runner-opt-out-").FullName;
+
+        try
+        {
+            WriteRunnerProbe(consumer, runner, value);
+
+            // When
+            await EvaluateRunnerIntegration(consumer);
+
+            // Then
+            File.Exists(Path.Combine(consumer, "bin", "specht.test-evidence.config.json")).Should().BeFalse();
+        }
+        finally
+        {
+            Directory.Delete(consumer, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task TestProject_WhenItSetsCollectTestEvidenceToFalse_ShouldStillDeliverSuppliedEvidenceRecordsAndTheDefaultInputs()
+    {
+        // Given
+        var consumer = Directory.CreateTempSubdirectory("specht-runner-opt-out-").FullName;
+
+        try
+        {
+            WriteRunnerProbe(consumer, "VSTest", "false", $"""
+                <Import Project="{Path.Combine(FindRepositoryRoot(), "src", "codeanalysis", "build", "Specht.CodeAnalysis.props")}" />
+                <ItemGroup>
+                  <SpechtTestEvidence Include="evidence/Sample.json" />
+                  <SpechtAdditionalRecords Include="decisions/ADR-0002.md" SpechtInputKind="adr" />
+                </ItemGroup>
+                """);
+            Directory.CreateDirectory(Path.Combine(consumer, ".specht", "schema", "frontmatter"));
+            Directory.CreateDirectory(Path.Combine(consumer, "src", "Feature", ".spec"));
+            Directory.CreateDirectory(Path.Combine(consumer, "evidence"));
+            Directory.CreateDirectory(Path.Combine(consumer, "decisions"));
+            File.WriteAllText(Path.Combine(consumer, ".specht", "manifest.json"), "{}");
+            File.WriteAllText(Path.Combine(consumer, ".specht", "schema", "frontmatter", "feature.schema.json"), "{}");
+            File.WriteAllText(Path.Combine(consumer, "src", "Feature", ".spec", "README.md"), "# Specification\n");
+            File.WriteAllText(Path.Combine(consumer, "src", "Feature", ".spec", "adoption.feature"), "Feature: Adoption\n");
+            File.WriteAllText(Path.Combine(consumer, "evidence", "Sample.json"), "{}");
+            File.WriteAllText(Path.Combine(consumer, "decisions", "ADR-0002.md"), "# ADR-0002: Declared records\n");
+            // When
+            var evaluated = await EvaluateRunnerIntegration(consumer);
+
+            // Then
+            var inputs = evaluated["Items"]!["AdditionalFiles"]!.AsArray()
+                .Select(static item => $"{item!["SpechtInputKind"]}|{item["SpechtRelativePath"]}").ToArray();
+            inputs.Should().Contain("test-evidence|evidence/Sample.json");
+            inputs.Should().Contain("adr|decisions/ADR-0002.md");
+            inputs.Should().Contain("configuration|.specht/manifest.json");
+            inputs.Should().Contain("feature|src/Feature/.spec/README.md");
+            inputs.Should().Contain("scenario|src/Feature/.spec/adoption.feature");
+            inputs.Should().Contain("schema|.specht/schema/frontmatter/feature.schema.json");
+        }
+        finally
+        {
+            Directory.Delete(consumer, recursive: true);
+        }
+    }
+
+    private static void WriteRunnerProbe(string consumer, string runner, string? collect, string imports = "")
+    {
+        var build = Path.Combine(consumer, "build");
+        Directory.CreateDirectory(Path.Combine(build, "runner", "net10.0", "collector"));
+        Directory.CreateDirectory(Path.Combine(build, "vstest", "net10.0"));
+        File.Copy(Path.Combine(FindRepositoryRoot(), "src", "codeanalysis", "build", "Specht.CodeAnalysis.targets"),
+            Path.Combine(build, "Specht.CodeAnalysis.targets"));
+        File.WriteAllText(Path.Combine(build, "runner", "net10.0", "Specht.TestEvidence.Mtp.dll"), string.Empty);
+        File.WriteAllText(Path.Combine(build, "runner", "net10.0", "collector", "Specht.TestEvidence.Collector.dll"), string.Empty);
+        File.WriteAllText(Path.Combine(build, "vstest", "net10.0", "Specht.TestEvidence.VsTest.TestLogger.dll"), string.Empty);
+        var setting = collect is null ? string.Empty : $"<SpechtCollectTestEvidence>{collect}</SpechtCollectTestEvidence>";
+        File.WriteAllText(Path.Combine(consumer, "Probe.proj"), $"""
+            <Project>
+              <PropertyGroup>
+                <SpechtRoot>$(MSBuildThisFileDirectory)</SpechtRoot>
+                <TargetFramework>net10.0</TargetFramework>
+                <IsTestProject>true</IsTestProject>
+                <IsTestingPlatformApplication>{(runner == "MTP" ? "true" : "false")}</IsTestingPlatformApplication>
+                <TargetDir>$(MSBuildThisFileDirectory)bin/</TargetDir>
+                <TargetPath>$(MSBuildThisFileDirectory)bin/Probe.dll</TargetPath>
+                {setting}
+              </PropertyGroup>
+              {imports}
+              <Import Project="build/Specht.CodeAnalysis.targets" />
+              <Target Name="ResolveAssemblyReferences" />
+              <Target Name="Build" />
+            </Project>
+            """);
+    }
+
+    private static async Task<JsonNode> EvaluateRunnerIntegration(string consumer)
+    {
+        var result = Path.Combine(consumer, "evaluation.json");
+        var (ExitCode, Output) = await Run(consumer, "msbuild", Path.Combine(consumer, "Probe.proj"), "-target:ResolveAssemblyReferences;Build",
+            "-getItem:TestingPlatformBuilderHook", "-getItem:Reference", "-getItem:ContentWithTargetPath", "-getItem:AdditionalFiles",
+            "-getProperty:VSTestLogger", "-getProperty:VSTestTestAdapterPath", $"-getResultOutputFile:{result}", "-nologo");
+        ExitCode.Should().Be(0, Output);
+        return JsonNode.Parse(File.ReadAllText(result))!;
+    }
+
+    private static string[] Identities(JsonNode evaluated, string item) =>
+        evaluated["Items"]?[item]?.AsArray().Select(static node => node!["Identity"]!.GetValue<string>().Replace('\\', '/')).ToArray() ?? [];
+
+    private static string[] TargetPaths(JsonNode evaluated) =>
+        evaluated["Items"]?["ContentWithTargetPath"]?.AsArray()
+            .Select(static node => node!["TargetPath"]!.GetValue<string>().Replace('\\', '/')).ToArray() ?? [];
+
+    private static string Property(JsonNode evaluated, string property) =>
+        evaluated["Properties"]![property]!.GetValue<string>().Replace('\\', '/');
 
     private static void WriteCentralTree(string consumer)
     {
