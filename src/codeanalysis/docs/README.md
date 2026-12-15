@@ -28,3 +28,4 @@ configuration.
 | [SPCT0012](SPCT0012.md) | Scenario carries no claim                               | Warning          | No          |
 | [SPCT0013](SPCT0013.md) | Ordinary comment on a declaration surface               | Warning          | No          |
 | [SPCT0014](SPCT0014.md) | Traceability analysis is not configured                 | Info             | No          |
+| [SPCT0015](SPCT0015.md) | Compilation is not selected for analysis                | Info             | No          |
