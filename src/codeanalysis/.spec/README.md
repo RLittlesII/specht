@@ -957,7 +957,24 @@ Measured at revision `bd384ed6` on Apple M1 Max, macOS Tahoe 26.4, .NET 10.0.12 
 
 ## 10. Lessons / Spec Deltas
 
-<!-- last written by: spec-author, 2026-12-10 (item 0456, decision 0014); spec-author, 2026-12-10 (item 0455, decision 0013); spec-author, 2026-12-10 (item 0457, decision 0012); spec-author, 2026-12-10 (item 0454 review round 1, item 0487); spec-author, 2026-12-10 (item 0454, decision 0010); spec-author, 2026-12-09 (item 0453, decision 0009); spec-author, 2026-12-04 (item 0449, analyzer setup documented); spec-author, 2026-11-11 (item 0434, decision 0008) -->
+<!-- last written by: spec-author, 2026-12-14 (item 0483, decision 0011); spec-author, 2026-12-10 (item 0456, decision 0014); spec-author, 2026-12-10 (item 0455, decision 0013); spec-author, 2026-12-10 (item 0457, decision 0012); spec-author, 2026-12-10 (item 0454 review round 1, item 0487); spec-author, 2026-12-10 (item 0454, decision 0010); spec-author, 2026-12-09 (item 0453, decision 0009); spec-author, 2026-12-04 (item 0449, analyzer setup documented); spec-author, 2026-11-11 (item 0434, decision 0008) -->
+
+2026-12-14: item 0483, outside report #651 point 1. Installing
+Specht.CodeAnalysis failed every build until a `codeAnalysis` section existed:
+with no manifest, and with a manifest lacking the section, the input analyzer
+reported SPCT0001 and analysis was unavailable. The analyzers load by NuGet
+convention from `analyzers/dotnet/cs/` whatever `SpechtRoot` resolves to, and
+the presence of the package was read as selection, so C-3's split between
+installation and policy had no marked start. B-050 to B-054 make the
+`codeAnalysis` key the selection: a manifest without it reports SPCT0014 at
+information severity and nothing else, no manifest leaves the targets' MSBuild
+warning as the one signal, and a present key, empty or invalid, keeps B-003 and
+B-017. The repository owner ruled the three behaviours via spike 0452
+([decision 0011](decisions/0011-analysis-is-selected-by-the-codeanalysis-section.md));
+the SPCT0014 contract is the spec-author's. § 5 rows 16 to 18 name the
+rejected options and leave SPCT0013 to `0201-F8`; § 7 "Analysis selection"
+holds the three states and the SPCT0014 contract; OQ-7 asks about an explicit
+`SpechtRoot` that holds no manifest. B-050 to B-054 now prove it.
 
 2026-12-10: spike item 0455, outside report #651 point 5. A claim Status cell
 outside the analyzer's closed vocabulary, an annotated or misspelt status
