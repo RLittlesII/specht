@@ -12,7 +12,7 @@ namespace Specht.Acceptance.CodeAnalysis;
 
 [Binding]
 [Scope(Feature = "Consumer analysis adoption")]
-public sealed class CodeAnalysisPackageSteps(PackedTool tool) : IDisposable
+public sealed partial class CodeAnalysisPackageSteps(PackedTool tool) : IDisposable
 {
     /// <inheritdoc />
     public void Dispose()

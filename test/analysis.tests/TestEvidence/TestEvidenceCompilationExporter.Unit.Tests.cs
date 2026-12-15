@@ -8,7 +8,7 @@ using Specht.Analysis.Tests.Policy;
 
 namespace Specht.Analysis.Tests.TestEvidence;
 
-/// <summary>The compiler export's method locations, required-case scope and absent catalogue (0201-F3 B-012, B-025; decision 0010).</summary>
+/// <summary>The compiler export's method locations, required-case scope and absent catalogue (0201-F3 B-012, B-025; decision 0010), and none from an unconfigured manifest (0201-F6 B-052).</summary>
 [Trait("Tier", "Unit")]
 public sealed class TestEvidenceCompilationExporterUnitTests
 {
@@ -56,6 +56,31 @@ public sealed class TestEvidenceCompilationExporterUnitTests
 
         // Then
         export.AsObject().ContainsKey("catalog").Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task AManifestWithNoCodeAnalysisKey_WhenExported_ShouldWriteNoTestEvidenceExport()
+    {
+        // Given
+        var builder = GeneratorTestContextBuilder.Create().WithGenerator<TestEvidenceCompilationExporter>()
+            .WithDiagnosticSeverity(null)
+            .AddSource("test/Example.cs", "public class Example { public void Run() { } }")
+            .AddGlobalOption("build_property.SpechtRoot", Path.GetFullPath("consumer"))
+            .AddGlobalOption("build_property.SpechtProjectPath", "test/tests.csproj")
+            .AddGlobalOption("build_property.TargetFramework", "net10.0")
+            .AddGlobalOption("build_property.Configuration", "Debug");
+        foreach (var input in new UnconfiguredAnalysisInputs().Inputs.Where(static input => input.Kind != "source"))
+        {
+            builder = builder.AddAdditionalText(input.RelativePath, input.Text!)
+                .AddOption(input.RelativePath, "build_metadata.AdditionalFiles.SpechtInputKind", input.Kind)
+                .AddOption(input.RelativePath, "build_metadata.AdditionalFiles.SpechtRelativePath", input.RelativePath);
+        }
+
+        // When
+        var result = await builder.GenerateAsync(TestContext.Current.CancellationToken);
+
+        // Then
+        result.Results[typeof(TestEvidenceCompilationExporter)].SyntaxTrees.Should().BeEmpty();
     }
 
     private static async Task<JsonNode> Export(IEnumerable<AnalysisInput> inputs)
