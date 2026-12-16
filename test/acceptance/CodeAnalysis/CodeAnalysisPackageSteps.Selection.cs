@@ -87,14 +87,14 @@ public sealed partial class CodeAnalysisPackageSteps
     [Then("no finding is reported for that binding")]
     public async Task ThenNoFindingForThatBinding()
     {
-        foreach (var id in BindingDiagnostics)
+        if (_undeclared is null)
         {
-            (await Results(id)).Should().BeEmpty(_analysis);
+            await NoFindingWithoutAnAnalysisSelection();
         }
-
-        _analysis.Should().NotContain(MalformedBinding + "(");
-        var configured = await BuildConfigured();
-        configured.Should().MatchRegex(@"src/Widget\.cs\([^\r\n]*warning SPCT0002");
+        else
+        {
+            NoFindingInTheUnselectedCompilation();
+        }
     }
 
     [Then("no test evidence is exported for that project")]
@@ -110,6 +110,19 @@ public sealed partial class CodeAnalysisPackageSteps
         (await Results("SPCT0013")).Should().ContainSingle(_analysis)
             .Which["locations"]![0]!["physicalLocation"]!["artifactLocation"]!["uri"]!.GetValue<string>()
             .Should().EndWith("/" + SurfaceComment);
+
+    private async Task NoFindingWithoutAnAnalysisSelection()
+    {
+        _compilations.Should().BeEmpty();
+        foreach (var id in BindingDiagnostics)
+        {
+            (await Results(id)).Should().BeEmpty(_analysis);
+        }
+
+        _analysis.Should().NotContain(MalformedBinding + "(");
+        var configured = await BuildConfigured();
+        configured.Should().MatchRegex(@"src/Widget\.cs\([^\r\n]*warning SPCT0002");
+    }
 
     private async Task InstallForSelection(string testProject)
     {
