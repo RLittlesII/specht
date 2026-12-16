@@ -47,22 +47,6 @@ public sealed class AnalysisInputReaderGherkinUnitTests
     }
 
     [Fact]
-    public void MarkdownRecordWithTheCurrentLifecycleValue_WhenRead_ShouldFailNamingTheRecord()
-    {
-        // Given
-        var inputs = new AnalysisInputs().Inputs;
-        var index = inputs.FindIndex(static input => input.Kind == "feature");
-        inputs[index] = inputs[index] with { Text = inputs[index].Text!.Replace("spec_status: draft", "spec_status: current") };
-
-        // When
-        var snapshot = Read(inputs);
-
-        // Then
-        snapshot.Failures.Should().Equal(new AnalysisInputFailure("src/read/.spec/README.md",
-            "Required consumer input is missing, invalid or incompatible with its explicit mappings."));
-    }
-
-    [Fact]
     public void TwoClaimFileSets_WhenRead_ShouldAssignEachFilesClaimsToItsSetsFeature()
     {
         // Given
@@ -358,12 +342,13 @@ public sealed class AnalysisInputReaderGherkinUnitTests
         result.IsEligible.Should().BeTrue();
     }
 
-    [Fact]
-    public void FeatureRecordWithAnUnknownLifecycleValue_WhenRead_ShouldFailNamingTheRecord()
+    [Theory]
+    [ClassData(typeof(UnrecognizedFeatureLifecycles))]
+    public void FeatureRecordWithAnUnrecognizedLifecycle_WhenRead_ShouldLeaveAnalysisAvailableAndItsClaimsIneligible(string lifecycle)
     {
         // Given
         var inputs = new GherkinInputs()
-            .Replace("feature", GherkinInputs.RecordPath, "---\nid: arithmetic\nspec_status: wandering\n---\n# Arithmetic\n")
+            .Replace("feature", GherkinInputs.RecordPath, "---\nid: arithmetic\nspec_status: " + lifecycle + "\n---\n# Arithmetic\n")
             .Merge("""
                 {"codeAnalysis":{"records":{"claimFileSets":[
                   {"glob":".spec/features/arithmetic/*.feature","feature":"arithmetic","record":"src/arithmetic/.spec/README.md"}]}}}
@@ -373,7 +358,11 @@ public sealed class AnalysisInputReaderGherkinUnitTests
         var snapshot = Read(inputs);
 
         // Then
-        snapshot.Failures.Should().Equal(new AnalysisInputFailure(GherkinInputs.RecordPath, "A supplied Feature has an unknown lifecycle value."));
+        snapshot.Failures.Should().BeEmpty();
+        snapshot.Available.Should().BeTrue();
+        var result = new BindingResolver(snapshot.Catalog!, snapshot.Policy!.Bindings).Resolve(new ClaimReference(null, "arithmetic", "REQ-FIX-001"));
+        result.Status.Should().Be(BindingResolution.Resolved);
+        result.IsEligible.Should().BeFalse();
     }
 
     [Fact]
