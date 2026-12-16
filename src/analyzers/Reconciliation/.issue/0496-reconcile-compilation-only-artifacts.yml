@@ -1,0 +1,38 @@
+id: "0496"
+type: feature
+title: "Reconcile compilation-only artifacts and count their implements bindings"
+status: ready-for-architecture
+value: 4
+risk: 3
+parent: "0201"
+children: []
+depends_on: ["0493", "0495"]
+spikes: []
+spec: src/analyzers/Reconciliation/.spec/README.md
+claims: ["B-048", "B-049", "B-050", "B-051", "B-052", "B-053", "B-054"]
+created: "2026-12-14"
+updated: "2026-12-14"
+closed: null
+summary: |
+  Cut from 0201-F5 by item 0450 (issue #640), on decision 0010. `specht
+  evidence` reads a current compilation-only artifact of a declared project
+  and counts its eligible resolved `implements` bindings toward a required
+  implementation link, never toward a test link and never as a case or
+  outcome. Depends on 0495 for the artifact shape and on 0493 for type-level
+  bindings, without which the failing-then-passing type-level case of issue
+  #640 cannot be shown.
+acceptance_criteria:
+  - "B-048 - read without deferredCases or missingCompilation"
+  - "B-049 - required implementation link satisfied"
+  - "B-050 - never a test link"
+  - "B-051 - not current: staleEvidence, excluded, link missing"
+  - "B-052 - no case and no outcome added"
+  - "B-053 - undeclared project, no link and no finding"
+  - "B-054 - never stands in for a required test artifact"
+  - "A required implementation link on a type-level and on a method-level implements fails before the change and passes after it."
+  - "B-037, C-1 and C-2 still hold: missing, unavailable, satisfied and passing stay distinct."
+  - "§ 9 carries a row naming a test for each id above."
+decisions:
+  - "2026-12-14, repository owner: selected \"Test run writes it (Recommended)\"; recorder's reading: a compilation's evidence is written by the test run that loads it (decision 0010)."
+out_of_scope:
+  - "A build-time artifact, evidence for an assembly no test run has, and a new specht evidence option: 0201-F5 § 5 rows 15 to 17."

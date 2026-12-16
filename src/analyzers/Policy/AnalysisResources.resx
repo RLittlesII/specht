@@ -7,4 +7,7 @@
   <data name="InputTitle" xml:space="preserve"><value>Consumer analysis input unavailable</value></data>
   <data name="InputMessage" xml:space="preserve"><value>{0}</value></data>
   <data name="InputDescription" xml:space="preserve"><value>Supply the consumer configuration, explicit mappings and selected record/schema contents.</value></data>
+  <data name="SelectionTitle" xml:space="preserve"><value>Traceability analysis is not configured</value></data>
+  <data name="SelectionMessage" xml:space="preserve"><value>Traceability analysis is not configured because the manifest has no codeAnalysis section.</value></data>
+  <data name="SelectionDescription" xml:space="preserve"><value>Add a codeAnalysis section to the manifest to select traceability analysis.</value></data>
 </root>
