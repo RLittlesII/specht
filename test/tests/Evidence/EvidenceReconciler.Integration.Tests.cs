@@ -8,7 +8,7 @@ namespace Specht.Tests.Evidence;
 /// Several projects' runs, the incomplete-run finding, the undiscovered bound method and the steps a missing or stale
 /// input names (0201-F3 B-014, B-018, B-021, B-022, B-026; OQ-4, OQ-5) and the owned-key and planned-row gate
 /// (0201-F5 B-017 to B-022), native Gherkin claims (B-028 to B-035, B-039 to B-044) and the declared projects that need an export
-/// (B-011, B-022, B-036, B-037).
+/// (B-011, B-022, B-036, B-037), and an undeclared project's export, which is no coverage (0201-F6 B-075).
 /// </summary>
 [Trait("Tier", "Integration")]
 public sealed class EvidenceReconcilerIntegrationTests : IDisposable
@@ -838,6 +838,31 @@ public sealed class EvidenceReconcilerIntegrationTests : IDisposable
         result.ExitCode.Should().Be(2);
         result.Report["findings"]!.AsArray().Should().Contain(static finding => finding!["kind"]!.GetValue<string>() == "missingCompilation"
             && finding["path"]!.GetValue<string>() == "test/b/b.csproj");
+    }
+
+    [Fact]
+    public void APassingExportOfAnUndeclaredProject_WhenReconciled_ShouldCountNoneOfItsBindingsOrCasesTowardTheClaimsCoverage()
+    {
+        // Given
+        _root.Configure(static analysis =>
+        {
+            var projects = analysis["projects"]!.AsArray();
+            projects.Remove(projects.Single(static entry => entry!["path"]!.GetValue<string>() == "test/b/b.csproj"));
+            var enforcement = analysis["enforcement"]!.AsArray();
+            enforcement.Remove(enforcement.Single(static entry => entry!["project"]!.GetValue<string>() == "test/b/b.csproj"));
+        });
+        _root.Write("b.json", "b", 1, "run-b", new JsonArray(Case("case-b", "M:Shared.Checks")), new JsonArray(Outcome("case-b")));
+
+        // When
+        var result = _root.Reconcile("b.json");
+
+        // Then
+        var claim = result.Report["claims"]!.AsArray().Single()!;
+        claim["cases"]!.AsArray().Should().BeEmpty();
+        claim["links"]!["test"]!["state"]!.GetValue<string>().Should().NotBe("satisfied");
+        result.Report["summary"]!["passed"]!.GetValue<int>().Should().Be(0);
+        result.Report["summary"]!["coveredClaims"]!.GetValue<int>().Should().Be(0);
+        result.ExitCode.Should().NotBe(0);
     }
 
     [Fact]

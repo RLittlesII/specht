@@ -80,3 +80,10 @@ rule (B-007).
 - Treating an unselected compilation's bindings or tests as coverage, or as
   covered with a caveat: an unselected compilation is never verified
   coverage.
+
+## Correction, 2026-12-14: the message was set at delivery
+
+Recorded by spec-author. The header and the call above say the diagnostic's
+message was drafted by spec-author; no message text was drafted at agreement,
+and this record holds none. Item 0482 set the wording at delivery and took the
+rule id SPCT0015. The owner's selections above are unchanged.

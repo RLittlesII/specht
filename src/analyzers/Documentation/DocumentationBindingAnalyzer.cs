@@ -17,7 +17,7 @@ namespace Specht.Analysis.Documentation;
 public sealed class DocumentationBindingAnalyzer : DiagnosticAnalyzer
 {
     /// <inheritdoc />
-    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => new DocumentationDiagnostics().Descriptors;
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => new DocumentationDiagnostics().Descriptors.Add(UnselectedRule);
 
     /// <inheritdoc />
     public override void Initialize(AnalysisContext context)
@@ -34,12 +34,39 @@ public sealed class DocumentationBindingAnalyzer : DiagnosticAnalyzer
                 return;
             }
 
+            if (Unselected(start.Options, snapshot.Policy!) is { } unselected)
+            {
+                start.RegisterCompilationEndAction(end => end.ReportDiagnostic(unselected));
+            }
+
             var resolver = new BindingResolver(snapshot.Catalog!, snapshot.Policy!.Bindings);
             var recognized = new DocumentationTestMethods().Read(start.Options, start.Compilation, start.CancellationToken);
             start.RegisterSymbolAction(symbol => Analyze(symbol, snapshot.Policy, resolver, recognized),
                 SymbolKind.NamedType, SymbolKind.Method, SymbolKind.Property, SymbolKind.Field, SymbolKind.Event);
         });
 #pragma warning restore RSA1007
+    }
+
+    private static Diagnostic? Unselected(AnalyzerOptions options, AnalysisPolicy policy)
+    {
+        var global = options.AnalyzerConfigOptionsProvider.GlobalOptions;
+        if (!global.TryGetValue("build_property.SpechtProjectPath", out var project)
+            || !global.TryGetValue("build_property.TargetFramework", out var framework))
+        {
+            return null;
+        }
+
+        string path;
+        try
+        {
+            path = new AnalysisPaths().Normalize(project);
+        }
+        catch (ArgumentException)
+        {
+            return null;
+        }
+
+        return policy.Selects(path, framework) ? null : Diagnostic.Create(UnselectedRule, Location.None, path, framework);
     }
 
     private static void Analyze(SymbolAnalysisContext context, AnalysisPolicy policy, BindingResolver resolver, TestMethodRecognition recognition)
@@ -141,4 +168,12 @@ public sealed class DocumentationBindingAnalyzer : DiagnosticAnalyzer
         IEventSymbol => "event",
         _ => "method",
     };
+
+#pragma warning disable RS2008 // The diagnostic contract is 0201-F6 § 7 Unselected compilations; the package keeps no release tracking files.
+    private static readonly DiagnosticDescriptor UnselectedRule = new("SPCT0015", "Compilation is not selected for analysis",
+        "Project '{0}' for target framework '{1}' matches no codeAnalysis projects entry; no binding in this compilation is validated or counted as coverage",
+        "Traceability", DiagnosticSeverity.Info, true,
+        description: "Only a project and target framework pair a codeAnalysis projects entry declares is analysed; declare the pair to analyse it.",
+        helpLinkUri: "https://github.com/RLittlesII/specht/blob/main/src/codeanalysis/docs/SPCT0015.md",
+        customTags: new[] { WellKnownDiagnosticTags.CompilationEnd });
 }
