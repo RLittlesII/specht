@@ -1,0 +1,63 @@
+id: "0498"
+type: task
+title: Cut schema 0.5.1 with the sequence strategy and the item record
+
+status: ready-for-architecture
+
+value: 3
+risk: 3
+
+parent: "0412"
+children: []
+
+depends_on: []
+spikes: []
+
+spec: src/specht/Identifiers/.spec/README.md
+
+claims:
+  - B-093
+  - B-094
+  - B-095
+
+created: "2026-12-16"
+updated: "2026-12-16"
+closed: null
+
+summary: |
+  As a consumer that cites ids by sequential number, I want a schema
+  version whose `ids` records accept the `sequence` strategy, so that
+  I can opt a type in without moving every other verdict.
+
+  Schema `0.5.1` is a patch of `0.5.0`, an opt-in addition under
+  `0001-F7` decision 0022: an `ids` record's `mint` may name
+  `sequence` with its `sequence` sub-object (`start`, `width`), and
+  the `item` record enters with it (C-26). Every pin below `0.5.1`
+  refuses the strategy, every pin below `0.4.0` among them. The shipped
+  `0.5.1` default opts no type in. No strategy is built here; item
+  0499 builds it.
+
+  Value 3 and risk 3 are spec-author's cut call, not an owner ruling:
+  a new shipped schema version, its lock entry and the live `.specht/`
+  copy move together (`0001-F4` B-004), and no verdict of a tree that
+  does not set the strategy may change.
+
+acceptance_criteria:
+  - "B-093 - `sequence` beside `encoding` or `attempts` is an invalid manifest"
+  - "B-094 - a pin below 0.5.1 naming `sequence` is an invalid manifest"
+  - "B-095 - 0.5.1 accepts an `ids` record whose `mint` names `sequence`"
+  - "C-26 - the `item` record enters 0.5.1 and no lower version; OQ-32's default shapes it"
+  - "§ 9 carries a row naming a test for each id above."
+
+decisions:
+  - |
+    2026-12-16, spec-author: cut on the repository owner's selections
+    "`sequence`, start + width" and "Patch 0.5.1" for OQ-25 and OQ-26,
+    and "New `item` type, epics share" for OQ-28, among options an agent
+    offered (decision 0007). The slicing, value and risk are
+    spec-author's. `.issue/.sequence` held 0497 on `main` (`39ff5753`)
+    and no open pull request claimed a higher id.
+
+out_of_scope:
+  - "Minting under the strategy - item 0499."
+  - "Everything in § 5 of the spec."

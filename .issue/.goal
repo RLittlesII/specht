@@ -58,6 +58,12 @@
 0475
 # Stays blocked on 0001-F2 OQ-13.
 0461
+# Sequence strategy for sequential ids across worktrees, 0001-F19 decision 0007.
+0498
+0499
+0500
+0501
+0502
 
 0.12.0
 # Structural-check research and test and engine structure.

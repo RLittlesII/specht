@@ -1,0 +1,60 @@
+id: "0500"
+type: task
+title: Keep sequences per Feature, offer scenario ids, and number repository-wide records apart
+
+status: ready-for-architecture
+
+value: 3
+risk: 3
+
+parent: "0412"
+children: []
+
+depends_on: ["0499"] # the strategy and its reservation state are 0499's; this item keys them
+spikes: []
+
+spec: src/specht/Identifiers/.spec/README.md
+
+claims:
+  - B-038
+  - B-039
+  - B-096
+  - B-097
+  - B-098
+  - B-099
+
+created: "2026-12-16"
+updated: "2026-12-16"
+closed: null
+
+summary: |
+  As an author of several Features, I want each Feature's decision,
+  claim, constraint, open question and scenario numbers to follow that
+  Feature alone, and the repository-wide ADR and lesson numbers to
+  follow the repository-wide folders alone, so that no Feature's numbers
+  skip by another's reservations.
+
+  The reservation state is keyed per Feature `--feature` names for the
+  five per-Feature types (C-27), `scenario` among them. A repository-wide
+  `adr` or `lesson` request under the strategy reads and reserves
+  `.spec/adr/` or `.spec/lessons/` alone (A-11 as amended); B-038 and
+  B-039 keep the every-folder places for the other strategies.
+
+  Value 3 and risk 3 are spec-author's cut call, not an owner ruling.
+
+acceptance_criteria:
+  - "B-038, B-039 - the every-folder places hold for a type not opted in to the sequence strategy"
+  - "B-096 - one Feature's state does not move another's number"
+  - "B-097 - scenario ids under the strategy"
+  - "B-098, B-099 - repository-wide ADR and lesson numbers apart from a Feature's own"
+  - "§ 9 carries a row naming a test for each id above."
+
+decisions:
+  - |
+    2026-12-16, spec-author: cut on the repository owner's selection
+    "Per Feature, scenario too" for OQ-27, among options an agent offered
+    (decision 0007). The slicing, value and risk are spec-author's.
+
+out_of_scope:
+  - "Minting a number for a Feature's own `adr/` or `lessons/` - § 5 row 29, OQ-33."
+  - "Everything in § 5 of the spec."
