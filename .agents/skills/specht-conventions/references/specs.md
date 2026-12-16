@@ -92,9 +92,11 @@ scenario's `@B-00n` **tag**, not the title in the Scenario column — a stale ti
 is a cleanup, not a gate failure.
 
 `Missing` in the Test column is the correct value until the test exists, and it is
-**not** a check failure: it blocks the item reaching done, not the specification
-reaching `approved`. `specht` only requires § 9 to be free of `Missing` once
-`spec_status: approved` (`SPEC060`).
+**not** a check failure: it blocks the Feature reaching done, not the
+specification reaching `approved`. `specht` only requires § 9 to be free of
+`Missing` once the Feature's `status` is `done` (`SPEC7001`). A delivery item
+does not edit § 9; who fills it, and when, is
+[delivery.md](delivery.md) § "Specification first, once".
 
 ## Tables are pipe tables
 

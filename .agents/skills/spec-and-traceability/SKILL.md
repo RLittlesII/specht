@@ -16,6 +16,15 @@ existence. The specification is the agreement; items are cut from its claims
 afterwards, once a stakeholder has agreed to it. That ordering is what lets a
 specification be argued with before anyone has spent a day building from it.
 
+It is written **once, before the items**: one change carries every claim,
+constraint and boundary, the design, the testing strategy, the decisions, the
+scenarios, the planned test for each claim in the testing strategy, and a
+matrix row per claim marked missing. A delivery item then changes no
+specification - only code, tests and its own item - so several items of one
+Feature run in parallel without colliding on it. One close-out change after the
+last item lands fills the matrix and marks the Feature done. A gap found during
+delivery stops the item until a specification change lands.
+
 A bug, a spike or a chore begins at the item instead, and may produce a
 specification delta afterwards. A refactor begins at the item too, and produces
 none: it delivers no claim and cites the constraints it preserves.
@@ -25,7 +34,7 @@ none: it delivers no claim and cites the constraints it preserves.
 | Record            | Authority over                                                      |
 | ----------------- | ------------------------------------------------------------------- |
 | The specification | content — goal, needs, claims, constraints, scope, design, coverage |
-| The work item     | delivery — who has it, what state it is in, when it closed          |
+| The work item     | delivery — who has it, its state, its review, when it closed        |
 
 Neither restates the other. The item names its specification; **the
 specification never names an item** beyond the Tasks list it cuts, because a
@@ -68,8 +77,10 @@ guaranteed to go stale and will be believed anyway.
   a scenario title is a human-reading courtesy and a stale one is a cleanup, not
   a gate failure.
 - The **traceability matrix is the gate**: every claim appears there exactly once.
-  A row whose test is missing blocks the item reaching done. It does not block the
-  specification being agreed — those are different questions.
+  A row whose test is missing blocks the Feature reaching done. It does not block
+  the specification being agreed — those are different questions.
+- The specification's **sign-off** records the review of the specification. An
+  implementation's review is recorded on the work item and the change's review.
 
 ## An imported rule is a decision, not a constraint
 
@@ -132,3 +143,5 @@ Count those before taking a number; the companion says how one is reserved.
 - A green coverage signal for a test that does not exist.
 - A hand-kept index of specifications, decisions or lessons.
 - An item that a specification names as its owner.
+- A specification edit in a delivery change, or an implementation review in the
+  specification's sign-off.

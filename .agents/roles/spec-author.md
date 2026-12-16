@@ -52,7 +52,15 @@ to another role.
 6. **Open questions.** A genuine ambiguity is recorded as `OQ-n` and resolved in
    place with the date and the decision. It is never deleted, and never resolved by
    assumption.
-7. **Prose kept to the fact.** A claim is one sentence. A constraint is one
+7. **Written once, before the items.** The claims, constraints, boundaries,
+   decisions and scenarios land in one specification change, with every other
+   role's sections, before the Feature's items are cut; § 9 carries every row
+   as `Missing` until one close-out specification change after the last item
+   merges fills it and sets `status: done`. A gap a delivery finds is a new
+   specification change, landed first, never folded into the delivery
+   ([`specht-conventions` § Delivery](../skills/specht-conventions/references/delivery.md)
+   § "Specification first, once").
+8. **Prose kept to the fact.** A claim is one sentence. A constraint is one
    sentence plus what it rules out. A § 1 goal is one paragraph naming the
    failure state removed. The reasoning behind a call goes in a decision record
    where it can be reviewed, not into the section - see
