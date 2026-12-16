@@ -22,7 +22,10 @@ report publication —
 3. **One item in progress at a time, per Feature.** A task that cannot be finished
    without a sibling finishing first is a decomposition problem, not a small task.
    Two changes that amend one specification's agreement are sequenced the same
-   way, never written side by side: each would take the same next id.
+   way, never written side by side: each would take the same next id. Items
+   that share a write set take turns: the next starts from the updated main
+   branch only after the previous one's pull request merges, and an item waits
+   while any open pull request edits its write set.
 4. **Do not start an item whose specification is unresolved.** Open questions that
    block the claims you are about to build are resolved first, or the exception is
    written down as a decision record naming what was assumed.
@@ -122,6 +125,8 @@ prevented it — the skill holds the rule, the lesson keeps the incident.
 
 - Vendor-specific AI names in any artifact, including attribution and sign-off.
 - A second item in progress alongside the first.
+- An item started, or its pull request opened, while another open pull request
+  edits the same write set.
 - A branch or an edit before the item is signalled as taken.
 - A claim, a status, or a rule duplicated into the item from the specification.
 - A scenario edit deferred to a follow-up pull request.

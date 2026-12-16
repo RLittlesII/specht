@@ -259,6 +259,16 @@ share the generated workflows (`.build/SpechtBuild.GitHubActions.cs` and the com
 `.build` shares `.build/SpechtBuild.cs`. A new generated workflow or a new hand-edited
 build file adds an entry there in the pull request that creates it.
 
+**One open pull request per lane.** A lane holds at most one item
+`in-progress` or `in-review`. The next item in a lane is taken only after the
+previous item's pull request has merged, and branches from the updated `main`.
+Two sessions never take items from one lane at once; a session given a lane's
+items waits for each merge before it starts the next. Before taking any item,
+read the open pull requests' files (`gh pr list --state open --json number,files`):
+an item whose write set one of them edits waits for that merge, whatever lane
+the script put it in
+([lesson 0018](../../../../.spec/lessons/0018-one-open-pull-request-per-lane.md)).
+
 ## Cite the item and the claim in the commit message
 
 The repository allows **squash** and **rebase** merges and no merge commits.
@@ -385,6 +395,8 @@ publication remains pending. Specifications, scenarios and epic files stay in gi
 - A renumber after the merge, or one made after merging `main` into the branch.
 - A branch or an edit before the item is `in-progress`.
 - A second item in progress on the same Feature.
+- A second item in progress or in review in one lane, or one taken while an
+  open pull request edits its write set.
 - A `type: feature` item without `spec:` and the `claims:` it delivers.
 - Claim text copied into an item — cite the id.
 - A `priority`, `rank` or `blocks` field stored on an item.

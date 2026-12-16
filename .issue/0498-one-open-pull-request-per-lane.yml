@@ -1,0 +1,30 @@
+id: "0498"
+type: chore
+title: One open pull request per lane
+status: done
+value: 3
+risk: 1
+parent: null
+children: []
+depends_on: []
+spikes: []
+spec: null
+claims: []
+created: "2026-12-16"
+updated: "2026-12-16"
+closed: "2026-12-16"
+summary: |
+  Four open pull requests (#1027 to #1030) edited the 0201-F6 specification
+  at once and each merge left the rest conflicting. Record the incident as
+  lesson 0018 and write the rule that prevents it: a lane holds at most one
+  open pull request, and an item waits while an open pull request edits its
+  write set.
+acceptance_criteria:
+  - "Lesson 0018 records the symptom and root cause."
+  - "specht-conventions references/delivery.md § \"Choosing the next item\" states the one-open-pull-request-per-lane rule and the open pull request check, with a Never add entry."
+  - "next § \"Parallel lanes\" and deliver-change step 3 state the portable form; neither names a repository path."
+  - "The self-check passes."
+  - "No .feature change needed: process documentation; product behavior is unchanged. Constraints preserved: 0001-F1 C-5."
+decisions: []
+out_of_scope:
+  - "A change to next.py's lane computation or a check of open pull requests in the script."
