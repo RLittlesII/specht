@@ -799,14 +799,6 @@ public sealed partial class CodeAnalysisPackageSteps(PackedTool tool) : IDisposa
         }
     }
 
-    [Then("no finding is reported for that binding")]
-    public void ThenNoFindingForTheBinding()
-    {
-        _exitCode.Should().Be(0, _analysis);
-        _compilations[^1].Results.Where(static result => result.Id.StartsWith("SPCT", StringComparison.Ordinal) && result.Id != UnselectedRule)
-            .Should().BeEmpty();
-    }
-
     [Then("that binding does not count toward the claim's coverage")]
     public void ThenTheBindingIsNotCoverage()
     {
@@ -828,6 +820,15 @@ public sealed partial class CodeAnalysisPackageSteps(PackedTool tool) : IDisposa
     }
 
     private static string VersionOf(string path, string prefix) => Path.GetFileNameWithoutExtension(path)[prefix.Length..];
+
+    private void NoFindingInTheUnselectedCompilation()
+    {
+        _compilations.Should().NotBeEmpty();
+        _compilations[^1].Project.Should().Be(_undeclared);
+        _exitCode.Should().Be(0, _analysis);
+        _compilations[^1].Results.Where(static result => result.Id.StartsWith("SPCT", StringComparison.Ordinal) && result.Id != UnselectedRule)
+            .Should().BeEmpty();
+    }
 
     private void ThenUnselected(CompiledProject compilation)
     {

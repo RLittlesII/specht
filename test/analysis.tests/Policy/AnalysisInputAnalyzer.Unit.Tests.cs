@@ -13,8 +13,16 @@ public sealed class AnalysisInputAnalyzerUnitTests
     public async Task MissingInputs_WhenAnalyzed_ShouldReportAnErrorWithoutCompilerErrors()
     {
         // Given
+        var inputs = new AnalysisInputs().Inputs;
+        inputs.RemoveAll(static input => input.Kind == "feature");
         var builder = GeneratorTestContextBuilder.Create().WithAnalyzer<AnalysisInputAnalyzer>()
             .WithDiagnosticSeverity(null).AddSource("src/Example.cs", "public class Example { }");
+        foreach (var input in inputs.Where(static input => input.Kind != "source"))
+        {
+            builder = builder.AddAdditionalText(input.RelativePath, input.Text!)
+                .AddOption(input.RelativePath, "build_metadata.AdditionalFiles.SpechtInputKind", input.Kind)
+                .AddOption(input.RelativePath, "build_metadata.AdditionalFiles.SpechtRelativePath", input.RelativePath);
+        }
 
         // When
         var result = await builder.GenerateAsync(TestContext.Current.CancellationToken);
@@ -24,8 +32,8 @@ public sealed class AnalysisInputAnalyzerUnitTests
         var diagnostic = result.AnalyzerResults[typeof(AnalysisInputAnalyzer)].Diagnostics.Should().ContainSingle().Subject;
         diagnostic.Id.Should().Be("SPCT0001");
         diagnostic.Severity.Should().Be(DiagnosticSeverity.Error);
-        diagnostic.Location.Should().Be(Location.None);
-        diagnostic.Properties["SpechtRelativePath"].Should().Be("analysis/inputs");
+        diagnostic.Location.GetLineSpan().Path.Should().Be("config/consumer.json");
+        diagnostic.Properties["SpechtRelativePath"].Should().Be("config/consumer.json");
     }
 
     [Fact]

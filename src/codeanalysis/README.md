@@ -23,6 +23,12 @@ Add `SpechtTestEvidence` items for explicit test evidence; the package delivers
 them under the `test-evidence` input kind. Declare both item types in the project
 body.
 
+Installing the package selects no traceability analysis; the manifest's
+`codeAnalysis` section does. A manifest without it reports
+[SPCT0014](docs/SPCT0014.md), an information notice, and no traceability
+finding. With no manifest above the project, the build's warning is the only
+signal.
+
 On a clean checkout no evidence exists yet. The first build recognises test methods
 provisionally and succeeds with mandatory enforcement and warnings as errors. Run
 `dotnet test --list-tests`, then `dotnet test`; the logger writes
@@ -90,8 +96,8 @@ error under `TreatWarningsAsErrors`. Specht needs the parsing, not CS1591:
 add it to `NoWarn` unless the project already enforces documented members.
 Setting `DocumentationMode` alone has no effect.
 
-SPCT0001 is reported on an AdditionalFile, such as `.specht/manifest.json`,
-and SPCT0010 to SPCT0012 on a `.feature` claim file, not on C# source.
+SPCT0001 and SPCT0014 are reported on an AdditionalFile, such as
+`.specht/manifest.json`, and SPCT0010 to SPCT0012 on a `.feature` claim file, not on C# source.
 `.editorconfig` sections, `[*]` included, do not reach them. Set their severity
 in a global analyzer configuration file, or suppress them with `NoWarn`. Under
 `TreatWarningsAsErrors` a `warning` still fails the build, so lower SPCT0001 to

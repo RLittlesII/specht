@@ -39,6 +39,7 @@ public sealed class AnalysisInputAdapter
             index++;
         }
 
-        return new AnalysisInputReader().Read(inputs, cancellationToken);
+        var rootSupplied = options.GlobalOptions.TryGetValue("build_property.SpechtRoot", out var root) && !string.IsNullOrWhiteSpace(root);
+        return new AnalysisInputReader().Read(inputs, rootSupplied, cancellationToken);
     }
 }

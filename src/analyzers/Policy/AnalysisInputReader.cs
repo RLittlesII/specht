@@ -17,10 +17,24 @@ namespace Specht.Analysis.Policy;
 /// <summary>Reads actual consumer inputs into a fresh catalog, with no shipped-schema lookup or ambient I/O.</summary>
 public sealed class AnalysisInputReader
 {
-    public AnalysisSnapshot Read(IReadOnlyList<AnalysisInput> inputs, CancellationToken cancellationToken = default)
+    public AnalysisSnapshot Read(IReadOnlyList<AnalysisInput> inputs, CancellationToken cancellationToken = default) =>
+        Read(inputs, true, cancellationToken);
+
+    public AnalysisSnapshot Read(IReadOnlyList<AnalysisInput> inputs, bool rootSupplied, CancellationToken cancellationToken = default)
     {
         var path = "analysis/inputs";
         var contentKey = Key(inputs, cancellationToken);
+        var configurations = inputs.Where(static input => input.Kind == "configuration").ToArray();
+        if (!rootSupplied && configurations.Length == 0)
+        {
+            return new AnalysisSnapshot(contentKey, AnalysisSelection.NotSupplied);
+        }
+
+        if (configurations.Length == 1 && Unselected(configurations[0].Text))
+        {
+            return new AnalysisSnapshot(contentKey, AnalysisSelection.NotConfigured);
+        }
+
         var configurationPath = path;
         try
         {
@@ -180,6 +194,18 @@ public sealed class AnalysisInputReader
     {
         var selected = inputs.Where(input => input.Kind == kind).ToArray();
         return selected.Length == 1 ? selected[0] : throw new ArgumentException("A required analysis input is absent or duplicated.");
+    }
+
+    private static bool Unselected(string? text)
+    {
+        try
+        {
+            return text is not null && JsonNode.Parse(text) is JsonObject manifest && !manifest.ContainsKey("codeAnalysis");
+        }
+        catch (Exception exception) when (exception is JsonException or ArgumentException)
+        {
+            return false;
+        }
     }
 
     private static IReadOnlyList<string> Exclusions(JsonObject raw)
