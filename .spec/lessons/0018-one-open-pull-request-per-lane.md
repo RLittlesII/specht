@@ -34,7 +34,7 @@ check of the open pull requests' files caught it before it was taken.
 ## Spec delta
 
 None. No Feature specification changes and `specht`'s behaviour is untouched.
-Item [`0498`](../../.issue/0498-one-open-pull-request-per-lane.yml) carries
+Item [`0503`](../../.issue/0503-one-open-pull-request-per-lane.yml) carries
 the rule.
 
 ## Claim
