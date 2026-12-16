@@ -23,6 +23,12 @@ Add `SpechtTestEvidence` items for explicit test evidence; the package delivers
 them under the `test-evidence` input kind. Declare both item types in the project
 body.
 
+Installing the package selects no traceability analysis; the manifest's
+`codeAnalysis` section does. A manifest without it reports
+[SPCT0014](docs/SPCT0014.md), an information notice, and no traceability
+finding. With no manifest above the project, the build's warning is the only
+signal.
+
 On a clean checkout no evidence exists yet. The first build recognises test methods
 provisionally and succeeds with mandatory enforcement and warnings as errors. Run
 `dotnet test --list-tests`, then `dotnet test`; the logger writes
@@ -38,12 +44,32 @@ logger: it adds its `build/vstest/<tfm>` folder to `VSTestTestAdapterPath` and
 replaces the registered logger, so no evidence is written unless the command also
 names `--logger specht`.
 
+`SpechtCollectTestEvidence` defaults to `true`. Set it to `false`, in any letter
+case, to drop the runner integration and keep the analyzer: no MTP builder hook,
+`Specht.TestEvidence.Mtp.dll` reference or `specht-collector/` output files, no
+`specht` logger or `build/vstest/` adapter path, and no runner configuration. `SpechtTestEvidence` and every other input still
+reach the analysis, so evidence collected another way still counts. An opted-out
+project reads as one with no evidence collected: recognition stays provisional
+and `specht evidence` reports incomplete.
+
+```xml
+<PropertyGroup>
+  <SpechtCollectTestEvidence>false</SpechtCollectTestEvidence>
+</PropertyGroup>
+```
+
 For tagged `.feature` files as the claim catalogue, see
 [native Gherkin claim input](https://github.com/RLittlesII/specht/blob/main/docs/native-gherkin-claims.md)
 for manifest settings and the clean-checkout evidence sequence.
 
 Diagnostic severity and suppression use standard Roslyn configuration. The
 package adds no application runtime dependency.
+
+Only a project and target framework that a `codeAnalysis.projects` entry
+declares is analysed. A project or target framework left out of `projects`,
+or every compilation when `projects` is empty, reports
+[SPCT0015](docs/SPCT0015.md) once, at information severity: its bindings are
+not validated and nothing in it counts as coverage.
 
 The package also rejects ordinary `//` comments on class and method declaration
 surfaces with [SPCT0013](docs/SPCT0013.md), an enabled warning that needs no
@@ -70,8 +96,8 @@ error under `TreatWarningsAsErrors`. Specht needs the parsing, not CS1591:
 add it to `NoWarn` unless the project already enforces documented members.
 Setting `DocumentationMode` alone has no effect.
 
-SPCT0001 is reported on an AdditionalFile, such as `.specht/manifest.json`,
-and SPCT0010 to SPCT0012 on a `.feature` claim file, not on C# source.
+SPCT0001 and SPCT0014 are reported on an AdditionalFile, such as
+`.specht/manifest.json`, and SPCT0010 to SPCT0012 on a `.feature` claim file, not on C# source.
 `.editorconfig` sections, `[*]` included, do not reach them. Set their severity
 in a global analyzer configuration file, or suppress them with `NoWarn`. Under
 `TreatWarningsAsErrors` a `warning` still fails the build, so lower SPCT0001 to

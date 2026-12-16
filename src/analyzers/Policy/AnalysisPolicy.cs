@@ -30,7 +30,7 @@ public sealed class AnalysisPolicy
     public DeclarationPolicy Select(AnalysisDeclaration declaration)
     {
         var project = _paths.Normalize(declaration.Project);
-        var validate = Projects.Any(entry => entry.Path == project && entry.TargetFrameworks.Contains(declaration.TargetFramework, StringComparer.Ordinal));
+        var validate = Selects(project, declaration.TargetFramework);
         var exemptions = (_policy["exemptions"]?.AsArray() ?? new JsonArray())
             .Where(exemption => exemption!["target"]!["kind"]?.GetValue<string>() == "declaration"
                 && _paths.Normalize(exemption["target"]!["project"]!.GetValue<string>()) == project
@@ -49,6 +49,12 @@ public sealed class AnalysisPolicy
                 .Distinct(StringComparer.Ordinal).OrderBy(static role => role, StringComparer.Ordinal).ToArray();
         return new DeclarationPolicy(validate, Array.AsReadOnly(roles),
             Array.AsReadOnly(exemptions.Select(static exemption => exemption!["reason"]!.GetValue<string>()).ToArray()));
+    }
+
+    public bool Selects(string project, string targetFramework)
+    {
+        var path = _paths.Normalize(project);
+        return Projects.Any(entry => entry.Path == path && entry.TargetFrameworks.Contains(targetFramework, StringComparer.Ordinal));
     }
 
     public IReadOnlyList<string> RequiredLinks(ClaimReference claim)
