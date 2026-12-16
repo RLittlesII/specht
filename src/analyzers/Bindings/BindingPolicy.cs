@@ -37,4 +37,9 @@ public sealed class BindingPolicy
     public string ClaimsSection { get; }
 
     public LifecycleOmissions Omissions { get; }
+
+    public bool RecognizesFeatureLifecycle(string state) =>
+        state is "draft" or "in-review" or "approved" or "superseded"
+        || Markers.TryGetValue("approved", out var approved) && approved == state
+        || Markers.TryGetValue("superseded", out var superseded) && superseded == state;
 }

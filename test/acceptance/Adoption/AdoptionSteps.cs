@@ -180,6 +180,24 @@ public sealed class AdoptionSteps
     [Given("a selected analysis scope with a missing manifest or specification input")]
     public void GivenAMissingSpecificationInput() => _records.RemoveAll(static record => record.Kind == "feature");
 
+    [Given("^a consumer whose claim status mapping (maps an empty spelling|maps the built-in status Active"
+        + "|maps the consumer's configured withdrawn marker|maps a spelling to the state retired)$")]
+    public void GivenARejectedClaimStatusMapping(string fault)
+    {
+        if (fault == "maps the consumer's configured withdrawn marker")
+        {
+            _configuration["stateMarkers"]!["withdrawn"] = "Retracted";
+        }
+
+        _configuration["codeAnalysis"]!["records"]!["claimStatuses"] = fault switch
+        {
+            "maps an empty spelling" => new JsonObject { [string.Empty] = "active" },
+            "maps the built-in status Active" => new JsonObject { ["Active"] = "active" },
+            "maps the consumer's configured withdrawn marker" => new JsonObject { ["Retracted"] = "withdrawn" },
+            _ => new JsonObject { ["Proposed"] = "retired" },
+        };
+    }
+
     [Then("the entry is accepted")]
     public void ThenTheEntryIsAccepted() => _snapshot!.Available.Should().BeTrue();
 

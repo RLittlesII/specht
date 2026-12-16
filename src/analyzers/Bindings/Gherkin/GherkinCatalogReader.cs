@@ -46,7 +46,7 @@ public sealed class GherkinCatalogReader
             throw new GherkinInputException(null, "A claim file set matches no supplied scenario input.");
         }
 
-        var states = new Dictionary<GherkinClaimFileSet, (string Path, string? State)>();
+        var states = new Dictionary<GherkinClaimFileSet, (string Path, string? State, bool Unrecognized)>();
         foreach (var set in gherkin.FileSets.Where(static set => set.Record is not null))
         {
             states[set] = Record(set.Record!, inputs, policy, lifecycleKey, validateRecord);
@@ -73,15 +73,15 @@ public sealed class GherkinCatalogReader
                     "Claim " + duplicate.Id + " is declared more than once in Feature " + set.Feature + "."));
             }
 
-            var (path, state) = states.TryGetValue(set, out var record) ? record : (files[set][0].RelativePath, "current");
-            features.Add(new BindingFeature(new FeatureIdentity(set.Epic, set.Feature), state, claims, path));
+            var (path, state, unrecognized) = states.TryGetValue(set, out var record) ? record : (files[set][0].RelativePath, "current", false);
+            features.Add(new BindingFeature(new FeatureIdentity(set.Epic, set.Feature), state, claims, path, unrecognized));
         }
 
         return new BindingCatalog(features, [], findings.OrderBy(static finding => finding.RelativePath, StringComparer.Ordinal)
             .ThenBy(static finding => finding.Line).ThenBy(static finding => finding.DiagnosticId, StringComparer.Ordinal).ToArray());
     }
 
-    private (string Path, string? State) Record(
+    private (string Path, string? State, bool Unrecognized) Record(
         string record, IReadOnlyList<AnalysisInput> inputs, AnalysisPolicy policy, string lifecycleKey, Action<AnalysisInput, JsonNode?> validateRecord)
     {
         var target = _paths.Normalize(record);
@@ -90,15 +90,7 @@ public sealed class GherkinCatalogReader
         var frontmatter = new FrontmatterTextReader().Read(input.Text ?? throw new ArgumentException("A required consumer input could not be read."));
         validateRecord(input, frontmatter.Node);
         var state = frontmatter.Node?[lifecycleKey] is JsonValue value && value.TryGetValue<string>(out var text) ? text : null;
-        var markers = policy.Bindings.Markers;
-        if (state is not null && state is not ("draft" or "in-review" or "approved" or "superseded")
-            && !(markers.TryGetValue("approved", out var approved) && approved == state)
-            && !(markers.TryGetValue("superseded", out var superseded) && superseded == state))
-        {
-            throw new GherkinInputException(input.RelativePath, "A supplied Feature has an unknown lifecycle value.");
-        }
-
-        return (input.RelativePath, state);
+        return (input.RelativePath, state, state is not null && !policy.Bindings.RecognizesFeatureLifecycle(state));
     }
 
     private readonly AnalysisPaths _paths = new();

@@ -583,22 +583,7 @@ public sealed partial class CodeAnalysisPackageSteps(PackedTool tool) : IDisposa
     public async Task GivenANativeClaimFileSetWithARecord()
     {
         await GivenConsumerInstallingThePackage();
-        var path = Path.Combine(_consumer!, ".specht", "manifest.json");
-        var manifest = JsonNode.Parse(await File.ReadAllTextAsync(path))!;
-        manifest["claimTag"] = new JsonObject { ["tag"] = "@{claim}" };
-        manifest["codeAnalysis"]!["mappings"]!["/claim"] = "/claimTag";
-        manifest["codeAnalysis"]!["records"]!["claimSource"] = "gherkin";
-        manifest["codeAnalysis"]!["records"]!["claimFileSets"] = JsonNode.Parse("""
-            [{"glob":"src/Feature/.spec/*.feature","feature":"F1","record":"src/Feature/.spec/README.md"}]
-            """);
-        await File.WriteAllTextAsync(path, manifest.ToJsonString());
-        await File.WriteAllTextAsync(Path.Combine(_consumer!, "src", "Feature", ".spec", "feature.feature"), """
-            Feature: Sample
-
-              @B-001
-              Scenario: Run
-                Given a sample
-            """);
+        await ReadClaimsFromGherkin();
     }
 
     [Then("analysis reports an input failure on that Feature's specification")]
@@ -922,6 +907,26 @@ public sealed partial class CodeAnalysisPackageSteps(PackedTool tool) : IDisposa
         {
             Directory.Delete(generated, recursive: true);
         }
+    }
+
+    private async Task ReadClaimsFromGherkin()
+    {
+        var path = Path.Combine(_consumer!, ".specht", "manifest.json");
+        var manifest = JsonNode.Parse(await File.ReadAllTextAsync(path))!;
+        manifest["claimTag"] = new JsonObject { ["tag"] = "@{claim}" };
+        manifest["codeAnalysis"]!["mappings"]!["/claim"] = "/claimTag";
+        manifest["codeAnalysis"]!["records"]!["claimSource"] = "gherkin";
+        manifest["codeAnalysis"]!["records"]!["claimFileSets"] = JsonNode.Parse("""
+            [{"glob":"src/Feature/.spec/*.feature","feature":"F1","record":"src/Feature/.spec/README.md"}]
+            """);
+        await File.WriteAllTextAsync(path, manifest.ToJsonString());
+        await File.WriteAllTextAsync(Path.Combine(_consumer!, "src", "Feature", ".spec", "feature.feature"), """
+            Feature: Sample
+
+              @B-001
+              Scenario: Run
+                Given a sample
+            """);
     }
 
     private async Task ValidatedAgainst(string path, string rejectedRecord)

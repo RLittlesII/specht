@@ -34,25 +34,14 @@ internal sealed class AnalysisRecordReader
             Identifier("epic", feature.Identity.Epic, identifiers);
         }
 
-        if (feature.State is { } state && state is not ("draft" or "in-review" or "approved" or "superseded")
-            && !(policy.Bindings.Markers.TryGetValue("approved", out var approved) && approved == state)
-            && !(policy.Bindings.Markers.TryGetValue("superseded", out var superseded) && superseded == state))
-        {
-            throw new ArgumentException("A supplied Feature has an unknown lifecycle value.");
-        }
-
-        foreach (var claim in feature.Claims)
+        var statuses = settings?["claimStatuses"] as JsonObject;
+        var claims = feature.Claims.Select(claim =>
         {
             Identifier("claim", claim.Id, identifiers);
-            if (claim.State is { } status && status is not ("Active" or "Amended" or "Withdrawn" or "Superseded")
-                && !(policy.Bindings.Markers.TryGetValue("withdrawn", out var withdrawn) && withdrawn == status)
-                && !(policy.Bindings.Markers.TryGetValue("superseded", out var retired) && retired == status))
-            {
-                throw new ArgumentException("A supplied claim has an unknown lifecycle value.");
-            }
-        }
-
-        return feature;
+            return claim.State is { } status && statuses?[status] is { } mapped ? claim with { State = ClaimState(mapped.GetValue<string>()) } : claim;
+        }).ToArray();
+        return new BindingFeature(feature.Identity, feature.State, claims, feature.RelativePath,
+            feature.State is { } state && !policy.Bindings.RecognizesFeatureLifecycle(state));
     }
 
     public BindingAdr Adr(AnalysisInput input, AnalysisPolicy policy, JsonNode? settings, IReadOnlyList<BindingFeature> features)
@@ -89,6 +78,8 @@ internal sealed class AnalysisRecordReader
 
         return new BindingAdr(id!, owner, lifecycle, input.RelativePath);
     }
+
+    private static string ClaimState(string state) => char.ToUpperInvariant(state[0]) + state.Substring(1);
 
     private static string Setting(JsonNode? settings, string key, string fallback) => settings?[key]?.GetValue<string>() ?? fallback;
 
