@@ -1,0 +1,56 @@
+id: "0502"
+type: chore
+title: Adopt the sequence strategy in this repository and retire .issue/.sequence
+
+status: ready-for-architecture
+
+value: 3
+risk: 3
+
+parent: null
+children: []
+
+depends_on: ["0475", "0500", "0501"] # 0475 declares the work-item files the item type reads and names the sequence file this item removes; 0500 and 0501 build the per-Feature and item minting adopted here
+spikes: []
+
+spec: null
+
+claims: []
+
+created: "2026-12-16"
+updated: "2026-12-16"
+closed: null
+
+summary: |
+  The follow-up `0001-F19` § 5 row 8 names, on the repository owner's
+  selection "Retire .issue/.sequence" (`0001-F19` decision 0006) and
+  "New `item` type, epics share" (decision 0007). The tracked counter is
+  itself the conflict source: two branches change its one line.
+
+  This repository's manifest moves to schema `0.5.1` and opts its work
+  items, ADRs, lessons and per-Feature records in to the `sequence`
+  strategy; `.issue/.sequence` is deleted and the manifest stops naming
+  it; AGENTS.md § Stable IDs and § SDLC, `.spec/templates/item.yml`, the
+  `specht-conventions` delivery reference and the queue script say to
+  mint an id rather than read the counter.
+
+  It sits in the repository-root `.issue/`: it changes this repository's
+  own manifest, records and instructions, not any Feature's code. Value 3
+  and risk 3 are spec-author's cut call, not an owner ruling.
+
+acceptance_criteria:
+  - "`.specht/manifest.json` pins `0.5.1` and opts `item`, `adr`, `lesson`, `decision`, `claim`, `constraint` and `openQuestion` in to `sequence`, each with a `width` its shipped grammar admits (three for `claim`)."
+  - "`.issue/.sequence` is deleted and no manifest key, skill, template, script or AGENTS.md line names it as the source of the next id."
+  - "The dotnet tool manifest pins a `specht.tool` package that carries schema `0.5.1`, so a session's `specht mint` and the MCP `mint` tool reach the strategy."
+  - "The self-check (`./build.sh Specht`) passes."
+  - "Constraints preserved: `0001-F19` C-11, C-22."
+
+decisions:
+  - |
+    2026-12-16, spec-author: cut on the repository owner's selections
+    recorded in `0001-F19` decisions 0006 and 0007. The slicing, value
+    and risk are spec-author's.
+
+out_of_scope:
+  - "Renumbering any id already in the tree - `0001-F19` C-11."
+  - "Minting a number for a Feature's own `adr/` or `lessons/` - `0001-F19` § 5 row 29, OQ-33."

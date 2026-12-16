@@ -854,3 +854,166 @@ Feature: Id generation
     And two clones of one repository
     When an ADR number is requested in one clone
     Then the numbers reserved in the other clone are unchanged
+
+  @B-087
+  Scenario: The first number is the configured start
+    Given a manifest that opts ADR numbers in to the sequence strategy starting at 100
+    And no ADR in the tree
+    And no ADR number has been reserved in the clone
+    When an ADR number is requested
+    Then the number of the minted id is 100
+
+  @B-088
+  Scenario: The first number is 1 when no start is configured
+    Given a manifest that opts ADR numbers in to the sequence strategy with no start
+    And no ADR in the tree
+    And no ADR number has been reserved in the clone
+    When an ADR number is requested
+    Then the number of the minted id is 1
+
+  @B-089
+  Scenario: The number is padded to the configured width
+    Given a manifest that opts constraint ids in to the sequence strategy with a width of 6
+    And a Feature whose constraints are numbered up to 37
+    And no constraint id has been reserved for that Feature
+    When a constraint id is requested for that Feature
+    Then the minted id is "C-000038"
+
+  @B-090
+  Scenario: The number is padded to four digits when no width is configured
+    Given a manifest that opts ADR numbers in to the sequence strategy with no width
+    And ADRs numbered up to 37
+    And no ADR number has been reserved in the clone
+    When an ADR number is requested
+    Then the minted id is "0038"
+
+  @B-091 @boundary
+  Scenario Outline: No id is minted from a start that is not a whole number above zero
+    Given a manifest that opts ADR numbers in to the sequence strategy starting at <start>
+    When an ADR number is requested
+    Then no ADR number is minted
+
+    Examples:
+      | start              |
+      | 0                  |
+      | -3                 |
+      | 2.5                |
+      | "8", given as text |
+
+  @B-092 @boundary
+  Scenario Outline: No id is minted from a width that is not a whole number above zero
+    Given a manifest that opts ADR numbers in to the sequence strategy with a width of <width>
+    When an ADR number is requested
+    Then no ADR number is minted
+
+    Examples:
+      | width              |
+      | 0                  |
+      | -3                 |
+      | 2.5                |
+      | "8", given as text |
+
+  @B-093 @boundary
+  Scenario Outline: The sequence strategy takes no encoding or number of attempts
+    Given a manifest that opts ADR numbers in to the sequence strategy with <a setting>
+    When an ADR number is requested
+    Then the request ends as it does for an invalid manifest
+
+    Examples:
+      | a setting                 |
+      | the encoding "none"       |
+      | a number of attempts of 8 |
+
+  @B-094 @boundary
+  Scenario Outline: A schema before 0.5.1 refuses the sequence strategy
+    Given a manifest pinned to schema <version>
+    And it opts ADR numbers in to the sequence strategy
+    When an ADR number is requested
+    Then the request ends as it does for an invalid manifest
+
+    Examples:
+      | version |
+      | 0.3.1   |
+      | 0.4.0   |
+      | 0.5.0   |
+
+  @B-095
+  Scenario: Schema 0.5.1 accepts the sequence strategy
+    Given a manifest pinned to schema 0.5.1
+    And it opts ADR numbers in to the sequence strategy
+    When the tree is checked
+    Then the check does not end as it does for an invalid manifest
+
+  @B-096
+  Scenario Outline: Each Feature keeps its own sequence
+    Given a manifest that opts <type> in to the sequence strategy
+    And a Feature whose <records> are numbered up to 4
+    And no <a type id> has been reserved for that Feature
+    And another Feature that has been given <a type id> numbered 40
+    When <a type id> is requested for the first Feature
+    Then the number of the minted id is 5
+
+    Examples:
+      | type              | records        | a type id           |
+      | decision numbers  | decisions      | a decision number   |
+      | claim ids         | claims         | a claim id          |
+      | constraint ids    | constraints    | a constraint id     |
+      | open question ids | open questions | an open question id |
+
+  @B-097
+  Scenario: Scenario ids are offered the sequence strategy
+    Given a manifest that opts scenario ids in to the sequence strategy
+    And a Feature whose scenarios are numbered up to 12
+    And no scenario id has been reserved for that Feature
+    When a scenario id is requested for that Feature
+    Then the number of the minted id is 13
+
+  @B-098
+  Scenario: A repository-wide ADR number is apart from a Feature's own ADRs
+    Given a manifest that opts ADR numbers in to the sequence strategy
+    And repository-wide ADRs numbered up to 37
+    And a Feature's own ADRs numbered up to 50
+    And no ADR number has been reserved in the clone
+    When an ADR number is requested
+    Then the number of the minted id is 38
+
+  @B-099
+  Scenario: A repository-wide lesson number is apart from a Feature's own lessons
+    Given a manifest that opts lesson numbers in to the sequence strategy
+    And repository-wide lessons numbered up to 9
+    And a Feature's own lessons numbered up to 20
+    And no lesson number has been reserved in the clone
+    When a lesson number is requested
+    Then the number of the minted id is 10
+
+  @B-100
+  Scenario: A work item number follows the highest epic
+    Given a manifest that opts work item numbers in to the sequence strategy
+    And work items numbered up to 497
+    And an epic numbered 500
+    And no work item number has been reserved in the clone
+    When a work item number is requested
+    Then the number of the minted id is 501
+
+  @B-101
+  Scenario: A work item number follows the highest work item
+    Given a manifest that opts work item numbers in to the sequence strategy
+    And work items numbered up to 497
+    And epics numbered up to 324
+    And no work item number has been reserved in the clone
+    When a work item number is requested
+    Then the number of the minted id is 498
+
+  @B-102 @boundary
+  Scenario: Outside a git repository no id is printed
+    Given a manifest that opts ADR numbers in to the sequence strategy
+    And a root that lies in no git repository
+    When an ADR number is requested
+    Then nothing is written on standard output
+
+  @B-103 @boundary
+  Scenario: Outside a git repository the request is a usage failure
+    Given a manifest that opts ADR numbers in to the sequence strategy
+    And a root that lies in no git repository
+    When an ADR number is requested
+    Then the request ends as a usage failure

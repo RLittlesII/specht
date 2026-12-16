@@ -24,11 +24,13 @@ public sealed class BindingFeatureReader
         var stateColumn = statusColumn is null ? 3 : section?.Headers.ToList().IndexOf(statusColumn) ?? -1;
         var claims = section is null ? [] : section.Rows.Select((row, index) =>
             new BindingClaim(row.ElementAtOrDefault(idColumn >= 0 ? idColumn : 0)?.Trim() ?? string.Empty,
-                stateColumn >= 0 ? row.ElementAtOrDefault(stateColumn)?.Trim() : null, section.RowLines[index])).ToArray();
+                stateColumn >= 0 ? Cell(row.ElementAtOrDefault(stateColumn)) : null, section.RowLines[index])).ToArray();
         return new BindingFeature(
             new FeatureIdentity(policy.DeclaresEpicGrammar ? Text(frontmatter.Node, epicKey) : null, Text(frontmatter.Node, identityKey)),
             Text(frontmatter.Node, lifecycleKey), claims, relativePath);
     }
+
+    private static string? Cell(string? cell) => string.IsNullOrWhiteSpace(cell) ? null : cell!.Trim();
 
     private static string? Text(JsonObject? mapping, string key) =>
         mapping?[key] is JsonValue value && value.TryGetValue<string>(out var text) ? text : null;

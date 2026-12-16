@@ -9,4 +9,5 @@ public sealed record BindingTarget(
     string? State,
     string? FeatureState,
     string RelativePath,
-    int Line);
+    int Line,
+    bool FeatureLifecycleUnrecognized = false);

@@ -1,0 +1,80 @@
+id: "0499"
+type: task
+title: Mint sequential ids reserved in the clone's git common directory
+
+status: ready-for-architecture
+
+value: 4
+risk: 4
+
+parent: "0412"
+children: []
+
+depends_on: ["0498"] # the `sequence` strategy is accepted only from schema 0.5.1, which 0498 cuts
+spikes: []
+
+spec: src/specht/Identifiers/.spec/README.md
+
+claims:
+  - B-048
+  - B-081
+  - B-082
+  - B-083
+  - B-084
+  - B-085
+  - B-086
+  - B-087
+  - B-088
+  - B-089
+  - B-090
+  - B-091
+  - B-092
+  - B-102
+  - B-103
+
+created: "2026-12-16"
+updated: "2026-12-16"
+closed: null
+
+summary: |
+  As an agent session in one of several worktrees of one clone, I want
+  `specht mint` to print a sequential number no other worktree of the
+  clone is given, so that parallel sessions stop claiming the same id.
+
+  The engine gains the third strategy, `sequence`: the next number is
+  one above the greater of the reservation state and the tree's highest
+  id of the type, written to the state as it is reserved (C-24), with
+  `start` and `width` (C-25). The state lives untracked in the clone's
+  git common directory (C-22), and a root in no git repository mints
+  nothing and exits 2. Repository-wide `adr` and `lesson` types are the
+  ones exercised here; per-Feature keying is item 0500, the `item` type
+  item 0501.
+
+  Value 4 and risk 4 are spec-author's cut call, not an owner ruling:
+  it removes the id collisions lesson 0005 records, and two requests
+  racing on one state file, with nothing written outside the git common
+  directory, is the hazard.
+
+acceptance_criteria:
+  - "B-048 - `sequence` is no longer an unknown strategy"
+  - "B-081 - two worktrees, two numbers"
+  - "B-082, B-083 - one above the greater of the tree and the state"
+  - "B-084 - an abandoned number is not given again"
+  - "B-085, B-086 - writes only the clone's git common directory, no other clone"
+  - "B-087, B-088 - `start`, default 1"
+  - "B-089, B-090 - `width`, default 4"
+  - "B-091, B-092 - a `start` or `width` that is not a whole number above zero"
+  - "B-102, B-103 - no git repository: nothing printed, exit 2"
+  - "§ 9 carries a row naming a test for each id above."
+
+decisions:
+  - |
+    2026-12-16, spec-author: cut on the repository owner's selections
+    recorded in decision 0007 for OQ-25, OQ-29, OQ-30 and OQ-31, and on
+    decision 0006. The slicing, value and risk are spec-author's.
+
+out_of_scope:
+  - "Per-Feature state and the repository-wide `adr` and `lesson` places - item 0500."
+  - "The `item` type - item 0501."
+  - "A command or MCP argument for the strategy - § 5 row 28."
+  - "Everything in § 5 of the spec."

@@ -1,0 +1,59 @@
+id: "0501"
+type: task
+title: Mint work-item ids in one sequence with the epics
+
+status: ready-for-architecture
+
+value: 4
+risk: 3
+
+parent: "0412"
+children: []
+
+depends_on: ["0499"] # the strategy and its reservation state are 0499's; 0498, before it, cuts the `item` record
+spikes: []
+
+spec: src/specht/Identifiers/.spec/README.md
+
+claims:
+  - B-100
+  - B-101
+
+created: "2026-12-16"
+updated: "2026-12-16"
+closed: null
+
+summary: |
+  As an agent session filing a work item, I want `specht mint item` to
+  print the next number in the one sequence work items share with epics,
+  so that no two worktrees of a clone take the same item id and no item
+  takes an epic's number.
+
+  The `item` type covers this repository's work-item grammar,
+  `.issue/<id>-<slug>.yml`; its highest id is read over the work items
+  and the epics (A-13) and its reservation state is the one sequence
+  both share (C-27). `task` stays refused (B-061). It proceeds on OQ-32's
+  default for the record's shape and places.
+
+  It does not wait on item 0479: that spike asks whether an `epic` id is
+  minted, and this item only reads epic ids already in the tree.
+
+  Value 4 and risk 3 are spec-author's cut call, not an owner ruling:
+  work items are the ids lesson 0005 records reaching `main` twice.
+
+acceptance_criteria:
+  - "B-100 - a number above the highest epic"
+  - "B-101 - a number above the highest work item"
+  - "§ 9 carries a row naming a test for each id above."
+
+decisions:
+  - |
+    2026-12-16, spec-author: cut on the repository owner's selection
+    "New `item` type, epics share" for OQ-28, among options an agent
+    offered (decision 0007). The slicing, value and risk are
+    spec-author's; OQ-32 is open on spec-author's proposed default.
+
+out_of_scope:
+  - "A `task` id, and an `epic` id under any strategy - § 5 row 30; item 0479."
+  - "Retiring `.issue/.sequence` and adopting the strategy here - item 0502."
+  - "Everything in § 5 of the spec."
