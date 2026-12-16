@@ -254,3 +254,61 @@ Feature: Test evidence adapters
     Given a supported test application whose collector fails during the session
     When its tests are run
     Then no evidence artifact is written for that session
+
+  @B-038
+  Scenario: Type-level binding exported
+    Given a production class whose declaration documents that it implements a claim
+    When its compilation export is generated
+    Then the export carries that implementation binding with the class's identity and repository-relative location
+
+  @B-039
+  Scenario Outline: Member binding exported
+    Given a production <member> whose declaration documents that it implements a claim
+    When its compilation export is generated
+    Then the export carries that implementation binding with the member's identity and repository-relative location
+
+    Examples:
+      | member   |
+      | property |
+      | field    |
+      | event    |
+
+  @B-040
+  Scenario: Compilation-only artifact for a referenced production assembly
+    Given a supported test application whose output folder holds a production assembly with a compilation export of its own
+    When its tests are run
+    Then a compilation-only artifact for the production compilation is written in the run's evidence folder
+
+  @B-041
+  Scenario: Compilation-only artifact read
+    Given a compilation-only artifact written for a production compilation
+    When the evidence readers read it
+    Then it is accepted as that compilation's identities, methods, bindings and inputs
+    And it carries no cases and no results, in a discovery state no test artifact records
+
+  @B-042
+  Scenario: The test application's own export
+    Given a Microsoft.Testing.Platform test application whose assembly carries a compilation export
+    And a referenced production assembly with a compilation export of its own is loaded during the session
+    When its tests are run
+    Then the test project's artifact carries the test application's compilation and none of the production assembly's
+
+  @B-043 @boundary
+  Scenario: Test application without an export of its own
+    Given a Microsoft.Testing.Platform test application whose assembly carries no compilation export
+    And a referenced production assembly with a compilation export of its own
+    When its tests are run
+    Then no artifact is written at the test project's artifact path
+    And a compilation-only artifact for the production compilation is still written in the run's evidence folder
+
+  @B-044
+  Scenario: Test assembly path recorded
+    Given a Microsoft.Testing.Platform test application whose session writes an artifact
+    When its tests are run
+    Then the artifact records the test assembly's repository-relative path
+
+  @B-045
+  Scenario: Discovery complete after listing then running
+    Given a Microsoft.Testing.Platform test application whose runner supplies every case it discovers
+    When its tests are listed and then run
+    Then its artifact records discovery complete, not deferred

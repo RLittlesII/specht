@@ -482,3 +482,61 @@ Feature: Traceability reconciliation
     And no current evidence carries a claim's implementation bindings
     When the supplied evidence is reconciled by specht evidence
     Then that claim's implementation link is reported as a required gap
+
+  @B-048
+  Scenario: Compilation-only artifact of a declared production project
+    Given a current compilation-only artifact of a declared production project
+    And a declared test project whose current evidence passed every required case
+    When the supplied evidence is reconciled by specht evidence
+    Then neither deferred cases nor a missing compilation are reported for the production project
+
+  @B-049
+  Scenario: Implementation link satisfied by a compilation-only artifact
+    Given a current compilation-only artifact carrying a claim's resolved implementation binding
+    And the consumer has explicitly enabled the implementation link requirement
+    When the supplied evidence is reconciled by specht evidence
+    Then that claim's implementation link is reported satisfied
+
+  @B-050 @boundary
+  Scenario: Compilation-only artifact never satisfies a test link
+    Given a current compilation-only artifact carrying a binding to a claim
+    And no test artifact carries a test binding to that claim
+    When the supplied evidence is reconciled by specht evidence
+    Then that claim's test link is reported missing
+
+  @B-051 @boundary
+  Scenario: Compilation-only artifact that is not current
+    Given a compilation-only artifact whose production assembly changed after it was written
+    And it carries a claim's resolved implementation binding
+    And no current evidence carries that claim's implementation binding
+    And the consumer has explicitly enabled the implementation link requirement
+    When the supplied evidence is reconciled by specht evidence
+    Then the compilation-only artifact is reported stale and its bindings are excluded
+    And that claim's implementation link is reported missing
+
+  @B-052 @boundary
+  Scenario: Satisfied implementation link adds no case or outcome
+    Given a claim whose implementation link only a current compilation-only artifact satisfies
+    When the supplied evidence is reconciled by specht evidence
+    Then no case and no outcome are added to that claim
+
+  @B-053 @boundary
+  Scenario: Compilation-only artifact of an undeclared project
+    Given a well-formed compilation-only artifact of a project the consumer has not declared
+    And it carries a claim's resolved implementation binding
+    When the supplied evidence is reconciled by specht evidence
+    Then no link of that claim is satisfied from it
+    And no finding is reported for it
+
+  @B-053 @boundary
+  Scenario: Unreadable artifact naming an undeclared project
+    Given a supplied compilation-only artifact that cannot be read and names a project the consumer has not declared
+    When the supplied evidence is reconciled by specht evidence
+    Then it is reported as invalid input at its evidence path
+
+  @B-054 @boundary
+  Scenario: Compilation-only artifact never stands in for a required test artifact
+    Given a current compilation-only artifact of a declared test project whose evidence is required
+    And no test artifact of that project is supplied
+    When the supplied evidence is reconciled by specht evidence
+    Then that project's compilation is reported missing

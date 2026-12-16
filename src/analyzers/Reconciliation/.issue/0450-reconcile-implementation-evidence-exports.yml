@@ -1,18 +1,18 @@
 id: "0450"
 type: bug
 title: "Reconcile implementation bindings from current compilation evidence"
-status: ready-for-architecture
+status: done
 value: 3
 risk: 3
 parent: "0201"
-children: []
+children: ["0493", "0494", "0495", "0496", "0497"]
 depends_on: []
 spikes: []
 spec: src/analyzers/Reconciliation/.spec/README.md
 claims: []
 created: "2026-11-25"
-updated: "2026-12-09"
-closed: null
+updated: "2026-12-14"
+closed: "2026-12-14"
 summary: |
   Adopt https://github.com/RLittlesII/specht/issues/640.
   Current-source reconciliation narrows the original report: the binding
@@ -37,5 +37,8 @@ decisions:
   - "2026-11-25, repository owner: adopt the outside-report reconciliation as local work; implementation follows its agreement."
   - "2026-11-25, reconciliation: source inspection confirms the type-level export gap; no fresh published-package reproduction or fixed verdict is claimed."
   - "2026-12-09, repository owner: the MTP collector's first-export selection concern folds into 0450 as a reproduction criterion."
+  - "2026-12-14, reproduction on a synthetic consumer of Specht.CodeAnalysis at b436a944: the production export held the method-level implements binding and not the type-level one; the MTP collector wrote the test assembly's export when it had one, and the production assembly's at the test project's path when it had none; the MTP artifact recorded no assembly path, so specht evidence marked it stale; MTP discovery stayed deferred after list-tests then test (0201-F3 and 0201-F5 § 10, 2026-12-14)."
+  - "2026-12-14, repository owner: selected \"Test run writes it (Recommended)\"; recorder's reading: a compilation's evidence is written by the test run that loads it. Rejected: the build writes a compilation-only artifact after Build (0201-F5 decision 0010)."
+  - "2026-12-14, repository owner: selected \"Spec and cut items only (Recommended)\"; recorder's reading: 0450 delivers the reproductions, the agreed claims (0201-F3 B-038 to B-045, 0201-F5 B-048 to B-054) and the cut items 0493 to 0497, and implementation lands in those items (0201-F5 decision 0010)."
 out_of_scope:
   - "Product implementation in the organization change; new behavior requires its specification and scenarios first."
