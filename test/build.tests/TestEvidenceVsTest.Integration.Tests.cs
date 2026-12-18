@@ -250,6 +250,27 @@ public sealed partial class TestEvidenceVsTestIntegrationTests(TestEvidenceVsTes
         release.Output.Should().NotContain("SPCT", evidence.Because);
     }
 
+    [Fact]
+    public async Task TestProjectReferencingAnExportingProductionProject_WhenRunUnderVsTest_ShouldWriteTheProductionCompilationOnlyArtifact()
+    {
+        // Given
+        var evidence = await Collected();
+
+        // When
+        var compilation = evidence.Artifacts["A-compilation"];
+
+        // Then
+        compilation.Should().NotBeNull(evidence.Because);
+        var artifact = compilation!.Value;
+        artifact.GetProperty("formatVersion").GetInt32().Should().Be(4, evidence.Because);
+        artifact.GetProperty("discovery").GetProperty("state").GetString().Should().Be("compilationOnly", evidence.Because);
+        artifact.GetProperty("project").GetProperty("path").GetString().Should().Be("Production/Production.csproj", evidence.Because);
+        artifact.GetProperty("assembly").GetProperty("name").GetString().Should().Be("Production", evidence.Because);
+        artifact.GetProperty("assembly").GetProperty("path").GetString().Should().StartWith("A/bin/Debug/", evidence.Because)
+            .And.EndWith("/Production.dll", evidence.Because);
+        artifact.GetProperty("adapter").GetProperty("id").GetString().Should().Be("vstest", evidence.Because);
+    }
+
     public sealed class CategoryRows : TheoryData<string, string, string[], bool>
     {
         public CategoryRows()
@@ -463,6 +484,8 @@ public sealed partial class TestEvidenceVsTestIntegrationTests(TestEvidenceVsTes
                 artifacts[project + "-run"] = Artifact(log, project + "-run", project);
             }
 
+            artifacts["A-compilation"] = CompilationArtifact(log);
+
             var supplied = new[] { "A/obj/specht-test-evidence", "B/obj/specht-test-evidence" };
             reconciliations["run"] = new EvidenceReconciler(new SpechtDocumentParser(new FrontmatterReader())).Reconcile(_consumer, supplied, null);
             builds["A-rebuild"] = await Step(log, _consumer, "build", "A/A.csproj", "--no-restore");
@@ -590,8 +613,26 @@ public sealed partial class TestEvidenceVsTestIntegrationTests(TestEvidenceVsTes
         private JsonElement? Artifact(StringBuilder log, string step, string project)
         {
             var folder = Path.Combine(_consumer, project, "obj", "specht-test-evidence");
-            var files = Directory.Exists(folder) ? Directory.GetFiles(folder, "*.json") : [];
+            var files = Directory.Exists(folder)
+                ? Directory.GetFiles(folder, "*.json").Where(static file => !file.EndsWith(".compilation.json", StringComparison.Ordinal)).ToArray()
+                : [];
             log.AppendLine($"== artifact after {step}: {files.Length} file(s) under {project}/obj/specht-test-evidence");
+            if (files.Length != 1)
+            {
+                return null;
+            }
+
+            var text = File.ReadAllText(files[0]);
+            log.AppendLine(text);
+            using var document = JsonDocument.Parse(text);
+            return document.RootElement.Clone();
+        }
+
+        private JsonElement? CompilationArtifact(StringBuilder log)
+        {
+            var folder = Path.Combine(_consumer, "A", "obj", "specht-test-evidence");
+            var files = Directory.Exists(folder) ? Directory.GetFiles(folder, "Production-*.compilation.json") : [];
+            log.AppendLine($"== compilation-only artifact: {files.Length} Production file(s) under A/obj/specht-test-evidence");
             if (files.Length != 1)
             {
                 return null;
@@ -609,7 +650,7 @@ public sealed partial class TestEvidenceVsTestIntegrationTests(TestEvidenceVsTes
             log.AppendLine(Probe());
             Directory.CreateDirectory(Path.GetDirectoryName(_probe)!);
             await File.WriteAllTextAsync(_probe, Relativized(log.ToString()), TestContext.Current.CancellationToken);
-            foreach (var key in new[] { "A-list", "A-run", "B-list", "B-run" })
+            foreach (var key in new[] { "A-list", "A-run", "B-list", "B-run", "A-compilation" })
             {
                 artifacts.TryAdd(key, null);
             }

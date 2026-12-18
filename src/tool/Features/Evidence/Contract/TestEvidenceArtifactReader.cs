@@ -9,6 +9,7 @@ namespace Specht.Tool.Features.Evidence.Contract;
 public sealed class TestEvidenceArtifactReader
 {
     /// <implements epic="0201" feature="F3" claim="B-009" />
+    /// <implements epic="0201" feature="F3" claim="B-041" />
     public TestEvidenceReadResult Read(string json, TestEvidenceAnalysisInputs? currentInputs = null)
     {
         try
@@ -21,7 +22,7 @@ public sealed class TestEvidenceArtifactReader
             }
 
             var version = Integer(root, "formatVersion");
-            if (String(root, "format") != "specht.test-evidence" || version is not (1 or 3))
+            if (String(root, "format") != "specht.test-evidence" || version is not (1 or 3 or 4))
             {
                 return TestEvidenceReadResult.Unsupported();
             }
@@ -47,6 +48,11 @@ public sealed class TestEvidenceArtifactReader
                     != policyFingerprint)
             {
                 throw Invalid("Declared fingerprints do not match their input identities.");
+            }
+
+            if (version == 4 && (results.State != "absent" || root.TryGetProperty("scenarios", out _)))
+            {
+                throw Invalid("A compilation-only artifact carries no results and no scenarios.");
             }
 
             var scenarios = ReadScenarios(root, discovery.Cases);
@@ -75,12 +81,14 @@ public sealed class TestEvidenceArtifactReader
     }
 
     /// <implements epic="0201" feature="F3" claim="B-009" />
+    /// <implements epic="0201" feature="F3" claim="B-041" />
     private static TestEvidenceDiscovery ReadDiscovery(JsonElement element, int version)
     {
         var value = Object(element, "discovery", "state", "sessionId", "methods", "cases");
         var stateText = String(value, "state");
         if (!Enum.TryParse<TestEvidenceDiscoveryState>(stateText, true, out var state)
-            || !string.Equals(state.ToString().ToLowerInvariant(), stateText, StringComparison.Ordinal))
+            || !string.Equals(StateName(state), stateText, StringComparison.Ordinal)
+            || (state == TestEvidenceDiscoveryState.CompilationOnly) != (version == 4))
         {
             throw Invalid("discovery.state is not recognized.");
         }
@@ -109,13 +117,18 @@ public sealed class TestEvidenceArtifactReader
             throw Invalid("Case IDs must be unique and each case must name a discovered method.");
         }
 
-        if ((state is TestEvidenceDiscoveryState.Unavailable or TestEvidenceDiscoveryState.UnsupportedContract) && cases.Length != 0)
+        if ((state is TestEvidenceDiscoveryState.Unavailable or TestEvidenceDiscoveryState.UnsupportedContract
+                or TestEvidenceDiscoveryState.CompilationOnly) && cases.Length != 0)
         {
             throw Invalid("Unavailable discovery cannot claim discovered cases.");
         }
 
         return new TestEvidenceDiscovery(state, session, methods, cases);
     }
+
+    /// <implements epic="0201" feature="F3" claim="B-041" />
+    private static string StateName(TestEvidenceDiscoveryState state) => state == TestEvidenceDiscoveryState.CompilationOnly
+        ? "compilationOnly" : state.ToString().ToLowerInvariant();
 
     /// <implements epic="0201" feature="F3" claim="B-009" />
     private static TestEvidenceMethod ReadMethod(JsonElement element)
