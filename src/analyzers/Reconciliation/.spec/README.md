@@ -20,7 +20,7 @@ depends_on: ["F1", "F3"]
 blocks: ["F6"]
 spikes: []
 created: "2026-10-17"
-updated: "2026-12-14"
+updated: "2026-12-17"
 github_issue: null
 synced_at: null
 ---
@@ -146,20 +146,21 @@ Expose missing links and test outcomes within an explicit project scope. The own
 
 ## 6. Concern Separation
 
-<!-- last written by: implementer, 2026-11-08 (item 0409: `RepositoryPaths` moved into the evidence slice); implementer, 2026-11-08 (item 0409: claim file candidates are `.feature` files, B-038); implementer, 2026-11-08 (item 0409: two claim file set path readings, decision 0009); implementer, 2026-11-08 (item 0409); implementer, 2026-11-07 (item 0409); implementer, 2026-10-25 -->
+<!-- last written by: implementer, 2026-12-17 (item 0496: compilation-only artifacts); implementer, 2026-11-08 (item 0409: `RepositoryPaths` moved into the evidence slice); implementer, 2026-11-08 (item 0409: claim file candidates are `.feature` files, B-038); implementer, 2026-11-08 (item 0409: two claim file set path readings, decision 0009); implementer, 2026-11-08 (item 0409); implementer, 2026-11-07 (item 0409); implementer, 2026-10-25 -->
 
 | Concern                                    | Classification | Owner and boundary                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | ------------------------------------------ | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Selected current claims and required links | Business       | 0201-F6 defines selection, link policy and reasoned exemptions; F5 starts reconciliation from every selected eligible claim.                                                                                                                                                                                                                                                                                                                                     |
 | Binding and case identity                  | Both           | 0201-F2 resolves targets and lifecycle; 0201-F3 exports method, case and run identities. F5 joins those records without re-resolving source symbols.                                                                                                                                                                                                                                                                                                             |
 | Completeness, freshness and outcome gate   | Business       | F5 evaluates declared project/TFM inputs, required links and passing current results as independent states, gating only owned cases that are not planned.                                                                                                                                                                                                                                                                                                        |
+| Compilation-only artifacts                 | Business       | 0201-F3 writes and reads the envelope (B-040, B-041); F5 decides which links it supplies, whether it counts as an export and whether it is reported (B-048 to B-054).                                                                                                                                                                                                                                                                                            |
 | Evidence collection and scenario mapping   | Both           | 0201-F3 collects runner evidence; optional 0201-F4 records add scenario links. F5 consumes their exported contracts.                                                                                                                                                                                                                                                                                                                                             |
 | Artifact reading and report serialization  | Technical      | The tool's reconciliation slice reads explicit files and emits its own versioned report; it reads native claim files through the engine's Gherkin claim reader, the file the analyzer links, matches claim file sets against the root's `.feature` files with the slice's own `RepositoryPaths`, a second copy of the analyzer's `AnalysisPaths` held to it by tests (decision 0009), does not load the analyzer assembly and does not alter the checker report. |
 | Filesystem and process boundary            | Technical      | F5 reads current repository records and supplied artifacts offline. Only the caller-named report path is written.                                                                                                                                                                                                                                                                                                                                                |
 
 ## 7. Technical Design
 
-<!-- last written by: implementer, 2026-11-13 (item 0436: B-045 to B-047, the mapped ids claim record); implementer, 2026-11-09 (item 0429: B-039 to B-041 cited for the shared claim file, the unreadable record and the identity tag) -->
+<!-- last written by: implementer, 2026-12-17 (item 0496: planned compilation-only artifacts, B-048 to B-054; review round 1: `deferredCases` skip cited to 0201-F3 B-046, B-053 findings, one `CompilationOnly` member); implementer, 2026-11-13 (item 0436: B-045 to B-047, the mapped ids claim record); implementer, 2026-11-09 (item 0429: B-039 to B-041 cited for the shared claim file, the unreadable record and the identity tag) -->
 
 The command implements F5 decision 0001, F6's coverage/input decisions and the
 owner's decision to require passing outcomes by default. Current CLI usage is in
@@ -488,6 +489,72 @@ link and outcome findings in the precedence table above. Serialize once for
 the same report object. The existing checker report DTO and serializer are not
 modified.
 
+### Compilation-only artifacts (item 0496)
+
+Planned, not built. A compilation-only artifact is one whose discovery state is
+the compilation-only member item 0495 adds to the tool's
+`TestEvidenceDiscoveryState` (0201-F3 B-041): no `Discovery.Cases`,
+`Results.State` `absent`, and the production compilation's own `ProjectPath`,
+`TargetFramework`, fingerprints, repository-relative `AssemblyPath` with its
+`AssemblySha256`, and `Inputs` indexing the manifest and the selected records.
+It is a `.json` file supplied as an evidence path, so the existing `*.json`
+enumeration finds it. The `Contract/` reader accepting it is item 0495's.
+
+No new type or file. [`EvidenceGate`](../../../tool/Features/Evidence/EvidenceGate.cs)
+gains pure static members over a `TestEvidenceDiscoveryState`, each
+implementing its claim as `Gated` and `Planned` do, and
+`EvidenceReconciler.Reconcile` calls them:
+
+| Member                             | Holds when                                                 | Claim                      |
+| ---------------------------------- | ---------------------------------------------------------- | -------------------------- |
+| `CompilationOnly(state)`           | `state` is the compilation-only member                     | B-049, B-050, B-053, B-054 |
+| `SuppliesLink(kind, state)`        | `kind` is not `test`, or `CompilationOnly(state)` is false | B-049, B-050               |
+| `Reported(state, projectDeclared)` | `projectDeclared`, or `CompilationOnly(state)` is false    | B-053                      |
+
+In `Reconcile`:
+
+- Read (B-053). An artifact for which `Reported` is false, a compilation-only
+  artifact whose `ProjectPath` names no `policy.Projects` entry, whatever its
+  target framework, keeps its `inputs`, `scope.supplied`, `bindings` and `runs`
+  rows as any read artifact does. `Reported` false suppresses each of its
+  findings: the freshness read's `staleEvidence` and `invalidInput`, with the
+  `inputsUnavailable` they set, and the manifest-identity `invalidInput`. It is
+  outside `currentArtifacts`, so the record-index check skips it and it
+  supplies no link. A read failure stays `invalidInput` at its evidence label,
+  because the reader fails before a project is known. A declared project with
+  an undeclared target framework is read as today.
+- Freshness (B-051). Unchanged: a changed input or assembly marks the artifact
+  `stale` or `mismatched` with `staleEvidence`, `entry.Current` keeps it out of
+  `currentArtifacts`, and `LinkState` gives `missing`, or `unavailable` under
+  `inputsIncomplete`. The manifest-identity and selected-record index checks
+  apply to a current compilation-only artifact of a declared project as to any
+  other, so "current" in B-048 includes them.
+- Declared pairs (B-054, B-022). A pair with no current artifact is handled as
+  today. A pair whose `RequiresExport` holds and whose current artifacts are
+  all ones for which `CompilationOnly` holds raises `missingCompilation`.
+  Otherwise the conflict checks run unchanged over every current artifact of
+  the pair. So a compilation-only artifact beside the same project's own test
+  artifact draws the existing "Current exports disagree" `invalidInput`, as two
+  disagreeing artifacts do today; no claim changes it.
+- Discovery (B-048). Skipping `deferredCases` for a current compilation-only
+  artifact is 0201-F3 B-046's, delivered by item 0495; 0496 changes nothing
+  there. B-048's share here is the `missingCompilation` side, the declared-pair
+  loop and the record and manifest checks, unchanged, and its tests. The
+  artifact's `bindings` rows, and its
+  `runs` row with `runId` null and state `absent`, are added as for any
+  artifact.
+- Link match (B-049, B-050). The match over `currentArtifacts` adds
+  `SuppliesLink(kind, state)`: a compilation-only artifact's eligible resolved
+  `implements` bindings satisfy `implementation`, and none of its bindings
+  satisfies `test`. The match reads `target`, never the symbol kind, so
+  type-level bindings (0201-F3 B-038, item 0493) need nothing here.
+- Cases (B-052). The test-link case join is entered only for `test`, which
+  such an artifact never supplies, and its empty `Discovery.Cases` gives the
+  case rows and the scenario join nothing, so no case or outcome is added.
+
+Unchanged: `formatVersion` 1, the exit codes and their precedence, B-012,
+B-022, B-036, B-037, C-1 and C-2.
+
 ### The ids claim record (item 0436)
 
 [`EvidencePolicy`](../../../tool/Features/Evidence/EvidencePolicy.cs) reads the
@@ -503,7 +570,7 @@ read as before (B-046).
 
 ## 8. Testing Strategy
 
-<!-- last written by: test-writer, 2026-12-14 (item 0450) -->
+<!-- last written by: test-writer, 2026-12-17 (item 0496: planned tests named); test-writer, 2026-12-14 (item 0450) -->
 
 `test/acceptance/Reconciliation/ReconciliationSteps.cs` runs B-001 to B-044
 through the actual CLI over an isolated synthetic consumer; `EvidenceTree.cs`
@@ -955,74 +1022,93 @@ apart; that each defect is caught by its own check was read in the code. § 7
 reported above.
 
 Testability verdict for compilation-only artifacts (decision 0010), one line
-per claim. B-048 to B-054 are agreed and not built; item 0496 writes their
-tests, so each § 9 row is `Missing`. Each scenario opens with a step no
-binding matches, so under `missingOrPendingStepsOutcome` `Ignore` it stops
-there and reports nothing; three of their later steps match existing bindings
-in `ReconciliationSteps.cs` and `ReconciliationSteps.Native.cs` - the `specht
-evidence` When, the declared test project that passed and the enabled
-implementation link requirement - and the step class item 0496 adds arranges
-the tree those bindings act on. `EvidenceReconciler` still reads with `File`
-and `Directory` statics, so each claim's mechanism is reached at the
-Integration tier over `PartitionedEvidenceRoot` and in acceptance through
-`EvidenceTree`:
+per claim, with the tests item 0496 writes. B-048 to B-054 are agreed and not
+built, so each § 9 row stays `Missing` until those tests exist. Each scenario
+opens with a step no binding matches, so under `missingOrPendingStepsOutcome`
+`Ignore` it stops there and reports nothing. Item 0496 adds
+`test/acceptance/Reconciliation/ReconciliationSteps.CompilationOnly.cs`, a
+partial of `ReconciliationSteps`, binding every step of these scenarios except
+three that match existing bindings - the `specht evidence` When in
+`ReconciliationSteps.cs`, and the declared test project that passed and the
+enabled implementation link requirement in `ReconciliationSteps.Native.cs`;
+`EvidenceTree` gains the compilation-only artifact those steps write. § 7
+"Compilation-only artifacts" moves each decision into a pure `EvidenceGate`
+member, so each member gets one `[Theory]` in `EvidenceGateUnitTests` (Unit)
+over a `TheoryData` class beside it, whose rows hold the compilation-only
+state item 0495 adds. `EvidenceReconciler` still reads with `File` and
+`Directory` statics, so the composition in `Reconcile` is pinned in
+`EvidenceReconcilerIntegrationTests` (Integration) over
+`PartitionedEvidenceRoot`, which gains a compilation-only write:
 
-- B-048: mechanism is `discoveryCurrent`, which raises `deferredCases` for
-  every current artifact whose discovery is not `Complete`, and the
-  `missingCompilation` findings for a declared pair with no current artifact
-  and for a selected record absent from a current artifact's inputs; § 7's
-  `EvidencePolicy.ProjectEntry.RequiresExport` decides which declared projects
-  need one. Unit: none until the discovery-state decision leaves `Reconcile`.
-  Integration: `EvidenceReconcilerIntegrationTests`, a compilation-only
-  artifact of a declared project for which `RequiresExport` is false.
-- B-049: mechanism is the link match over `currentArtifacts`' bindings,
-  resolved, eligible, targeting the claim and of `Role(kind)`, folded by
-  `EvidenceGate.LinkState`. Unit: `EvidenceGateUnitTests.LinkInputs_*` holds
-  the fold; the match is inside `Reconcile`. Integration: a type-level and a
-  method-level `implements` binding, as item 0496's acceptance criteria
-  name.
-- B-050: mechanism is the same match, which has no condition on the kind of
-  artifact a binding came from, so a `verifies` binding in a compilation-only
-  artifact would satisfy a test link today. Unit: the artifact-kind condition,
-  if `implementer` exposes it in `EvidenceGate` beside `Gated` and `Planned`.
-  Integration: a compilation-only artifact carrying a `verifies` binding.
-- B-051: mechanism is the freshness read in `Reconcile`, which marks an
-  artifact whose indexed input or assembly bytes differ `stale` or
-  `mismatched` with a `staleEvidence` finding, then `entry.Current`, which
-  keeps it out of `currentArtifacts` and the match, and `EvidenceGate.LinkState`,
-  which gives `missing`, or `unavailable` only under `inputsIncomplete`. Unit:
-  `EvidenceGateUnitTests.LinkInputs_*` holds the missing-or-unavailable fold;
-  freshness is inside `Reconcile`. Integration: a compilation-only artifact
-  whose assembly bytes changed, and one whose indexed input changed, each
-  asserting the `staleEvidence` finding and a `missing` implementation link.
-- B-052: mechanism is the case and result rows, built from an artifact's
-  `Discovery.Cases` and `Results`, and the test-link case join, entered only
-  for `kind == "test"`. Unit: none; the rows are built inside `Reconcile`.
-  Integration: the claim's `cases` and the report's case rows hold nothing
-  from the compilation-only artifact.
-- B-053: mechanism is the `currentArtifacts` filter on `policy.Projects`,
-  which keeps an undeclared project's bindings out of the match. The findings
-  are not filtered the same way: the freshness read raises `staleEvidence` and
-  `invalidInput`, and `discoveryCurrent` raises `deferredCases`, for every
-  supplied artifact before or regardless of the declared set, so an
-  undeclared compilation-only artifact would draw a finding today. Unit: none
-  until the declared-project decision leaves `Reconcile`. Integration: an
-  undeclared project's compilation-only artifact carrying a resolved
-  `implements` binding, asserting no satisfied link and no finding naming it.
-- B-054: mechanism is the declared-pair loop, which counts any current
-  artifact of the project and target framework as its export, so a current
-  compilation-only artifact would clear `missingCompilation` for a project
-  whose `RequiresExport` is true today. Unit: the artifact-kind condition, as
-  B-050. Integration: a compilation-only artifact of a declared test project
-  with a required case scope and no test artifact, asserting
-  `missingCompilation` (B-022).
+- B-048: `@B-048` "Compilation-only artifact of a declared production
+  project". Mechanism: the `deferredCases` skip is 0201-F3 B-046's, delivered
+  by item 0495 and pinned by its
+  `EvidenceReconcilerIntegrationTests.ACurrentCompilationOnlyArtifact_WhenReconciled_ShouldReportNoDeferredCases`;
+  0496's share is the `missingCompilation` side, the declared-pair loop and
+  the record and manifest checks, unchanged. Unit: none new;
+  `EvidencePolicyUnitTests.ADeclaredProject_*` pins `RequiresExport`.
+  Integration:
+  `ACurrentCompilationOnlyArtifactOfADeclaredProjectThatRequiresNoExport_WhenReconciled_ShouldReportNoMissingCompilation`,
+  a production project beside a passing test project, asserting the
+  `missingCompilation` half only; it passes once item 0495 has merged, which
+  0496 depends on.
+- B-049: `@B-049` "Implementation link satisfied by a compilation-only
+  artifact". Mechanism: `SuppliesLink` in the link match, over
+  `CompilationOnly`, folded by `LinkState`. Unit:
+  `ALinkKindAndDiscoveryState_WhenEvaluated_ShouldSupplyEveryLinkButATestLinkFromACompilationOnlyArtifact`
+  over `LinkSupplyStates`, its `implementation` and compilation-only row;
+  `CompilationOnly` as B-054; `LinkInputs_*` holds the fold. Integration:
+  `ACompilationOnlyArtifactCarryingAnImplementsBinding_WhenTheImplementationLinkIsRequired_ShouldReportItSatisfied`,
+  a `[Theory]` over `ImplementsBindingTargets`, a type-level and a
+  method-level binding target.
+- B-050: `@B-050` "Compilation-only artifact never satisfies a test link".
+  Mechanism: `SuppliesLink`, over `CompilationOnly`. Unit: the B-049 theory,
+  its `test` and compilation-only row; its `test` and `Complete` row keeps a
+  test artifact's link. Integration:
+  `ACompilationOnlyArtifactCarryingAVerifiesBinding_WhenNoTestArtifactBindsTheClaim_ShouldReportTheTestLinkMissing`.
+- B-051: `@B-051` "Compilation-only artifact that is not current". Mechanism:
+  the freshness read in `Reconcile`, which marks a changed input or assembly
+  `stale` or `mismatched` with `staleEvidence`, `entry.Current`, which keeps
+  it out of `currentArtifacts`, and `LinkState`. Unit:
+  `LinkInputs_WhenEvaluated_ShouldRetainTheirIndependentState` holds the
+  missing-or-unavailable fold; § 7 leaves freshness unchanged and inside
+  `Reconcile`, read for any artifact. Integration:
+  `ACompilationOnlyArtifactWhoseAssemblyOrIndexedInputChanged_WhenReconciled_ShouldReportItStaleExcludeItsBindingsAndReportTheImplementationLinkMissing`,
+  a `[Theory]` over `ChangedCompilationOnlyInputs`, a row for the assembly
+  bytes and one for an indexed input.
+- B-052: `@B-052` "Satisfied implementation link adds no case or outcome".
+  Mechanism: the case and result rows `Reconcile` builds from
+  `Discovery.Cases` and `Results`, empty and `absent` in this artifact by
+  0201-F3 B-041's reader, and the test-link case join, entered only for
+  `kind == "test"`. Unit: the B-050 row, since `SuppliesLink` keeps the
+  artifact out of that join; the empty case list is the reader's, pinned
+  under 0201-F3. Integration:
+  `AClaimWhoseImplementationLinkOnlyACompilationOnlyArtifactSatisfies_WhenReconciled_ShouldAddNoCaseOrOutcomeToTheClaim`.
+- B-053: `@B-053` "Compilation-only artifact of an undeclared project" and
+  "Unreadable artifact naming an undeclared project". Mechanism: `Reported`,
+  over `CompilationOnly`, which suppresses the artifact's findings while it
+  keeps its report rows, the `currentArtifacts` filter, which keeps it out of
+  the match, and the read, which fails before a project is known. Unit:
+  `ADiscoveryStateAndDeclaration_WhenEvaluated_ShouldLeaveUnreportedOnlyACompilationOnlyArtifactOfAnUndeclaredProject`
+  over `ReportedArtifactStates`; `CompilationOnly` as B-054. The read order
+  has no member; it is pinned at Integration. Integration:
+  `ACompilationOnlyArtifactOfAnUndeclaredProject_WhenReconciled_ShouldSatisfyNoLinkFromItAndReportNoFindingForIt`,
+  asserting no satisfied link and no finding naming it, nothing about its
+  rows, and
+  `AnUnreadableArtifactNamingAnUndeclaredProject_WhenReconciled_ShouldReportInvalidInputAtItsEvidencePath`.
+- B-054: `@B-054` "Compilation-only artifact never stands in for a required
+  test artifact". Mechanism: the declared-pair loop, which raises
+  `missingCompilation` when `RequiresExport` holds and `CompilationOnly` holds
+  for every current artifact of the pair. Unit:
+  `ADiscoveryState_WhenEvaluated_ShouldBeCompilationOnlyOnlyForTheCompilationOnlyState`
+  over `CompilationOnlyStates`, a row per discovery state, the one test of
+  the member `SuppliesLink` and `Reported` also call. Integration:
+  `ACompilationOnlyArtifactOfADeclaredProjectWhoseExportIsRequired_WhenNoTestArtifactIsSupplied_ShouldReportItsCompilationMissing`.
 
-What the design makes hard to test, reported to `implementer`: which artifact
-counts toward which link (B-049, B-050), which counts as a declared project's
-export (B-054), which discovery state is read as complete enough (B-048) and
-which supplied artifacts may raise findings (B-053) are decisions inside
-`EvidenceReconciler.Reconcile`; exposed as `EvidenceGate` members, as `Gated`
-and `Planned` are, each gains a unit test.
+What the design makes hard to test: nothing left for these claims. § 7's three
+`EvidenceGate` members take the decisions out of `Reconcile`; what stays there,
+freshness, the read order and the case rows, is pinned at Integration because
+`EvidenceReconciler` reads with `File` and `Directory` statics.
 
 ## 9. Traceability Matrix
 
@@ -1283,19 +1369,20 @@ and § 9 for B-048 to B-054, whose rows are Missing, are for the test-writer;
 
 ## 12. Sign-off
 
-<!-- last written by: spec-reviewer, 2026-12-14 (item 0450, round 2: approved) -->
+<!-- last written by: spec-reviewer, 2026-12-17 (item 0496 specification, round 2: approved); spec-reviewer, 2026-12-14 (item 0450, round 2: approved) -->
 
-| Section                         | Status | Reviewer      | Note                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| ------------------------------- | ------ | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1-12                            | 🟢     | spec-reviewer | Item 0262 re-review, 2026-10-24: B-001-B-016 keep the earlier sign-off. B-017 to B-022 are re-approved after amendment: section 3, decisions 0003 and 0004, section 7 and the code agree, section 9 reads Covered for each with passing scenario, unit and integration tests, and the planned-set, `incompleteRun` and caseId-less-link edges are pinned. Evidence unit and integration tests (1368) and the Reconciliation acceptance scenarios (49) pass on net10.0; the earlier full acceptance run passed. The superseded TestEvidence section 7 B-026 sentence is recorded as OQ-4 and in decision 0004 for that README's owner; it does not block this Feature. The owner selected the separate command and passing gate. B-001–B-017 each have passing acceptance and mechanism evidence; the review found and corrected scenario identity, stale-extra and record-index gaps, and the report-path boundary. The direct implementation preserves ADR-0014, ADR-0017 and ADR-0018. Local full build passed with Format skipped because unrelated shared-checkout files require formatting; targeted format and final focused tests passed on both frameworks. CI and PR review remain separate delivery checks.                                                                                                                                                                                                                                                                                                                                            |
-| 7, 9                            | 🟢     | spec-reviewer | Item 0265 review (M4), 2026-10-24: decision 0005 and § 7 agree, the new integration test pins the repeated bare case ID and the two `cases` rows, and B-021 stays Covered; no claim changed.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| 3, 5, 7, 9                      | 🟢     | spec-reviewer | Item 0298 re-review after the alias reversal, 2026-10-25 (sections 8 and 10 also read): B-024 is marked Withdrawn in sections 3 and 9 and its scenario removed, as the repository's other withdrawn claims are; B-023 and B-025 to B-027 agree with decision 0006's reversal, section 7, the code, the rendered help, `docs/cli.md` and the three usage lines; no `--evidence` remains outside historical text and the tests' negative help assertions. Evidence integration tests (5) and Reconciliation acceptance scenarios (54) pass on net10.0; the self-check reports no errors. Open for their owners: item 0298 still lists B-024 under `claims`, and decision 0006's Callers and "What the test must prove" sections are not marked superseded by the reversal. Supersedes the earlier item 0298 row, which approved the alias.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| 3-11 (item 0409, round 4)       | 🟢     | spec-reviewer | Item 0409, round 4, 2026-11-08 - approved, reviewing `02f0ebae..0ee706cf`. The round 3 finding is resolved: section 5 rows 12 and 13 and the section 10 round 2 entry cite section 7 and B-038, not decision 0009, and state the boundary as this specification's own; OQ-6 asks whether the gate reports a finding for a set matching files it does not read, open with its proposed default, no finding, as built, and no ruling recorded. Item 0409 is `done`, closed 2026-11-08, and the Feature `status` returns to `done`, its value at `4b28928c`, with no section 9 row `Missing` or `Partial`. `src/analyzers/analyzers.csproj` is unchanged from `4b28928c`. The test counts of round 3 stand (Evidence 121, `test/analysis.tests` 704, Reconciliation acceptance 74, net10.0); this round changes no code or test and ran none, since the full build ran in parallel. Supersedes the blocked rows of rounds 1 to 3, read at commits `c38d7073`, `63bbb443` and `02f0ebae`: round 1's four findings (C-3 and OQ-5, `docs/cli.md`, the claim file set path reading, section 8's method name), round 2's four (B-038's remaining differences, the `.feature`-only candidate pin, `RepositoryPaths`' slice, decision 0009's attribution) and round 3's one (the decision 0009 citation in section 5 rows 12 and 13) are each resolved on this branch, and the `RepositoryPaths` source link `e2acacf0` added, which 0201-F7 decision 0004 does not permit, is reverted under decision 0009. `spec_status` returns to `approved`, its value at `4b28928c`. |
-| 3-4, 7-9, 11 (item 0302)        | 🟢     | spec-reviewer | Item 0302, 2026-11-08, approved at `316a38b4`. OQ-5 is resolved in place on the owner's words, and the sources and § 7 to § 9 cite it as resolved. Open: the 0201-F6 decision 0004 follow-up in 0201-F6 § 12.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| 3, 7-10 (item 0429)             | 🟢     | spec-reviewer | Item 0429, round 2, 2026-11-09, approved at `f1d7240a`. The round 1 finding is resolved: B-042, B-043 and B-044 state the malformed native claim keys, the malformed claim file set entries and the Markdown manifest with no claims section, each agreeing with `EvidencePolicy`'s `NativeTags`, `FileSets`, `Text` and constructor, the `Reconcile` catch naming `.specht/manifest.json` and `EvidenceGate.ExitCode`'s 3; one subject each. Section 10 and the item quote the owner's question and "Add a claim" and attribute the three-way split to the specification, not the owner. Every unit, integration and acceptance row asserts only its claim; § 9 has one row per § 3 claim and § 8 names the code read for each Covered row. The `{}` `claimFileSets` row stays B-035's: an empty object holds no claim file set for the selected Feature, as B-035 states, and § 10 keeps an empty `claimFileSets` there. The item's `claims` now lists B-011 and drops B-029 and B-034, and no production file changed. Not blocking, for `implementer` in a later item: the non-string `featureTag` or `epicTag` that `EvidencePolicy.Scope` ignores against § 7 is placed in the item's `out_of_scope` and § 8 and still needs its bug item; B-042 to B-044 carry no `<implements>` tag, `NativeTags` and `FileSets` citing B-028 and B-035; and `ReadNativeClaims`' single B-028 tag and the unreachable `RelativePath ?? file` fallback remain. Evidence tests 177 and Reconciliation acceptance 87 pass on net11.0; the self-check reports 0 errors.      |
-| 3, 5, 7-10 (item 0436)          | 🟢     | spec-reviewer | Item 0436, round 1, 2026-11-13 - approved, reviewing `origin/main`...`763955f2`; read only. B-045 to B-047 are built as worded in `EvidencePolicy`: a projected `/ids/claim` record is read through `SpechtIdRecord.Grammar(null)`, `identifiers.claim` is read as before without it, and one beside `identifiers.claim` or one `0201-F1` B-025 rejects fails as `invalidInput` at `.specht/manifest.json`, exit 3. Each is `Covered` by its scenario and `EvidencePolicyClaimRecordUnitTests`; § 5 row 14 bounds it to the record's `plain` and `id`. No finding.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| 3, 5, 7-10 (item 0436), round 2 | 🟢     | spec-reviewer | Item 0436, round 2, 2026-11-13 - approved, `d32f2bbe`...`8cd6509e`; read only. Frontmatter `status` is `done` again, as round 1 asked; nothing else in this Feature changed, and `docs/configuration.md` describes `specht evidence` reading the claim record as B-045 to B-047 state. No finding.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| 3, 5, 8-10 (item 0450)          | 🟢     | spec-reviewer | Item 0450, round 2, 2026-12-14 - approved, reviewing staged changes on `b436a944`; read only. Round 1's four findings are resolved: B-051 names the `staleEvidence` finding and the `missing` link, `unavailable` only under incomplete inputs; B-053 and B-054 state the undeclared project and the project whose export is required; B-048 cites § 7 `RequiresExport`; decision 0010 quotes only the two questions and the two selected labels as the owner's, marks every meaning and cost as the recorder's reading, and gives the second rejected option its cost. B-048 to B-054 are one behaviour each in Given form with sources, § 8 names the code read for each, § 9 holds one `Missing` row per claim, which blocks item 0496 and not this agreement, the seven scenarios are tagged and stop at an unbound opening step, § 5 rows 15 to 17 bound the delivery, and C-1 and C-2 hold. The checker reports 0 errors with `spec_status: approved`. Not blocking, for spec-author: § 3 lists B-053 and B-054 above B-052; B-053's "no finding" does not say whether an undeclared artifact that fails to read still raises `invalidInput`. Open for delivery: item 0450 is `done` before its pull request opens.                                                                                                                                                                                                                                                                                                                                        |
+| Section                         | Status | Reviewer      | Note                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| ------------------------------- | ------ | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1-12                            | 🟢     | spec-reviewer | Item 0262 re-review, 2026-10-24: B-001-B-016 keep the earlier sign-off. B-017 to B-022 are re-approved after amendment: section 3, decisions 0003 and 0004, section 7 and the code agree, section 9 reads Covered for each with passing scenario, unit and integration tests, and the planned-set, `incompleteRun` and caseId-less-link edges are pinned. Evidence unit and integration tests (1368) and the Reconciliation acceptance scenarios (49) pass on net10.0; the earlier full acceptance run passed. The superseded TestEvidence section 7 B-026 sentence is recorded as OQ-4 and in decision 0004 for that README's owner; it does not block this Feature. The owner selected the separate command and passing gate. B-001–B-017 each have passing acceptance and mechanism evidence; the review found and corrected scenario identity, stale-extra and record-index gaps, and the report-path boundary. The direct implementation preserves ADR-0014, ADR-0017 and ADR-0018. Local full build passed with Format skipped because unrelated shared-checkout files require formatting; targeted format and final focused tests passed on both frameworks. CI and PR review remain separate delivery checks.                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| 7, 9                            | 🟢     | spec-reviewer | Item 0265 review (M4), 2026-10-24: decision 0005 and § 7 agree, the new integration test pins the repeated bare case ID and the two `cases` rows, and B-021 stays Covered; no claim changed.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| 3, 5, 7, 9                      | 🟢     | spec-reviewer | Item 0298 re-review after the alias reversal, 2026-10-25 (sections 8 and 10 also read): B-024 is marked Withdrawn in sections 3 and 9 and its scenario removed, as the repository's other withdrawn claims are; B-023 and B-025 to B-027 agree with decision 0006's reversal, section 7, the code, the rendered help, `docs/cli.md` and the three usage lines; no `--evidence` remains outside historical text and the tests' negative help assertions. Evidence integration tests (5) and Reconciliation acceptance scenarios (54) pass on net10.0; the self-check reports no errors. Open for their owners: item 0298 still lists B-024 under `claims`, and decision 0006's Callers and "What the test must prove" sections are not marked superseded by the reversal. Supersedes the earlier item 0298 row, which approved the alias.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| 3-11 (item 0409, round 4)       | 🟢     | spec-reviewer | Item 0409, round 4, 2026-11-08 - approved, reviewing `02f0ebae..0ee706cf`. The round 3 finding is resolved: section 5 rows 12 and 13 and the section 10 round 2 entry cite section 7 and B-038, not decision 0009, and state the boundary as this specification's own; OQ-6 asks whether the gate reports a finding for a set matching files it does not read, open with its proposed default, no finding, as built, and no ruling recorded. Item 0409 is `done`, closed 2026-11-08, and the Feature `status` returns to `done`, its value at `4b28928c`, with no section 9 row `Missing` or `Partial`. `src/analyzers/analyzers.csproj` is unchanged from `4b28928c`. The test counts of round 3 stand (Evidence 121, `test/analysis.tests` 704, Reconciliation acceptance 74, net10.0); this round changes no code or test and ran none, since the full build ran in parallel. Supersedes the blocked rows of rounds 1 to 3, read at commits `c38d7073`, `63bbb443` and `02f0ebae`: round 1's four findings (C-3 and OQ-5, `docs/cli.md`, the claim file set path reading, section 8's method name), round 2's four (B-038's remaining differences, the `.feature`-only candidate pin, `RepositoryPaths`' slice, decision 0009's attribution) and round 3's one (the decision 0009 citation in section 5 rows 12 and 13) are each resolved on this branch, and the `RepositoryPaths` source link `e2acacf0` added, which 0201-F7 decision 0004 does not permit, is reverted under decision 0009. `spec_status` returns to `approved`, its value at `4b28928c`.                                                                                                  |
+| 3-4, 7-9, 11 (item 0302)        | 🟢     | spec-reviewer | Item 0302, 2026-11-08, approved at `316a38b4`. OQ-5 is resolved in place on the owner's words, and the sources and § 7 to § 9 cite it as resolved. Open: the 0201-F6 decision 0004 follow-up in 0201-F6 § 12.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| 3, 7-10 (item 0429)             | 🟢     | spec-reviewer | Item 0429, round 2, 2026-11-09, approved at `f1d7240a`. The round 1 finding is resolved: B-042, B-043 and B-044 state the malformed native claim keys, the malformed claim file set entries and the Markdown manifest with no claims section, each agreeing with `EvidencePolicy`'s `NativeTags`, `FileSets`, `Text` and constructor, the `Reconcile` catch naming `.specht/manifest.json` and `EvidenceGate.ExitCode`'s 3; one subject each. Section 10 and the item quote the owner's question and "Add a claim" and attribute the three-way split to the specification, not the owner. Every unit, integration and acceptance row asserts only its claim; § 9 has one row per § 3 claim and § 8 names the code read for each Covered row. The `{}` `claimFileSets` row stays B-035's: an empty object holds no claim file set for the selected Feature, as B-035 states, and § 10 keeps an empty `claimFileSets` there. The item's `claims` now lists B-011 and drops B-029 and B-034, and no production file changed. Not blocking, for `implementer` in a later item: the non-string `featureTag` or `epicTag` that `EvidencePolicy.Scope` ignores against § 7 is placed in the item's `out_of_scope` and § 8 and still needs its bug item; B-042 to B-044 carry no `<implements>` tag, `NativeTags` and `FileSets` citing B-028 and B-035; and `ReadNativeClaims`' single B-028 tag and the unreachable `RelativePath ?? file` fallback remain. Evidence tests 177 and Reconciliation acceptance 87 pass on net11.0; the self-check reports 0 errors.                                                                                                       |
+| 3, 5, 7-10 (item 0436)          | 🟢     | spec-reviewer | Item 0436, round 1, 2026-11-13 - approved, reviewing `origin/main`...`763955f2`; read only. B-045 to B-047 are built as worded in `EvidencePolicy`: a projected `/ids/claim` record is read through `SpechtIdRecord.Grammar(null)`, `identifiers.claim` is read as before without it, and one beside `identifiers.claim` or one `0201-F1` B-025 rejects fails as `invalidInput` at `.specht/manifest.json`, exit 3. Each is `Covered` by its scenario and `EvidencePolicyClaimRecordUnitTests`; § 5 row 14 bounds it to the record's `plain` and `id`. No finding.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| 3, 5, 7-10 (item 0436), round 2 | 🟢     | spec-reviewer | Item 0436, round 2, 2026-11-13 - approved, `d32f2bbe`...`8cd6509e`; read only. Frontmatter `status` is `done` again, as round 1 asked; nothing else in this Feature changed, and `docs/configuration.md` describes `specht evidence` reading the claim record as B-045 to B-047 state. No finding.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| 3, 5, 8-10 (item 0450)          | 🟢     | spec-reviewer | Item 0450, round 2, 2026-12-14 - approved, reviewing staged changes on `b436a944`; read only. Round 1's four findings are resolved: B-051 names the `staleEvidence` finding and the `missing` link, `unavailable` only under incomplete inputs; B-053 and B-054 state the undeclared project and the project whose export is required; B-048 cites § 7 `RequiresExport`; decision 0010 quotes only the two questions and the two selected labels as the owner's, marks every meaning and cost as the recorder's reading, and gives the second rejected option its cost. B-048 to B-054 are one behaviour each in Given form with sources, § 8 names the code read for each, § 9 holds one `Missing` row per claim, which blocks item 0496 and not this agreement, the seven scenarios are tagged and stop at an unbound opening step, § 5 rows 15 to 17 bound the delivery, and C-1 and C-2 hold. The checker reports 0 errors with `spec_status: approved`. Not blocking, for spec-author: § 3 lists B-053 and B-054 above B-052; B-053's "no finding" does not say whether an undeclared artifact that fails to read still raises `invalidInput`. Open for delivery: item 0450 is `done` before its pull request opens.                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| 6-8 (item 0496), round 2        | 🟢     | spec-reviewer | Item 0496 specification, round 2, 2026-12-17 - approved, reviewing the uncommitted diff on `3887454c` (§ 6, § 7 "Compilation-only artifacts (item 0496)", § 8 and item 0496); read only. Supersedes the uncommitted blocked round 1 row, whose findings are each resolved: B-048's `deferredCases` skip is cited to 0201-F3 B-046, delivered by item 0495 and pinned by its `ACurrentCompilationOnlyArtifact_WhenReconciled_ShouldReportNoDeferredCases`, with 0201-F3 § 5 row 14 leaving links and `missingCompilation` to item 0496, and no owner quote remains in this Feature; under B-053 an undeclared project's compilation-only artifact keeps its report rows and `Reported` suppresses only its findings, read against the freshness read, the manifest-identity check and the `currentArtifacts` filter in `EvidenceReconciler.Reconcile`; the declared-pair conflict checks are unchanged and § 7 states their consequence; `CompilationOnly` is the one member, called by `SuppliesLink`, `Reported` and the declared-pair loop, with one unit theory. B-048 to B-054 each have § 7 design, a Unit test or a named reason with the code read, an Integration test, and a scenario; nothing is designed beyond the claims; § 3, § 5, § 9, the `.feature`, `src/`, `test/` and 0201-F3 are untouched, ids are unchanged and no vendor name appears. Condition, not blocking the agreement: 0201-F3 B-046 and item 0495's test name exist only in open PR #1044 at `65938d3f`, so this change lands after it. Item 0496 is `ready-for-implementation`, with 0493 and 0495 open. The checker reports 0 errors with `spec_status` returned to `approved`. |
 
 ## Tasks
 
