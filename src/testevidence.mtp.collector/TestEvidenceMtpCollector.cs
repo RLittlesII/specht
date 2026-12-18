@@ -1,8 +1,9 @@
 using System;
 using System.Collections.Concurrent;
 using System.IO;
+using System.IO.Abstractions;
 using System.Linq;
-using System.Reflection;
+using System.Security.Cryptography;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -14,6 +15,17 @@ namespace Specht.TestEvidence.Mtp.Collector;
 
 public sealed class TestEvidenceMtpCollector : IDataConsumer
 {
+    public TestEvidenceMtpCollector()
+        : this(new FileSystem(), AppContext.BaseDirectory)
+    {
+    }
+
+    public TestEvidenceMtpCollector(IFileSystem fileSystem, string baseDirectory)
+    {
+        _fileSystem = fileSystem;
+        _baseDirectory = baseDirectory;
+    }
+
     /// <inheritdoc />
     public string Uid => "specht.test-evidence.mtp";
     /// <inheritdoc />
@@ -73,7 +85,40 @@ public sealed class TestEvidenceMtpCollector : IDataConsumer
         return Task.CompletedTask;
     }
 
-    public void Write(string outputPath, Assembly exportAssembly, string exportJson)
+    public void Export()
+    {
+        var configPath = _fileSystem.Path.Combine(_baseDirectory, ConfigurationFileName);
+        if (!_fileSystem.File.Exists(configPath))
+        {
+            return;
+        }
+
+        using var config = JsonDocument.Parse(_fileSystem.File.ReadAllText(configPath));
+        var outputPath = Text(config.RootElement, "outputPath");
+        var assemblyPath = Text(config.RootElement, "assemblyPath");
+        if (string.IsNullOrWhiteSpace(outputPath) || string.IsNullOrWhiteSpace(assemblyPath))
+        {
+            return;
+        }
+
+        var assemblyFile = _fileSystem.Path.Combine(_baseDirectory, _fileSystem.Path.GetFileName(assemblyPath));
+        if (!_fileSystem.File.Exists(assemblyFile))
+        {
+            return;
+        }
+
+        var bytes = _fileSystem.File.ReadAllBytes(assemblyFile);
+        using var stream = new MemoryStream(bytes);
+        var exported = new TestEvidenceCompilationExportReader().Read(stream);
+        if (exported is null)
+        {
+            return;
+        }
+
+        Write(outputPath!, exported.AssemblyName, bytes, assemblyPath!, exported.Json);
+    }
+
+    public void Write(string outputPath, string assemblyName, byte[] assembly, string assemblyPath, string exportJson)
     {
         using var payload = JsonDocument.Parse(exportJson);
         var root = payload.RootElement;
@@ -85,35 +130,26 @@ public sealed class TestEvidenceMtpCollector : IDataConsumer
         var collection = new TestEvidenceRunnerCollector().Collect("mtp", AdapterVersion, methods, cases,
             _sessionId, Volatile.Read(ref _enumerationComplete) == 1, _sessionId,
             outcomes);
-        var assemblyPath = exportAssembly.Location;
-        if (string.IsNullOrWhiteSpace(assemblyPath) || !File.Exists(assemblyPath))
-        {
-            return;
-        }
-
-        using var sha = System.Security.Cryptography.SHA256.Create();
-        using var stream = File.OpenRead(assemblyPath);
-        var assemblyHash = string.Concat(sha.ComputeHash(stream).Select(static value => value.ToString("x2")));
-        var assemblyName = exportAssembly.GetName().Name ?? "test-assembly";
+        using var sha = SHA256.Create();
+        var assemblyHash = string.Concat(sha.ComputeHash(assembly).Select(static value => value.ToString("x2")));
         var artifact = new TestEvidenceArtifact(
             root.GetProperty("projectPath").GetString()!,
             root.GetProperty("targetFramework").GetString()!,
             root.GetProperty("configurationName").GetString()!,
             root.GetProperty("configurationFingerprint").GetString()!,
-            assemblyName, assemblyHash,
-            root.GetProperty("assemblyPath").GetString(),
+            assemblyName, assemblyHash, assemblyPath,
             root.GetProperty("sourceFingerprint").GetString()!,
             root.GetProperty("policyFingerprint").GetString()!, "mtp", AdapterVersion, "1",
             collection.Discovery with { Methods = methods }, bindings, collection.Results, inputs, []);
-        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(outputPath))!);
-        File.WriteAllText(outputPath, new TestEvidenceArtifactWriter().Write(artifact));
+        _fileSystem.Directory.CreateDirectory(_fileSystem.Path.GetDirectoryName(_fileSystem.Path.GetFullPath(outputPath))!);
+        _fileSystem.File.WriteAllText(outputPath, new TestEvidenceArtifactWriter().Write(artifact));
     }
 
     internal static Task FinishSessionAsync()
     {
         try
         {
-            Export();
+            new TestEvidenceMtpCollector().Export();
         }
         finally
         {
@@ -134,40 +170,16 @@ public sealed class TestEvidenceMtpCollector : IDataConsumer
         Interlocked.Exchange(ref _enumerationComplete, 0);
     }
 
-    private static void Export()
-    {
-        var configPath = Path.Combine(AppContext.BaseDirectory, ConfigurationFileName);
-        if (!File.Exists(configPath))
-        {
-            return;
-        }
-
-        using var config = JsonDocument.Parse(File.ReadAllText(configPath));
-        var outputPath = config.RootElement.GetProperty("outputPath").GetString();
-        if (string.IsNullOrWhiteSpace(outputPath))
-        {
-            return;
-        }
-
-        var exportAssembly = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(static assembly =>
-            assembly.GetType(ExportTypeName, throwOnError: false) is not null);
-        var exportType = exportAssembly?.GetType(ExportTypeName, throwOnError: false);
-        var exportJson = exportType?.GetField("Json", BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static)
-            ?.GetRawConstantValue() as string;
-        if (string.IsNullOrWhiteSpace(exportJson) || exportAssembly is null)
-        {
-            return;
-        }
-
-        new TestEvidenceMtpCollector().Write(outputPath, exportAssembly, exportJson);
-    }
+    private static string? Text(JsonElement root, string name) =>
+        root.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
 
     private const string AdapterVersion = "1.0.0";
-    private const string ExportTypeName = "Specht.Generated.TestEvidenceCompilationExport";
     private const string ConfigurationFileName = "specht.test-evidence.config.json";
     private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
     private static readonly ConcurrentDictionary<string, TestEvidenceRunnerCaseRecord> Cases = new(StringComparer.Ordinal);
     private static readonly ConcurrentDictionary<string, TestEvidenceRunnerResultRecord> Results = new(StringComparer.Ordinal);
     private static string? _sessionId;
     private static int _enumerationComplete;
+    private readonly IFileSystem _fileSystem;
+    private readonly string _baseDirectory;
 }
