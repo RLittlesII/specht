@@ -11,7 +11,7 @@ spikes: []
 spec: src/analyzers/TestEvidence/.spec/README.md
 claims: ["B-038", "B-039"]
 created: "2026-12-14"
-updated: "2026-12-14"
+updated: "2026-12-17"
 closed: null
 summary: |
   Cut from 0201-F3 by item 0450 (issue #640). The compilation export reads
@@ -23,7 +23,7 @@ acceptance_criteria:
   - "B-038 - a named type's binding in the export"
   - "B-039 - a property's, field's and event's binding in the export"
   - "Each test fails against the current exporter before the change and passes after it."
-  - "§ 9 carries a row naming a test for each id above."
+  - "The § 8 planned tests for B-038 and B-039 exist under the names § 8 gives them and pass; this item changes no file under `.spec/` (§ 9 is filled by the close-out specification change)."
 decisions:
   - "2026-12-14, repository owner: selected \"Test run writes it (Recommended)\"; recorder's reading: a compilation's evidence is written by the test run that loads it (0201-F5 decision 0010)."
 out_of_scope:
