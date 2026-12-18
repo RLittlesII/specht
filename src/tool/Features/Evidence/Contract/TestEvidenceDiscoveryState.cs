@@ -15,4 +15,8 @@ public enum TestEvidenceDiscoveryState
 
     /// <summary>The artifact's format version is one the reader does not accept, such as a retired or unknown version.</summary>
     UnsupportedContract,
+
+    /// <summary>The artifact carries one compilation's export written by a test run that loaded it, with no cases and no results.</summary>
+    /// <implements epic="0201" feature="F3" claim="B-041" />
+    CompilationOnly,
 }

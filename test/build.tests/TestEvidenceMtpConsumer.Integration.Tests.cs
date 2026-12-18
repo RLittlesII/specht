@@ -214,6 +214,45 @@ public sealed partial class TestEvidenceMtpConsumerIntegrationTests(TestEvidence
         path.GetString().Should().Be("App/bin/Debug/net11.0/App.dll", consumer.Because);
     }
 
+    [Fact]
+    public async Task TestApplicationReferencingAnExportingProductionProject_WhenTestsRun_ShouldWriteTheProductionCompilationOnlyArtifact()
+    {
+        // Given
+        var shape = new ConsumerShape("net11.0", NewestXunit, Package: true, Production: true);
+
+        // When
+        var consumer = await Consumer(shape);
+
+        // Then
+        consumer.Test.ExitCode.Should().Be(0, consumer.Because);
+        consumer.CompilationArtifact.Should().NotBeNull(consumer.Because);
+        var artifact = consumer.CompilationArtifact!.Value;
+        artifact.GetProperty("formatVersion").GetInt32().Should().Be(4, consumer.Because);
+        artifact.GetProperty("discovery").GetProperty("state").GetString().Should().Be("compilationOnly", consumer.Because);
+        artifact.GetProperty("project").GetProperty("path").GetString().Should().Be("Production/Production.csproj", consumer.Because);
+        artifact.GetProperty("assembly").GetProperty("name").GetString().Should().Be("Production", consumer.Because);
+        artifact.GetProperty("assembly").GetProperty("path").GetString().Should().Be("App/bin/Debug/net11.0/Production.dll", consumer.Because);
+    }
+
+    [Fact]
+    public async Task
+        TestApplicationWithoutAnExportBesideAnExportingProductionProject_WhenTestsRun_ShouldWriteNoTestArtifactAndTheProductionCompilationOnlyArtifact()
+    {
+        // Given
+        var shape = new ConsumerShape("net11.0", NewestXunit, Package: true, Production: true, AppExport: false);
+
+        // When
+        var consumer = await Consumer(shape);
+
+        // Then
+        consumer.Test.ExitCode.Should().Be(0, consumer.Because);
+        consumer.TestArtifact.Should().BeNull(consumer.Because);
+        consumer.CompilationArtifact.Should().NotBeNull(consumer.Because);
+        var artifact = consumer.CompilationArtifact!.Value;
+        artifact.GetProperty("discovery").GetProperty("state").GetString().Should().Be("compilationOnly", consumer.Because);
+        artifact.GetProperty("project").GetProperty("path").GetString().Should().Be("Production/Production.csproj", consumer.Because);
+    }
+
     public sealed class SupportedConsumers : TheoryData<string, string>
     {
         public SupportedConsumers()
@@ -257,10 +296,12 @@ public sealed partial class TestEvidenceMtpConsumerIntegrationTests(TestEvidence
         }
     }
 
-    public sealed record ConsumerShape(string Framework, string Xunit, bool Package, bool BreakCollector = false, bool Production = false)
+    public sealed record ConsumerShape(string Framework, string Xunit, bool Package, bool BreakCollector = false, bool Production = false,
+        bool AppExport = true)
     {
         public string Name =>
-            $"{Framework}-xunit{Xunit}-{(Package ? "package" : "bare")}{(BreakCollector ? "-broken" : "")}{(Production ? "-production" : "")}";
+            $"{Framework}-xunit{Xunit}-{(Package ? "package" : "bare")}{(BreakCollector ? "-broken" : "")}{(Production ? "-production" : "")}"
+            + (AppExport ? "" : "-noexport");
     }
 
     public sealed record Step(int ExitCode, string Output);
@@ -278,6 +319,7 @@ public sealed partial class TestEvidenceMtpConsumerIntegrationTests(TestEvidence
         IReadOnlyList<string> Broken,
         JsonElement? Artifact,
         JsonElement? TestArtifact,
+        JsonElement? CompilationArtifact,
         string Because);
 
     public sealed partial class MtpConsumers : IAsyncDisposable
@@ -419,10 +461,10 @@ public sealed partial class TestEvidenceMtpConsumerIntegrationTests(TestEvidence
             return document.RootElement.Clone();
         }
 
-        private static JsonElement? TestArtifact(string consumer, string framework, StringBuilder log)
+        private static JsonElement? EvidenceFile(string consumer, string name, StringBuilder log)
         {
-            var file = Path.Combine(consumer, "App", "obj", "specht-test-evidence", $"App-{framework}.json");
-            log.AppendLine($"== test artifact: App/obj/specht-test-evidence/App-{framework}.json {(File.Exists(file) ? "present" : "absent")}");
+            var file = Path.Combine(consumer, "App", "obj", "specht-test-evidence", name);
+            log.AppendLine($"== evidence file: App/obj/specht-test-evidence/{name} {(File.Exists(file) ? "present" : "absent")}");
             if (!File.Exists(file))
             {
                 return null;
@@ -477,13 +519,14 @@ public sealed partial class TestEvidenceMtpConsumerIntegrationTests(TestEvidence
                     .Select(file => Path.GetRelativePath(consumer, file).Replace('\\', '/')).ToArray()
                 : [];
             var artifact = Artifact(consumer, log);
-            var testArtifact = TestArtifact(consumer, shape.Framework, log);
+            var testArtifact = EvidenceFile(consumer, $"App-{shape.Framework}.json", log);
+            var compilationArtifact = EvidenceFile(consumer, $"Production-{shape.Framework}.compilation.json", log);
             var record = await Record(shape.Name, log);
             return new ConsumerRun(build,
                 new TestStep(test.ExitCode, test.Output, Count(test.Output, TotalPattern()), Count(test.Output, SucceededPattern())),
                 References(referencesFile), RuntimeLibraries(Path.Combine(consumer, "App", "obj", "project.assets.json")), output, outputFiles, registering,
                 broken,
-                artifact, testArtifact, $"the {shape.Name} consumer run is recorded in {record}");
+                artifact, testArtifact, compilationArtifact, $"the {shape.Name} consumer run is recorded in {record}");
         }
 
         private async Task Write(string consumer, ConsumerShape shape, string version)
@@ -494,6 +537,7 @@ public sealed partial class TestEvidenceMtpConsumerIntegrationTests(TestEvidence
                 : "";
             var rollForward = shape.Framework == UnsupportedFramework ? "<RollForward>Major</RollForward>" : "";
             var productionReference = shape.Production ? """<ProjectReference Include="../Production/Production.csproj" />""" : "";
+            var appExport = shape.AppExport ? "" : """<CompilerVisibleProperty Remove="SpechtProjectPath" />""";
             var productionCall = shape.Production ? "_ = Fixture.Production.Library.Value();" : "";
             var productionProject = shape.Production
                 ? $$""", { "path": "Production/Production.csproj", "targetFrameworks": ["{{shape.Framework}}"] }"""
@@ -537,6 +581,7 @@ public sealed partial class TestEvidenceMtpConsumerIntegrationTests(TestEvidence
                         <PackageReference Include="xunit.v3.mtp-v2" Version="{shape.Xunit}" />
                         {package}
                         {productionReference}
+                        {appExport}
                       </ItemGroup>
                     </Project>
                     """,

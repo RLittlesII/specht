@@ -22,6 +22,9 @@
     <SpechtTestEvidence Include="obj/specht-test-evidence/$(MSBuildProjectName)-$(TargetFramework).json"
                         Condition="Exists('obj/specht-test-evidence/$(MSBuildProjectName)-$(TargetFramework).json')" />
   </ItemGroup>
+  <ItemGroup Condition="'$(Configuration)' != 'Release'">
+    <ProjectReference Include="../Production/Production.csproj" />
+  </ItemGroup>
   <ItemGroup Condition="'$(Configuration)' == 'Release'">
     <Compile Remove="@(Compile)" />
     <Compile Include="Library.cs" />

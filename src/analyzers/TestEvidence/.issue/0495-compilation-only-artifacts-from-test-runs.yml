@@ -1,7 +1,7 @@
 id: "0495"
 type: feature
 title: "Write compilation-only artifacts from a test run"
-status: ready-for-implementation
+status: done
 value: 4
 risk: 3
 parent: "0201"
@@ -11,8 +11,8 @@ spikes: []
 spec: src/analyzers/TestEvidence/.spec/README.md
 claims: ["B-040", "B-041", "B-046"]
 created: "2026-12-14"
-updated: "2026-12-17"
-closed: null
+updated: "2026-12-18"
+closed: "2026-12-18"
 summary: |
   Cut from 0201-F3 by item 0450 (issue #640), on 0201-F5 decision 0010. A
   supported test run, MTP and VSTest, writes in its evidence folder a

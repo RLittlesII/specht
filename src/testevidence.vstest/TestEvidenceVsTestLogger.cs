@@ -156,17 +156,28 @@ public sealed class TestEvidenceVsTestLogger : ITestLoggerWithParameters
     {
         var directory = _fileSystem.Path.GetDirectoryName(source) ?? string.Empty;
         var configurationPath = _fileSystem.Path.Combine(directory, ConfigurationFileName);
-        if (!_fileSystem.File.Exists(configurationPath) || !_fileSystem.File.Exists(source))
+        if (!_fileSystem.File.Exists(configurationPath))
         {
             return;
         }
 
         var configuration = JsonNode.Parse(_fileSystem.File.ReadAllText(configurationPath))!;
         var outputPath = configuration["outputPath"]?.GetValue<string>();
+        if (string.IsNullOrWhiteSpace(outputPath))
+        {
+            return;
+        }
+
+        WriteCompilations(directory, _fileSystem.Path.GetFileName(source), outputPath!, configuration["assemblyPath"]?.GetValue<string>());
+        if (!_fileSystem.File.Exists(source))
+        {
+            return;
+        }
+
         var bytes = _fileSystem.File.ReadAllBytes(source);
         using var stream = new MemoryStream(bytes);
         var exported = new TestEvidenceCompilationExportReader().Read(stream);
-        if (string.IsNullOrWhiteSpace(outputPath) || exported is null)
+        if (exported is null)
         {
             return;
         }
@@ -239,6 +250,36 @@ public sealed class TestEvidenceVsTestLogger : ITestLoggerWithParameters
         };
         _fileSystem.Directory.CreateDirectory(_fileSystem.Path.GetDirectoryName(_fileSystem.Path.GetFullPath(outputPath!))!);
         _fileSystem.File.WriteAllText(outputPath!, new TestEvidenceArtifactWriter().Write(artifact));
+    }
+
+    private void WriteCompilations(string directory, string testAssemblyFileName, string outputPath, string? assemblyPath)
+    {
+        var evidenceFolder = _fileSystem.Path.GetDirectoryName(_fileSystem.Path.GetFullPath(outputPath))!;
+        var builder = new TestEvidenceCompilationOnlyArtifactBuilder();
+        foreach (var assemblyFile in _fileSystem.Directory.GetFiles(directory, "*.dll", SearchOption.TopDirectoryOnly)
+            .OrderBy(static file => file, StringComparer.Ordinal))
+        {
+            var file = _fileSystem.Path.GetFileName(assemblyFile);
+            if (string.Equals(file, testAssemblyFileName, StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            var bytes = _fileSystem.File.ReadAllBytes(assemblyFile);
+            using var stream = new MemoryStream(bytes);
+            var exported = new TestEvidenceCompilationExportReader().Read(stream);
+            if (exported is null)
+            {
+                continue;
+            }
+
+            var path = assemblyPath is null ? null
+                : assemblyPath.LastIndexOf('/') is var separator and >= 0 ? assemblyPath.Substring(0, separator + 1) + file : file;
+            var artifact = builder.Build(exported, Hash(bytes), path, AdapterId, AdapterVersion, ContractVersion);
+            _fileSystem.Directory.CreateDirectory(evidenceFolder);
+            _fileSystem.File.WriteAllText(_fileSystem.Path.Combine(evidenceFolder, builder.FileName(exported)),
+                new TestEvidenceArtifactWriter().Write(artifact));
+        }
     }
 
     private TestEvidenceDiscovery? Previous(string outputPath, TestEvidenceArtifact identity)

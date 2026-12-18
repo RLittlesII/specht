@@ -120,4 +120,33 @@ public sealed class TestEvidenceArtifactWriterUnitTests
         written["formatVersion"]!.GetValue<int>().Should().Be(formatVersion);
         written.ContainsKey("catalog").Should().BeFalse();
     }
+
+    [Fact]
+    public void CompilationOnlyArtifact_WhenWrittenAndReadAgain_ShouldBeVersionFourInTheCompilationOnlyState()
+    {
+        // Given
+        var test = new TestEvidenceArtifactReader().Read(TestEvidenceJson.Valid).Artifact!;
+        var original = test with
+        {
+            Discovery = new TestEvidenceDiscovery(TestEvidenceDiscoveryState.CompilationOnly, null, test.Discovery.Methods, []),
+            Results = new TestEvidenceResults("absent", null, []),
+        };
+
+        // When
+        var json = new TestEvidenceArtifactWriter().Write(original);
+        var result = new TestEvidenceArtifactReader().Read(json);
+
+        // Then
+        var written = JsonNode.Parse(json)!;
+        written["formatVersion"]!.GetValue<int>().Should().Be(4);
+        written["discovery"]!["state"]!.GetValue<string>().Should().Be("compilationOnly");
+        written["discovery"]!["sessionId"].Should().BeNull();
+        written["results"]!.AsObject().Select(static member => member.Key).Should().Equal("state");
+        written.AsObject().ContainsKey("scenarios").Should().BeFalse();
+        result.IsValid.Should().BeTrue();
+        result.Artifact!.Discovery.State.Should().Be(TestEvidenceDiscoveryState.CompilationOnly);
+        result.Artifact.Discovery.Methods.Should().BeEquivalentTo(original.Discovery.Methods);
+        result.Artifact.Bindings.Should().BeEquivalentTo(original.Bindings);
+        result.Artifact.Inputs.Should().BeEquivalentTo(original.Inputs);
+    }
 }
