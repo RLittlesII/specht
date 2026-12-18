@@ -3,8 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Abstractions;
 using System.Linq;
-using System.Reflection.Metadata;
-using System.Reflection.PortableExecutable;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -33,34 +31,6 @@ public sealed class TestEvidenceVsTestLogger : ITestLoggerWithParameters
 
     /// <inheritdoc />
     public void Initialize(TestLoggerEvents events, Dictionary<string, string?> parameters) => Subscribe(events);
-
-    private static (string AssemblyName, string? Export) Export(byte[] bytes)
-    {
-        using var stream = new MemoryStream(bytes);
-        using var portable = new PEReader(stream);
-        var metadata = portable.GetMetadataReader();
-        var assemblyName = metadata.GetString(metadata.GetAssemblyDefinition().Name);
-        foreach (var handle in metadata.TypeDefinitions)
-        {
-            var type = metadata.GetTypeDefinition(handle);
-            if (metadata.GetString(type.Namespace) != "Specht.Generated" || metadata.GetString(type.Name) != "TestEvidenceCompilationExport")
-            {
-                continue;
-            }
-
-            foreach (var field in type.GetFields().Select(metadata.GetFieldDefinition))
-            {
-                var constant = field.GetDefaultValue();
-                if (metadata.GetString(field.Name) == "Json" && !constant.IsNil)
-                {
-                    var blob = metadata.GetBlobReader(metadata.GetConstant(constant).Value);
-                    return (assemblyName, blob.ReadUTF16(blob.Length));
-                }
-            }
-        }
-
-        return (assemblyName, null);
-    }
 
     private static string? Resolve(TestCase testCase, IReadOnlyList<TestEvidenceMethod> methods)
     {
@@ -194,13 +164,15 @@ public sealed class TestEvidenceVsTestLogger : ITestLoggerWithParameters
         var configuration = JsonNode.Parse(_fileSystem.File.ReadAllText(configurationPath))!;
         var outputPath = configuration["outputPath"]?.GetValue<string>();
         var bytes = _fileSystem.File.ReadAllBytes(source);
-        var (assemblyName, export) = Export(bytes);
-        if (string.IsNullOrWhiteSpace(outputPath) || export is null)
+        using var stream = new MemoryStream(bytes);
+        var exported = new TestEvidenceCompilationExportReader().Read(stream);
+        if (string.IsNullOrWhiteSpace(outputPath) || exported is null)
         {
             return;
         }
 
-        var payload = JsonNode.Parse(export)!;
+        var assemblyName = exported.AssemblyName;
+        var payload = JsonNode.Parse(exported.Json)!;
         var methods = payload["methods"].Deserialize<TestEvidenceMethod[]>(Json) ?? [];
         var scope = new CaseScope(payload["requiredCaseScope"]?.GetValue<string>());
         var identity = new TestEvidenceArtifact(Text(payload, "projectPath"), Text(payload, "targetFramework"),

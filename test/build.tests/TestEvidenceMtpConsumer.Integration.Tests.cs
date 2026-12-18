@@ -173,6 +173,47 @@ public sealed partial class TestEvidenceMtpConsumerIntegrationTests(TestEvidence
         consumer.Artifact.Should().BeNull(consumer.Because);
     }
 
+    [Fact]
+    public async Task TestApplicationAndProductionProjectWithExports_WhenTestsRun_ShouldWriteOnlyTheTestApplicationsCompilation()
+    {
+        // Given
+        var shape = new ConsumerShape("net11.0", NewestXunit, Package: true, Production: true);
+
+        // When
+        var consumer = await Consumer(shape);
+
+        // Then
+        using (var production = new PEReader(File.OpenRead(Path.Combine(consumer.Output, "Production.dll"))))
+        {
+            var metadata = production.GetMetadataReader();
+            metadata.TypeDefinitions.Select(metadata.GetTypeDefinition)
+                .Should().Contain(type => metadata.GetString(type.Namespace) == "Specht.Generated"
+                    && metadata.GetString(type.Name) == "TestEvidenceCompilationExport", consumer.Because);
+        }
+
+        consumer.Test.ExitCode.Should().Be(0, consumer.Because);
+        consumer.TestArtifact.Should().NotBeNull(consumer.Because);
+        var artifact = consumer.TestArtifact!.Value;
+        artifact.GetProperty("project").GetProperty("path").GetString().Should().Be("App/App.csproj", consumer.Because);
+        artifact.GetProperty("assembly").GetProperty("name").GetString().Should().Be("App", consumer.Because);
+    }
+
+    [Fact]
+    public async Task SupportedTestApplication_WhenTestsRun_ShouldRecordTheTestAssemblysRepositoryRelativePath()
+    {
+        // Given
+        var shape = new ConsumerShape("net11.0", NewestXunit, Package: true);
+
+        // When
+        var consumer = await Consumer(shape);
+
+        // Then
+        consumer.Test.ExitCode.Should().Be(0, consumer.Because);
+        consumer.TestArtifact.Should().NotBeNull(consumer.Because);
+        consumer.TestArtifact!.Value.GetProperty("assembly").TryGetProperty("path", out var path).Should().BeTrue(consumer.Because);
+        path.GetString().Should().Be("App/bin/Debug/net11.0/App.dll", consumer.Because);
+    }
+
     public sealed class SupportedConsumers : TheoryData<string, string>
     {
         public SupportedConsumers()
@@ -216,9 +257,10 @@ public sealed partial class TestEvidenceMtpConsumerIntegrationTests(TestEvidence
         }
     }
 
-    public sealed record ConsumerShape(string Framework, string Xunit, bool Package, bool BreakCollector = false)
+    public sealed record ConsumerShape(string Framework, string Xunit, bool Package, bool BreakCollector = false, bool Production = false)
     {
-        public string Name => $"{Framework}-xunit{Xunit}-{(Package ? "package" : "bare")}{(BreakCollector ? "-broken" : "")}";
+        public string Name =>
+            $"{Framework}-xunit{Xunit}-{(Package ? "package" : "bare")}{(BreakCollector ? "-broken" : "")}{(Production ? "-production" : "")}";
     }
 
     public sealed record Step(int ExitCode, string Output);
@@ -235,6 +277,7 @@ public sealed partial class TestEvidenceMtpConsumerIntegrationTests(TestEvidence
         IReadOnlyList<string> RegisteringSources,
         IReadOnlyList<string> Broken,
         JsonElement? Artifact,
+        JsonElement? TestArtifact,
         string Because);
 
     public sealed partial class MtpConsumers : IAsyncDisposable
@@ -376,6 +419,19 @@ public sealed partial class TestEvidenceMtpConsumerIntegrationTests(TestEvidence
             return document.RootElement.Clone();
         }
 
+        private static JsonElement? TestArtifact(string consumer, string framework, StringBuilder log)
+        {
+            var file = Path.Combine(consumer, "App", "obj", "specht-test-evidence", $"App-{framework}.json");
+            log.AppendLine($"== test artifact: App/obj/specht-test-evidence/App-{framework}.json {(File.Exists(file) ? "present" : "absent")}");
+            if (!File.Exists(file))
+            {
+                return null;
+            }
+
+            using var document = JsonDocument.Parse(File.ReadAllText(file));
+            return document.RootElement.Clone();
+        }
+
         [GeneratedRegex(@"total:\s*(\d+)")]
         private static partial Regex TotalPattern();
 
@@ -421,12 +477,13 @@ public sealed partial class TestEvidenceMtpConsumerIntegrationTests(TestEvidence
                     .Select(file => Path.GetRelativePath(consumer, file).Replace('\\', '/')).ToArray()
                 : [];
             var artifact = Artifact(consumer, log);
+            var testArtifact = TestArtifact(consumer, shape.Framework, log);
             var record = await Record(shape.Name, log);
             return new ConsumerRun(build,
                 new TestStep(test.ExitCode, test.Output, Count(test.Output, TotalPattern()), Count(test.Output, SucceededPattern())),
                 References(referencesFile), RuntimeLibraries(Path.Combine(consumer, "App", "obj", "project.assets.json")), output, outputFiles, registering,
                 broken,
-                artifact, $"the {shape.Name} consumer run is recorded in {record}");
+                artifact, testArtifact, $"the {shape.Name} consumer run is recorded in {record}");
         }
 
         private async Task Write(string consumer, ConsumerShape shape, string version)
@@ -436,6 +493,11 @@ public sealed partial class TestEvidenceMtpConsumerIntegrationTests(TestEvidence
                 ? $"""<PackageReference Include="Specht.CodeAnalysis" Version="{version}" PrivateAssets="all" />"""
                 : "";
             var rollForward = shape.Framework == UnsupportedFramework ? "<RollForward>Major</RollForward>" : "";
+            var productionReference = shape.Production ? """<ProjectReference Include="../Production/Production.csproj" />""" : "";
+            var productionCall = shape.Production ? "_ = Fixture.Production.Library.Value();" : "";
+            var productionProject = shape.Production
+                ? $$""", { "path": "Production/Production.csproj", "targetFrameworks": ["{{shape.Framework}}"] }"""
+                : "";
             var files = new Dictionary<string, string>(StringComparer.Ordinal)
             {
                 ["global.json"] = $$"""
@@ -474,10 +536,11 @@ public sealed partial class TestEvidenceMtpConsumerIntegrationTests(TestEvidence
                       <ItemGroup>
                         <PackageReference Include="xunit.v3.mtp-v2" Version="{shape.Xunit}" />
                         {package}
+                        {productionReference}
                       </ItemGroup>
                     </Project>
                     """,
-                ["App/Cases.cs"] = """
+                ["App/Cases.cs"] = $$"""
                     namespace Fixture.App;
 
                     public sealed class Cases
@@ -485,6 +548,7 @@ public sealed partial class TestEvidenceMtpConsumerIntegrationTests(TestEvidence
                         [Xunit.Fact]
                         public void Passing()
                         {
+                            {{productionCall}}
                         }
                     }
                     """,
@@ -495,7 +559,7 @@ public sealed partial class TestEvidenceMtpConsumerIntegrationTests(TestEvidence
                       "claimHeading": "Claims",
                       "lifecycleMarkers": { "approved": "approved", "withdrawn": "Withdrawn", "superseded": "Superseded" },
                       "codeAnalysis": {
-                        "projects": [{ "path": "App/App.csproj", "targetFrameworks": ["{{shape.Framework}}"] }],
+                        "projects": [{ "path": "App/App.csproj", "targetFrameworks": ["{{shape.Framework}}"] }{{productionProject}}],
                         "features": [{ "feature": "F1" }],
                         "mappings": {
                           "/schemaVersion": "/revision",
@@ -521,6 +585,29 @@ public sealed partial class TestEvidenceMtpConsumerIntegrationTests(TestEvidence
                     | B-001 | Active |
                     """,
             };
+            if (shape.Production)
+            {
+                files["Production/Production.csproj"] = $"""
+                    <Project Sdk="Microsoft.NET.Sdk">
+                      <PropertyGroup>
+                        <TargetFramework>{shape.Framework}</TargetFramework>
+                        <IsPackable>false</IsPackable>
+                      </PropertyGroup>
+                      <ItemGroup>
+                        {package}
+                      </ItemGroup>
+                    </Project>
+                    """;
+                files["Production/Library.cs"] = """
+                    namespace Fixture.Production;
+
+                    public static class Library
+                    {
+                        public static int Value() => 1;
+                    }
+                    """;
+            }
+
             foreach (var (relative, content) in files)
             {
                 var path = Path.Combine(consumer, relative);
