@@ -62,6 +62,22 @@ public sealed class TestEvidenceCompilationExporter : IIncrementalGenerator
 
         foreach (var type in GetNamespaceTypes(compilation.Assembly.GlobalNamespace))
         {
+            foreach (var symbol in type.GetMembers().Where(static member =>
+                         member is IPropertySymbol or IFieldSymbol or IEventSymbol).Prepend(type))
+            {
+                context.CancellationToken.ThrowIfCancellationRequested();
+                var declaration = symbol.IsImplicitlyDeclared ? null : symbol.DeclaringSyntaxReferences.FirstOrDefault();
+                var symbolPath = declaration is null ? null : compilationInputs.RelativeSourcePath(root, declaration.SyntaxTree, options);
+                if (symbolPath is null)
+                {
+                    continue;
+                }
+
+                var symbolAnalysis = new DocumentationBindingReader().Read(symbol, resolver, recognizedTest: false,
+                    context.CancellationToken);
+                bindings.AddRange(bindingExporter.Export(WithoutValidDefaults(symbolAnalysis), symbolPath));
+            }
+
             foreach (var method in type.GetMembers().OfType<IMethodSymbol>().Where(static method =>
                          method.MethodKind == MethodKind.Ordinary && !method.IsImplicitlyDeclared))
             {
@@ -76,7 +92,7 @@ public sealed class TestEvidenceCompilationExporter : IIncrementalGenerator
 
                 var analysis = new DocumentationBindingReader().Read(method, resolver, recognizedTest: true,
                     context.CancellationToken);
-                bindings.AddRange(bindingExporter.Export(analysis, relativePath));
+                bindings.AddRange(bindingExporter.Export(WithoutValidDefaults(analysis), relativePath));
             }
         }
 
@@ -96,6 +112,11 @@ public sealed class TestEvidenceCompilationExporter : IIncrementalGenerator
             + Microsoft.CodeAnalysis.CSharp.SymbolDisplay.FormatLiteral(json, quote: true) + "; } }";
         context.AddSource("Specht.TestEvidence.CompilationExport.g.cs", source);
     }
+
+    private static DocumentationAnalysis WithoutValidDefaults(DocumentationAnalysis analysis) => analysis with
+    {
+        Elements = analysis.Elements.Where(static element => element.Role != "spec" || !element.ShapeValid).ToArray(),
+    };
 
     private static string Hash(string value)
     {
