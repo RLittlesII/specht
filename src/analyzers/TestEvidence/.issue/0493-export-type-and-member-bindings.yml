@@ -1,7 +1,7 @@
 id: "0493"
 type: feature
 title: "Export the bindings of types and their non-method members"
-status: ready
+status: done
 value: 3
 risk: 2
 parent: "0201"
@@ -11,8 +11,8 @@ spikes: []
 spec: src/analyzers/TestEvidence/.spec/README.md
 claims: ["B-038", "B-039"]
 created: "2026-12-14"
-updated: "2026-12-17"
-closed: null
+updated: "2026-12-18"
+closed: "2026-12-18"
 summary: |
   Cut from 0201-F3 by item 0450 (issue #640). The compilation export reads
   only ordinary methods, while the binding analyzer reads named types,
