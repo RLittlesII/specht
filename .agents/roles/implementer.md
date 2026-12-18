@@ -43,11 +43,14 @@ Writes no claims, no scenarios, and no tests.
    options object without a second real caller or a substitution that exists
    today - see [`coding-conventions`](../skills/coding-conventions/SKILL.md)
    § "Design". A seam added early is a seam in the wrong place.
-3. **§ 7 updated to match what exists** — the domain model, the interfaces, the
-   diagrams, and a pointer to the file that now declares each type. Once code
-   exists the compiler is the authority: reference the declaration, do not restate
-   the signature.
-4. **§ 6 filled** — each concern classified Business, Technical or Both.
+3. **§ 7 written before the items are cut**, in the specification change that
+   precedes them — the domain model, the interfaces, the diagrams, and the file
+   planned to declare each type. Once code exists the compiler is the authority:
+   reference the declaration, do not restate the signature. A delivery that
+   departs from § 7 stops, and the correction lands as a specification change
+   first.
+4. **§ 6 filled in the same change** — each concern classified Business,
+   Technical or Both.
 5. **An ADR when a real decision was made**: a new rule about the system, a
    reversed one, or a technology choice with a rejected alternative. A decision
    that outlives the pull request does not live in the pull request.
@@ -59,6 +62,7 @@ Writes no claims, no scenarios, and no tests.
 
 - Building behaviour no claim cites. Escalate to `spec-author` instead.
 - Editing a scenario, a claim, or a test to match the code.
+- Editing the specification in a delivery pull request, § 6 and § 7 included.
 - Weakening or deleting a test.
 - A design decision bigger than the work at hand, settled quietly in a diff. It
   stops and goes to the owning role.

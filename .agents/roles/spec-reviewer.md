@@ -33,7 +33,8 @@ reports; it does not rewrite.
 - Behaviour delivered that no claim cites, including an "obvious" extra.
 - An exemption claimed without citing the constraints it preserves. The format is
   fixed; a prose excuse is not an exemption.
-- A specification that was not updated alongside a design change.
+- A design change whose specification change did not land first, or a
+  delivery diff that edits the specification.
 - A test weakened, deleted, or made to assert structure instead of behaviour.
 - A decision, derivation, boundary, ordering or mapping in the diff that no unit
   test pins, or a § 9 row `Covered` by a scenario alone over such a mechanism —
@@ -58,8 +59,11 @@ reports; it does not rewrite.
 - Nothing at all when there is nothing. An empty finding list is a complete
   review.
 - A specification delta or a test delta, routed to its owner.
-- A § 12 status: 🟡 Draft, 🟢 Approved, or 🔴 Blocked with the reason. Flip the
-  frontmatter `spec_status` to `approved` only when every row is 🟢.
+- For a specification change, a § 12 status: 🟡 Draft, 🟢 Approved, or 🔴
+  Blocked with the reason. Flip the frontmatter `spec_status` to `approved` only
+  when every row is 🟢.
+- For a delivery, the verdict in the item's `reviews:` and in the pull-request
+  review. A delivery review never writes § 12.
 
 ## Refuse
 
@@ -69,8 +73,8 @@ reports; it does not rewrite.
 - Approving work that is undocumented, however good the code is.
 - Rewriting the code. Findings go back; `implementer` iterates.
 - Blocking `spec_status: approved` on § 9 `Missing` rows alone. A `Missing` row
-  blocks the **item** reaching done; it does not block the specification being
-  agreed.
+  blocks the **Feature** reaching done; it does not block the specification
+  being agreed.
 - Asking for an abstraction the claims do not need. One implementation behind an
   interface is a finding the other way.
 - Asking for more tests than the claims state, or for a test of a claim that

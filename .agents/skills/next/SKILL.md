@@ -82,7 +82,9 @@ lane detail and preserve the shared-write-set restrictions below.
 Two items can run at the same time only when neither waits on the other **and**
 they share no write set: the same specification, the same generated output, or
 the same hand-edited build file. Items that share one fall in one lane and run
-in rank order inside it; separate lanes can run at once.
+in rank order inside it; separate lanes can run at once. A delivery item that
+changes no specification shares no write set through it, so items of one
+Feature that touch only their own code, tests and item can run at once.
 
 A shared write set is a merge conflict, not a dependency. Two items editing one
 specification's traceability table, or two branches each regenerating one

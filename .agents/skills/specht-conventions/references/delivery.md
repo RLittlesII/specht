@@ -19,7 +19,7 @@ The schema, the status vocabulary and the rank definition live in
 [`.spec/templates/item.yml`](../../../../.spec/templates/item.yml) — not restated here.
 
 ```
-specification  →  grooming  →  .issue/ items  →  scenarios  →  tests  →  implementation  →  PR
+specification and scenarios  →  grooming  →  .issue/ items  →  tests  →  implementation  →  PR
 ```
 
 The specification exists first and stands alone — a `type: feature` item is cut
@@ -120,9 +120,44 @@ An item's rank moves when any item in its Feature's closure changes `status`,
 run of the script in [Choosing the next item](#choosing-the-next-item) reads
 the change.
 
+## Specification first, once
+
+1. **One specification change precedes the items.** When a Feature's work is
+   cut into items, one pull request lands first carrying every § 3 claim, the
+   § 4 constraints, the § 5 boundaries, § 6 and § 7, § 8 naming each claim's
+   planned test in its per-claim line, every § 9 row with `Missing`, the
+   decisions and the `.feature` scenarios. Items are cut only after it merges.
+   A design pass for an item still `ready-for-architecture` is a specification
+   change of its own, landed before the item is taken.
+2. **A delivery item changes no specification.** Its pull request changes code,
+   tests and its own item file, and edits neither § 8 nor § 9. Several items of
+   one Feature therefore run in parallel without conflicting on the
+   specification.
+3. **One close-out specification change ends the Feature.** After the
+   Feature's last item merges, it fills § 9's Test and Status cells and sets the
+   Feature's `status: done`.
+4. **A gap stops the item.** A claim, scenario, constraint, design or open
+   question found wrong or missing during delivery lands as a specification
+   change first, as `AGENTS.md` rule 1 requires; the item resumes from the
+   updated `main`. It is never folded into the delivery pull request.
+5. **An implementation review is recorded in the item.** The verdict goes in
+   the item's `reviews:` and the pull-request review. § 12 holds the
+   specification's own review.
+
+Rationale: [lesson 0018](../../../../.spec/lessons/0018-deliver-without-editing-the-specification.md).
+
+**Why § 9 waits for the close-out.** This repository's manifest declares
+`tests`, so the check reports a § 9 Test cell naming a test no test file holds
+(`SPEC4009`), a `Missing` status whose named tests all resolve (`SPEC4010`),
+and a `Missing` cell once the Feature's `status` is `done` (`SPEC7001`). A
+planned test name in § 9 therefore fails the check until the test exists, and
+§ 9 must change once it does; § 8 carries the plan until the close-out. The
+repository owner chose "Close-out spec change (Recommended)" on 2026-12-16.
+
 ## One at a time
 
-One item `in-progress` at a time, per Feature. A task that cannot be finished
+One item `in-progress` at a time, per person or session. Items of one Feature
+run in parallel when they share no write set. A task that cannot be finished
 without a sibling finishing first is a decomposition problem, not a small task —
 take it back to grooming rather than stacking.
 
@@ -159,10 +194,10 @@ the work starts. A session that cannot wait takes the range above every open
 pull request's highest id, and says so in its pull-request description.
 
 **One writer per specification.** Two branches that both amend the same
-Feature's § 1-5 are sequenced, never run in parallel: the Feature's claim,
-constraint, question and `decisions/` numbers have no sequence file, and one
-writer is what reserves them. Work on different Features runs in parallel once
-its item ids are reserved. The root `.spec/adr/` and `.spec/lessons/` numbers
+Feature's specification are sequenced, never run in parallel: both edit one
+file, and its claim, constraint, question and `decisions/` numbers have no
+sequence file. Delivery items change no specification, so they run in parallel
+once their item ids are reserved. The root `.spec/adr/` and `.spec/lessons/` numbers
 are shared by every branch and are checked as above.
 
 **When a clash is found anyway:**
@@ -259,6 +294,10 @@ share the generated workflows (`.build/SpechtBuild.GitHubActions.cs` and the com
 `.build` shares `.build/SpechtBuild.cs`. A new generated workflow or a new hand-edited
 build file adds an entry there in the pull request that creates it.
 
+The script also lanes items by `spec:`, which is conservative: a delivery item
+changes no specification ([Specification first, once](#specification-first-once)),
+so two items naming one `spec:` that share no other write set can run at once.
+
 ## Cite the item and the claim in the commit message
 
 The repository allows **squash** and **rebase** merges and no merge commits.
@@ -315,7 +354,7 @@ it is just not where the citation can live alone.
 
 ## Exemptions
 
-A behaviour change touching no scenario claims an exemption by citing the
+A behaviour change no scenario states claims an exemption by citing the
 constraints it preserves, in the fixed format:
 
 ```
@@ -381,10 +420,14 @@ publication remains pending. Specifications, scenarios and epic files stay in gi
 - A mirrored issue, label or milestone edited by hand, or read back into an item.
 - An item id not claimed from `.issue/.sequence`, or a reused one.
 - An id claimed by reading `main` alone while a pull request is open.
-- A second branch amending a Feature's § 1-5 while another is open on them.
+- A second branch amending a Feature's specification while another is open on
+  it.
 - A renumber after the merge, or one made after merging `main` into the branch.
 - A branch or an edit before the item is `in-progress`.
-- A second item in progress on the same Feature.
+- Two items in progress at once that share a write set.
+- A specification edit in a delivery pull request: a claim, scenario,
+  constraint, design, § 9 row, open question, lesson row or § 12 row.
+- An implementation review's verdict written into a specification's § 12.
 - A `type: feature` item without `spec:` and the `claims:` it delivers.
 - Claim text copied into an item — cite the id.
 - A `priority`, `rank` or `blocks` field stored on an item.
