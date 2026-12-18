@@ -125,3 +125,14 @@ unedited.
   `unsupportedContract`; `catalog` is an unknown member at every version, so
   "version 2 plus" in the decision now reads as version 1 plus the three case
   members, and the earlier amendment's "until that item lands" no longer holds.
+
+## Amendment 2026-12-17
+
+Recorded by `implementer` from item 0450's design. The body and the amendments
+above are unedited.
+
+- Version 4 is added for compilation-only artifacts
+  ([0201-F3 decision 0012](../decisions/0012-compilation-only-artifacts-and-the-test-applications-own-export.md);
+  section 7, "Compilation-only artifacts"). Readers accept `formatVersion` 1,
+  3 and 4. Writers emit 4 only for a compilation-only artifact and 1 or 3
+  otherwise, as the 2026-11-06 amendment says. Version 2 stays retired.

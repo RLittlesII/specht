@@ -1,7 +1,7 @@
 id: "0495"
 type: feature
 title: "Write compilation-only artifacts from a test run"
-status: ready-for-architecture
+status: ready-for-implementation
 value: 4
 risk: 3
 parent: "0201"
@@ -9,25 +9,27 @@ children: []
 depends_on: ["0494"]
 spikes: []
 spec: src/analyzers/TestEvidence/.spec/README.md
-claims: ["B-040", "B-041"]
+claims: ["B-040", "B-041", "B-046"]
 created: "2026-12-14"
-updated: "2026-12-14"
+updated: "2026-12-17"
 closed: null
 summary: |
   Cut from 0201-F3 by item 0450 (issue #640), on 0201-F5 decision 0010. A
   supported test run, MTP and VSTest, writes in its evidence folder a
   compilation-only artifact for each assembly in its output folder carrying
   another compilation's export, and the readers accept that shape (0201-F3
-  decision 0012); § 7 gains its fields. Depends on 0494, which separates the
+  decision 0012), with the fields § 7 states. Depends on 0494, which separates the
   test application's own export from the other loaded exports in the MTP
   collector this item extends.
 acceptance_criteria:
   - "B-040 - a compilation-only artifact written by MTP and by VSTest test runs"
   - "B-041 - the readers accept the compilation-only shape"
+  - "B-046 - no deferredCases finding for a current compilation-only artifact"
   - "Each test fails before the change and passes after it."
-  - "§ 9 carries a row naming a test for each id above."
+  - "The § 8 planned tests for B-040, B-041 and B-046 exist under the names § 8 gives them and pass; this item changes no file under `.spec/` (§ 9 is filled by the close-out specification change)."
 decisions:
   - "2026-12-14, repository owner: selected \"Test run writes it (Recommended)\"; recorder's reading: a compilation's evidence is written by the test run that loads it (0201-F5 decision 0010)."
+  - "2026-12-17, repository owner: selected \"0495 skips the state (Recommended)\"; recorder's reading: the existing deferredCases check ignores compilation-only artifacts from this item on, and item 0496 keeps that."
 out_of_scope:
   - "A build-time artifact: 0201-F3 § 5 row 12."
   - "An assembly absent from the test run's output folder: 0201-F3 § 5 row 13."

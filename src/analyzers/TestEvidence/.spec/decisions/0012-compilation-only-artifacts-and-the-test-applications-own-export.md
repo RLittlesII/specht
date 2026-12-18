@@ -18,7 +18,8 @@ by spec-author. Not an owner ruling.
    path, fingerprints, adapter, methods, bindings and inputs, with no cases,
    `results` absent, and a discovery state of its own that the readers accept
    and no test artifact records (B-041). The state's name, the format version
-   it needs and the file name are the implementer's, in § 7.
+   it needs and the file name are the implementer's, in § 7, which now names
+   them ("Compilation-only artifacts").
 2. A supported test run, MTP or VSTest, writes one in the run's evidence
    folder, where the test application's artifact goes, for each assembly in
    its output folder whose compilation export is not the test application's
@@ -63,8 +64,9 @@ a test project that discovered nothing, which B-004 rules out.
 
 ## Affects
 
-0201-F3 B-038 to B-045, § 5 rows 12 and 13, § 7 (the implementer's); 0201-F5
-B-048 to B-054; items 0493, 0494 and 0495.
+0201-F3 B-038 to B-045, § 5 rows 12 and 13, § 7 (the implementer's); decision
+0010 point 1 and ADR-0001, which format version 4 extends (ADR-0001 amendment
+2026-12-17); 0201-F5 B-048 to B-054; items 0493, 0494 and 0495.
 
 ## Reversal
 

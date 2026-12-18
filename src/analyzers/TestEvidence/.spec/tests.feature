@@ -312,3 +312,9 @@ Feature: Test evidence adapters
     Given a Microsoft.Testing.Platform test application whose runner supplies every case it discovers
     When its tests are listed and then run
     Then its artifact records discovery complete, not deferred
+
+  @B-046
+  Scenario: Compilation-only artifact raises no deferred cases
+    Given a current compilation-only artifact written for a production compilation
+    When it is supplied to specht evidence
+    Then no deferredCases finding is reported for it
