@@ -10,5 +10,6 @@
     <PackageReference Include="Microsoft.Testing.Platform" />
     <PackageReference Include="TestableIO.System.IO.Abstractions.Wrappers" />
     <ProjectReference Include="../analyzers/analyzers.csproj" />
+    <InternalsVisibleTo Include="specht.test-evidence.mtp.tests" />
   </ItemGroup>
 </Project>

@@ -1,6 +1,7 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.Testing.Platform.CommandLine;
 using Microsoft.Testing.Platform.Extensions;
 using Microsoft.Testing.Platform.Extensions.Messages;
 using Microsoft.Testing.Platform.Extensions.TestHost;
@@ -10,15 +11,36 @@ namespace Specht.TestEvidence.Mtp;
 
 internal sealed class GuardedCollector
 {
-    internal GuardedCollector(IDataConsumer consumer, ITestSessionLifetimeHandler sessionHandler)
+    internal GuardedCollector(IDataConsumer consumer, ITestSessionLifetimeHandler sessionHandler,
+        Action<ICommandLineOptions> useCommandLineOptions)
     {
         Consumer = new GuardedDataConsumer(this, consumer);
         SessionHandler = new GuardedSessionHandler(this, sessionHandler);
+        _useCommandLineOptions = useCommandLineOptions;
     }
 
     internal IDataConsumer Consumer { get; }
 
     internal ITestSessionLifetimeHandler SessionHandler { get; }
+
+    internal void UseCommandLineOptions(ICommandLineOptions options)
+    {
+        if (Volatile.Read(ref _failed) == 1)
+        {
+            return;
+        }
+
+        try
+        {
+            _useCommandLineOptions.Invoke(options);
+        }
+#pragma warning disable CA1031 // A failing collector leaves the session unchanged and writes nothing (0201-F3 B-036, B-037).
+        catch (Exception)
+#pragma warning restore CA1031
+        {
+            Interlocked.Exchange(ref _failed, 1);
+        }
+    }
 
     private async Task Run(Func<Task> action)
     {
@@ -90,5 +112,6 @@ internal sealed class GuardedCollector
             guard.Run(() => inner.OnTestSessionFinishingAsync(context));
     }
 
+    private readonly Action<ICommandLineOptions> _useCommandLineOptions;
     private int _failed;
 }

@@ -253,6 +253,37 @@ public sealed partial class TestEvidenceMtpConsumerIntegrationTests(TestEvidence
         artifact.GetProperty("project").GetProperty("path").GetString().Should().Be("Production/Production.csproj", consumer.Because);
     }
 
+    [Fact]
+    public async Task SupportedTestApplication_WhenRunWithNoTestFilter_ShouldRecordDiscoveryComplete()
+    {
+        // Given
+        var shape = new ConsumerShape("net11.0", NewestXunit, Package: true);
+
+        // When
+        var consumer = await Consumer(shape);
+
+        // Then
+        consumer.Test.ExitCode.Should().Be(0, consumer.Because);
+        consumer.TestArtifact.Should().NotBeNull(consumer.Because);
+        consumer.TestArtifact!.Value.GetProperty("discovery").GetProperty("state").GetString().Should().Be("complete", consumer.Because);
+    }
+
+    [Fact]
+    public async Task TestApplicationWithTwoTests_WhenRunWithAFilterNamingOne_ShouldRecordDiscoveryDeferred()
+    {
+        // Given
+        var shape = new ConsumerShape("net11.0", NewestXunit, Package: true, Filter: true);
+
+        // When
+        var consumer = await Consumer(shape);
+
+        // Then
+        consumer.Test.ExitCode.Should().Be(0, consumer.Because);
+        consumer.Test.Total.Should().Be(1, consumer.Because);
+        consumer.TestArtifact.Should().NotBeNull(consumer.Because);
+        consumer.TestArtifact!.Value.GetProperty("discovery").GetProperty("state").GetString().Should().Be("deferred", consumer.Because);
+    }
+
     public sealed class SupportedConsumers : TheoryData<string, string>
     {
         public SupportedConsumers()
@@ -297,11 +328,11 @@ public sealed partial class TestEvidenceMtpConsumerIntegrationTests(TestEvidence
     }
 
     public sealed record ConsumerShape(string Framework, string Xunit, bool Package, bool BreakCollector = false, bool Production = false,
-        bool AppExport = true)
+        bool AppExport = true, bool Filter = false)
     {
         public string Name =>
             $"{Framework}-xunit{Xunit}-{(Package ? "package" : "bare")}{(BreakCollector ? "-broken" : "")}{(Production ? "-production" : "")}"
-            + (AppExport ? "" : "-noexport");
+            + (AppExport ? "" : "-noexport") + (Filter ? "-filtered" : "");
     }
 
     public sealed record Step(int ExitCode, string Output);
@@ -512,7 +543,9 @@ public sealed partial class TestEvidenceMtpConsumerIntegrationTests(TestEvidence
                     .Order(StringComparer.Ordinal).ToArray()
                 : [];
             var broken = twin is null ? [] : Break(output, outputFiles, twin.OutputFiles, log);
-            var test = await Dotnet(log, consumer, "test", "--project", "App/App.csproj", "--no-build");
+            var test = await Dotnet(log, consumer, shape.Filter
+                ? ["test", "--project", "App/App.csproj", "--no-build", "--filter-method", "Fixture.App.Cases.Passing"]
+                : ["test", "--project", "App/App.csproj", "--no-build"]);
             var registering = Directory.Exists(Path.Combine(consumer, "App", "obj"))
                 ? Directory.GetFiles(Path.Combine(consumer, "App", "obj"), "*.cs", SearchOption.AllDirectories)
                     .Where(static file => File.ReadAllText(file).Contains("Specht.TestEvidence", StringComparison.Ordinal))
@@ -539,6 +572,7 @@ public sealed partial class TestEvidenceMtpConsumerIntegrationTests(TestEvidence
             var productionReference = shape.Production ? """<ProjectReference Include="../Production/Production.csproj" />""" : "";
             var appExport = shape.AppExport ? "" : """<CompilerVisibleProperty Remove="SpechtProjectPath" />""";
             var productionCall = shape.Production ? "_ = Fixture.Production.Library.Value();" : "";
+            var secondCase = shape.Filter ? "[Xunit.Fact] public void Second() { }" : "";
             var productionProject = shape.Production
                 ? $$""", { "path": "Production/Production.csproj", "targetFrameworks": ["{{shape.Framework}}"] }"""
                 : "";
@@ -595,6 +629,8 @@ public sealed partial class TestEvidenceMtpConsumerIntegrationTests(TestEvidence
                         {
                             {{productionCall}}
                         }
+
+                        {{secondCase}}
                     }
                     """,
                 [".specht/manifest.json"] = $$"""
