@@ -7,7 +7,10 @@ using VsTestResult = Microsoft.VisualStudio.TestPlatform.ObjectModel.TestResult;
 
 namespace Specht.TestEvidence.VsTest.Tests;
 
-/// <summary>The VSTest logger's event handling, driven in process (0201-F3 B-008, B-010, B-011, B-013 to B-016, B-020, B-025; decision 0003).</summary>
+/// <summary>
+/// The VSTest logger's event handling, driven in process (0201-F3 B-008, B-010, B-011, B-013 to B-016, B-020, B-025, B-040;
+/// decisions 0003 and 0012).
+/// </summary>
 [Trait("Tier", "Unit")]
 public sealed class TestEvidenceVsTestLoggerUnitTests
 {
@@ -289,6 +292,40 @@ public sealed class TestEvidenceVsTestLoggerUnitTests
         var artifact = source.Artifact();
         artifact["discovery"]!["state"]!.GetValue<string>().Should().Be("deferred");
         artifact["discovery"]!["cases"]!.AsArray().Select(static item => item!["caseId"]!.GetValue<string>()).Should().Equal(FirstId);
+    }
+
+    [Theory]
+    [ClassData(typeof(SourceExportRows))]
+    public void ProductionAssemblyWithAnExportBesideTheSource_WhenDiscoveryCompletes_ShouldWriteOnlyItsCompilationOnlyArtifactWithOrWithoutTheSourcesExport(
+        bool sourceExports)
+    {
+        // Given
+        var source = new VsTestSource();
+        if (!sourceExports)
+        {
+            source.Add("A", null);
+        }
+
+        source.Add("P", "P/P.csproj");
+
+        // When
+        source.Attach().Discover(source.Source);
+
+        // Then
+        var folder = source.FileSystem.Path.GetDirectoryName(source.Output)!;
+        var written = source.FileSystem.Directory.Exists(folder)
+            ? source.FileSystem.Directory.GetFiles(folder, "*.compilation.json").Select(source.FileSystem.Path.GetFileName).ToArray()
+            : [];
+        written.Should().Equal("P-net10.0.compilation.json");
+        var artifact = JsonNode.Parse(source.FileSystem.File.ReadAllText(folder + "/P-net10.0.compilation.json"))!;
+        artifact["formatVersion"]!.GetValue<int>().Should().Be(4);
+        artifact["discovery"]!["state"]!.GetValue<string>().Should().Be("compilationOnly");
+        artifact["project"]!["path"]!.GetValue<string>().Should().Be("P/P.csproj");
+        artifact["assembly"]!["name"]!.GetValue<string>().Should().Be("P");
+        artifact["assembly"]!["sha256"]!.GetValue<string>().Should()
+            .Be(Convert.ToHexStringLower(SHA256.HashData(source.FileSystem.File.ReadAllBytes("A/bin/P.dll"))));
+        artifact["assembly"]!["path"]!.GetValue<string>().Should().Be("A/bin/P.dll");
+        artifact["adapter"]!["id"]!.GetValue<string>().Should().Be("vstest");
     }
 
     private static JsonNode Case(JsonNode artifact, string caseId) =>

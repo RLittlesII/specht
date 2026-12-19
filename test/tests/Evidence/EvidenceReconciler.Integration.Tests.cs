@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using AwesomeAssertions;
@@ -8,7 +9,8 @@ namespace Specht.Tests.Evidence;
 /// Several projects' runs, the incomplete-run finding, the undiscovered bound method and the steps a missing or stale
 /// input names (0201-F3 B-014, B-018, B-021, B-022, B-026; OQ-4, OQ-5) and the owned-key and planned-row gate
 /// (0201-F5 B-017 to B-022), native Gherkin claims (B-028 to B-035, B-039 to B-044) and the declared projects that need an export
-/// (B-011, B-022, B-036, B-037), and an undeclared project's export, which is no coverage (0201-F6 B-075).
+/// (B-011, B-022, B-036, B-037), an undeclared project's export, which is no coverage (0201-F6 B-075), and a current compilation-only artifact, which
+/// raises no deferred cases (0201-F3 B-046).
 /// </summary>
 [Trait("Tier", "Integration")]
 public sealed class EvidenceReconcilerIntegrationTests : IDisposable
@@ -885,6 +887,42 @@ public sealed class EvidenceReconcilerIntegrationTests : IDisposable
         result.ExitCode.Should().Be(1);
         result.Report["claims"]!.AsArray().Single()!["links"]!["implementation"]!["state"]!.GetValue<string>().Should().Be("missing");
         Messages(result.Report, "missingRequiredLink").Should().ContainSingle().Which.Should().Contain("implementation");
+    }
+
+    [Fact]
+    public void ACurrentCompilationOnlyArtifact_WhenReconciled_ShouldReportNoDeferredCases()
+    {
+        // Given
+        _root.Write("a.json", "a", 1, "run-a", new JsonArray(Case("case-1", "M:Shared.Checks")), new JsonArray(Outcome("case-1")));
+        _root.Write("b.json", "b", 1, "run-b", new JsonArray(Case("case-1", "M:Shared.Checks")), new JsonArray(Outcome("case-1")));
+        Directory.CreateDirectory(Path.Combine(_root.Root, "src", "production"));
+        _root.Edit("src/production/production.dll", "production");
+        var compilationOnly = JsonNode.Parse(File.ReadAllText(Path.Combine(_root.Root, "a.json")))!;
+        compilationOnly["formatVersion"] = 4;
+        compilationOnly["project"]!["path"] = "src/production/production.csproj";
+        compilationOnly["assembly"] = new JsonObject
+        {
+            ["name"] = "production",
+            ["sha256"] = Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(Path.Combine(_root.Root, "src", "production", "production.dll")))),
+            ["path"] = "src/production/production.dll",
+        };
+        compilationOnly["discovery"]!["state"] = "compilationOnly";
+        compilationOnly["discovery"]!["sessionId"] = null;
+        compilationOnly["discovery"]!["cases"] = new JsonArray();
+        compilationOnly["bindings"] = new JsonArray();
+        compilationOnly["results"] = new JsonObject { ["state"] = "absent" };
+        File.WriteAllText(Path.Combine(_root.Root, "production.compilation.json"), compilationOnly.ToJsonString());
+
+        // When
+        var result = _root.Reconcile("a.json", "b.json", "production.compilation.json");
+
+        // Then
+        result.Report["scope"]!["supplied"]!.AsArray()
+            .Should().ContainSingle(static entry => entry!["path"]!.GetValue<string>() == "production.compilation.json").Subject!["state"]!
+            .GetValue<string>().Should().Be("current");
+        result.Report["findings"]!.AsArray()
+            .Where(static finding => finding!["kind"]!.GetValue<string>() == "deferredCases")
+            .Select(static finding => finding!["path"]!.GetValue<string>()).Should().BeEmpty();
     }
 
     /// <inheritdoc />

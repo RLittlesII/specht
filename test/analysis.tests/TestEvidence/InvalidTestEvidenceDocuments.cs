@@ -38,8 +38,40 @@ internal sealed class InvalidTestEvidenceDocuments : TheoryData<string, string>
         Add(versionOneWithOwnership.ToJsonString(), "invalidContract");
 
         var laterVersion = System.Text.Json.Nodes.JsonNode.Parse(TestEvidenceJson.VersionThree)!;
-        laterVersion["formatVersion"] = 4;
+        laterVersion["formatVersion"] = 5;
         Add(laterVersion.ToJsonString(), "unsupportedContract");
+
+        var compilationOnlyInAnotherState = System.Text.Json.Nodes.JsonNode.Parse(TestEvidenceJson.CompilationOnly)!;
+        compilationOnlyInAnotherState["discovery"]!["state"] = "unavailable";
+        Add(compilationOnlyInAnotherState.ToJsonString(), "invalidContract");
+
+        var compilationOnlyWithSession = System.Text.Json.Nodes.JsonNode.Parse(TestEvidenceJson.CompilationOnly)!;
+        compilationOnlyWithSession["discovery"]!["sessionId"] = "session-2026-01";
+        Add(compilationOnlyWithSession.ToJsonString(), "invalidContract");
+
+        var compilationOnlyWithCase = System.Text.Json.Nodes.JsonNode.Parse(TestEvidenceJson.CompilationOnly)!;
+        compilationOnlyWithCase["discovery"]!["cases"] = System.Text.Json.Nodes.JsonNode.Parse(TestEvidenceJson.Valid)!["discovery"]!["cases"]!.DeepClone();
+        Add(compilationOnlyWithCase.ToJsonString(), "invalidContract");
+
+        var compilationOnlyWithResults = System.Text.Json.Nodes.JsonNode.Parse(TestEvidenceJson.CompilationOnly)!;
+        compilationOnlyWithResults["results"] = new System.Text.Json.Nodes.JsonObject
+        {
+            ["state"] = "available",
+            ["runId"] = "run-2026-01",
+            ["cases"] = new System.Text.Json.Nodes.JsonArray(),
+        };
+        Add(compilationOnlyWithResults.ToJsonString(), "invalidContract");
+
+        var compilationOnlyWithScenarios = System.Text.Json.Nodes.JsonNode.Parse(TestEvidenceJson.CompilationOnly)!;
+        compilationOnlyWithScenarios["scenarios"] = new System.Text.Json.Nodes.JsonArray();
+        Add(compilationOnlyWithScenarios.ToJsonString(), "invalidContract");
+
+        foreach (var version in new[] { 1, 3 })
+        {
+            var compilationOnlyAtAnEarlierVersion = System.Text.Json.Nodes.JsonNode.Parse(TestEvidenceJson.CompilationOnly)!;
+            compilationOnlyAtAnEarlierVersion["formatVersion"] = version;
+            Add(compilationOnlyAtAnEarlierVersion.ToJsonString(), "invalidContract");
+        }
 
         var retiredVersion = System.Text.Json.Nodes.JsonNode.Parse(TestEvidenceJson.Valid)!;
         retiredVersion["formatVersion"] = 2;

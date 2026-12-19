@@ -6,4 +6,5 @@ public enum TestEvidenceDiscoveryState
     Deferred,
     Unavailable,
     UnsupportedContract,
+    CompilationOnly,
 }

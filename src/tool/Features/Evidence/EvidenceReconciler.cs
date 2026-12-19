@@ -19,6 +19,7 @@ public sealed class EvidenceReconciler(SpechtDocumentParser documents)
 {
     /// <summary>Builds a deterministic report from the explicitly selected artifacts.</summary>
     /// <implements epic="0201" feature="F5" claim="B-001" />
+    /// <implements epic="0201" feature="F3" claim="B-046" />
     public EvidenceResult Reconcile(string root, IReadOnlyList<string> evidencePaths, string? runId)
     {
         var findings = new List<EvidenceFinding>();
@@ -274,7 +275,7 @@ public sealed class EvidenceReconciler(SpechtDocumentParser documents)
                         $"The run did not select {unselectedOwned} owned case keys."));
                 }
 
-                if (entry.Current && !discoveryCurrent)
+                if (entry.Current && !discoveryCurrent && artifact.Discovery.State != TestEvidenceDiscoveryState.CompilationOnly)
                 {
                     inputsIncomplete = true;
                     inputsUnavailable |= artifact.Discovery.State is TestEvidenceDiscoveryState.Unavailable
