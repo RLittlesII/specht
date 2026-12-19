@@ -308,10 +308,23 @@ Feature: Test evidence adapters
     Then the artifact records the test assembly's repository-relative path
 
   @B-045
-  Scenario: Discovery complete after listing then running
+  Scenario: Discovery complete after an unfiltered run
     Given a Microsoft.Testing.Platform test application whose runner supplies every case it discovers
-    When its tests are listed and then run
+    When its tests are run with no test filter on the command line
     Then its artifact records discovery complete, not deferred
+
+  @B-045 @boundary
+  Scenario Outline: Runs that keep discovery deferred
+    Given a Microsoft.Testing.Platform test application whose runner supplies every case it discovers
+    When its tests are run <condition>
+    Then its artifact records discovery deferred
+
+    Examples:
+      | condition                                          |
+      | with a test filter on the command line             |
+      | as an IDE server session                           |
+      | with no command-line options reaching the evidence |
+      | reporting a case with no method identity           |
 
   @B-046
   Scenario: Compilation-only artifact raises no deferred cases
