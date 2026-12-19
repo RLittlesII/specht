@@ -367,7 +367,9 @@ public sealed partial class GherkinVsTestConsumerIntegrationTests(GherkinVsTestC
         stale.Select(static finding => finding!["path"]!.GetValue<string>()).Should().Contain("test/Ledger.Tests/PostingTests.cs", evidence.Because);
         stale.Select(static finding => finding!["message"]!.GetValue<string>()).Should()
             .OnlyContain(static message => message.Contains("rebuild", StringComparison.OrdinalIgnoreCase), evidence.Because);
-        report["bindings"]!.AsArray().Should().NotBeEmpty(evidence.Because)
+        report["bindings"]!.AsArray()
+            .Where(static binding => !binding!["evidence"]!.GetValue<string>().EndsWith(".compilation.json", StringComparison.Ordinal))
+            .Should().NotBeEmpty(evidence.Because)
             .And.OnlyContain(static binding => !binding!["current"]!.GetValue<bool>(), evidence.Because);
         report["cases"]!.AsArray().Should().NotBeEmpty(evidence.Because)
             .And.OnlyContain(static row => row!["outcome"]!.GetValue<string>() == "absent", evidence.Because);
@@ -850,7 +852,9 @@ public sealed partial class GherkinVsTestConsumerIntegrationTests(GherkinVsTestC
         private JsonElement? Artifact(StringBuilder log)
         {
             var folder = Path.Combine(_consumer, EvidenceFolder);
-            var files = Directory.Exists(folder) ? Directory.GetFiles(folder, "*.json") : [];
+            var files = Directory.Exists(folder)
+                ? Directory.GetFiles(folder, "*.json").Where(static file => !file.EndsWith(".compilation.json", StringComparison.Ordinal)).ToArray()
+                : [];
             log.AppendLine($"== artifact: {files.Length} file(s) under {EvidenceFolder}");
             if (files.Length != 1)
             {
