@@ -1,6 +1,6 @@
 id: "0497"
 type: bug
-title: "Record MTP discovery complete after listing then running"
+title: "Record MTP discovery complete after an unfiltered run"
 status: ready-for-implementation
 value: 3
 risk: 3
@@ -11,21 +11,28 @@ spikes: []
 spec: src/analyzers/TestEvidence/.spec/README.md
 claims: ["B-045"]
 created: "2026-12-14"
-updated: "2026-12-17"
+updated: "2026-12-19"
 closed: null
 summary: |
   Cut from 0201-F3 by item 0450 (issue #640). In its reproduction the MTP
   artifact's discovery stayed `deferred` after `dotnet test --list-tests`
   then `dotnet test`, so `specht evidence` reports `deferredCases` (exit 2)
-  for every MTP consumer. The cause was not investigated. Find it first and
-  answer 0201-F3 OQ-13 before building.
+  for every MTP consumer. The listing cause is known and recorded in
+  0201-F3 OQ-13: Microsoft.Testing.Platform builds no data consumer and no
+  session lifetime handler for a `--list-tests` request, so the collector
+  never runs there. OQ-13 now reads option (B): this item builds the
+  unfiltered-run signal, so a run with no test filter in which the runner
+  supplied every case records discovery `complete`, and a command-line filter,
+  a JSON-RPC server session, no options reaching the collector, or a reported
+  case with no method identity keeps it `deferred` (0201-F3 B-045 as amended
+  2026-12-19; § 7 "MTP discovery from an unfiltered run (B-045)").
 acceptance_criteria:
-  - "Why the listing session writes no artifact is found and stated in this item and its pull request before the collector changes; the close-out specification change writes it into 0201-F3 § 7."
-  - "B-045 - discovery complete after listing then running"
-  - "The test fails against the current collector before the change and passes after it."
-  - "The specification gap's lesson is written by this item's close-out specification change, once the cause is known, not by this pull request."
-  - "The § 8 planned tests for B-045 exist under the names § 8 gives them and pass; this item changes no file under `.spec/` (§ 9 is filled by the close-out specification change)."
+  - "B-045 - a run with no command-line test filter in which the runner supplied every case records discovery complete; the exceptions B-045 names keep it deferred."
+  - "The § 8 planned tests for B-045 exist under the names § 8 gives them and pass; each fails against the current collector before the change."
+  - "The listing cause is already recorded in 0201-F3 § 7 and § 11 (OQ-13); this item's pull request cites it."
+  - "This item changes no file under `.spec/`; the close-out specification change writes only the specification gap's lesson and § 9."
 decisions:
   - "2026-12-17, repository owner: selected \"Match VSTest (Recommended)\"; recorder's reading: 0201-F3 OQ-13 option (A)."
+  - "2026-12-19, repository owner: selected \"(B) Unfiltered run (Recommended)\"; recorder's reading: 0201-F3 OQ-13 option (B)."
 out_of_scope:
   - "Runtime-only cases the runner has not supplied: they stay deferred (0201-F3 B-008)."
