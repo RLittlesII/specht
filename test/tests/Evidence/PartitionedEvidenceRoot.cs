@@ -126,6 +126,66 @@ internal sealed class PartitionedEvidenceRoot : IDisposable
         File.WriteAllText(Path.Combine(Root, name), artifact.ToJsonString());
     }
 
+    public void WriteCompilationOnly(string name, string projectDirectory, params JsonObject[] bindings)
+    {
+        var project = projectDirectory[(projectDirectory.LastIndexOf('/') + 1)..];
+        var assembly = $"{projectDirectory}/{project}.dll";
+        Directory.CreateDirectory(Path.Combine(Root, projectDirectory));
+        if (!File.Exists(Path.Combine(Root, assembly)))
+        {
+            File.WriteAllText(Path.Combine(Root, assembly), project);
+        }
+
+        var inputs = new[]
+        {
+            new TestEvidenceInput(".specht/manifest.json", Hash(".specht/manifest.json"), "manifest"),
+            new TestEvidenceInput("src/read/.spec/README.md", Hash("src/read/.spec/README.md"), "record"),
+        };
+        var fingerprint = new TestEvidenceFingerprint();
+        var artifact = new JsonObject
+        {
+            ["format"] = "specht.test-evidence",
+            ["formatVersion"] = 4,
+            ["project"] = new JsonObject { ["path"] = $"{projectDirectory}/{project}.csproj", ["targetFramework"] = "net10.0" },
+            ["configuration"] = new JsonObject { ["name"] = "Debug", ["fingerprint"] = new string('a', 64) },
+            ["assembly"] = new JsonObject { ["name"] = project, ["sha256"] = Hash(assembly), ["path"] = assembly },
+            ["sourceFingerprint"] = fingerprint.ComputeDigests([]),
+            ["policyFingerprint"] = fingerprint.ComputeDigests(inputs),
+            ["adapter"] = new JsonObject { ["id"] = "mtp", ["version"] = "1.0.0", ["contractVersion"] = "1" },
+            ["discovery"] = new JsonObject
+            {
+                ["state"] = "compilationOnly",
+                ["sessionId"] = null,
+                ["methods"] = new JsonArray(),
+                ["cases"] = new JsonArray(),
+            },
+            ["bindings"] = new JsonArray(bindings.Select(static binding => (JsonNode?) binding).ToArray()),
+            ["results"] = new JsonObject { ["state"] = "absent" },
+            ["inputs"] = new JsonArray(inputs.Select(static input => (JsonNode?) new JsonObject
+            {
+                ["path"] = input.Path,
+                ["sha256"] = input.Sha256,
+                ["kind"] = input.Kind,
+            }).ToArray()),
+        };
+        File.WriteAllText(Path.Combine(Root, name), artifact.ToJsonString());
+    }
+
+    public void DeclareProduction(string project) => Configure(analysis =>
+    {
+        analysis["projects"]!.AsArray().Add(new JsonObject { ["path"] = project, ["targetFrameworks"] = new JsonArray("net10.0") });
+        analysis["enforcement"]!.AsArray().Add(new JsonObject
+        {
+            ["project"] = project,
+            ["include"] = new JsonArray("src/**/*.cs"),
+            ["exclude"] = new JsonArray(),
+            ["role"] = "implements",
+            ["declarationKinds"] = new JsonArray("method"),
+        });
+    });
+
+    public void Require(string kind) => Configure(analysis => analysis["requiredLinks"]![kind] = true);
+
     public void Edit(string relativePath, string text) => File.WriteAllText(Path.Combine(Root, relativePath), text);
 
     public void Configure(Action<JsonObject> edit)

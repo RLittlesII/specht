@@ -326,6 +326,72 @@ internal sealed class EvidenceTree : IDisposable
         File.WriteAllText(Path.Combine(Root, file), artifact.ToJsonString());
     }
 
+    public void WriteCompilationOnly(string file, string project, string? role, bool readable)
+    {
+        var assembly = project[..^".csproj".Length] + ".dll";
+        var assemblyPath = Path.Combine(Root, assembly.Replace('/', Path.DirectorySeparatorChar));
+        if (!File.Exists(assemblyPath))
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(assemblyPath)!);
+            File.WriteAllText(assemblyPath, project);
+        }
+
+        var manifestPath = ".specht/manifest.json";
+        var manifestHash = Hash(File.ReadAllBytes(Path.Combine(Root, manifestPath)));
+        var recordHash = Hash(File.ReadAllBytes(Path.Combine(Root, RecordPath)));
+        var artifact = new JsonObject
+        {
+            ["format"] = "specht.test-evidence",
+            ["formatVersion"] = 4,
+            ["project"] = new JsonObject { ["path"] = project, ["targetFramework"] = "net10.0" },
+            ["configuration"] = new JsonObject { ["name"] = "Debug", ["fingerprint"] = new string('a', 64) },
+            ["assembly"] = new JsonObject
+            {
+                ["name"] = Path.GetFileNameWithoutExtension(assembly),
+                ["sha256"] = Hash(File.ReadAllBytes(assemblyPath)),
+                ["path"] = assembly,
+            },
+            ["sourceFingerprint"] = Fingerprint(),
+            ["policyFingerprint"] = Fingerprint((manifestPath, "manifest", manifestHash), (RecordPath, "record", recordHash)),
+            ["adapter"] = new JsonObject { ["id"] = "mtp", ["version"] = "1", ["contractVersion"] = "1" },
+            ["discovery"] = new JsonObject
+            {
+                ["state"] = "compilationOnly",
+                ["sessionId"] = null,
+                ["methods"] = new JsonArray(),
+                ["cases"] = new JsonArray(),
+            },
+            ["bindings"] = role is null ? new JsonArray() : new JsonArray(new JsonObject
+            {
+                ["symbolId"] = "M:Production.Run",
+                ["role"] = role,
+                ["attributes"] = new JsonObject(),
+                ["shapeValid"] = true,
+                ["status"] = "resolved",
+                ["isEligible"] = true,
+                ["target"] = new JsonObject
+                {
+                    ["kind"] = "claim",
+                    ["epic"] = null,
+                    ["feature"] = "cap:read",
+                    ["id"] = "need/7",
+                    ["state"] = "Active",
+                    ["featureState"] = "approved",
+                    ["relativePath"] = RecordPath,
+                    ["line"] = 7,
+                },
+                ["matches"] = new JsonArray(),
+                ["location"] = null,
+            }),
+            ["results"] = readable ? new JsonObject { ["state"] = "absent" }
+                : new JsonObject { ["state"] = "available", ["runId"] = "run-1", ["cases"] = new JsonArray() },
+            ["inputs"] = new JsonArray(
+                new JsonObject { ["path"] = manifestPath, ["sha256"] = manifestHash, ["kind"] = "manifest" },
+                new JsonObject { ["path"] = RecordPath, ["sha256"] = recordHash, ["kind"] = "record" }),
+        };
+        File.WriteAllText(Path.Combine(Root, file), artifact.ToJsonString());
+    }
+
     public (string Stdout, string Stderr, int ExitCode) Run(params string[] options) =>
         AcceptanceTool.Launch(Root, ["evidence", "--root", Root, "evidence.json", .. options]);
 

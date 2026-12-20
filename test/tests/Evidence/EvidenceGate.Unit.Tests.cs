@@ -1,9 +1,10 @@
 using AwesomeAssertions;
 using Specht.Tool.Features.Evidence;
+using Specht.Tool.Features.Evidence.Contract;
 
 namespace Specht.Tests.Evidence;
 
-/// <summary>Required-link and outcome decisions under 0201-F5 B-003, B-004, B-008 to B-010 and B-017 to B-020.</summary>
+/// <summary>Required-link and outcome decisions under 0201-F5 B-003, B-004, B-008 to B-010, B-017 to B-020 and B-049, B-050, B-053 and B-054.</summary>
 [Trait("Tier", "Unit")]
 public sealed class EvidenceGateUnitTests
 {
@@ -66,6 +67,47 @@ public sealed class EvidenceGateUnitTests
 
         // Then
         planned.Should().Be(expected);
+    }
+
+    [Theory]
+    [ClassData(typeof(CompilationOnlyStates))]
+    public void ADiscoveryState_WhenEvaluated_ShouldBeCompilationOnlyOnlyForTheCompilationOnlyState(TestEvidenceDiscoveryState state, bool expected)
+    {
+        // Given
+
+        // When
+        var compilationOnly = EvidenceGate.CompilationOnly(state);
+
+        // Then
+        compilationOnly.Should().Be(expected);
+    }
+
+    [Theory]
+    [ClassData(typeof(LinkSupplyStates))]
+    public void ALinkKindAndDiscoveryState_WhenEvaluated_ShouldSupplyEveryLinkButATestLinkFromACompilationOnlyArtifact(string kind,
+        TestEvidenceDiscoveryState state, bool expected)
+    {
+        // Given
+
+        // When
+        var supplies = EvidenceGate.SuppliesLink(kind, state);
+
+        // Then
+        supplies.Should().Be(expected);
+    }
+
+    [Theory]
+    [ClassData(typeof(ReportedArtifactStates))]
+    public void ADiscoveryStateAndDeclaration_WhenEvaluated_ShouldLeaveUnreportedOnlyACompilationOnlyArtifactOfAnUndeclaredProject(
+        TestEvidenceDiscoveryState state, bool projectDeclared, bool expected)
+    {
+        // Given
+
+        // When
+        var reported = EvidenceGate.Reported(state, projectDeclared);
+
+        // Then
+        reported.Should().Be(expected);
     }
 
     [Theory]
