@@ -1,7 +1,7 @@
 id: "0497"
 type: bug
 title: "Record MTP discovery complete after an unfiltered run"
-status: ready-for-implementation
+status: done
 value: 3
 risk: 3
 parent: "0201"
@@ -12,7 +12,7 @@ spec: src/analyzers/TestEvidence/.spec/README.md
 claims: ["B-045"]
 created: "2026-12-14"
 updated: "2026-12-19"
-closed: null
+closed: "2026-12-19"
 summary: |
   Cut from 0201-F3 by item 0450 (issue #640). In its reproduction the MTP
   artifact's discovery stayed `deferred` after `dotnet test --list-tests`

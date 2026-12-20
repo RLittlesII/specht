@@ -7,6 +7,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.Testing.Platform.CommandLine;
 using Microsoft.Testing.Platform.Extensions;
 using Microsoft.Testing.Platform.Extensions.Messages;
 using Specht.Analysis.TestEvidence;
@@ -50,9 +51,15 @@ public sealed class TestEvidenceMtpCollector : IDataConsumer
 
         _sessionId ??= ((DataWithSessionUid) update).SessionUid.Value;
         var node = update.TestNode;
-        var method = node.Properties.SingleOrDefault<TestMethodIdentifierProperty>();
-        if (method is null || string.IsNullOrWhiteSpace(node.Uid.Value))
+        if (string.IsNullOrWhiteSpace(node.Uid.Value))
         {
+            return Task.CompletedTask;
+        }
+
+        var method = node.Properties.SingleOrDefault<TestMethodIdentifierProperty>();
+        if (method is null)
+        {
+            Interlocked.Exchange(ref _unrecordedCase, 1);
             return Task.CompletedTask;
         }
 
@@ -134,7 +141,8 @@ public sealed class TestEvidenceMtpCollector : IDataConsumer
         var cases = Cases.Values.OrderBy(static item => item.CaseId, StringComparer.Ordinal).ToArray();
         var outcomes = Results.Values.OrderBy(static item => item.CaseId, StringComparer.Ordinal).ToArray();
         var collection = new TestEvidenceRunnerCollector().Collect("mtp", AdapterVersion, methods, cases,
-            _sessionId, Volatile.Read(ref _enumerationComplete) == 1, _sessionId,
+            _sessionId, Volatile.Read(ref _enumerationComplete) == 1
+                || (Volatile.Read(ref _unfiltered) == 1 && Volatile.Read(ref _unrecordedCase) == 0), _sessionId,
             outcomes);
         using var sha = SHA256.Create();
         var assemblyHash = string.Concat(sha.ComputeHash(assembly).Select(static value => value.ToString("x2")));
@@ -159,22 +167,38 @@ public sealed class TestEvidenceMtpCollector : IDataConsumer
         }
         finally
         {
-            Cases.Clear();
-            Results.Clear();
-            _sessionId = null;
-            Interlocked.Exchange(ref _enumerationComplete, 0);
+            ResetSession();
+            Interlocked.Exchange(ref _unfiltered, 0);
         }
 
         return Task.CompletedTask;
     }
 
-    internal static void StartSession()
+    internal static void StartSession(ICommandLineOptions? options)
+    {
+        ResetSession();
+        Interlocked.Exchange(ref _unfiltered, options is not null && IsUnfiltered(options) ? 1 : 0);
+    }
+
+    private static void ResetSession()
     {
         Cases.Clear();
         Results.Clear();
         _sessionId = null;
         Interlocked.Exchange(ref _enumerationComplete, 0);
+        Interlocked.Exchange(ref _unrecordedCase, 0);
     }
+
+    private static bool IsUnfiltered(ICommandLineOptions options) =>
+        !FilterOptions.Any(options.IsOptionSet)
+        && !HasArgument(options, ExplicitOption, "only")
+        && (!options.IsOptionSet(ServerOption) || HasArgument(options, ServerOption, "dotnettestcli"));
+
+    private static bool HasArgument(ICommandLineOptions options, string optionName, string argument) =>
+        options.IsOptionSet(optionName)
+        && options.TryGetOptionArgumentList(optionName, out var arguments)
+        && arguments.Length > 0
+        && string.Equals(arguments[0], argument, StringComparison.OrdinalIgnoreCase);
 
     private static string? Text(JsonElement root, string name) =>
         root.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
@@ -214,11 +238,23 @@ public sealed class TestEvidenceMtpCollector : IDataConsumer
 
     private const string AdapterVersion = "1.0.0";
     private const string ConfigurationFileName = "specht.test-evidence.config.json";
+    private const string ExplicitOption = "explicit";
+    private const string ServerOption = "server";
+
+    private static readonly string[] FilterOptions =
+    [
+        "treenode-filter", "filter-uid", "filter", "filter-query", "filter-class", "filter-not-class",
+        "filter-display-name", "filter-not-display-name", "filter-method", "filter-not-method",
+        "filter-namespace", "filter-not-namespace", "filter-trait", "filter-not-trait",
+    ];
+
     private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
     private static readonly ConcurrentDictionary<string, TestEvidenceRunnerCaseRecord> Cases = new(StringComparer.Ordinal);
     private static readonly ConcurrentDictionary<string, TestEvidenceRunnerResultRecord> Results = new(StringComparer.Ordinal);
     private static string? _sessionId;
     private static int _enumerationComplete;
+    private static int _unfiltered;
+    private static int _unrecordedCase;
     private readonly IFileSystem _fileSystem;
     private readonly string _baseDirectory;
 }

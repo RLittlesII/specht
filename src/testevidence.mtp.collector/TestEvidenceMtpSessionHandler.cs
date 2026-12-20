@@ -1,4 +1,5 @@
 using System.Threading.Tasks;
+using Microsoft.Testing.Platform.CommandLine;
 using Microsoft.Testing.Platform.Extensions;
 using Microsoft.Testing.Platform.Extensions.TestHost;
 using Microsoft.Testing.Platform.Services;
@@ -19,13 +20,17 @@ public sealed class TestEvidenceMtpSessionHandler : ITestSessionLifetimeHandler
     /// <inheritdoc />
     public Task<bool> IsEnabledAsync() => Task.FromResult(true);
 
+    public void UseCommandLineOptions(ICommandLineOptions options) => _options = options;
+
     /// <inheritdoc />
     public Task OnTestSessionStartingAsync(ITestSessionContext context)
     {
-        TestEvidenceMtpCollector.StartSession();
+        TestEvidenceMtpCollector.StartSession(_options);
         return Task.CompletedTask;
     }
 
     /// <inheritdoc />
     public Task OnTestSessionFinishingAsync(ITestSessionContext context) => TestEvidenceMtpCollector.FinishSessionAsync();
+
+    private ICommandLineOptions? _options;
 }

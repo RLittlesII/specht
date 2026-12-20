@@ -18,7 +18,7 @@ internal sealed class CollectorBaseDirectory
 
     public string OutputPath => "App/obj/specht-test-evidence/App-net10.0.json";
 
-    public void Add(string assemblyName, string? exportedProjectPath)
+    public void Add(string assemblyName, string? exportedProjectPath, string? testMethod = null)
     {
         var source = "namespace " + assemblyName + " { public static class Library { } }";
         if (exportedProjectPath is not null)
@@ -33,7 +33,15 @@ internal sealed class CollectorBaseDirectory
                 ["configurationFingerprint"] = new string('c', 64),
                 ["sourceFingerprint"] = digest,
                 ["policyFingerprint"] = digest,
-                ["methods"] = new JsonArray(),
+                ["methods"] = testMethod is null ? new JsonArray() : new JsonArray(new JsonObject
+                {
+                    ["symbolId"] = "M:" + testMethod,
+                    ["declaringType"] = testMethod[..testMethod.LastIndexOf('.')],
+                    ["name"] = testMethod[(testMethod.LastIndexOf('.') + 1)..],
+                    ["genericArity"] = 0,
+                    ["parameterTypes"] = new JsonArray(),
+                    ["location"] = null,
+                }),
                 ["bindings"] = new JsonArray(),
                 ["inputs"] = new JsonArray(),
             };
