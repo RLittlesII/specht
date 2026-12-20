@@ -1,0 +1,42 @@
+id: "0506"
+type: bug
+title: Run the pinned tool by the package the manifest pins, and stop trusting its own --version as the gate
+
+status: ready
+
+value: 3
+risk: 3
+
+parent: null
+children: []
+
+depends_on: []
+spikes: []
+
+spec: src/mcp/.spec/README.md
+
+claims: [B-017, B-022, B-026, B-027]
+
+created: "2026-12-20"
+updated: "2026-12-20"
+closed: null
+
+summary: |
+  Found on an adversary review of the agents repository's grant of the MCP read tools, 2026-12-20; not fixed there.
+
+  `SpechtTool.RunAsync` finds the pin by package id: it reads `dotnet tool list` and takes the row whose first column is `specht.tool` (`src/mcp/Features/PinnedTool/SpechtTool.cs`, `PinnedVersion`). It then runs the tool by command name, `dotnet tool run specht`, which the SDK resolves from the nearest local tool manifest that declares a command `specht`. The two can disagree: a nearer manifest that lists another package exposing a `specht` command, beside a farther one that pins `specht.tool`, lists `specht.tool` and runs the other package. B-017 and B-022 ("Pinned means THIS version") then hold only by convention.
+
+  The version gate (B-026, B-027) runs the same command with `--version` and trusts whatever it prints (`CheckVersionAsync`). A program that prints an acceptable version passes the gate whatever it is. The checked version is cached by `pinned <version>` alone, so once one session can serve several roots (item 0505) a version checked for one root is reused for a different binary under another.
+
+  Expected: the program that runs is the one the pinned package installs, identified from the restored package rather than from what the program says of itself, and a checked version is never reused across directories.
+
+acceptance_criteria:
+  - "A manifest where another package supplies the `specht` command beside a `specht.tool` pin does not run the other package; a test holds it."
+  - "The version gate does not rest on the program's own `--version` output alone, or the specification records, with the owner, why it may."
+  - "The checked-version cache is keyed so that two roots never share an entry for different binaries."
+
+decisions: []
+
+out_of_scope:
+  - "The per-call root argument and its bound — items 0504 and 0505."
+  - "Telemetry from the `dotnet` processes the host starts — item 0507."
