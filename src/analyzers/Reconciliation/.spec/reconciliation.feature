@@ -524,6 +524,7 @@ Feature: Traceability reconciliation
   Scenario: Compilation-only artifact of an undeclared project
     Given a well-formed compilation-only artifact of a project the consumer has not declared
     And it carries a claim's resolved implementation binding
+    And the consumer has explicitly enabled the implementation link requirement
     When the supplied evidence is reconciled by specht evidence
     Then no link of that claim is satisfied from it
     And no finding is reported for it
