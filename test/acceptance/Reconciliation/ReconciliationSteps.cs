@@ -633,8 +633,8 @@ public sealed partial class ReconciliationSteps
             _claimFileLock = _tree.LockClaimFile();
         }
 
+        string[] second = [.. _partitioned && !_omittedRun ? ["evidence-b.json"] : Array.Empty<string>(), .. WriteCompilationOnly()];
         _fileCount = Directory.EnumerateFiles(_tree.Root, "*", SearchOption.AllDirectories).Count();
-        string[] second = _partitioned && !_omittedRun ? ["evidence-b.json"] : [];
         _result = _staleExtra ? _tree.Run("--json", "stale.json")
             : json ? _tree.Run(["--json", .. second]) : _tree.Run();
     }
