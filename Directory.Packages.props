@@ -27,7 +27,7 @@
   </ItemGroup>
 
   <ItemGroup Label="Compiler components">
-    <PackageVersion Include="JsonPointer.Net" Version="7.1.0" />
+    <PackageVersion Include="JsonPointer.Net" Version="7.1.1" />
     <PackageVersion Include="Microsoft.Testing.Platform" Version="$(SpechtTestingPlatformVersion)" />
     <PackageVersion Include="Microsoft.CodeAnalysis.Common" Version="$(SpechtRoslynVersion)" />
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="$(SpechtRoslynVersion)" />
@@ -54,7 +54,7 @@
   </ItemGroup>
 
   <ItemGroup Label="Spike 0236 only">
-    <PackageVersion Include="Microsoft.Playwright.Xunit.v3" Version="1.66.0" />
+    <PackageVersion Include="Microsoft.Playwright.Xunit.v3" Version="1.66.1" />
   </ItemGroup>
 
   <ItemGroup Label="Testing">
