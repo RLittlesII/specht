@@ -1,0 +1,38 @@
+id: "0507"
+type: bug
+title: Keep the dotnet processes the host starts from sending telemetry
+
+status: ready
+
+value: 3
+risk: 1
+
+parent: null
+children: []
+
+depends_on: []
+spikes: []
+
+spec: src/mcp/.spec/README.md
+
+claims: [B-004]
+
+created: "2026-12-20"
+updated: "2026-12-20"
+closed: null
+
+summary: |
+  Found on an adversary review of the agents repository's grant of the MCP read tools, 2026-12-20; not fixed there.
+
+  Every call starts `dotnet tool list`, and for a pinned tool `dotnet tool run specht` (`src/mcp/Features/PinnedTool/SpechtTool.cs`, `RunAsync`, `Run`). The .NET CLI sends usage telemetry unless `DOTNET_CLI_TELEMETRY_OPTOUT` is set, and the host passes its own environment through unchanged: nothing under `src/mcp` sets it. A session can therefore make outbound calls through its child processes, which sits badly with B-004 ("makes no outbound network call"), C-1 and the repository's "deterministic and offline" invariant. The integration tests set the opt-out in the fake tools' environment, so they do not see it.
+
+  Expected: every `dotnet` process the host starts runs with telemetry off, or the specification records, with the owner, that B-004 covers only the host's own process.
+
+acceptance_criteria:
+  - "Each `ProcessRequest` for `dotnet` carries `DOTNET_CLI_TELEMETRY_OPTOUT=1`, held by a unit test on the request, or B-004 is reworded with the owner."
+  - "An integration test that does not set the opt-out itself shows the child process receives it."
+
+decisions: []
+
+out_of_scope:
+  - "The pinned tool's identity and version gate — item 0506."

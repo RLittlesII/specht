@@ -1,0 +1,56 @@
+id: "0505"
+type: feature
+title: Build the per-call root argument, bounded to the session root
+
+status: ready
+
+value: 4
+risk: 3
+
+parent: "0132"
+children: []
+
+depends_on: ["0504"]
+spikes: []
+
+spec: src/mcp/.spec/README.md
+
+claims:
+  - B-042
+  - B-043
+  - B-044
+  - B-045
+  - B-046
+  - B-047
+  - B-048
+  - B-049
+  - B-050
+  - B-051
+  - B-052
+  - B-053
+  - B-054
+  - B-055
+
+created: "2026-12-20"
+updated: "2026-12-20"
+closed: null
+
+summary: |
+  As an agent in a repository served by one MCP entry I want to name, per call, the folder of the session root a tool answers for, so that a tree nested in the repository is checked by its own pin, and so that no call can make the host start a program a directory outside the session root chose.
+
+  Builds the optional `root` argument on every tool that runs `specht` (`0132-F4` B-027, B-028), resolved and bounded by `0132-F3` C-15 before any program starts. Waits on 0504, whose skipped tests this item unskips; they are the bound's gate.
+
+  Design notes for the implementer, not claims: resolve every symbolic link in both the session root and the argument, not only the last one; compare by whole path segments, never by string prefix; check the bound before `dotnet tool list`, since that command already reads the directory's tool manifest and .NET configuration (a `global.json` there can name the SDK that runs); and key the pinned tool's checked version by the directory as well as the version once one session can serve several roots (see 0506).
+
+acceptance_criteria:
+  - "B-042 to B-051 — the root argument, as `0132-F3` § 3 states it"
+  - "B-052 to B-055 — the bound, C-15"
+  - "`0132-F4` B-027, B-028 — each tool that runs the tool takes `root`, answered within C-15"
+  - "The skips on item 0504's tests are removed and those tests pass."
+  - "§ 9 carries a row naming a test for each id above."
+
+decisions: []
+
+out_of_scope:
+  - "Client-sent workspace roots — § 5 rows 19 and 21; C-14."
+  - "A root argument outside the session root — § 5 row 22; C-15."

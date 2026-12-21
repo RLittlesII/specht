@@ -67,9 +67,22 @@ Feature: The MCP host
     Then the answer is for the repository
 
     Examples:
-      | where                                         |
-      | in another directory, naming no root          |
-      | naming another repository as the server's root |
+      | where                                                               |
+      | in the directory that holds the repository, naming no root          |
+      | naming the directory that holds the repository as the server's root |
+
+  @B-042
+  Scenario: A root argument that reaches a folder of the server's root through a link is answered
+    Given the client starts the server in the directory that holds the repository, naming no root
+    And that directory holds a link to the repository
+    When the client calls the check tool naming the link as its root
+    Then the answer is for the repository
+
+  @B-042
+  Scenario: A root argument beneath a server's root named through a link is answered
+    Given the client starts the server naming, as its root, a link to the directory that holds the repository
+    When the client calls the check tool naming the repository's full path as its root
+    Then the answer is for the repository
 
   @B-043
   Scenario: A relative root argument is read from the root the call would otherwise take
@@ -100,19 +113,19 @@ Feature: The MCP host
   @B-047
   Scenario: A call's root argument runs the version that directory pins
     Given the repository pins the tool at a version other than the MCP's own
-    And the client starts the server in another directory, naming no root
+    And the client starts the server in the directory that holds the repository, naming no root
     When the client calls the check tool naming the repository as its root
     Then the tool that ran is the pinned version
 
   @B-048 @boundary
   Scenario: A full path given as the root argument is never written out
-    Given the client starts the server in another directory, naming no root
+    Given the client starts the server in the directory that holds the repository, naming no root
     When the client calls the check tool naming the repository's full path as its root
     Then nothing the server wrote names a full path
 
   @B-049 @boundary
   Scenario: A client that offers its roots is never asked for them
-    Given the client starts the server in another directory, naming no root
+    Given the client starts the server in the directory that holds the repository, naming no root
     And the client offers its workspace roots
     When the client calls the check tool naming the repository as its root
     Then the server has not asked the client for its roots
@@ -120,9 +133,48 @@ Feature: The MCP host
   @B-050
   Scenario: A root argument holds for its own call only
     Given the client starts the server in the repository, naming no root
-    And the client has called the check tool naming another repository as its root
+    And the client has called the check tool naming a folder beneath the repository as its root
     When the client calls the check tool naming no root
     Then the answer is for the repository
+
+  @B-052
+  Scenario Outline: A root argument outside the server's root fails the call
+    Given the client starts the server in the repository, naming no root
+    And <outside> holds a manifest and a restored pin of its own
+    When the client calls the check tool naming <outside> as its root
+    Then the call fails with an error
+
+    Examples:
+      | outside                                                                               |
+      | a sibling of the repository whose name begins with the repository's, by its full path |
+      | a sibling of the repository, by a relative path                                       |
+      | the directory that holds the repository, by a relative path                           |
+      | a link in the repository to a sibling of the repository                               |
+
+  @B-053 @boundary
+  Scenario Outline: A root argument outside the server's root starts no program
+    Given the client starts the server in the repository, naming no root
+    And <outside> holds a manifest and a restored pin of its own
+    When the client calls the check tool naming <outside> as its root
+    Then no tool ran
+
+    Examples:
+      | outside                                                      |
+      | a sibling of the repository, by its full path                |
+      | a link in the repository to a sibling of the repository      |
+
+  @B-054
+  Scenario: The error for a root argument outside the server's root names the argument and its bound
+    Given the client starts the server in the repository, naming no root
+    When the client calls the check tool naming a sibling of the repository as its root
+    Then the error names the root argument
+    And the error says the root argument must name the server's root or a folder beneath it
+
+  @B-055 @boundary
+  Scenario: The error for a root argument outside the server's root does not repeat its value
+    Given the client starts the server in the repository, naming no root
+    When the client calls the check tool naming a sibling of the repository by its full path as its root
+    Then the error does not repeat the root it was given
 
   @B-010
   Scenario: A root that is not a directory stops the server
