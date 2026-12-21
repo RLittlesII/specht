@@ -8,35 +8,48 @@
 # delivery summaries so newly cut children do not silently enlarge a release.
 
 0.11.0
-# CLI, CI and manifest correctness.
-# CI and mirror reliability.
-0447
-0340
-# Onboarding refusal at --output.
-0462
-# Manifest agreement completion 0001-F5.
-0349
-0350
-# Specification and review hygiene.
-0446
-0314
+# Ids that don't collide, minted from the CLI or MCP.
+# Identifiers. Spikes 0459 and 0479 run first; each agreement pull request adds
+# the delivery items it cuts to this finish line explicitly.
 # #923, uppercase Snowflake base32.
 0459
 # #988, mint Feature and Epic ids.
 0479
-# Self-check adopts SPEC5005 and SPEC5006.
-0475
-# Stays blocked on 0001-F2 OQ-13.
-0461
 # Sequence strategy for sequential ids across worktrees, 0001-F19 decision 0007.
 0498
 0499
 0500
 0501
-0502
+# Self-check adopts SPEC5005 and SPEC5006.
+0475
+# MCP host. 0505 proceeds on the default of 0132-F3 OQ-15.
+0505
+0506
+0507
+# This repository's specht.tool pin, which its MCP host refuses.
+0510
+# Small CLI, CI and documentation fixes.
+0447
+0340
+# A rejected command line exits 2.
+0461
+# Onboarding refusal at --output.
+0462
+0509
 
 0.12.0
-# Structural-check research and test and engine structure.
+# Structural checks, test and engine structure, and manifest agreements.
+# Adopts the sequence strategy here; needs a published package with schema
+# 0.5.1, which 0.11.0 is the first to ship.
+0502
+# A by-record value in the traceability matrix, 0001-F5; a specification change
+# first.
+0350
+# Analyzer exclusions, #651; the last open child of 0451.
+0487
+# Specification and review hygiene.
+0446
+0314
 # Spikes; none authorizes adoption.
 0308
 0309

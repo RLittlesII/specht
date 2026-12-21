@@ -1,0 +1,47 @@
+id: "0508"
+type: chore
+title: Groom milestone 0.11.0
+status: done
+value: 3
+risk: 1
+parent: null
+children: []
+depends_on: []
+spikes: []
+spec: null
+claims: []
+created: "2026-12-21"
+updated: "2026-12-21"
+closed: "2026-12-21"
+summary: |
+  Groom milestone 0.11.0: verify each finish-line item against current
+  source, apply the owner's rulings below, sweep the open items and outside
+  reports for work the release should hold, and give the release one theme:
+  "Ids that don't collide, minted from the CLI or MCP."
+
+  Out: 0349 is held for the next 0.minor schema step; 0502, 0314, 0350 and
+  0446 move to 0.12.0. 0487, the last open child of 0451 (report #651),
+  joins 0.12.0. In: 0505, 0506 and 0507, the MCP host items cut after the milestone was scheduled; 0509,
+  the README's stale package-to-schema statement; and 0510, this
+  repository's tool pin, which its own MCP host refuses. 0461 is unblocked.
+  Spikes 0459 and 0479 run first; each agreement pull request adds the
+  delivery items it cuts to the 0.11.0 finish line.
+acceptance_criteria:
+  - "Each 0.11.0 finish-line item whose record was stale states the current-source facts: 0350, 0447, 0459, 0461, 0462, 0475 and 0479."
+  - "0349 is blocked on its hold and outside every milestone; 0314, 0350, 0446, 0487 and 0502 are in 0.12.0; 0461 is `ready-for-architecture`, `0001-F2` OQ-13 resolved."
+  - "The goal file gives 0.11.0 the theme and 16 items, in three groups - identifiers, MCP host, and small CLI, CI and documentation fixes - adds 0505, 0506, 0507, 0509 and 0510 to it, and says the spikes run first and add their cut items explicitly."
+  - "docs/roadmap.md matches the goal file, and lists 0349 and 0474 with their holds."
+  - "The self-check passes."
+  - "No .feature change needed: scheduling documentation and tracker update; product behavior is unchanged. Constraints preserved: 0001-F1 C-5, C-9; 0055-F9 C-1, C-2, C-3."
+decisions:
+  - "2026-12-21, repository owner, on 0475's three duplicate id pairs: selected \"Renumber one of each (Recommended)\". One done item in each pair takes a new id, as ruled for the 0118 pair on 2026-10-10; SPEC5005 stays an error."
+  - "2026-12-21, repository owner, on 0502: selected \"Move to 0.12.0 (Recommended)\"."
+  - "2026-12-21, repository owner, on 0349: selected \"Hold for the next 0.minor (Recommended)\". It leaves 0.11.0 and lands when something else needs schema 0.6.0."
+  - "2026-12-21, repository owner, on `0001-F2` OQ-13 and 0461: selected \"Map to 2 (Recommended)\". Reading (a): every parse error returns the missing-input code; C-2 holds as written; the command tester shares the host's mapping."
+  - "2026-12-21, spec-author, grooming's calls and not the owner's: 0505, 0506, 0507, 0509 and 0510 join 0.11.0; 0474 stays blocked and unscheduled. 0340 and 0446 were checked against source and need no change. The wording of the four options above was the asking session's; the owner selected them."
+  - "2026-12-21, repository owner, asked \"Should I retheme 0.11.0 around identifiers and move those four to 0.12.0?\", answered \"Retheme it\". The four are 0314, 0350, 0446 and 0487. The proposal, the theme's wording and which items stay, was the asking session's; the owner accepted it."
+  - "2026-12-21, spec-author: main ends at 0507. Open pull request #1037 holds 0503; the one other open pull request, #1017, is a dependency bump and holds no id. This change allocates 0508, 0509 and 0510."
+out_of_scope:
+  - "Product implementation."
+  - "Any new claim or scenario; 0461 and 0350 write theirs at delivery."
+  - "Hand edits to mirrored GitHub issues and milestones; the mirror applies the goal file after merge."

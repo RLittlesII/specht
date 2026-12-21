@@ -11,7 +11,7 @@ spikes: []
 spec: null
 claims: []
 created: "2026-10-28"
-updated: "2026-10-28"
+updated: "2026-12-21"
 closed: null
 summary: |
   A consumer ran ten specification review rounds. Findings that one
@@ -40,6 +40,7 @@ acceptance_criteria:
   - "python3 .agents/install.py reinstalls the changed role and skill without error."
   - "./build.sh Specht passes."
 decisions:
+  - "2026-12-21, spec-author (item 0508): open pull request #1037 also edits .agents/roles/spec-author.md and .agents/roles/spec-reviewer.md, so this item follows that merge."
   - "2026-10-28, repository owner, chose to specify the two mechanical checks now and park the rest as spikes; the review process changes go ahead as this chore."
 out_of_scope:
   - "A checker rule or report field for review rounds; the report is read as it is."

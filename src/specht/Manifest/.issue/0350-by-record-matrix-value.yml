@@ -17,7 +17,7 @@ spec: src/specht/Manifest/.spec/README.md
 claims: []
 
 created: "2026-11-03"
-updated: "2026-11-03"
+updated: "2026-12-21"
 closed: null
 
 summary: |
@@ -25,9 +25,10 @@ summary: |
   `Missing`, so the not-covered rule reports it in an approved specification
   (OQ-12). This item gives § 9 a by-record value that the not-covered rule
   accepts. The owner ruled it a later item ("A later item (Recommended)";
-  Manifest decision 0021 call 5), and left it under no milestone ("Leave
-  unscheduled (Recommended)"; call 10).
-  No claim is written yet. The value's marker name, its default and the
+  Manifest decision 0021 call 5). Item 0463 scheduled it in 0.11.0; it moved to
+  0.12.0 on 2026-12-21.
+  No claim is written yet, so the first step is a change to the
+  specification. The value's marker name, its default and the
   schema version it first enters are settled when its claims are written.
   Risk 3: it adds a value to the manifest's markers and changes what the
   not-covered rule reports.
@@ -52,6 +53,16 @@ decisions:
     owner ruled: "Renumber mine to 0350". Items 0347 and 0349 keep their
     numbers, `.issue/.sequence` reads 0350, and no commit cites 0348 for
     this item.
+  - |
+    2026-12-21, spec-author's reading, not a ruling: a by-record marker that
+    is optional and absent by default is an opt-in addition under `0001-F7`
+    C-11 and decision 0022, so it enters as a patch. 0.11.0 is expected to
+    publish schema 0.5.1 before this item is built, and a published version
+    is not changed in place, so it then needs a later patch. If its claims
+    make it anything but opt-in it needs 0.6.0 and is held with item 0349.
+  - |
+    2026-12-21: moved from 0.11.0 to 0.12.0 with the retheme of 0.11.0 the
+    repository owner accepted (item 0508). Recorded by spec-author.
 
 out_of_scope:
   - "Everything in § 5 of the spec."

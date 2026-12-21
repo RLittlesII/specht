@@ -18,7 +18,7 @@ spec: null
 claims: []
 
 created: "2026-12-16"
-updated: "2026-12-16"
+updated: "2026-12-21"
 closed: null
 
 summary: |
@@ -33,6 +33,11 @@ summary: |
   it; AGENTS.md § Stable IDs and § SDLC, `.spec/templates/item.yml`, the
   `specht-conventions` delivery reference and the queue script say to
   mint an id rather than read the counter.
+
+  Packages publish only on a release tag, and `v0.10.1-preview` ships
+  schemas up to `0.5.0`, so no published `specht.tool` carries `0.5.1`
+  before 0.11.0 itself ships, and the tool-manifest criterion cannot be met
+  inside 0.11.0. The item is in 0.12.0.
 
   It sits in the repository-root `.issue/`: it changes this repository's
   own manifest, records and instructions, not any Feature's code. Value 3
@@ -50,6 +55,9 @@ decisions:
     2026-12-16, spec-author: cut on the repository owner's selections
     recorded in `0001-F19` decisions 0006 and 0007. The slicing, value
     and risk are spec-author's.
+  - |
+    2026-12-21, repository owner: selected "Move to 0.12.0 (Recommended)".
+    Recorded by spec-author (item 0508).
 
 out_of_scope:
   - "Renumbering any id already in the tree - `0001-F19` C-11."

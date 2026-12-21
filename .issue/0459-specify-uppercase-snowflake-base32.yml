@@ -11,7 +11,7 @@ spikes: []
 spec: null
 claims: []
 created: "2026-11-25"
-updated: "2026-11-25"
+updated: "2026-12-21"
 closed: null
 summary: |
   Adopt https://github.com/RLittlesII/specht/issues/923 as a proposed
@@ -23,7 +23,9 @@ acceptance_criteria:
   - "Agree the setting shape, supported schema pin and default behavior in 0001-F19 before cutting implementation work."
   - "State numeric equivalence, fixed 13-character width, leading zeros, timestamp preservation, prefix composition and formatting before validation/collision checking."
   - "State matching CLI/MCP output and no rewrite of existing ids; require falsifiable scenarios for each new claim."
+  - "The agreement pull request adds each delivery item it cuts to the 0.11.0 finish line in `.issue/.goal` and docs/roadmap.md."
 decisions:
   - "2026-11-25, repository owner: adopt the outside-report reconciliation as local work; implementation follows its agreement."
+  - "2026-12-21, spec-author (item 0508): runs before the delivery items it cuts. If the agreement makes the change an opt-in addition (0001-F7 C-11, decision 0022) it is a candidate for schema 0.5.1 while that version is unpublished; the agreement decides. It amends 0001-F19, as 0479 and items 0498 to 0501 do, so one writer at a time."
 out_of_scope:
   - "Product implementation in the organization change; new behavior requires its specification and scenarios first."
