@@ -1,4 +1,5 @@
 using AwesomeAssertions;
+using Microsoft.Testing.Platform.CommandLine;
 using Microsoft.Testing.Platform.Extensions;
 using Microsoft.Testing.Platform.Extensions.Messages;
 using Microsoft.Testing.Platform.Extensions.TestHost;
@@ -7,7 +8,10 @@ using Microsoft.Testing.Platform.TestHost;
 
 namespace Specht.TestEvidence.Mtp.Tests;
 
-/// <summary>The builder hook's guarded load and the guarded collector it registers (0201-F3 B-036, B-037; decision 0011).</summary>
+/// <summary>
+/// The builder hook's guarded load, the guarded collector it registers, and the command-line options it hands the session handler
+/// (0201-F3 B-036, B-037, B-045; decision 0011).
+/// </summary>
 [Trait("Tier", "Unit")]
 public sealed class TestEvidenceBuilderHookUnitTests
 {
@@ -15,7 +19,7 @@ public sealed class TestEvidenceBuilderHookUnitTests
     public void LoaderThatThrows_WhenTheHookLoadsTheCollector_ShouldRegisterNothingAndNotThrow()
     {
         // Given
-        static (IDataConsumer, ITestSessionLifetimeHandler) Loader() => throw new BadImageFormatException("not an assembly");
+        static (IDataConsumer, ITestSessionLifetimeHandler, Action<ICommandLineOptions>) Loader() => throw new BadImageFormatException("not an assembly");
 
         // When
         var load = static () => TestEvidenceBuilderHook.Load(Loader);
@@ -31,7 +35,7 @@ public sealed class TestEvidenceBuilderHookUnitTests
         var collector = new FakeCollector { ThrowOnIdentity = true };
 
         // When
-        var load = () => TestEvidenceBuilderHook.Load(() => (collector, collector));
+        var load = () => TestEvidenceBuilderHook.Load(() => (collector, collector, collector.UseCommandLineOptions));
 
         // Then
         load.Should().NotThrow().Which.Should().BeNull();
@@ -42,7 +46,7 @@ public sealed class TestEvidenceBuilderHookUnitTests
     {
         // Given
         var collector = new FakeCollector { ThrowOnConsume = true };
-        var guarded = TestEvidenceBuilderHook.Load(() => (collector, collector))!;
+        var guarded = TestEvidenceBuilderHook.Load(() => (collector, collector, collector.UseCommandLineOptions))!;
         await guarded.SessionHandler.OnTestSessionStartingAsync(Session.Instance);
 
         // When
@@ -64,7 +68,7 @@ public sealed class TestEvidenceBuilderHookUnitTests
     {
         // Given
         var collector = new FakeCollector { ThrowOnStart = true };
-        var guarded = TestEvidenceBuilderHook.Load(() => (collector, collector))!;
+        var guarded = TestEvidenceBuilderHook.Load(() => (collector, collector, collector.UseCommandLineOptions))!;
 
         // When
         var session = async () =>
@@ -85,7 +89,7 @@ public sealed class TestEvidenceBuilderHookUnitTests
     {
         // Given
         var collector = new FakeCollector { ThrowOnFinish = true };
-        var guarded = TestEvidenceBuilderHook.Load(() => (collector, collector))!;
+        var guarded = TestEvidenceBuilderHook.Load(() => (collector, collector, collector.UseCommandLineOptions))!;
 
         // When
         var finish = () => guarded.SessionHandler.OnTestSessionFinishingAsync(Session.Instance);
@@ -99,7 +103,7 @@ public sealed class TestEvidenceBuilderHookUnitTests
     {
         // Given
         var collector = new FakeCollector();
-        var guarded = TestEvidenceBuilderHook.Load(() => (collector, collector))!;
+        var guarded = TestEvidenceBuilderHook.Load(() => (collector, collector, collector.UseCommandLineOptions))!;
 
         // When
         await guarded.SessionHandler.OnTestSessionStartingAsync(Session.Instance);
@@ -114,6 +118,43 @@ public sealed class TestEvidenceBuilderHookUnitTests
         guarded.SessionHandler.Uid.Should().Be(collector.Uid);
     }
 
+    [Fact]
+    public void CollectorThatSucceeds_WhenGivenCommandLineOptions_ShouldForwardThemToItsSessionHandler()
+    {
+        // Given
+        var collector = new FakeCollector();
+        var guarded = TestEvidenceBuilderHook.Load(() => (collector, collector, collector.UseCommandLineOptions))!;
+        var options = new FakeCommandLineOptions(null, []);
+
+        // When
+        guarded.UseCommandLineOptions(options);
+
+        // Then
+        collector.Options.Should().BeSameAs(options);
+    }
+
+    [Fact]
+    public async Task CollectorThatThrowsOnCommandLineOptions_WhenTheSessionRuns_ShouldNeitherConsumeNorWrite()
+    {
+        // Given
+        var collector = new FakeCollector { ThrowOnOptions = true };
+        var guarded = TestEvidenceBuilderHook.Load(() => (collector, collector, collector.UseCommandLineOptions))!;
+
+        // When
+        var session = async () =>
+        {
+            guarded.UseCommandLineOptions(new FakeCommandLineOptions(null, []));
+            await guarded.SessionHandler.OnTestSessionStartingAsync(Session.Instance);
+            await guarded.Consumer.ConsumeAsync(collector, new FakeData(), TestContext.Current.CancellationToken);
+            await guarded.SessionHandler.OnTestSessionFinishingAsync(Session.Instance);
+        };
+
+        // Then
+        await session.Should().NotThrowAsync();
+        collector.Consumed.Should().Be(0);
+        collector.Finished.Should().BeFalse();
+    }
+
     private sealed class FakeCollector : IDataConsumer, ITestSessionLifetimeHandler, IDataProducer
     {
         public bool ThrowOnIdentity { get; init; }
@@ -123,6 +164,10 @@ public sealed class TestEvidenceBuilderHookUnitTests
         public bool ThrowOnConsume { get; init; }
 
         public bool ThrowOnFinish { get; init; }
+
+        public bool ThrowOnOptions { get; init; }
+
+        public ICommandLineOptions? Options { get; private set; }
 
         public int Consumed { get; private set; }
 
@@ -155,6 +200,9 @@ public sealed class TestEvidenceBuilderHookUnitTests
             Consumed++;
             return ThrowOnConsume ? throw new InvalidOperationException("consume") : Task.CompletedTask;
         }
+
+        public void UseCommandLineOptions(ICommandLineOptions options) =>
+            Options = ThrowOnOptions ? throw new InvalidOperationException("options") : options;
 
         /// <inheritdoc />
         public Task OnTestSessionStartingAsync(ITestSessionContext context) =>

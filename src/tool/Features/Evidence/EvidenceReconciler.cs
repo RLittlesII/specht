@@ -19,6 +19,12 @@ public sealed class EvidenceReconciler(SpechtDocumentParser documents)
 {
     /// <summary>Builds a deterministic report from the explicitly selected artifacts.</summary>
     /// <implements epic="0201" feature="F5" claim="B-001" />
+    /// <implements epic="0201" feature="F3" claim="B-046" />
+    /// <implements epic="0201" feature="F5" claim="B-048" />
+    /// <implements epic="0201" feature="F5" claim="B-049" />
+    /// <implements epic="0201" feature="F5" claim="B-050" />
+    /// <implements epic="0201" feature="F5" claim="B-053" />
+    /// <implements epic="0201" feature="F5" claim="B-054" />
     public EvidenceResult Reconcile(string root, IReadOnlyList<string> evidencePaths, string? runId)
     {
         var findings = new List<EvidenceFinding>();
@@ -117,6 +123,8 @@ public sealed class EvidenceReconciler(SpechtDocumentParser documents)
 
                 var artifact = read.Artifact;
                 var state = "current";
+                var artifactFindings = new List<EvidenceFinding>();
+                var artifactUnavailable = false;
                 foreach (var input in artifact.Inputs)
                 {
                     var path = Contained(root, input.Path);
@@ -133,8 +141,8 @@ public sealed class EvidenceReconciler(SpechtDocumentParser documents)
                     if (!matches)
                     {
                         state = "stale";
-                        inputsUnavailable |= !present;
-                        findings.Add(new EvidenceFinding(present ? "staleEvidence" : "invalidInput", input.Path, 0, label,
+                        artifactUnavailable |= !present;
+                        artifactFindings.Add(new EvidenceFinding(present ? "staleEvidence" : "invalidInput", input.Path, 0, label,
                             present ? "The input hash differs from the export. " + RegeneratingSteps : "An indexed input is unavailable."));
                     }
                 }
@@ -144,16 +152,22 @@ public sealed class EvidenceReconciler(SpechtDocumentParser documents)
                 if (!assemblyPresent || Hash(File.ReadAllBytes(assembly!)) != artifact.AssemblySha256)
                 {
                     state = "mismatched";
-                    inputsUnavailable |= !assemblyPresent;
-                    findings.Add(new EvidenceFinding("staleEvidence", label, 0, artifact.ProjectPath,
+                    artifactUnavailable |= !assemblyPresent;
+                    artifactFindings.Add(new EvidenceFinding("staleEvidence", label, 0, artifact.ProjectPath,
                         "The current assembly bytes cannot be established. " + RegeneratingSteps));
                 }
 
                 if (!artifact.Inputs.Any(static input => input.Kind == "manifest" && input.Path == ".specht/manifest.json"))
                 {
                     state = "mismatched";
-                    findings.Add(new EvidenceFinding("invalidInput", label, 0, artifact.ProjectPath,
+                    artifactFindings.Add(new EvidenceFinding("invalidInput", label, 0, artifact.ProjectPath,
                         "The current manifest identity is absent."));
+                }
+
+                if (EvidenceGate.Reported(artifact.Discovery.State, policy.Projects.Any(project => project.Path == artifact.ProjectPath)))
+                {
+                    findings.AddRange(artifactFindings);
+                    inputsUnavailable |= artifactUnavailable;
                 }
 
                 artifacts.Add(new ArtifactEntry(label, artifact, state));
@@ -176,7 +190,8 @@ public sealed class EvidenceReconciler(SpechtDocumentParser documents)
                 var project = declared.Path;
                 var matching = artifacts.Where(entry => entry.Artifact.ProjectPath == project
                     && entry.Artifact.TargetFramework == framework && entry.Current).ToArray();
-                if (matching.Length == 0)
+                if (matching.Length == 0 || (declared.RequiresExport
+                    && matching.All(static entry => EvidenceGate.CompilationOnly(entry.Artifact.Discovery.State))))
                 {
                     if (!declared.RequiresExport)
                     {
@@ -274,7 +289,7 @@ public sealed class EvidenceReconciler(SpechtDocumentParser documents)
                         $"The run did not select {unselectedOwned} owned case keys."));
                 }
 
-                if (entry.Current && !discoveryCurrent)
+                if (entry.Current && !discoveryCurrent && artifact.Discovery.State != TestEvidenceDiscoveryState.CompilationOnly)
                 {
                     inputsIncomplete = true;
                     inputsUnavailable |= artifact.Discovery.State is TestEvidenceDiscoveryState.Unavailable
@@ -354,7 +369,8 @@ public sealed class EvidenceReconciler(SpechtDocumentParser documents)
                         .Where(pair => pair.binding.Status == "resolved" && pair.binding.IsEligible == true
                             && pair.binding.Target is { Kind: "claim" } target && target.Epic == claim.Epic
                             && target.Feature == claim.Feature && target.Id == claim.Id
-                            && pair.binding.Role == Role(kind)).ToArray();
+                            && pair.binding.Role == Role(kind)
+                            && EvidenceGate.SuppliesLink(kind, pair.entry.Artifact.Discovery.State)).ToArray();
                     var state = EvidenceGate.LinkState(exemption is not null, matching.Length > 0, inputsIncomplete);
                     claim.Links[kind] = new JsonObject { ["state"] = state, ["reason"] = exemption };
                     if (state == "missing")

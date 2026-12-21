@@ -15,8 +15,11 @@
     <PackageReference Include="AwesomeAssertions" />
     <PackageReference Include="Microsoft.Playwright.Xunit.v3" />
     <PackageReference Include="xunit.v3.mtp-v2" />
+    <PackageReference Include="TestableIO.System.IO.Abstractions.TestingHelpers" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
     <ProjectReference Include="../../src/analyzers/analyzers.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
     <ProjectReference Include="../../src/testevidence.mtp/testevidence.mtp.csproj" />
+    <ProjectReference Include="../../src/testevidence.mtp.collector/testevidence.mtp.collector.csproj" />
     <Using Include="Xunit" />
   </ItemGroup>
   <Target Name="IncludeCompilerAnalyzerDependencies" BeforeTargets="CoreCompile" DependsOnTargets="ResolveProjectReferences">

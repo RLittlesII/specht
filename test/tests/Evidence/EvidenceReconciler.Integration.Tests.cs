@@ -8,7 +8,8 @@ namespace Specht.Tests.Evidence;
 /// Several projects' runs, the incomplete-run finding, the undiscovered bound method and the steps a missing or stale
 /// input names (0201-F3 B-014, B-018, B-021, B-022, B-026; OQ-4, OQ-5) and the owned-key and planned-row gate
 /// (0201-F5 B-017 to B-022), native Gherkin claims (B-028 to B-035, B-039 to B-044) and the declared projects that need an export
-/// (B-011, B-022, B-036, B-037), and an undeclared project's export, which is no coverage (0201-F6 B-075).
+/// (B-011, B-022, B-036, B-037), an undeclared project's export, which is no coverage (0201-F6 B-075), a current compilation-only artifact, which
+/// raises no deferred cases (0201-F3 B-046), and the links, findings and exports a compilation-only artifact supplies (0201-F5 B-048 to B-054).
 /// </summary>
 [Trait("Tier", "Integration")]
 public sealed class EvidenceReconcilerIntegrationTests : IDisposable
@@ -887,6 +888,188 @@ public sealed class EvidenceReconcilerIntegrationTests : IDisposable
         Messages(result.Report, "missingRequiredLink").Should().ContainSingle().Which.Should().Contain("implementation");
     }
 
+    [Fact]
+    public void ACurrentCompilationOnlyArtifact_WhenReconciled_ShouldReportNoDeferredCases()
+    {
+        // Given
+        _root.Write("a.json", "a", 1, "run-a", new JsonArray(Case("case-1", "M:Shared.Checks")), new JsonArray(Outcome("case-1")));
+        _root.Write("b.json", "b", 1, "run-b", new JsonArray(Case("case-1", "M:Shared.Checks")), new JsonArray(Outcome("case-1")));
+        _root.WriteCompilationOnly(CompilationOnlyLabel, "src/production");
+
+        // When
+        var result = _root.Reconcile("a.json", "b.json", CompilationOnlyLabel);
+
+        // Then
+        result.Report["scope"]!["supplied"]!.AsArray()
+            .Should().ContainSingle(static entry => entry!["path"]!.GetValue<string>() == CompilationOnlyLabel).Subject!["state"]!
+            .GetValue<string>().Should().Be("current");
+        result.Report["findings"]!.AsArray()
+            .Where(static finding => finding!["kind"]!.GetValue<string>() == "deferredCases")
+            .Select(static finding => finding!["path"]!.GetValue<string>()).Should().BeEmpty();
+    }
+
+    [Fact]
+    public void ACurrentCompilationOnlyArtifactOfADeclaredProjectThatRequiresNoExport_WhenReconciled_ShouldReportNoMissingCompilation()
+    {
+        // Given
+        _root.DeclareProduction(ProductionProject);
+        _root.Write("a.json", "a", 1, "run-a", new JsonArray(Case("case-1", "M:Shared.Checks")), new JsonArray(Outcome("case-1")));
+        _root.Write("b.json", "b", 1, "run-b", new JsonArray(Case("case-1", "M:Shared.Checks")), new JsonArray(Outcome("case-1")));
+        _root.WriteCompilationOnly(CompilationOnlyLabel, "src/production");
+
+        // When
+        var result = _root.Reconcile("a.json", "b.json", CompilationOnlyLabel);
+
+        // Then
+        result.Report["findings"]!.AsArray().Where(static finding => finding!["kind"]!.GetValue<string>() == "missingCompilation")
+            .Should().NotContain(static finding => finding!["path"]!.GetValue<string>() == ProductionProject
+                || finding["identity"]!.GetValue<string>() == CompilationOnlyLabel);
+    }
+
+    [Theory]
+    [ClassData(typeof(ImplementsBindingTargets))]
+    public void ACompilationOnlyArtifactCarryingAnImplementsBinding_WhenTheImplementationLinkIsRequired_ShouldReportItSatisfied(string symbolId)
+    {
+        // Given
+        _root.DeclareProduction(ProductionProject);
+        _root.Require("implementation");
+        _root.Write("a.json", "a", 1, "run-a", new JsonArray(Case("case-1", "M:Shared.Checks")), new JsonArray(Outcome("case-1")));
+        _root.Write("b.json", "b", 1, "run-b", new JsonArray(Case("case-1", "M:Shared.Checks")), new JsonArray(Outcome("case-1")));
+        _root.WriteCompilationOnly(CompilationOnlyLabel, "src/production", ClaimBinding(symbolId, "implements"));
+
+        // When
+        var result = _root.Reconcile("a.json", "b.json", CompilationOnlyLabel);
+
+        // Then
+        result.Report["claims"]!.AsArray().Single()!["links"]!["implementation"]!["state"]!.GetValue<string>().Should().Be("satisfied");
+    }
+
+    [Fact]
+    public void ACompilationOnlyArtifactCarryingAVerifiesBinding_WhenNoTestArtifactBindsTheClaim_ShouldReportTheTestLinkMissing()
+    {
+        // Given
+        _root.Configure(static analysis =>
+        {
+            analysis["projects"]!.AsArray().Clear();
+            analysis["enforcement"]!.AsArray().Clear();
+        });
+        _root.DeclareProduction(ProductionProject);
+        _root.WriteCompilationOnly(CompilationOnlyLabel, "src/production", ClaimBinding("M:Shared.Production.Run", "verifies"));
+
+        // When
+        var result = _root.Reconcile(CompilationOnlyLabel);
+
+        // Then
+        result.Report["claims"]!.AsArray().Single()!["links"]!["test"]!["state"]!.GetValue<string>().Should().Be("missing");
+    }
+
+    [Theory]
+    [ClassData(typeof(ChangedCompilationOnlyInputs))]
+    public void ACompilationOnlyArtifactWhoseAssemblyOrIndexedInputChanged_WhenReconciled_ShouldReportItStaleExcludeItsBindingsAndTheImplementationLinkMissing(
+        string changed)
+    {
+        // Given
+        _root.Configure(static analysis =>
+        {
+            analysis["projects"]!.AsArray().Clear();
+            analysis["enforcement"]!.AsArray().Clear();
+        });
+        _root.DeclareProduction(ProductionProject);
+        _root.Require("implementation");
+        _root.WriteCompilationOnly(CompilationOnlyLabel, "src/production", ClaimBinding("M:Shared.Production.Run", "implements"));
+        File.AppendAllText(Path.Combine(_root.Root, changed), "\n");
+
+        // When
+        var result = _root.Reconcile(CompilationOnlyLabel);
+
+        // Then
+        result.Report["scope"]!["supplied"]!.AsArray().Single()!["state"]!.GetValue<string>().Should().NotBe("current");
+        result.Report["findings"]!.AsArray().Should().Contain(static finding => finding!["kind"]!.GetValue<string>() == "staleEvidence"
+            && (finding["path"]!.GetValue<string>() == CompilationOnlyLabel || finding["identity"]!.GetValue<string>() == CompilationOnlyLabel));
+        result.Report["bindings"]!.AsArray().Should().ContainSingle().Which!["current"]!.GetValue<bool>().Should().BeFalse();
+        result.Report["claims"]!.AsArray().Single()!["links"]!["implementation"]!["state"]!.GetValue<string>().Should().Be("missing");
+    }
+
+    [Fact]
+    public void AClaimWhoseImplementationLinkOnlyACompilationOnlyArtifactSatisfies_WhenReconciled_ShouldAddNoCaseOrOutcomeToTheClaim()
+    {
+        // Given
+        _root.DeclareProduction(ProductionProject);
+        _root.Require("implementation");
+        _root.Write("a.json", "a", 1, "run-a", new JsonArray(Case("case-1", "M:Shared.Checks")), new JsonArray(Outcome("case-1")));
+        _root.Write("b.json", "b", 1, "run-b", new JsonArray(Case("case-1", "M:Shared.Checks")), new JsonArray(Outcome("case-1")));
+        _root.WriteCompilationOnly(CompilationOnlyLabel, "src/production", ClaimBinding("M:Shared.Production.Run", "implements"));
+
+        // When
+        var result = _root.Reconcile("a.json", "b.json", CompilationOnlyLabel);
+
+        // Then
+        var claim = result.Report["claims"]!.AsArray().Single()!;
+        claim["links"]!["implementation"]!["state"]!.GetValue<string>().Should().Be("satisfied");
+        claim["cases"]!.AsArray().Select(static entry => entry!.GetValue<string>()).Should().Equal("case-1", "case-1");
+        result.Report["cases"]!.AsArray().Should().NotContain(static row => row!["project"]!.GetValue<string>() == ProductionProject);
+        result.Report["summary"]!["execution"]!["passed"]!.GetValue<int>().Should().Be(2);
+        result.Report["summary"]!["execution"]!["absent"]!.GetValue<int>().Should().Be(0);
+    }
+
+    [Theory]
+    [ClassData(typeof(UndeclaredCompilationOnlyFreshness))]
+    public void ACompilationOnlyArtifactOfAnUndeclaredProject_WhenReconciled_ShouldSatisfyNoLinkFromItAndReportNoFindingForIt(bool assemblyChanged)
+    {
+        // Given
+        _root.Require("implementation");
+        _root.Write("a.json", "a", 1, "run-a", new JsonArray(Case("case-1", "M:Shared.Checks")), new JsonArray(Outcome("case-1")));
+        _root.Write("b.json", "b", 1, "run-b", new JsonArray(Case("case-1", "M:Shared.Checks")), new JsonArray(Outcome("case-1")));
+        _root.WriteCompilationOnly(CompilationOnlyLabel, "src/production", ClaimBinding("M:Shared.Production.Run", "implements"));
+        if (assemblyChanged)
+        {
+            File.AppendAllText(Path.Combine(_root.Root, "src", "production", "production.dll"), "\n");
+        }
+
+        // When
+        var result = _root.Reconcile("a.json", "b.json", CompilationOnlyLabel);
+
+        // Then
+        result.Report["claims"]!.AsArray().Single()!["links"]!["implementation"]!["state"]!.GetValue<string>().Should().Be("missing");
+        result.Report["findings"]!.AsArray().Should().NotContain(static finding => finding!["path"]!.GetValue<string>() == CompilationOnlyLabel
+            || finding["identity"]!.GetValue<string>() == CompilationOnlyLabel || finding["path"]!.GetValue<string>() == ProductionProject
+            || finding["identity"]!.GetValue<string>() == ProductionProject);
+    }
+
+    [Fact]
+    public void AnUnreadableArtifactNamingAnUndeclaredProject_WhenReconciled_ShouldReportInvalidInputAtItsEvidencePath()
+    {
+        // Given
+        _root.Write("a.json", "a", 1, "run-a", new JsonArray(Case("case-1", "M:Shared.Checks")), new JsonArray(Outcome("case-1")));
+        _root.Write("b.json", "b", 1, "run-b", new JsonArray(Case("case-1", "M:Shared.Checks")), new JsonArray(Outcome("case-1")));
+        _root.WriteCompilationOnly(CompilationOnlyLabel, "src/production");
+        var unreadable = JsonNode.Parse(File.ReadAllText(Path.Combine(_root.Root, CompilationOnlyLabel)))!;
+        unreadable["results"] = new JsonObject { ["state"] = "available", ["runId"] = "run-production", ["cases"] = new JsonArray() };
+        File.WriteAllText(Path.Combine(_root.Root, CompilationOnlyLabel), unreadable.ToJsonString());
+
+        // When
+        var result = _root.Reconcile("a.json", "b.json", CompilationOnlyLabel);
+
+        // Then
+        result.Report["findings"]!.AsArray().Should().Contain(static finding => finding!["kind"]!.GetValue<string>() == "invalidInput"
+            && finding["path"]!.GetValue<string>() == CompilationOnlyLabel);
+    }
+
+    [Fact]
+    public void ACompilationOnlyArtifactOfADeclaredProjectWhoseExportIsRequired_WhenNoTestArtifactIsSupplied_ShouldReportItsCompilationMissing()
+    {
+        // Given
+        _root.Write("b.json", "b", 1, "run-b", new JsonArray(Case("case-1", "M:Shared.Checks")), new JsonArray(Outcome("case-1")));
+        _root.WriteCompilationOnly(CompilationOnlyLabel, "test/a");
+
+        // When
+        var result = _root.Reconcile("b.json", CompilationOnlyLabel);
+
+        // Then
+        result.Report["findings"]!.AsArray().Should().Contain(static finding => finding!["kind"]!.GetValue<string>() == "missingCompilation"
+            && finding["path"]!.GetValue<string>() == "test/a/a.csproj");
+    }
+
     /// <inheritdoc />
     public void Dispose()
     {
@@ -1014,6 +1197,31 @@ public sealed class EvidenceReconcilerIntegrationTests : IDisposable
         ["location"] = null,
     };
 
+    private static JsonObject ClaimBinding(string symbolId, string role) => new()
+    {
+        ["symbolId"] = symbolId,
+        ["role"] = role,
+        ["attributes"] = new JsonObject(),
+        ["shapeValid"] = true,
+        ["status"] = "resolved",
+        ["isEligible"] = true,
+        ["target"] = new JsonObject
+        {
+            ["kind"] = "claim",
+            ["epic"] = null,
+            ["feature"] = "cap:read",
+            ["id"] = "need/7",
+            ["state"] = "Active",
+            ["featureState"] = "approved",
+            ["relativePath"] = "src/read/.spec/README.md",
+            ["line"] = 8,
+        },
+        ["matches"] = new JsonArray(),
+        ["location"] = null,
+    };
+
+    private const string CompilationOnlyLabel = "production.compilation.json";
+    private const string ProductionProject = "src/production/production.csproj";
     private const string BoundClaimFile = "Feature: Read\n\n  @need/7\n  Scenario: Reads a value\n    Then it is read";
     private const string PlannedClaimFile = "Feature: Read\n\n  @need/7 @ignore\n  Scenario: Reads a value\n    Then it is read\n";
 

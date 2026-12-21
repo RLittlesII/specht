@@ -3,8 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Abstractions;
 using System.Linq;
-using System.Reflection.Metadata;
-using System.Reflection.PortableExecutable;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -33,34 +31,6 @@ public sealed class TestEvidenceVsTestLogger : ITestLoggerWithParameters
 
     /// <inheritdoc />
     public void Initialize(TestLoggerEvents events, Dictionary<string, string?> parameters) => Subscribe(events);
-
-    private static (string AssemblyName, string? Export) Export(byte[] bytes)
-    {
-        using var stream = new MemoryStream(bytes);
-        using var portable = new PEReader(stream);
-        var metadata = portable.GetMetadataReader();
-        var assemblyName = metadata.GetString(metadata.GetAssemblyDefinition().Name);
-        foreach (var handle in metadata.TypeDefinitions)
-        {
-            var type = metadata.GetTypeDefinition(handle);
-            if (metadata.GetString(type.Namespace) != "Specht.Generated" || metadata.GetString(type.Name) != "TestEvidenceCompilationExport")
-            {
-                continue;
-            }
-
-            foreach (var field in type.GetFields().Select(metadata.GetFieldDefinition))
-            {
-                var constant = field.GetDefaultValue();
-                if (metadata.GetString(field.Name) == "Json" && !constant.IsNil)
-                {
-                    var blob = metadata.GetBlobReader(metadata.GetConstant(constant).Value);
-                    return (assemblyName, blob.ReadUTF16(blob.Length));
-                }
-            }
-        }
-
-        return (assemblyName, null);
-    }
 
     private static string? Resolve(TestCase testCase, IReadOnlyList<TestEvidenceMethod> methods)
     {
@@ -186,21 +156,34 @@ public sealed class TestEvidenceVsTestLogger : ITestLoggerWithParameters
     {
         var directory = _fileSystem.Path.GetDirectoryName(source) ?? string.Empty;
         var configurationPath = _fileSystem.Path.Combine(directory, ConfigurationFileName);
-        if (!_fileSystem.File.Exists(configurationPath) || !_fileSystem.File.Exists(source))
+        if (!_fileSystem.File.Exists(configurationPath))
         {
             return;
         }
 
         var configuration = JsonNode.Parse(_fileSystem.File.ReadAllText(configurationPath))!;
         var outputPath = configuration["outputPath"]?.GetValue<string>();
-        var bytes = _fileSystem.File.ReadAllBytes(source);
-        var (assemblyName, export) = Export(bytes);
-        if (string.IsNullOrWhiteSpace(outputPath) || export is null)
+        if (string.IsNullOrWhiteSpace(outputPath))
         {
             return;
         }
 
-        var payload = JsonNode.Parse(export)!;
+        WriteCompilations(directory, _fileSystem.Path.GetFileName(source), outputPath!, configuration["assemblyPath"]?.GetValue<string>());
+        if (!_fileSystem.File.Exists(source))
+        {
+            return;
+        }
+
+        var bytes = _fileSystem.File.ReadAllBytes(source);
+        using var stream = new MemoryStream(bytes);
+        var exported = new TestEvidenceCompilationExportReader().Read(stream);
+        if (exported is null)
+        {
+            return;
+        }
+
+        var assemblyName = exported.AssemblyName;
+        var payload = JsonNode.Parse(exported.Json)!;
         var methods = payload["methods"].Deserialize<TestEvidenceMethod[]>(Json) ?? [];
         var scope = new CaseScope(payload["requiredCaseScope"]?.GetValue<string>());
         var identity = new TestEvidenceArtifact(Text(payload, "projectPath"), Text(payload, "targetFramework"),
@@ -267,6 +250,36 @@ public sealed class TestEvidenceVsTestLogger : ITestLoggerWithParameters
         };
         _fileSystem.Directory.CreateDirectory(_fileSystem.Path.GetDirectoryName(_fileSystem.Path.GetFullPath(outputPath!))!);
         _fileSystem.File.WriteAllText(outputPath!, new TestEvidenceArtifactWriter().Write(artifact));
+    }
+
+    private void WriteCompilations(string directory, string testAssemblyFileName, string outputPath, string? assemblyPath)
+    {
+        var evidenceFolder = _fileSystem.Path.GetDirectoryName(_fileSystem.Path.GetFullPath(outputPath))!;
+        var builder = new TestEvidenceCompilationOnlyArtifactBuilder();
+        foreach (var assemblyFile in _fileSystem.Directory.GetFiles(directory, "*.dll", SearchOption.TopDirectoryOnly)
+            .OrderBy(static file => file, StringComparer.Ordinal))
+        {
+            var file = _fileSystem.Path.GetFileName(assemblyFile);
+            if (string.Equals(file, testAssemblyFileName, StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            var bytes = _fileSystem.File.ReadAllBytes(assemblyFile);
+            using var stream = new MemoryStream(bytes);
+            var exported = new TestEvidenceCompilationExportReader().Read(stream);
+            if (exported is null)
+            {
+                continue;
+            }
+
+            var path = assemblyPath is null ? null
+                : assemblyPath.LastIndexOf('/') is var separator and >= 0 ? assemblyPath.Substring(0, separator + 1) + file : file;
+            var artifact = builder.Build(exported, Hash(bytes), path, AdapterId, AdapterVersion, ContractVersion);
+            _fileSystem.Directory.CreateDirectory(evidenceFolder);
+            _fileSystem.File.WriteAllText(_fileSystem.Path.Combine(evidenceFolder, builder.FileName(exported)),
+                new TestEvidenceArtifactWriter().Write(artifact));
+        }
     }
 
     private TestEvidenceDiscovery? Previous(string outputPath, TestEvidenceArtifact identity)

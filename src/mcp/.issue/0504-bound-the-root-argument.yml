@@ -1,0 +1,55 @@
+id: "0504"
+type: test
+title: Bound a call's root argument to the session root, in scenarios and tests, before it is built
+
+status: done
+
+value: 4
+risk: 2
+
+parent: "0132"
+children: []
+
+depends_on: []
+spikes: []
+
+spec: src/mcp/.spec/README.md
+
+claims:
+  - B-042
+  - B-052
+  - B-053
+  - B-054
+  - B-055
+
+created: "2026-12-20"
+updated: "2026-12-20"
+closed: "2026-12-20"
+
+summary: |
+  The planned per-call `root` argument (`0132-F4` B-027, B-028; `0132-F3` B-042 to B-051) let a call name any directory the process can read (§ 5 row 22, as it read before this item). Each call runs `dotnet tool list`, then `dotnet tool run specht` or `specht --version`, with that directory as the working directory, so the directory's local tool manifest and .NET configuration decide which program starts. Today the root is fixed at launch and no tool takes a `root`, so nothing is exposed yet.
+
+  Downstream, an agent configuration grants reviewing roles the MCP's read tools on the basis that they are read-only. Once a per-call `root` ships, a reviewer steered by a hostile checkout could point `root` at that checkout and have the host run a program the checkout chose, without the approval that gated the session's own server entry.
+
+  This item writes the bound before the argument is built: C-15, B-052 to B-055, the amended B-042 and B-047, § 5 row 22, their scenarios, and integration tests that hold the bound through the built host. The tests skip until item 0505 builds the argument; 0505 removes the skip.
+
+acceptance_criteria:
+  - "C-15 — a call's root argument admits only the session root or a folder beneath it, after symbolic links are resolved"
+  - "B-042 — an admitted root argument is answered, a link and the session root's resolved path included"
+  - "B-052 — a refused root argument fails the call"
+  - "B-053 — a refused root argument starts no program"
+  - "B-054 — the error names the argument and the bound"
+  - "B-055 — the error does not repeat the value"
+  - "§ 5 row 22 names what is refused, not what is allowed; `0132-F4` B-027 and B-028 cite C-15."
+  - "§ 9 carries a row naming a test for each id above."
+
+decisions:
+  - |
+    2026-12-20, the owner's directing session, on an adversary review of the agents repository's grant of the MCP read tools to reviewing roles: bound the per-call root to the launch root or a folder beneath it, after symbolic links are resolved, refuse anything else with a stated error, and add scenarios and tests before B-027 or B-028 is built. This narrows `0132-F3` OQ-14 (b)'s "one global entry serves every repository"; OQ-15 records what remains open.
+  - |
+    2026-12-20: the tests land skipped, naming item 0505, rather than red. The repository's build is a gate, and the argument they call does not exist yet; each was run unskipped once and failed for the reason it names.
+
+out_of_scope:
+  - "Building the root argument and its bound — item 0505."
+  - "Which package the pinned command comes from, and trusting its own `--version` — item 0506."
+  - "Telemetry from the `dotnet` processes the host starts — item 0507."

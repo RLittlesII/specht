@@ -1,7 +1,7 @@
 id: "0494"
 type: bug
 title: "Write only the test application's own export, with its assembly path, from the MTP collector"
-status: ready
+status: done
 value: 3
 risk: 2
 parent: "0201"
@@ -11,8 +11,8 @@ spikes: []
 spec: src/analyzers/TestEvidence/.spec/README.md
 claims: ["B-042", "B-043", "B-044"]
 created: "2026-12-14"
-updated: "2026-12-14"
-closed: null
+updated: "2026-12-18"
+closed: "2026-12-18"
 summary: |
   Cut from 0201-F3 by item 0450 (issue #640), from its reproduction (0201-F3
   § 10, 2026-12-14). The MTP collector takes the first loaded assembly
@@ -26,10 +26,11 @@ acceptance_criteria:
   - "B-043 - no test artifact without the test application's export"
   - "B-044 - the test assembly's repository-relative path recorded"
   - "Each test fails against the current collector before the change and passes after it."
-  - "A lesson records the specification gap in the same pull request as the fix."
-  - "§ 9 carries a row naming a test for each id above."
+  - "The specification gap's lesson is in place (0201-F3 lessons/0002); this pull request adds none."
+  - "The § 8 planned tests for B-042 to B-044 exist under the names § 8 gives them and pass; this item changes no file under `.spec/` (§ 9 is filled by the close-out specification change)."
 decisions:
   - "2026-12-14, item 0450 (0201-F3 decision 0012, not an owner ruling): with no export of its own, the collector writes no test artifact."
+  - "2026-12-18, item 0494 (not an owner ruling): the B-042 integration test also passes against the collector before the change, because the entry test assembly loads first; it guards against regression, and B-042's evidence of failing before the change is its unit test, whose test assembly is not the first exporting assembly loaded."
 out_of_scope:
   - "Artifacts for the other exported assemblies in the output folder: item 0495."
   - "MTP discovery left deferred: item 0497."

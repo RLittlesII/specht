@@ -36,6 +36,20 @@ internal static class TestEvidenceJson
         }
     }
 
+    public static string CompilationOnly
+    {
+        get
+        {
+            var artifact = JsonNode.Parse(Valid)!;
+            artifact["formatVersion"] = 4;
+            artifact["discovery"]!["state"] = "compilationOnly";
+            artifact["discovery"]!["sessionId"] = null;
+            artifact["discovery"]!["cases"] = new JsonArray();
+            artifact["results"] = new JsonObject { ["state"] = "absent" };
+            return artifact.ToJsonString();
+        }
+    }
+
     public static string ForMethod(string symbolId)
     {
         var artifact = JsonNode.Parse(Valid)!;

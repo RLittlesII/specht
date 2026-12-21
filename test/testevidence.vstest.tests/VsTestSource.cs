@@ -33,13 +33,7 @@ internal sealed class VsTestSource
             ["inputs"] = new JsonArray(),
             ["requiredCaseScope"] = requiredCaseScope,
         };
-        var tree = CSharpSyntaxTree.ParseText("namespace Specht.Generated { internal static class TestEvidenceCompilationExport { "
-            + "internal const string Json = " + SymbolDisplay.FormatLiteral(payload.ToJsonString(), true) + "; } }");
-        var compilation = CSharpCompilation.Create("A", [tree], [MetadataReference.CreateFromFile(typeof(object).Assembly.Location)],
-            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
-        using var assembly = new MemoryStream();
-        compilation.Emit(assembly).Success.Should().BeTrue();
-        FileSystem.AddFile(Source, new MockFileData(assembly.ToArray()));
+        FileSystem.AddFile(Source, new MockFileData(Emit("A", payload)));
         FileSystem.AddFile("A/bin/specht.test-evidence.config.json", new MockFileData(
             new JsonObject { ["outputPath"] = Output, ["assemblyPath"] = Source }.ToJsonString()));
     }
@@ -49,6 +43,25 @@ internal sealed class VsTestSource
     public string Source => "A/bin/A.dll";
 
     public string Output => "A/obj/specht-test-evidence/A-net10.0.json";
+
+    public void Add(string assemblyName, string? exportedProjectPath)
+    {
+        var digest = new TestEvidenceFingerprint().ComputeDigests([]);
+        var export = exportedProjectPath is null ? null : new JsonObject
+        {
+            ["projectPath"] = exportedProjectPath,
+            ["targetFramework"] = "net10.0",
+            ["configurationName"] = "Debug",
+            ["assemblyPath"] = null,
+            ["configurationFingerprint"] = new string('c', 64),
+            ["sourceFingerprint"] = digest,
+            ["policyFingerprint"] = digest,
+            ["methods"] = new JsonArray(),
+            ["bindings"] = new JsonArray(),
+            ["inputs"] = new JsonArray(),
+        };
+        FileSystem.AddFile("A/bin/" + assemblyName + ".dll", new MockFileData(Emit(assemblyName, export)));
+    }
 
     public SyntheticLoggerEvents Attach()
     {
@@ -86,6 +99,22 @@ internal sealed class VsTestSource
     {
         FileSystem.File.Exists(Output).Should().BeTrue("the logger writes the artifact at the configured output path");
         return JsonNode.Parse(FileSystem.File.ReadAllText(Output))!;
+    }
+
+    private static byte[] Emit(string assemblyName, JsonObject? export)
+    {
+        var source = "namespace " + assemblyName + " { public static class Library { } }";
+        if (export is not null)
+        {
+            source += " namespace Specht.Generated { internal static class TestEvidenceCompilationExport { internal const string Json = "
+                + SymbolDisplay.FormatLiteral(export.ToJsonString(), true) + "; } }";
+        }
+
+        var compilation = CSharpCompilation.Create(assemblyName, [CSharpSyntaxTree.ParseText(source)],
+            [MetadataReference.CreateFromFile(typeof(object).Assembly.Location)], new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+        using var assembly = new MemoryStream();
+        compilation.Emit(assembly).Success.Should().BeTrue();
+        return assembly.ToArray();
     }
 
     private static readonly JsonSerializerOptions Wire = new(JsonSerializerDefaults.Web);

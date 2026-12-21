@@ -74,4 +74,25 @@ public sealed class EvidenceWireParityUnitTests
         cli.IsValid.Should().BeTrue();
         JsonNode.DeepEquals(JsonSerializer.SerializeToNode(producer), JsonSerializer.SerializeToNode(cli.Artifact)).Should().BeTrue();
     }
+
+    [Fact]
+    public void ProducerCompilationOnlyArtifact_WhenReadByCli_ShouldRetainTheSameFields()
+    {
+        // Given
+        var test = new TestEvidenceArtifactReader().Read(TestEvidenceJson.Valid).Artifact!;
+        var producer = test with
+        {
+            Discovery = new TestEvidenceDiscovery(TestEvidenceDiscoveryState.CompilationOnly, null, test.Discovery.Methods, []),
+            Results = new TestEvidenceResults("absent", null, []),
+        };
+        var emitted = new TestEvidenceArtifactWriter().Write(producer);
+
+        // When
+        var cli = new CliEvidenceReader().Read(emitted);
+
+        // Then
+        cli.IsValid.Should().BeTrue();
+        cli.Artifact!.Discovery.State.Should().Be(Specht.Tool.Features.Evidence.Contract.TestEvidenceDiscoveryState.CompilationOnly);
+        JsonNode.DeepEquals(JsonSerializer.SerializeToNode(producer), JsonSerializer.SerializeToNode(cli.Artifact)).Should().BeTrue();
+    }
 }

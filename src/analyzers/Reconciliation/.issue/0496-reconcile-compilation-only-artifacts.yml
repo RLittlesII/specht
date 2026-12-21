@@ -1,7 +1,7 @@
 id: "0496"
 type: feature
 title: "Reconcile compilation-only artifacts and count their implements bindings"
-status: ready-for-architecture
+status: done
 value: 4
 risk: 3
 parent: "0201"
@@ -11,8 +11,8 @@ spikes: []
 spec: src/analyzers/Reconciliation/.spec/README.md
 claims: ["B-048", "B-049", "B-050", "B-051", "B-052", "B-053", "B-054"]
 created: "2026-12-14"
-updated: "2026-12-14"
-closed: null
+updated: "2026-12-19"
+closed: "2026-12-19"
 summary: |
   Cut from 0201-F5 by item 0450 (issue #640), on decision 0010. `specht
   evidence` reads a current compilation-only artifact of a declared project

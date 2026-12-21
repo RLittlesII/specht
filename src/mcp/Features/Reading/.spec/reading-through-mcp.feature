@@ -37,9 +37,9 @@ Feature: Reading through MCP
 
   @B-028
   Scenario: A call naming a root is answered for that root
-    Given another repository with a violation the check reports
-    When the verdict is asked for naming the other repository as its root
-    Then the answer is exactly what the check writes as its JSON report for the other repository
+    Given a repository beneath the server's root with a violation the check reports
+    When the verdict is asked for naming that repository as its root
+    Then the answer is exactly what the check writes as its JSON report for that repository
 
   @B-003
   Scenario: A rule's text is what explaining it prints

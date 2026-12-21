@@ -148,4 +148,28 @@ public sealed class TestEvidenceArtifactReaderUnitTests
         testCase.Owned.Should().BeNull();
         testCase.Selected.Should().BeNull();
     }
+
+    [Fact]
+    public void CompilationOnlyArtifact_WhenRead_ShouldExposeItsMethodsBindingsAndInputsWithNoCasesOrResults()
+    {
+        // Given
+        var json = TestEvidenceJson.CompilationOnly;
+
+        // When
+        var result = new TestEvidenceArtifactReader().Read(json);
+
+        // Then
+        result.IsValid.Should().BeTrue();
+        result.Artifact!.ProjectPath.Should().Be("test/Example.Tests.csproj");
+        result.Artifact.AssemblyName.Should().Be("Example.Tests");
+        result.Artifact.Discovery.State.Should().Be(TestEvidenceDiscoveryState.CompilationOnly);
+        result.Artifact.Discovery.SessionId.Should().BeNull();
+        result.Artifact.Discovery.Methods.Should().ContainSingle().Which.SymbolId.Should().Be("M:Example.Tests.Sample.Run");
+        result.Artifact.Bindings.Should().ContainSingle().Which.Target!.Id.Should().Be("B-001");
+        result.Artifact.Inputs.Select(static input => input.Path).Should().Equal(".specht/manifest.json", ".specht/schema/feature.json",
+            "src/feature/.spec/README.md", "test/Sample.cs");
+        result.Artifact.Discovery.Cases.Should().BeEmpty();
+        result.Artifact.Results.State.Should().Be("absent");
+        result.Artifact.Results.Cases.Should().BeEmpty();
+    }
 }

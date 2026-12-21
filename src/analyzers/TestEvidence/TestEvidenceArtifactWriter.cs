@@ -12,7 +12,8 @@ public sealed class TestEvidenceArtifactWriter
         var value = new JsonObject
         {
             ["format"] = "specht.test-evidence",
-            ["formatVersion"] = artifact.Discovery.Cases.Any(StatesCaseFacts) ? 3 : 1,
+            ["formatVersion"] = artifact.Discovery.State == TestEvidenceDiscoveryState.CompilationOnly ? 4
+                : artifact.Discovery.Cases.Any(StatesCaseFacts) ? 3 : 1,
             ["project"] = new JsonObject { ["path"] = artifact.ProjectPath, ["targetFramework"] = artifact.TargetFramework },
             ["configuration"] = new JsonObject
             {
@@ -56,7 +57,7 @@ public sealed class TestEvidenceArtifactWriter
 
     private static JsonObject Discovery(TestEvidenceDiscovery discovery) => new()
     {
-        ["state"] = discovery.State.ToString().ToLowerInvariant(),
+        ["state"] = StateName(discovery.State),
         ["sessionId"] = discovery.SessionId,
         ["methods"] = new JsonArray(discovery.Methods.Select(static method => new JsonObject
         {
@@ -69,6 +70,9 @@ public sealed class TestEvidenceArtifactWriter
         }).ToArray()),
         ["cases"] = new JsonArray(discovery.Cases.Select(static item => (JsonNode?) Case(item)).ToArray()),
     };
+
+    private static string StateName(TestEvidenceDiscoveryState state) => state == TestEvidenceDiscoveryState.CompilationOnly
+        ? "compilationOnly" : state.ToString().ToLowerInvariant();
 
     private static JsonObject Case(TestEvidenceCase item)
     {
