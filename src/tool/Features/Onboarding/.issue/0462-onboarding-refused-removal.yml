@@ -19,7 +19,7 @@ claims:
   - B-021
 
 created: "2026-11-30"
-updated: "2026-11-30"
+updated: "2026-12-21"
 closed: null
 
 summary: |
@@ -53,6 +53,11 @@ decisions:
     inheriting 0384's. Not added to `.issue/.goal`: the 0.9.0 finish line
     names child items explicitly so a newly cut one does not enlarge the
     release silently, and adding it is the owner's call.
+  - |
+    2026-12-21, spec-author: confirmed against source while grooming 0.11.0
+    (item 0508). `Unrun` in `OnboardCommand.cs` calls `store.Delete(output)`
+    with no catch. Item 0463 scheduled this item in 0.11.0, so the note above
+    about the 0.9.0 finish line is past.
 
 out_of_scope:
   - "A refused removal of `--report` by the check — `0001-F3` B-044 has the same gap and is that Feature's."

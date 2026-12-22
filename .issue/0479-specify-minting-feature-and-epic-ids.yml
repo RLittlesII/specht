@@ -11,7 +11,7 @@ spikes: []
 spec: null
 claims: []
 created: "2026-12-09"
-updated: "2026-12-09"
+updated: "2026-12-21"
 closed: null
 summary: |
   Adopt https://github.com/RLittlesII/specht/issues/988 as a proposed
@@ -30,8 +30,10 @@ acceptance_criteria:
   - "Reproduce today's refusal of a `feature` and an `epic` request under a manifest that opts them in."
   - "Agree under 0001-F19, and 0001-F7's schema compatibility (decision 0022), whether and how `feature` and `epic` join `ids`, including the collision check and the interplay with the `identifiers` grammars and frontmatter id patterns."
   - "Cut delivery items only after the agreement; each new claim has a falsifiable scenario."
+  - "The agreement pull request adds each delivery item it cuts to the 0.11.0 finish line in `.issue/.goal` and docs/roadmap.md."
 decisions:
   - "2026-12-09, repository owner: adopt the outside report as local work in 0.11.0; implementation follows its agreement."
+  - "2026-12-21, spec-author (item 0508): runs before the delivery items it cuts. If the agreement makes the change an opt-in addition (0001-F7 C-11, decision 0022) it is a candidate for schema 0.5.1 while that version is unpublished; the agreement decides. It amends 0001-F19, as 0459 and items 0498 to 0501 do, so one writer at a time."
 out_of_scope:
   - "Minting `task` ids; they stay sequenced under their epic."
   - "Product implementation in the organization change; new behavior requires its specification and scenarios first."

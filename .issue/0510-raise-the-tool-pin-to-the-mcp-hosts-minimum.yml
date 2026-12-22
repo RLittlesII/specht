@@ -1,0 +1,40 @@
+id: "0510"
+type: chore
+title: Raise this repository's specht.tool pin to one its MCP host accepts
+status: ready
+value: 3
+risk: 1
+parent: null
+children: []
+depends_on: []
+spikes: []
+spec: null
+claims: []
+created: "2026-12-21"
+updated: "2026-12-21"
+closed: null
+summary: |
+  Observed 2026-12-21, calling the MCP host's `rules` tool in this
+  repository: "specht.tool 0.5.35-preview states version 0.5.35, older than
+  the minimum 0.6.1 this host requires." `.config/dotnet-tools.json` pins
+  `0.5.35-preview`, and `Minimum` in
+  `src/mcp/Features/PinnedTool/SpechtTool.cs` is `0.6.1`. The refusal is
+  specified (`0132-F3` B-027), so the defect is this repository's pin and
+  not the host.
+
+  The pin also carries no schema above `0.3.1`, while `.specht/manifest.json`
+  pins `0.5.0`. Tag `v0.10.1-preview` carries `0.5.0`.
+
+  Item 0328 chose the pin on 2026-11-09 as the newest public release then
+  verified. No record found says why it stayed when the host's minimum rose
+  to `0.6.1` (item 0433, 2026-11-11).
+acceptance_criteria:
+  - "`.config/dotnet-tools.json` pins a published `specht.tool` at or above the host's minimum that carries schema `0.5.0`, the version this repository pins."
+  - "An MCP `rules` call in this repository answers with the pinned rules."
+  - "`./build.sh Specht` passes."
+  - "No .feature change needed: dependency bump; product behavior is unchanged. Constraints preserved: 0055-F7 C-5; 0132-F3 B-027 is unchanged."
+decisions:
+  - "2026-12-21, spec-author: cut while grooming 0.11.0 (item 0508). Value 3 and risk 1 were set by the coordinating session."
+out_of_scope:
+  - "Adopting schema `0.5.1`, and the package that carries it - item 0502."
+  - "The host's minimum version - `0132-F3` B-027."

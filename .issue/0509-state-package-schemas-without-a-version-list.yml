@@ -1,0 +1,32 @@
+id: "0509"
+type: chore
+title: Correct the README's statement of which packages ship which schemas
+status: ready
+value: 2
+risk: 1
+parent: null
+children: []
+depends_on: []
+spikes: []
+spec: null
+claims: []
+created: "2026-12-21"
+updated: "2026-12-21"
+closed: null
+summary: |
+  README.md § Manifest says the `specht.tool` packages released so far,
+  through `0.6.4-preview`, ship schemas up to `0.3.1`, and that schemas
+  `0.4.0` and `0.5.0` ship in a later release. Both have shipped: tag
+  `v0.7.1-preview` carries `0.4.0`, and `v0.8.1-preview` and every later
+  tag carry `0.5.0`. The sentence names the newest release, so each
+  release makes it stale again.
+acceptance_criteria:
+  - "README.md § Manifest no longer says `0.4.0` or `0.5.0` ship in a later release, or that released packages stop at `0.3.1`."
+  - "The replacement names no newest package or schema version, so a release does not make it false; it says how a reader finds what the installed tool ships, such as `specht schema list`."
+  - "The sample's pin and the text around it agree with each other."
+  - "No .feature change needed: documentation correction; product behavior is unchanged. Constraints preserved: 0001-F7 C-1."
+decisions:
+  - "2026-12-21, spec-author: cut while grooming 0.11.0 (item 0508). Value 2 and risk 1 are spec-author's."
+out_of_scope:
+  - "A test or generated table that maps packages to schemas."
+  - "The README's other sections."

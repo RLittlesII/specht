@@ -18,7 +18,7 @@ spec: null
 claims: []
 
 created: "2026-12-03"
-updated: "2026-12-09"
+updated: "2026-12-21"
 closed: null
 
 summary: |
@@ -44,6 +44,18 @@ summary: |
   report on this tree. Both are spec-author's reading, not the owner's.
   The owner placed it in milestone 0.11.0 on 2026-12-09 (decisions).
 
+  Three ids are already claimed twice on `main`, by file name, listed
+  2026-12-21; the check was not run with the keys declared:
+  0193 - `.issue/0193-commit-citations-survive-the-merge.yml`, done, and
+  epic 0193, open; 0220 - `.issue/0220-rule-page-versioning-spike.yml` and
+  `.performance/benchmarks/Startup/.issue/0220-cold-start-baseline-bundled-framework.yml`,
+  both done; 0433 -
+  `.issue/0433-show-the-three-packages-and-an-end-to-end-walkthrough.yml` and
+  `src/mcp/Features/Reading/.issue/0433-mcp-mint-tool.yml`, both done.
+
+  It edits the delivery reference that open pull request #1037 also edits,
+  so it follows that merge.
+
   No exemption line is claimed: none of AGENTS.md's closed categories
   (refactor, rename, formatting, dependency bump) fits declaring rule
   inputs in the manifest. If delivery treats the change as touching
@@ -52,6 +64,11 @@ summary: |
 acceptance_criteria:
   - "`0101-F8` A-7 - `.specht/manifest.json` declares this repository's work-item files with their id grammar and names `.issue/.sequence`, under the keys `0001-F5` B-107 defines."
   - "The self-check (`./build.sh Specht`) passes with both rules running; any `SPEC5005` or `SPEC5006` finding it reports on this tree is fixed, or recorded in this item's decisions with the owner's ruling."
+  - "One done item of each pair 0193, 0220 and 0433 takes a new id, claimed at delivery: for 0193 the item, never the open epic; for 0220 and 0433 the item with the fewest citations."
+  - "Every tracked citation of a renumbered item follows it, and a citation of the other holder of the number stays. Commits already on `main` keep the old number."
+  - "`SPEC5005` stays an error in this repository's manifest, with no exemption."
+  - "AGENTS.md § Stable IDs records these renumbered items as an exception to its rule that ids are never renumbered."
+  - "The mirror finds an issue by the item id in its marker, so delivery checks, and reports, what each renumber does to the mirrored issues of both holders."
   - "`0001-F4` B-004's test still passes: the work-item keys are consumer configuration (`0101-F8` C-12), not tool-owned."
   - "`0109-F1` B-015 still holds: the engine embeds `.specht/manifest.json` as its default manifest and `SpechtTreeGenerator` writes it into a generated tree with no sequence file, so a sequence key declared there would make that tree report `SPEC5006`."
   - "The `specht-conventions` delivery reference names `SPEC5005` and `SPEC5006` where it says a clash is not reported (item 0128's criterion)."
@@ -59,6 +76,8 @@ acceptance_criteria:
 decisions:
   - "2026-12-03, repository owner, recorded by spec-author: on `0101-F8` review round 5's blocking finding on A-7, selected \"Cut an adoption item (Recommended)\" (`0101-F8` decision 0017). Cut as this item; `.issue/.sequence` held 0474, no pull request was open."
   - "2026-12-09, repository owner: schedule this item in 0.11.0 beside the adopted outside report #988 (item 0479)."
+  - "2026-12-21, repository owner, on the three pairs: selected \"Renumber one of each (Recommended)\". One done item in each pair takes a new id, as ruled for the 0118 pair on 2026-10-10; `SPEC5005` stays an error. Recorded by spec-author (item 0508)."
+  - "2026-12-21, spec-author's call: which item of the 0220 and 0433 pairs moves is delivery's, by fewest citations."
 
 out_of_scope:
   - "Any change to `SPEC5005` or `SPEC5006` themselves - `0101-F8`, everything in § 5."

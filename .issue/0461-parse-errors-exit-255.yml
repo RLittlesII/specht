@@ -1,17 +1,17 @@
 id: "0461"
 type: bug
 title: "A command line the host rejects exits 255"
-status: blocked
+status: ready-for-architecture
 value: 2
 risk: 2
 parent: null
 children: []
 depends_on: []
 spikes: []
-spec: null
+spec: src/tool/Features/Check/.spec/README.md
 claims: []
 created: "2026-11-28"
-updated: "2026-11-28"
+updated: "2026-12-21"
 closed: null
 summary: |
   Observed 2026-11-28 on the built tool (`dotnet run -f net10.0 --
@@ -39,18 +39,23 @@ summary: |
   `docs/exit-codes.md` nor `docs/cli.md`. `0001-F15` meets the same
   question for `--output` typed with no value.
 
-  Blocked on `0001-F2` OQ-13, which decides whether C-2 covers a rejected
-  command line. Value 2: no verdict is wrong, but a script reading the
+  `0001-F2` OQ-13 is resolved: C-2 covers a rejected command line, which
+  returns `2`, the missing-input code. Value 2: no
+  verdict is wrong, but a script reading the
   exit code sees an undocumented code. Risk 2: the change is one host
-  composition point and its tests, once the question is answered.
+  composition point and its tests. `claims` stays empty until `0001-F2` states
+  them.
 
   Filed by spec-author.
 acceptance_criteria:
-  - "`0001-F2` OQ-13 is resolved by the owner."
-  - "If resolved toward a mapped code: a claim and scenario in `0001-F2` state the code and output for a rejected command line before any code change, and `0002-F1` OQ-5 is answered in the same change."
-  - "If resolved as outside C-2: C-2 is amended in place to say so, and the item closes as a specification delta only."
-decisions: []
+  - "A claim and scenario in `0001-F2` state the code, `2`, and the output for a rejected command line before any code change, and this item lists the claim."
+  - "`0002-F1` OQ-5 is answered in the same change."
+  - "An unknown command, an unknown option and an option typed without its value each exit `2`; none returns `255`."
+  - "The host and the command tester share one mapping."
+  - "`0001-F2` C-2 holds as written."
+decisions:
+  - "2026-12-21, repository owner, on `0001-F2` OQ-13: selected \"Map to 2 (Recommended)\", reading (a). Recorded by spec-author (item 0508)."
 out_of_scope:
-  - "Deciding the exit code in this item; that is `0001-F2` OQ-13."
+  - "A sixth exit code - `0001-F2` OQ-13 reading (c), not selected."
   - "Changing Spectre.Console.Cli's message text."
   - "`--version` beside other arguments; that is `0001-F2` OQ-8."
