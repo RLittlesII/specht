@@ -1,0 +1,63 @@
+id: "0513"
+type: task
+title: Mint epic ids in the sequence work items share
+
+status: ready-for-architecture
+
+value: 3
+risk: 2
+
+parent: "0412"
+children: []
+
+depends_on: ["0512", "0501"] # 0512 admits the `epic` record and mints it; 0501 builds the one sequence work items share with the epics
+spikes: []
+
+spec: src/specht/Identifiers/.spec/README.md
+
+claims:
+  - B-119
+  - B-120
+  - B-121
+  - B-122
+
+created: "2026-12-22"
+updated: "2026-12-22"
+closed: null
+
+summary: |
+  As an agent session cutting an epic in a repository that numbers its
+  epics, I want `specht mint epic` to print the next number in the
+  sequence its work items use, so that no work item and no other
+  worktree's epic takes it.
+
+  Item 0501 counts epic ids toward the next work-item number. This item
+  mints the epic side from the same highest number and the same
+  reservation state (C-27), each id at its own type's `width` (B-089).
+  Its `item` side stands on OQ-32's default.
+
+  Value 3 and risk 2 are spec-author's cut call, not an owner ruling: a
+  second type over the state 0501 builds.
+
+acceptance_criteria:
+  - "B-119 - an epic number above the highest work item"
+  - "B-120 - an epic number above the highest epic"
+  - "B-121 - an epic number above a reserved work-item number"
+  - "B-122 - a work-item number above a reserved epic number"
+  - "This item merges before a published package carries schema 0.5.1 (`0001-F7` C-1)."
+  - "`docs/configuration.md` and `docs/cli.md` state that `epic` takes `sequence`, in one sequence with `item`, and that `feature` does not."
+  - "§ 9 carries a row naming a test for each claim above."
+  - "Constraints preserved: C-11, C-22, C-24."
+
+decisions:
+  - |
+    2026-12-22, spec-author: cut by spike 0479 on the repository owner's
+    selection "Both random, epic sequence (Recommended)", among options
+    an agent wrote (decision 0009). The slicing, value and risk are
+    spec-author's.
+
+out_of_scope:
+  - "The `epic` record and its Nano ID and Snowflake ids - item 0512."
+  - "The sequence strategy for `feature` ids - § 5 row 35."
+  - "Opting this repository's epics in to the strategy - item 0502 does not name them."
+  - "Everything in § 5 of the spec."

@@ -20,7 +20,7 @@ claims:
   - B-101
 
 created: "2026-12-16"
-updated: "2026-12-16"
+updated: "2026-12-22"
 closed: null
 
 summary: |
@@ -35,8 +35,8 @@ summary: |
   both share (C-27). `task` stays refused (B-061). It proceeds on OQ-32's
   default for the record's shape and places.
 
-  It does not wait on item 0479: that spike asks whether an `epic` id is
-  minted, and this item only reads epic ids already in the tree.
+  This item only reads epic ids already in the tree. Item 0513, after it,
+  mints `epic` ids from the same sequence (decision 0009).
 
   Value 4 and risk 3 are spec-author's cut call, not an owner ruling:
   work items are the ids lesson 0005 records reaching `main` twice.
@@ -54,6 +54,6 @@ decisions:
     spec-author's; OQ-32 is open on spec-author's proposed default.
 
 out_of_scope:
-  - "A `task` id, and an `epic` id under any strategy - § 5 row 30; item 0479."
+  - "A `task` id - § 5 row 30; and an `epic` id under any strategy - items 0512 and 0513."
   - "Retiring `.issue/.sequence` and adopting the strategy here - item 0502."
   - "Everything in § 5 of the spec."
