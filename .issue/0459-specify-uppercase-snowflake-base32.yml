@@ -1,18 +1,18 @@
 id: "0459"
 type: spike
 title: "Specify opt-in uppercase base32 formatting for Snowflake ids"
-status: ready
+status: done
 value: 3
 risk: 2
 parent: "0001"
 children: []
 depends_on: []
 spikes: []
-spec: null
-claims: []
+spec: src/specht/Identifiers/.spec/README.md
+claims: ["B-054", "B-104", "B-105", "B-106", "B-107", "B-108"]
 created: "2026-11-25"
 updated: "2026-12-21"
-closed: null
+closed: "2026-12-21"
 summary: |
   Adopt https://github.com/RLittlesII/specht/issues/923 as a proposed
   extension of 0001-F19. FormattingDecorator currently accepts none and
@@ -27,5 +27,7 @@ acceptance_criteria:
 decisions:
   - "2026-11-25, repository owner: adopt the outside-report reconciliation as local work; implementation follows its agreement."
   - "2026-12-21, spec-author (item 0508): runs before the delivery items it cuts. If the agreement makes the change an opt-in addition (0001-F7 C-11, decision 0022) it is a candidate for schema 0.5.1 while that version is unpublished; the agreement decides. It amends 0001-F19, as 0479 and items 0498 to 0501 do, so one writer at a time."
+  - "2026-12-21, repository owner, selecting among options an agent wrote: `New encoding value (Recommended)` for how a manifest opts in, and `0.5.1, consumer sets grammar (Recommended)` for the schema version and grammars."
+  - "2026-12-21, spec-author: outcome, recorded in 0001-F19 decision 0008. Snowflake takes the encoding `base32-upper` from schema 0.5.1; the default stays lower-case `base32`. Added B-104 to B-108 and C-28; amended B-054 and C-15. Time, head, validation, the collision guard, CLI and MCP output and existing ids are held by claims that already stood (0001-F19 § 10). Cut item 0511, added to the 0.11.0 finish line and docs/roadmap.md. No open question remains."
 out_of_scope:
   - "Product implementation in the organization change; new behavior requires its specification and scenarios first."
