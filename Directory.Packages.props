@@ -1,5 +1,4 @@
 <Project>
-
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
@@ -8,7 +7,6 @@
     <SpechtTestingPlatformVersion>2.5.3</SpechtTestingPlatformVersion>
     <SpechtTestingPlatformVersion Condition="'$(MSBuildProjectName)' == 'testevidence.mtp' or '$(MSBuildProjectName)' == 'testevidence.mtp.collector'">2.0.0</SpechtTestingPlatformVersion>
   </PropertyGroup>
-
   <ItemGroup Label="Analyzers">
     <PackageVersion Include="Roslynator.Analyzers" Version="5.0.1" />
     <PackageVersion Include="Roslynator.Formatting.Analyzers" Version="5.0.1" />
@@ -16,16 +14,14 @@
     <PackageVersion Include="Rocket.Surgery.Airframe.CodeAnalysis" Version="0.12.3" />
     <PackageVersion Include="Specht.CodeAnalysis" Version="$(SpechtCodeAnalysisPackageVersion)" Condition="'$(SpechtCodeAnalysisPackageVersion)' != ''" />
   </ItemGroup>
-
   <ItemGroup Label="Engine">
     <PackageVersion Include="JsonSchema.Net" Version="9.4.0" />
-    <PackageVersion Include="YamlDotNet" Version="18.1.0" />
+    <PackageVersion Include="YamlDotNet" Version="18.1.2" />
     <PackageVersion Include="Markdig" Version="1.4.0" />
     <PackageVersion Include="TestableIO.System.IO.Abstractions.Wrappers" Version="23.1.1" />
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="11.0.1" />
     <PackageVersion Include="Scrutor" Version="7.0.0" />
   </ItemGroup>
-
   <ItemGroup Label="Compiler components">
     <PackageVersion Include="JsonPointer.Net" Version="7.1.1" />
     <PackageVersion Include="Microsoft.Testing.Platform" Version="$(SpechtTestingPlatformVersion)" />
@@ -35,28 +31,23 @@
     <PackageVersion Include="System.Text.Json" Version="11.0.1" />
     <PackageVersion Include="System.Collections.Immutable" Version="11.0.1" />
   </ItemGroup>
-
   <ItemGroup Label="Cli">
     <PackageVersion Include="Spectre.Console.Cli" Version="0.57.2" />
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="11.0.1" />
   </ItemGroup>
-
   <ItemGroup Label="Mcp">
     <PackageVersion Include="ModelContextProtocol" Version="2.4.1" />
   </ItemGroup>
-
   <ItemGroup Label="Build">
     <PackageVersion Include="Nuke.Common" Version="10.1.0" />
     <PackageVersion Include="Nerdbank.GitVersioning" Version="3.10.94" />
     <PackageVersion Include="NuGet.Packaging" Version="8.0.1" />
-    <PackageVersion Include="Rocket.Surgery.Nuke" Version="2.9.12"/>
+    <PackageVersion Include="Rocket.Surgery.Nuke" Version="2.9.12" />
     <PackageVersion Include="System.Security.Cryptography.Xml" Version="10.0.16" />
   </ItemGroup>
-
   <ItemGroup Label="Spike 0236 only">
     <PackageVersion Include="Microsoft.Playwright.Xunit.v3" Version="1.66.1" />
   </ItemGroup>
-
   <ItemGroup Label="Testing">
     <PackageVersion Include="xunit.v3.mtp-v2" Version="4.0.4" />
     <PackageVersion Include="xunit.v3" Version="4.0.4" />
@@ -69,20 +60,16 @@
     <PackageVersion Include="TestableIO.System.IO.Abstractions.TestingHelpers" Version="23.1.1" />
     <PackageVersion Include="Microsoft.Extensions.TimeProvider.Testing" Version="11.1.0" />
   </ItemGroup>
-
   <ItemGroup Label="VSTest logger">
     <PackageVersion Include="Microsoft.TestPlatform.ObjectModel" Version="18.13.0" />
   </ItemGroup>
-
   <ItemGroup Label="VSTest evidence fixture only">
     <PackageVersion Include="xunit" Version="2.9.3" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageVersion Include="Reqnroll.xUnit" Version="3.3.4" />
   </ItemGroup>
-
   <ItemGroup Label="Benchmarking">
     <PackageVersion Include="BenchmarkDotNet" Version="0.15.8" />
   </ItemGroup>
-
 </Project>
