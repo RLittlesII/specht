@@ -1723,3 +1723,78 @@ Feature: The manifest carries the roles
     And a work-item file whose id is four Arabic-Indic digits
     When the work-item files are read
     Then that file's id does not match the work-item id grammar
+
+  @B-120
+  Scenario Outline: A Feature or epic ids record is accepted from schema 0.5.1
+    Given the manifest pins schema version "0.5.1"
+    And the manifest gives <type> a record of <members>
+    When the check runs
+    Then the manifest is accepted
+
+    Examples:
+      | type        | members                                  |
+      | Feature IDs | a plain text                             |
+      | Feature IDs | a plain text and an opt-in to minting    |
+      | epic IDs    | an opt-in to minting                     |
+      | epic IDs    | a plain text and a "$comment" annotation |
+
+  @B-121
+  Scenario Outline: A Feature or epic plain text left out is the shipped one
+    Given the manifest pins schema version "0.5.1"
+    And the manifest's ids key <shape>
+    When the manifest is loaded
+    Then the plain text of <type> is "<plain>"
+
+    Examples:
+      | shape                                              | type        | plain |
+      | holds no record for Feature IDs                    | Feature IDs | F{id} |
+      | gives Feature IDs a record of an opt-in to minting | Feature IDs | F{id} |
+      | holds no record for epic IDs                       | epic IDs    | {id}  |
+      | gives epic IDs a record of an opt-in to minting    | epic IDs    | {id}  |
+
+  @B-122 @B-022 @B-023
+  Scenario Outline: A grammar or form in a Feature or epic ids record is rejected
+    Given the manifest pins schema version "0.5.1"
+    And the manifest's ids key gives <type> a record with <a member>
+    When the check runs
+    Then the manifest is rejected
+    And the rejection names <member>
+
+    Examples:
+      | type        | a member      | member                    |
+      | Feature IDs | an id pattern | the feature record's id   |
+      | Feature IDs | a form        | the feature record's form |
+      | epic IDs    | an id pattern | the epic record's id      |
+      | epic IDs    | a form        | the epic record's form    |
+      | epic IDs    | a prefix      | the epic record's prefix  |
+
+  @B-083 @boundary
+  Scenario Outline: A schema before 0.5.1 rejects a Feature or epic ids record
+    Given the manifest pins schema version "0.5.0"
+    And the manifest gives <type> a record of a plain text
+    When the check runs
+    Then the manifest is rejected
+    And the rejection names <member>
+
+    Examples:
+      | type        | member             |
+      | Feature IDs | the feature member |
+      | epic IDs    | the epic member    |
+
+  @B-123
+  Scenario: Feature and epic ids records leave the check unchanged
+    Given the manifest pins schema version "0.5.1"
+    And the manifest gives Feature and epic IDs records of their own
+    And it opts Feature and epic IDs in to minting
+    And a tree with one malformed Feature ID and one malformed epic ID
+    When the check runs
+    Then the report equals the report for the same tree with those records and the opt-in removed
+
+  @B-123 @boundary
+  Scenario: An epic ids record does not declare an epic tier
+    Given the manifest pins schema version "0.5.1"
+    And the manifest declares no epic grammar
+    And it opts epic IDs in to minting
+    And a Feature that belongs to no epic
+    When the check runs
+    Then the report equals the report for the same tree with the opt-in removed

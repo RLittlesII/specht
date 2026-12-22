@@ -1,0 +1,100 @@
+id: "0512"
+type: task
+title: Mint Feature and epic ids under schema 0.5.1
+
+status: ready-for-architecture
+
+value: 3
+risk: 3
+
+parent: "0412"
+children: []
+
+depends_on: ["0498"] # 0498 cuts schema 0.5.1, the first version that accepts the two records
+spikes: []
+
+spec: src/specht/Identifiers/.spec/README.md
+
+claims:
+  - B-018
+  - B-061
+  - B-068
+  - B-109
+  - B-110
+  - B-111
+  - B-112
+  - B-113
+  - B-114
+  - B-115
+  - B-116
+  - B-117
+  - B-118
+  - 0001-F5 B-022 # cross-Feature: B-122's rejection exits 3
+  - 0001-F5 B-023 # cross-Feature: B-122's rejection is the run's only output
+  - 0001-F5 B-083 # cross-Feature: the ids key admits feature and epic from 0.5.1
+  - 0001-F5 B-120 # cross-Feature: a feature or epic record of plain and mint accepted
+  - 0001-F5 B-121 # cross-Feature: the plain text a record leaves out
+  - 0001-F5 B-122 # cross-Feature: an id, a form or another member rejected
+  - 0001-F5 B-123 # cross-Feature: the check's verdicts unchanged by the two records
+
+created: "2026-12-22"
+updated: "2026-12-22"
+closed: null
+
+summary: |
+  As a consumer whose Features and epics are cut on parallel branches, I
+  want `specht mint feature` and `specht mint epic` to draw an id with
+  the strategy my manifest names, so that no two branches take the same
+  one (https://github.com/RLittlesII/specht/issues/988).
+
+  Schema `0.5.1` admits a `feature` and an `epic` record holding `plain`
+  and `mint` alone (C-29), and its shipped manifest carries both with a
+  `plain` and no `mint`. The type's grammar stays in `identifiers`, and
+  the whole minted id must match it. The guard reads every Feature id,
+  epic id and work-item id the tree holds (A-14).
+
+  It proceeds on OQ-34's default: a drawn epic id that is all digits is
+  left as it is, and the documentation warns.
+
+  Value 3 and risk 3 are spec-author's cut call, not an owner ruling: two
+  types, a grammar read in a second place and a wider guard.
+
+acceptance_criteria:
+  - "B-018 - a `task` request, or `epic` or `feature` below 0.5.1, nothing printed"
+  - "B-061 - opting in `task`, or `epic` or `feature` below 0.5.1, is an invalid manifest for minting"
+  - "B-068 - `feature` and `epic` excepted from the record's `id`, every other type held to it as before"
+  - "B-109 - the record's plain text, then the draw"
+  - "B-110 - the whole id held against the `identifiers` grammar"
+  - "B-111 - 8 characters when no size is named"
+  - "B-112 - the shipped grammars refuse a draw with a letter inside it"
+  - "B-113 - `sequence` for `feature` is an invalid manifest for minting"
+  - "B-114 - `epic` opted in with no epic grammar is an invalid manifest for minting"
+  - "B-115 - `--feature` ends either request with exit 2, once the manifest is not refused (A-15) and the type is opted in"
+  - "B-116 - a Feature id held under any epic, or by a claim file set, is not printed"
+  - "B-117 - an epic id an epic file, a specification or a claim file set names is not printed"
+  - "B-118 - a work item's id is not printed as an epic id"
+  - "A-14 - the guard compares a `feature` or `epic` candidate with each held id as a whole, in any letter case; `CollisionGuardDecorator` today refuses one a held name starts with, so `F12` would refuse `F1`."
+  - "`0001-F5` B-022, B-023, B-083 and B-120 to B-123 - the two records in the manifest"
+  - "C-30 - the shipped `0.5.1` `identifiers` grammars and frontmatter schemas are those of `0.5.0`, and no shipped record holds a `mint`."
+  - "This item merges before a published package carries schema 0.5.1 (`0001-F7` C-1)."
+  - "`docs/configuration.md` states the two records, the schema version that first accepts them, the `identifiers` grammar and on-disk frontmatter patterns a consumer writes for other shapes, that the grammar keeps admitting the ids the tree holds, and OQ-34's warning."
+  - "`docs/cli.md` § `specht mint` names `feature` and `epic`, refuses `--feature` for both, and keeps `task` unminted."
+  - "§ 9 of each specification carries a row naming a test for each claim above."
+  - "Constraints preserved: C-8, C-9, C-11; `0001-F5` C-2, C-8, C-10."
+
+decisions:
+  - |
+    2026-12-22, spec-author: cut by spike 0479 on the repository owner's
+    selections "ids record, grammar stays (Recommended)", "Both random,
+    epic sequence (Recommended)", "0.5.1, consumer widens (Recommended)"
+    and "Every Feature in the tree (Recommended)", among options an agent
+    wrote (decision 0009). The slicing, value and risk are spec-author's.
+    `.issue/.sequence` held 0511 on `main` (`d6c434e5`) and no open pull
+    request claimed a higher id.
+
+out_of_scope:
+  - "Cutting schema 0.5.1 - item 0498."
+  - "Epic ids under the sequence strategy - item 0513."
+  - "`task` ids, and widened shipped shapes - § 5 rows 10 and 34."
+  - "A change to the MCP `mint` tool - § 5 row 21."
+  - "Everything in § 5 of the spec."

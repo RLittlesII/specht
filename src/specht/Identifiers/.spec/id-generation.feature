@@ -147,7 +147,8 @@ Feature: Id generation
 
   @B-018 @boundary
   Scenario Outline: Epic, Feature and task ids are not minted
-    Given a manifest that opts <type> in to Nano ID
+    Given a manifest pinned to schema 0.3.1
+    And it opts <type> in to Nano ID
     When <an id> is requested
     Then nothing is written on standard output
 
@@ -156,6 +157,21 @@ Feature: Id generation
       | epic ids    | an epic id   |
       | Feature ids | a Feature id |
       | task ids    | a task id    |
+
+  @B-018 @boundary
+  Scenario Outline: An epic or Feature id is not minted before schema 0.5.1, nor a task id from it
+    Given a manifest pinned to schema <version>
+    And a record for <type> opts it in to Nano ID
+    When <an id> is requested
+    Then nothing is written on standard output
+
+    Examples:
+      | type        | version | an id        |
+      | epic ids    | 0.4.0   | an epic id   |
+      | epic ids    | 0.5.0   | an epic id   |
+      | Feature ids | 0.4.0   | a Feature id |
+      | Feature ids | 0.5.0   | a Feature id |
+      | task ids    | 0.5.1   | a task id    |
 
   @B-057 @boundary
   Scenario Outline: A per-Feature id requested without its Feature is not printed
@@ -493,7 +509,8 @@ Feature: Id generation
 
   @B-061 @boundary
   Scenario Outline: Opting in an epic, Feature or task type is an invalid manifest for minting
-    Given a manifest that opts <type> in to Nano ID
+    Given a manifest pinned to schema 0.3.1
+    And it opts <type> in to Nano ID
     When <an id> is requested
     Then the request ends as it does for an invalid manifest
 
@@ -503,6 +520,22 @@ Feature: Id generation
       | Feature ids | a Feature id  |
       | task ids    | a task id     |
       | epic ids    | an ADR number |
+
+  @B-061 @boundary
+  Scenario Outline: A record that opts in an epic or Feature before schema 0.5.1, or a task from it, is an invalid manifest for minting
+    Given a manifest pinned to schema <version>
+    And a record for <type> opts it in to Nano ID
+    When <an id> is requested
+    Then the request ends as it does for an invalid manifest
+
+    Examples:
+      | type        | version | an id         |
+      | epic ids    | 0.4.0   | an epic id    |
+      | epic ids    | 0.5.0   | an epic id    |
+      | Feature ids | 0.4.0   | a Feature id  |
+      | Feature ids | 0.5.0   | a Feature id  |
+      | task ids    | 0.5.1   | a task id     |
+      | task ids    | 0.5.1   | an ADR number |
 
   @B-062
   Scenario Outline: The check accepts an epic, Feature or task entry under schema 0.3.1
@@ -1089,3 +1122,189 @@ Feature: Id generation
       | constraint ids    | a constraint id for a Feature that declares no prefix     |
       | open question ids | an open question id for a Feature that declares no prefix |
       | scenario ids      | a scenario id for a Feature that declares no prefix       |
+
+  @B-109
+  Scenario Outline: A Feature or epic id is the record's plain text and a draw
+    Given a manifest pinned to schema 0.5.1
+    And it opts <type> in to <a strategy> with the plain text "<plain>"
+    And its <kind> grammar admits "<head>" followed by lower-case base32
+    When <an id> is requested
+    Then the minted id is the drawn characters with "<head>" ahead of them
+
+    Examples:
+      | type        | a strategy | plain  | kind    | an id        | head |
+      | Feature ids | Nano ID    | F{id}  | Feature | a Feature id | F    |
+      | Feature ids | Snowflake  | F{id}  | Feature | a Feature id | F    |
+      | epic ids    | Nano ID    | E-{id} | epic    | an epic id   | E-   |
+      | epic ids    | Snowflake  | E-{id} | epic    | an epic id   | E-   |
+
+  @B-109
+  Scenario Outline: A Feature or epic id takes the shipped plain text when its record names none
+    Given a manifest pinned to schema 0.5.1
+    And it opts <type> in to Nano ID with no plain text
+    And its <kind> grammar admits any text
+    When <an id> is requested
+    Then the minted id is the drawn characters with <head> ahead of them
+
+    Examples:
+      | type        | kind    | an id        | head    |
+      | Feature ids | Feature | a Feature id | "F"     |
+      | epic ids    | epic    | an epic id   | nothing |
+
+  @B-110 @boundary
+  Scenario Outline: A Feature or epic id its grammar does not match is not printed
+    Given a manifest pinned to schema 0.5.1
+    And it opts <type> in to Nano ID with the plain text "<plain>" and a size of 6
+    And its <kind> grammar admits <a shape> alone
+    When <an id> is requested
+    Then nothing is written on standard output
+
+    Examples:
+      | type        | plain  | kind    | a shape                                      | an id        |
+      | Feature ids | F{id}  | Feature | F and 7 characters of lower-case base32      | a Feature id |
+      | Feature ids | F{id}  | Feature | 6 characters of lower-case base32 with no F  | a Feature id |
+      | epic ids    | E-{id} | epic    | 6 characters of lower-case base32 with no E- | an epic id   |
+
+  @B-111
+  Scenario Outline: A Feature or epic Nano ID is 8 characters long when no size is configured
+    Given a manifest pinned to schema 0.5.1
+    And it opts <type> in to Nano ID with no size
+    And its <kind> grammar admits any text
+    When <an id> is requested
+    Then the minted id is 8 characters long after its prefix
+
+    Examples:
+      | type        | kind    | an id        |
+      | Feature ids | Feature | a Feature id |
+      | epic ids    | epic    | an epic id   |
+
+  @B-112 @boundary
+  Scenario Outline: The shipped grammars admit no drawn Feature or epic id with a letter inside it
+    Given a manifest pinned to schema 0.5.1 with the shipped Feature and epic grammars
+    And its only record for <type> opts it in to <a strategy> with no settings
+    And the draw holds a letter before its last character
+    When <an id> is requested
+    Then nothing is written on standard output
+
+    Examples:
+      | type        | a strategy | an id        |
+      | Feature ids | Nano ID    | a Feature id |
+      | Feature ids | Snowflake  | a Feature id |
+      | epic ids    | Nano ID    | an epic id   |
+      | epic ids    | Snowflake  | an epic id   |
+
+  @B-113 @boundary
+  Scenario Outline: Feature ids take no sequence
+    Given a manifest pinned to schema 0.5.1
+    And it opts Feature ids in to the sequence strategy
+    And it opts ADR numbers in to Nano ID
+    When <a request is made>
+    Then the request ends as it does for an invalid manifest
+
+    Examples:
+      | a request is made                       |
+      | a Feature id is requested               |
+      | an ADR number is requested              |
+      | a lesson number is requested            |
+      | a Feature id is requested for a Feature |
+
+  @B-114 @boundary
+  Scenario Outline: An epic opt-in without an epic grammar is an invalid manifest for minting
+    Given a manifest pinned to schema 0.5.1 that declares no epic grammar
+    And it opts epic ids in to Nano ID
+    And it opts ADR numbers in to Nano ID
+    When <a request is made>
+    Then the request ends as it does for an invalid manifest
+
+    Examples:
+      | a request is made                     |
+      | an epic id is requested               |
+      | an ADR number is requested            |
+      | a lesson number is requested          |
+      | an epic id is requested for a Feature |
+
+  @B-115 @boundary
+  Scenario Outline: A Feature or epic request is refused a Feature
+    Given a manifest pinned to schema 0.5.1
+    And it opts <type> in to Nano ID
+    When <an id> is requested for a Feature
+    Then the request ends as a usage failure
+
+    Examples:
+      | type        | an id        |
+      | Feature ids | a Feature id |
+      | epic ids    | an epic id   |
+
+  @B-116
+  Scenario Outline: A Feature id is checked against every Feature in the tree
+    Given a manifest pinned to schema 0.5.1
+    And it opts Feature ids in to Nano ID
+    And <a holder> already has the Feature id that would be minted first
+    When a Feature id is requested
+    Then the minted id is one no Feature in the tree has
+
+    Examples:
+      | a holder                                                        |
+      | a Feature of one epic among several                             |
+      | a Feature of no epic                                            |
+      | a Feature named only where the manifest lists its Gherkin files |
+
+  @B-117
+  Scenario Outline: An epic id is checked against every epic the tree names
+    Given a manifest pinned to schema 0.5.1
+    And it opts epic ids in to Nano ID
+    And <a holder> already names the epic id that would be minted first
+    When an epic id is requested
+    Then the minted id is one the tree names no epic with
+
+    Examples:
+      | a holder                                         |
+      | an epic                                          |
+      | a Feature whose epic has no file of its own      |
+      | the manifest's list of a Feature's Gherkin files |
+
+  @B-118
+  Scenario: An epic id is checked against the work items
+    Given a manifest pinned to schema 0.5.1
+    And it opts epic ids in to Nano ID
+    And a work item already has the epic id that would be minted first
+    When an epic id is requested
+    Then the minted id is one no work item has
+
+  @B-119
+  Scenario: An epic number follows the highest work item
+    Given a manifest pinned to schema 0.5.1
+    And it opts epic ids in to the sequence strategy
+    And work items numbered up to 497
+    And epics numbered up to 324
+    And no epic number has been reserved in the clone
+    When an epic id is requested
+    Then the number of the minted id is 498
+
+  @B-120
+  Scenario: An epic number follows the highest epic
+    Given a manifest pinned to schema 0.5.1
+    And it opts epic ids in to the sequence strategy
+    And work items numbered up to 497
+    And an epic numbered 500
+    And no epic number has been reserved in the clone
+    When an epic id is requested
+    Then the number of the minted id is 501
+
+  @B-121
+  Scenario: An epic number follows a reserved work item number
+    Given a manifest pinned to schema 0.5.1
+    And it opts work item numbers and epic ids in to the sequence strategy
+    And work items numbered up to 497
+    And work item number 498 has been given and no work item has taken it
+    When an epic id is requested
+    Then the number of the minted id is 499
+
+  @B-122
+  Scenario: A work item number follows a reserved epic number
+    Given a manifest pinned to schema 0.5.1
+    And it opts work item numbers and epic ids in to the sequence strategy
+    And work items numbered up to 497
+    And epic number 498 has been given and no epic has taken it
+    When a work item number is requested
+    Then the number of the minted id is 499

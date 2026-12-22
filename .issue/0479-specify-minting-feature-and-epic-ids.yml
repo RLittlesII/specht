@@ -1,18 +1,37 @@
 id: "0479"
 type: spike
 title: "Specify minting Feature and Epic ids"
-status: ready
+status: done
 value: 3
 risk: 2
 parent: "0001"
 children: []
 depends_on: []
 spikes: []
-spec: null
-claims: []
+spec: src/specht/Identifiers/.spec/README.md
+claims:
+  [
+    "B-018",
+    "B-061",
+    "B-068",
+    "B-109",
+    "B-110",
+    "B-111",
+    "B-112",
+    "B-113",
+    "B-114",
+    "B-115",
+    "B-116",
+    "B-117",
+    "B-118",
+    "B-119",
+    "B-120",
+    "B-121",
+    "B-122",
+  ]
 created: "2026-12-09"
-updated: "2026-12-21"
-closed: null
+updated: "2026-12-22"
+closed: "2026-12-22"
 summary: |
   Adopt https://github.com/RLittlesII/specht/issues/988 as a proposed
   extension of 0001-F19. A consumer wants `specht mint` to draw `feature`
@@ -34,6 +53,9 @@ acceptance_criteria:
 decisions:
   - "2026-12-09, repository owner: adopt the outside report as local work in 0.11.0; implementation follows its agreement."
   - "2026-12-21, spec-author (item 0508): runs before the delivery items it cuts. If the agreement makes the change an opt-in addition (0001-F7 C-11, decision 0022) it is a candidate for schema 0.5.1 while that version is unpublished; the agreement decides. It amends 0001-F19, as 0459 and items 0498 to 0501 do, so one writer at a time."
+  - "2026-12-22, the refusal reproduced on synthetic manifest-only trees, on a build of `d6c434e5` and on the published `specht.tool` 0.8.1-preview. Pin 0.3.1 with `mint.feature` and `mint.epic` naming `nanoid`: every mint request, `adr` included, exits 3 with nothing on standard output, and the check exits 0 (0001-F19 B-061, B-062). Pin 0.5.0 with `ids.feature` and `ids.epic`: requests and the check exit 3, neither being an id type (0001-F5 B-083). Pin 0.5.0 opting in `adr` alone: `mint feature` and `mint epic` exit 4 with nothing on standard output, and `mint adr` prints an id."
+  - '2026-12-22, repository owner: selected "ids record, grammar stays (Recommended)", "Both random, epic sequence (Recommended)", "0.5.1, consumer widens (Recommended)" and "Every Feature in the tree (Recommended)", among options an agent wrote. Recorded in 0001-F19 decision 0009.'
+  - "2026-12-22, spec-author: agreed as 0001-F19 B-109 to B-122, C-29 and C-30, with B-018, B-061 and B-068 amended, and as 0001-F5 B-120 to B-123 with B-083 and C-14 amended. Item 0512 mints both types by Nano ID and Snowflake under schema 0.5.1, and item 0513 mints epic ids in the sequence work items share. OQ-34, an all-digit epic id drawn beside that sequence, is open on spec-author's default. 0001-F19 § 12 reviewed decision 0009 on 2026-12-22. Decisions 0006, 0007 and 0008 are still unreviewed there, and decision 0007's C-13, C-21, C-27, A-11 and A-13 are amended here."
 out_of_scope:
   - "Minting `task` ids; they stay sequenced under their epic."
   - "Product implementation in the organization change; new behavior requires its specification and scenarios first."

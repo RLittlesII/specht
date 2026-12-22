@@ -9,13 +9,15 @@
 
 0.11.0
 # Ids that don't collide, minted from the CLI or MCP.
-# Identifiers. Spike 0479 runs before the items it cuts; its agreement pull
-# request adds them to this finish line explicitly.
+# Identifiers.
 # #923, uppercase Snowflake base32; 0511 is cut by 0459, 0001-F19 decision 0008.
 0459
 0511
-# #988, mint Feature and Epic ids.
+# #988, mint Feature and Epic ids; 0512 and 0513 are cut by 0479, 0001-F19
+# decision 0009.
 0479
+0512
+0513
 # Sequence strategy for sequential ids across worktrees, 0001-F19 decision 0007.
 0498
 0499
