@@ -1,0 +1,72 @@
+id: "0511"
+type: task
+title: Mint Snowflake ids in upper-case base32 under schema 0.5.1
+
+status: ready-for-architecture
+
+value: 3
+risk: 2
+
+parent: "0412"
+children: []
+
+depends_on: ["0498"] # 0498 cuts schema 0.5.1, the first version that accepts `base32-upper`
+spikes: []
+
+spec: src/specht/Identifiers/.spec/README.md
+
+claims:
+  - B-054
+  - B-104
+  - B-105
+  - B-106
+  - B-107
+  - B-108
+
+created: "2026-12-21"
+updated: "2026-12-21"
+closed: null
+
+summary: |
+  As a consumer whose ids are written in upper case, I want a Snowflake
+  type to mint upper-case base32, so that my ids keep their creation
+  order and time without a lower-case form.
+
+  `encoding` gains `base32-upper` for Snowflake (C-15): the number
+  `base32` writes, at the same 13 characters, in the other letter case.
+  A type that names no encoding still mints lower case (B-056), and no
+  shipped `ids` record changes (C-28).
+
+  Item 0498 cuts schema `0.5.1` and refuses `sequence` below it
+  (B-094). This item alone refuses `base32-upper` below it (B-107).
+
+  Value 3 and risk 2 are spec-author's cut call, not an owner ruling:
+  one encoding and one pin gate beside the one 0498 builds.
+
+acceptance_criteria:
+  - "B-054 - an encoding that is none of the three, nothing printed"
+  - "B-104 - the Snowflake number in upper-case base32, the `base32` digits in the other letter case"
+  - "B-105 - 13 characters, leading zeros kept"
+  - "B-106 - Nano ID with `base32-upper`, nothing printed"
+  - "B-107 - a pin below 0.5.1 naming `base32-upper` is an invalid manifest, for a request of any type"
+  - "B-108 - each shipped 0.5.1 record refuses an upper-case draw that holds a letter"
+  - "C-28 - no shipped `ids` record names `base32-upper` or admits upper-case base32."
+  - "This item merges before a published package carries schema 0.5.1 (`0001-F7` C-1)."
+  - "`docs/configuration.md` states the value, the schema version that first accepts it, an `id` that admits it, and that the `id` keeps the shipped alternatives where the tree already holds ids of the type."
+  - "§ 9 carries a row naming a test for each claim above."
+  - "Constraints preserved: C-4, C-9, C-11, C-14."
+
+decisions:
+  - |
+    2026-12-21, spec-author: cut by spike 0459 on the repository owner's
+    selections "New encoding value (Recommended)" and "0.5.1, consumer
+    sets grammar (Recommended)", among options an agent wrote (decision
+    0008). The slicing, value and risk are spec-author's.
+    `.issue/.sequence` held 0510 on `main` (`0f0480d2`) and no open pull
+    request claimed a higher id.
+
+out_of_scope:
+  - "Cutting schema 0.5.1, and refusing `sequence` below it - item 0498."
+  - "An upper-case encoding for Nano ID, and shipped records that admit upper-case base32 - § 5 rows 32 and 33."
+  - "A change to the MCP `mint` tool - § 5 row 21."
+  - "Everything in § 5 of the spec."

@@ -1017,3 +1017,75 @@ Feature: Id generation
     And a root that lies in no git repository
     When an ADR number is requested
     Then the request ends as a usage failure
+
+  @B-104
+  Scenario: An upper-case base32 Snowflake id is the number in upper-case base32
+    Given a manifest pinned to schema 0.5.1
+    And it opts ADR numbers in to Snowflake with the encoding "base32-upper"
+    And its ADR record admits 13 characters of upper-case base32
+    When an ADR number is requested
+    Then the minted number after its prefix, read as upper-case base32, is the Snowflake number
+
+  @B-104
+  Scenario: Upper and lower case write one Snowflake number alike
+    Given a manifest pinned to schema 0.5.1
+    And it opts ADR numbers in to Snowflake with the encoding "base32-upper"
+    And its ADR record admits 13 characters of upper-case base32
+    And it opts lesson numbers in to Snowflake with the encoding "base32"
+    And the same Snowflake number is drawn for both
+    When an ADR number and a lesson number are requested
+    Then the two minted numbers after their prefixes differ in letter case alone
+
+  @B-105
+  Scenario Outline: An upper-case base32 Snowflake id is padded to 13 characters
+    Given a manifest pinned to schema 0.5.1
+    And it opts ADR numbers in to Snowflake with the encoding "base32-upper" and an epoch of 2026-01-01
+    And its ADR record admits 13 characters of upper-case base32
+    And the time is <a time>, universal time
+    When an ADR number is requested
+    Then the minted number after its prefix is the Snowflake number's base32 digits with 0 ahead of them up to 13 characters
+
+    Examples:
+      | a time                                  |
+      | one second after midnight on 2026-01-01 |
+      | noon on 2026-11-07                      |
+      | midnight on 2066-01-01                  |
+
+  @B-106 @boundary
+  Scenario: A Nano ID is not encoded in upper-case base32
+    Given a manifest pinned to schema 0.5.1
+    And it opts ADR numbers in to Nano ID with the encoding "base32-upper"
+    When an ADR number is requested
+    Then nothing is written on standard output
+
+  @B-107 @boundary
+  Scenario Outline: A schema before 0.5.1 refuses the upper-case encoding
+    Given a manifest pinned to schema <version>
+    And it opts ADR numbers in to Snowflake with the encoding "base32-upper"
+    When <an id> is requested
+    Then the request ends as it does for an invalid manifest
+
+    Examples:
+      | version | an id           |
+      | 0.3.1   | an ADR number   |
+      | 0.4.0   | an ADR number   |
+      | 0.5.0   | an ADR number   |
+      | 0.5.0   | a lesson number |
+
+  @B-108 @boundary
+  Scenario Outline: The shipped records admit no upper-case Snowflake id
+    Given a manifest pinned to schema 0.5.1
+    And its only record for <type> opts it in to Snowflake with the encoding "base32-upper"
+    And the time is noon on 2026-11-07, universal time
+    When <a type id> is requested
+    Then nothing is written on standard output
+
+    Examples:
+      | type              | a type id                                                 |
+      | ADR numbers       | an ADR number                                             |
+      | lesson numbers    | a lesson number                                           |
+      | decision numbers  | a decision number for a Feature that declares no prefix   |
+      | claim ids         | a claim id for a Feature that declares no prefix          |
+      | constraint ids    | a constraint id for a Feature that declares no prefix     |
+      | open question ids | an open question id for a Feature that declares no prefix |
+      | scenario ids      | a scenario id for a Feature that declares no prefix       |
