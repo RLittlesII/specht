@@ -10,8 +10,9 @@ namespace Specht.Tests.Manifest;
 /// (<c>0001-F5</c> B-083, B-084, B-097, B-124 to B-126; <c>0001-F19</c> B-095; item <c>0498</c>): the <c>item</c> record is
 /// accepted with its own <c>plain</c> and <c>id</c>, refused below <c>0.5.1</c>, refused for a <c>form</c>, an unknown member
 /// or a <c>plain</c> or an <c>id</c> it lacks, filled from no shipped record, and leaves the check's work-item grammar as
-/// <c>workItemGrammar</c> gives it; a <c>mint</c> naming the sequence strategy is no fault. An accepted manifest is read with
-/// its effective document. A rejection names a member at fault as <c>ids.item.&lt;member&gt;</c>.
+/// <c>workItemGrammar</c> gives it; a member that is no id type is refused with <c>item</c> listed among those that are; a
+/// <c>mint</c> naming the sequence strategy is no fault. An accepted manifest is read with its effective document. A
+/// rejection names a member at fault as <c>ids.item.&lt;member&gt;</c>.
 /// </summary>
 [Trait("Tier", "Unit")]
 public sealed class SpechtManifestParserItemRecordUnitTests
@@ -43,6 +44,19 @@ public sealed class SpechtManifestParserItemRecordUnitTests
 
         // Then
         parse.Should().ThrowExactly<SpechtManifestException>().Which.Message.Should().Contain("ids.item");
+    }
+
+    [Fact]
+    public void AZeroFiveOneManifestHoldingAnIdsMemberThatIsNoIdType_WhenParsed_ShouldBeRejectedNamingTheMemberAndListingItem()
+    {
+        // Given
+        const string Manifest = """{ "schemaVersion": "0.5.1", "ids": { "chapter": { "plain": "{id}", "id": "[0-9]{4}" } } }""";
+
+        // When
+        var parse = static () => EngineServices.Parser().Parse(Manifest);
+
+        // Then
+        parse.Should().ThrowExactly<SpechtManifestException>().Which.Message.Should().Contain("ids.chapter").And.Contain("'item'");
     }
 
     [Theory]
