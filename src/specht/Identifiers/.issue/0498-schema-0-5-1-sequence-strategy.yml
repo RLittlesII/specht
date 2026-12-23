@@ -2,7 +2,7 @@ id: "0498"
 type: task
 title: Cut schema 0.5.1 with the sequence strategy and the item record
 
-status: ready-for-architecture
+status: in-progress
 
 value: 3
 risk: 3
