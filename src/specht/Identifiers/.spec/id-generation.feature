@@ -948,27 +948,34 @@ Feature: Id generation
 
   @B-093 @boundary
   Scenario Outline: The sequence strategy takes no encoding or number of attempts
-    Given a manifest that opts ADR numbers in to the sequence strategy with <a setting>
-    When an ADR number is requested
+    Given a manifest pinned to schema 0.5.1
+    And it opts ADR numbers in to the sequence strategy with <a setting>
+    And it opts lesson numbers in to Nano ID
+    When <an id> is requested
     Then the request ends as it does for an invalid manifest
 
     Examples:
-      | a setting                 |
-      | the encoding "none"       |
-      | a number of attempts of 8 |
+      | a setting                 | an id           |
+      | the encoding "none"       | an ADR number   |
+      | a number of attempts of 8 | an ADR number   |
+      | the encoding "none"       | a lesson number |
+      | a number of attempts of 8 | a lesson number |
 
   @B-094 @boundary
   Scenario Outline: A schema before 0.5.1 refuses the sequence strategy
     Given a manifest pinned to schema <version>
     And it opts ADR numbers in to the sequence strategy
-    When an ADR number is requested
+    And it opts lesson numbers in to Nano ID
+    When <an id> is requested
     Then the request ends as it does for an invalid manifest
 
     Examples:
-      | version |
-      | 0.3.1   |
-      | 0.4.0   |
-      | 0.5.0   |
+      | version | an id           |
+      | 0.3.1   | an ADR number   |
+      | 0.4.0   | an ADR number   |
+      | 0.5.0   | an ADR number   |
+      | 0.3.1   | a lesson number |
+      | 0.5.0   | a lesson number |
 
   @B-095
   Scenario: Schema 0.5.1 accepts the sequence strategy

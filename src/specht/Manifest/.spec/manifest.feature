@@ -1798,3 +1798,56 @@ Feature: The manifest carries the roles
     And a Feature that belongs to no epic
     When the check runs
     Then the report equals the report for the same tree with the opt-in removed
+
+  @B-124
+  Scenario Outline: An item ids record is accepted from schema 0.5.1
+    Given the manifest pins schema version "0.5.1"
+    And the manifest gives work-item IDs a record of <members>
+    When the check runs
+    Then the manifest is accepted
+
+    Examples:
+      | members                                                 |
+      | a plain text and an id pattern                          |
+      | a plain text, an id pattern and an opt-in to minting    |
+      | a plain text, an id pattern and a "$comment" annotation |
+
+  @B-083 @boundary
+  Scenario: A schema before 0.5.1 rejects an item ids record
+    Given the manifest pins schema version "0.5.0"
+    And the manifest gives work-item IDs a record of a plain text and an id pattern
+    When the check runs
+    Then the manifest is rejected
+    And the rejection names the item member
+
+  @B-084 @B-022 @B-023
+  Scenario: A form in an item ids record is rejected
+    Given the manifest pins schema version "0.5.1"
+    And the manifest gives work-item IDs a record of a plain text, an id pattern and the form "{prefix}-{id}"
+    When the check runs
+    Then the manifest is rejected
+    And the rejection names work-item IDs and "{prefix}-{id}"
+
+  @B-125 @B-022 @B-023
+  Scenario Outline: An item ids record without its plain text or id pattern is rejected
+    Given the manifest pins schema version "0.5.1"
+    And the manifest gives work-item IDs a record of <members>
+    When the check runs
+    Then the manifest is rejected
+    And the rejection names <missing>
+
+    Examples:
+      | members              | missing                                     |
+      | an id pattern        | the item record's plain text                |
+      | a plain text         | the item record's id pattern                |
+      | an opt-in to minting | the item record's plain text and id pattern |
+
+  @B-126
+  Scenario: An item ids record leaves the check unchanged
+    Given the manifest pins schema version "0.5.1"
+    And the manifest declares work-item files whose id grammar is `\d{4}`
+    And the manifest gives work-item IDs a record whose id pattern admits three digits alone
+    And it opts work-item IDs in to minting
+    And a tree with one work item whose id is four digits and one whose id is three
+    When the check runs
+    Then the report equals the report for the same tree with that record removed
