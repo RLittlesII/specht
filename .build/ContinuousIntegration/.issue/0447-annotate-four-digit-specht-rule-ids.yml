@@ -2,7 +2,7 @@ id: "0447"
 type: bug
 title: Annotate four-digit Specht rule IDs on pull requests
 
-status: ready
+status: done
 
 value: 3
 risk: 1
@@ -19,8 +19,8 @@ claims:
   - B-006
 
 created: "2026-11-17"
-updated: "2026-12-21"
-closed: null
+updated: "2026-12-22"
+closed: "2026-12-22"
 
 summary: |
   The repository pins schema 0.5.0, which reports four-digit rule IDs.
