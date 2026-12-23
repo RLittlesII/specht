@@ -22,7 +22,9 @@ namespace Specht.Acceptance.Onboarding;
 /// to B-019: the file is read at the path the request typed, resolved from the directory the tool was launched in, which is
 /// the root unless a scenario names another; a file's findings are the lines of its fenced blocks that hold findings and
 /// nothing else, read with Markdig. The file system refuses a write to a path that is a directory, to one whose directory
-/// would be a file, and to a read-only file, each refused on every platform the tool runs on.
+/// would be a file, and to a read-only file, each refused on every platform the tool runs on. Item 0462 binds B-020 and B-021:
+/// the earlier file moves to a directory of its own, so the root stays writable, and its removal is refused by that directory,
+/// without write permission, on Linux and macOS, where a read-only file can be deleted, and by the read-only file on Windows.
 /// </summary>
 [Binding]
 [Scope(Feature = "The onboarding report")]
@@ -96,6 +98,23 @@ public sealed class OnboardingSteps
         File.WriteAllText(Path.Combine(WorkingDirectory, "blocker"), "a file, not a directory\n");
     }
 
+    [Given("the file system refuses to remove that file")]
+    public void GivenTheRemovalIsRefused()
+    {
+        var earlier = OutputFile;
+        _output = "locked/onboarding.md";
+        var directory = Directory.CreateDirectory(Path.Combine(WorkingDirectory, "locked")).FullName;
+        File.Move(earlier, OutputFile);
+        if (OperatingSystem.IsWindows())
+        {
+            File.SetAttributes(OutputFile, FileAttributes.ReadOnly);
+            return;
+        }
+
+        _locked = directory;
+        File.SetUnixFileMode(directory, UnixFileMode.UserRead | UnixFileMode.UserExecute);
+    }
+
     [Given("a root other than the working directory")]
     public void GivenAnotherWorkingDirectory()
     {
@@ -132,7 +151,7 @@ public sealed class OnboardingSteps
 
     [When("an onboarding report is requested for a root that does not exist, with a path for its file")]
     public void WhenRequestedForAMissingRoot() =>
-        _result = AcceptanceTool.Launch(Tree.Root, "onboard", "--root", MissingRoot, "--output", OutputPath);
+        _result = AcceptanceTool.Launch(Tree.Root, "onboard", "--root", MissingRoot, "--output", _output);
 
     [When("an onboarding report is requested for a root that does not exist, without a path for its file")]
     public void WhenRequestedForAMissingRootWithoutAPath() => _result = AcceptanceTool.Launch(Tree.Root, "onboard", "--root", MissingRoot);
@@ -287,6 +306,15 @@ public sealed class OnboardingSteps
         stderr.Should().StartWith("specht: ").And.Contain($"'{_output}'").And.NotContain("\n").And.NotContain(Tree.Root);
     }
 
+    [Then("a line naming the path that could not be removed follows it on standard error")]
+    public void ThenTheUnremovedPathFollowsOnStandardError()
+    {
+        var lines = _result.Stderr.TrimEnd().ReplaceLineEndings("\n").Split('\n');
+        lines.Should().HaveCount(2, _result.Stderr);
+        lines[1].Should().Be($"specht: '{_output}' could not be removed.");
+        _result.Stderr.Should().NotContain(Tree.Root);
+    }
+
     [Then("those directories are created")]
     public void ThenTheDirectoriesAreCreated() =>
         Directory.Exists(Path.Combine(WorkingDirectory, "reports", "new")).Should().BeTrue(_result.Stderr);
@@ -315,12 +343,24 @@ public sealed class OnboardingSteps
         File.ReadAllText(OutputFile).Should().Be(_earlier);
     }
 
+    [Then("that earlier file is unchanged")]
+    public void ThenTheUnremovedFileIsUnchanged()
+    {
+        _result.ExitCode.Should().Be(2, _result.Stderr);
+        File.ReadAllText(OutputFile).Should().Be(_earlier);
+    }
+
     [Then("the command exits with code {int}")]
     public void ThenTheExitCode(int code) => _result.ExitCode.Should().Be(code, _result.Stderr);
 
     [AfterScenario]
     public void DisposeTree()
     {
+        if (_locked is not null && !OperatingSystem.IsWindows())
+        {
+            File.SetUnixFileMode(_locked, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        }
+
         if (_tree is not null && File.Exists(OutputFile))
         {
             File.SetAttributes(OutputFile, FileAttributes.Normal);
@@ -365,6 +405,8 @@ public sealed class OnboardingSteps
     private string? _workingDirectory;
 
     private string? _earlier;
+
+    private string? _locked;
 
     private (string Stdout, string Stderr, int ExitCode) _result;
 }

@@ -11,6 +11,7 @@ using Specht.Tests.Engine.Baseline;
 using Specht.Tests.Shared;
 using Specht.Tool;
 using Specht.Tool.Features.Onboarding;
+using Spectre.Console.Cli;
 using Spectre.Console.Cli.Testing;
 using Spectre.Console.Testing;
 
@@ -18,7 +19,7 @@ namespace Specht.Tests.Onboarding;
 
 /// <summary>
 /// <c>specht onboard</c> through Spectre's command tester, its registrations <see cref="OnboardingRegistration"/>'s
-/// (<c>0001-F15</c> B-001, B-003, B-007 to B-019; C-1 to C-3): the real engine's check over a synthetic tree on disk, wrapped
+/// (<c>0001-F15</c> B-001, B-003, B-007 to B-021; C-1 to C-4): the real engine's check over a synthetic tree on disk, wrapped
 /// to count its calls and keep the report it returned, and standard error read through the command's injected writer. The
 /// command's own file system, which resolves the root and writes the file at <c>--output</c>, is a
 /// <see cref="MockFileSystem"/> whose current directory is the test's working directory, so a relative <c>--output</c>
@@ -272,6 +273,52 @@ public sealed class OnboardCommandIntegrationTests
         fileSystem.Directory.Exists(directory).Should().BeFalse("a request that exits {0} creates no directory", code);
     }
 
+    [Theory]
+    [ClassData(typeof(OnboardRefusedRemovals))]
+    public void AnEarlierFileTheFileSystemRefusesToRemove_WhenARequestCannotRun_ShouldNameItAfterTheInputFailureAndExitWithThatFailuresCode(
+        OnboardFault fault, int code, OnboardRefusal refusal)
+    {
+        // Given
+        using var tree = FaultyTree(fault);
+        string[] args = ["onboard", "--root", RootArgument(tree, fault), "--output", "onboarding.md"];
+        using var reason = new StringWriter();
+        Onboard(WorkingDirectoryFileSystem(), static (root, source) => EngineServices.Check().Run(root, source), reason, args);
+        var fileSystem = WorkingDirectoryFileSystem();
+        Refuse(fileSystem, refusal, "onboarding.md");
+        using var errors = new StringWriter();
+
+        // When
+        var result = Onboard(fileSystem, static (root, source) => EngineServices.Check().Run(root, source), errors, args);
+
+        // Then
+        result.ExitCode.Should().Be(code, "{0}; stderr: {1}", refusal, errors);
+        result.Output.Should().BeEmpty();
+        reason.ToString().Should().StartWith("specht: ");
+        errors.ToString().Should().Be($"{reason}specht: 'onboarding.md' could not be removed.{Environment.NewLine}")
+            .And.NotContain(fileSystem.Directory.GetCurrentDirectory()).And.NotContain(tree.Root);
+    }
+
+    [Theory]
+    [ClassData(typeof(OnboardRefusedRemovals))]
+    public void AnEarlierFileTheFileSystemRefusesToRemove_WhenARequestCannotRun_ShouldLeaveEveryFileAsItWas(
+        OnboardFault fault, int code, OnboardRefusal refusal)
+    {
+        // Given
+        using var tree = FaultyTree(fault);
+        var fileSystem = WorkingDirectoryFileSystem();
+        Refuse(fileSystem, refusal, "onboarding.md");
+        var before = Snapshot(fileSystem);
+        using var errors = new StringWriter();
+
+        // When
+        var result = Onboard(fileSystem, static (root, source) => EngineServices.Check().Run(root, source), errors,
+            "onboard", "--root", RootArgument(tree, fault), "--output", "onboarding.md");
+
+        // Then
+        result.ExitCode.Should().Be(code, "{0}; stderr: {1}", refusal, errors);
+        Snapshot(fileSystem).Should().BeEquivalentTo(before, "{0}", refusal);
+    }
+
     private static SpechtTree FaultyTree(OnboardFault fault)
     {
         var tree = new SpechtTree();
@@ -306,6 +353,10 @@ public sealed class OnboardCommandIntegrationTests
                 var path = fileSystem.Path.GetFullPath(output);
                 fileSystem.File.WriteAllText(path, "an earlier run's report\n");
                 fileSystem.File.SetAttributes(path, FileAttributes.ReadOnly);
+                break;
+            case OnboardRefusal.FileInUse:
+                fileSystem.AddFile(fileSystem.Path.GetFullPath(output),
+                    new MockFileData("an earlier run's report\n") { AllowedFileShare = FileShare.Read });
                 break;
             case OnboardRefusal.EmptyPath:
                 break;
@@ -343,7 +394,7 @@ public sealed class OnboardCommandIntegrationTests
         services.AddSingleton(errors);
         services.AddOnboarding();
         var app = new CommandAppTester(new TypeRegistrar(services), console: new TestConsole().Width(80));
-        app.Configure(static configuration => configuration.AddOnboarding());
+        app.Configure(static configuration => configuration.PropagateExceptions().AddOnboarding());
         return app.Run(args);
     }
 }
