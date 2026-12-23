@@ -16,7 +16,8 @@ namespace Specht.Tool.Features.Onboarding;
 /// <c>specht onboard</c> (<c>0001-F15</c>): runs the check once, writes the report as Markdown to <c>--output</c>, then prints
 /// every finding grouped by rule, with the rule's shipped definition, a summary by rule and the total, and exits <c>0</c>
 /// whatever the check found. An absent <c>--output</c> is a usage failure, reported before the root and the manifest; a
-/// request that cannot run removes a file at <c>--output</c>, and a refused write exits <c>4</c> with nothing on stdout.
+/// request that cannot run removes a file at <c>--output</c>, or names it on a second stderr line when the removal is refused;
+/// a refused write exits <c>4</c> with nothing on stdout.
 /// </summary>
 /// <param name="console">The standard output.</param>
 /// <param name="run">The engine's check, <see cref="Specht.Check.SpechtCheck.Run(string, SchemaSourceSelection?)"/> outside a test.</param>
@@ -39,6 +40,8 @@ namespace Specht.Tool.Features.Onboarding;
 /// <implements epic="0001" feature="F15" claim="B-017" />
 /// <implements epic="0001" feature="F15" claim="B-018" />
 /// <implements epic="0001" feature="F15" claim="B-019" />
+/// <implements epic="0001" feature="F15" claim="B-020" />
+/// <implements epic="0001" feature="F15" claim="B-021" />
 public sealed class OnboardCommand(
     IAnsiConsole console,
     Func<string, SchemaSourceSelection?, SpechtReport> run,
@@ -64,6 +67,8 @@ public sealed class OnboardCommand(
     /// <implements epic="0001" feature="F15" claim="B-017" />
     /// <implements epic="0001" feature="F15" claim="B-018" />
     /// <implements epic="0001" feature="F15" claim="B-019" />
+    /// <implements epic="0001" feature="F15" claim="B-020" />
+    /// <implements epic="0001" feature="F15" claim="B-021" />
     public override async Task<int> ExecuteAsync(CommandContext context, Settings settings, CancellationToken cancellationToken)
     {
         if (settings.Output is null)
@@ -128,9 +133,20 @@ public sealed class OnboardCommand(
     /// <implements epic="0001" feature="F15" claim="B-012" />
     /// <implements epic="0001" feature="F15" claim="B-017" />
     /// <implements epic="0001" feature="F15" claim="B-018" />
+    /// <implements epic="0001" feature="F15" claim="B-020" />
+    /// <implements epic="0001" feature="F15" claim="B-021" />
     private async Task<int> Unrun(string output, int code, string message)
     {
-        store.Delete(output);
+        try
+        {
+            store.Delete(output);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            await Fail(code, message);
+            return await Fail(code, $"specht: '{output}' could not be removed.");
+        }
+
         return await Fail(code, message);
     }
 
