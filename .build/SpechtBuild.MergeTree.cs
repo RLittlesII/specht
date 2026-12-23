@@ -38,7 +38,7 @@ internal partial class SpechtBuild
         Log.Warning("{Message}", message);
         if (GitHubActions.Instance is not null)
         {
-            Console.WriteLine($"::warning title=No merge tree checked::{EscapeData(message)}");
+            Console.WriteLine($"::warning title=No merge tree checked::{PullRequestAnnotations.EscapeData(message)}");
         }
     }
 }

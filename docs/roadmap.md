@@ -91,7 +91,7 @@ These items stay unscheduled until their hold clears.
 | [0458](../.issue/0458-specify-analyzer-folder-boundaries.yml)                          | Held with epic `0201`'s deferrals until the owner rules on its boundary, which puts generic convention analyzers and architectural conformance out of the epic, and on proposed ADR-0023. |
 | [0474](../src/specht/.issue/0474-spec5004-reports-a-skip-for-a-doubled-task-id.yml)    | Awaits a schema-version decision under `0001-F7` C-11, since the fix changes shipped verdicts, and a claim stating the corrected behavior.                                                |
 
-Open Feature rollups `0063`, `0293`, `0203`, `0010` and `0384` remain summaries.
+Open Feature rollups `0063`, `0293`, `0203` and `0010` remain summaries.
 Finishing their last currently open child does not prove every claim in the
 agreement. The report contract `0033` needs its remaining coverage reconciled;
 dependency-update Feature `0072` retains its deferral.

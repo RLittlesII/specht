@@ -333,10 +333,11 @@ and `total: <count>`. A clean check prints `no findings were reported` and
 **Exit codes.** `0` once the file is written, whatever the check found; `2`
 without `--output`, for a missing root or a missing manifest; `3` for an invalid
 manifest; `4` when the file system refuses the write, which leaves the path as
-it was. A failure writes one line to stderr and nothing to stdout. Without
-`--output` the line is the usage, reported before the root and the manifest are
-read. A request that exits `2` or `3` with `--output` removes an earlier file
-there and creates no directory.
+it was. A failure writes its reason to stderr and nothing to stdout. Without
+`--output` the reason is the usage, reported before the root and the manifest
+are read. A request that exits `2` or `3` with `--output` removes an earlier file
+there and creates no directory. If the file system refuses the removal, the file
+stays, a second stderr line names it, and the exit code is unchanged.
 
 ```sh
 specht onboard --root . --output onboarding.md

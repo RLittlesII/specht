@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
-using System.Text.RegularExpressions;
 using Nuke.Common;
 using Nuke.Common.CI.GitHubActions;
 using Nuke.Common.Tooling;
@@ -288,9 +287,6 @@ internal sealed partial class SpechtBuild
         };
     }
 
-    [GeneratedRegex(@"^(?<file>.+?)(\((?<line>\d+)\))?: (?<severity>error|warning) (?<rule>SPEC\d{3}): (?<message>.*)$")]
-    private static partial Regex Diagnostic();
-
     /// <summary>Decides inside each leg whether the run builds, and runs every later step only when it does.</summary>
     private static void GateOnChangedFiles(RocketSurgeonsGithubActionsJob buildJob)
     {
@@ -335,10 +331,6 @@ internal sealed partial class SpechtBuild
         }
     }
 
-    private static string EscapeData(string data) => data.Replace("%", "%25").Replace("\r", "%0D").Replace("\n", "%0A");
-
-    private static string EscapeProperty(string value) => EscapeData(value).Replace(":", "%3A").Replace(",", "%2C");
-
     /// <summary>Writes each violation in a pull request's changed files as a GitHub annotation, from the macOS runner only.</summary>
     private void AnnotateChangedFiles(IReadOnlyCollection<string> output)
     {
@@ -353,16 +345,9 @@ internal sealed partial class SpechtBuild
 
         var changed = Git($"diff --name-only --no-renames {baseSha}...{headSha}", RootDirectory, logOutput: false, exitHandler: static _ => null)
             .Where(static line => line.Type == OutputType.Std).Select(static line => line.Text).ToHashSet(StringComparer.Ordinal);
-        var violations = output
-            .Select(static line => Diagnostic().Match(line))
-            .Where(match => match.Success && changed.Contains(match.Groups["file"].Value));
-
-        foreach (var violation in violations)
+        foreach (var annotation in new PullRequestAnnotations(changed).From(output))
         {
-            var line = violation.Groups["line"].Success ? $",line={EscapeProperty(violation.Groups["line"].Value)}" : string.Empty;
-            Console.WriteLine(
-                $"::{violation.Groups["severity"].Value} file={EscapeProperty(violation.Groups["file"].Value)}{line}," +
-                $"title={EscapeProperty(violation.Groups["rule"].Value)}::{EscapeData(violation.Groups["message"].Value)}");
+            Console.WriteLine(annotation);
         }
     }
 
