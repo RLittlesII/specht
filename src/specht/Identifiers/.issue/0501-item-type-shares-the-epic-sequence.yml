@@ -52,6 +52,12 @@ decisions:
     "New `item` type, epics share" for OQ-28, among options an agent
     offered (decision 0007). The slicing, value and risk are
     spec-author's; OQ-32 is open on spec-author's proposed default.
+  - |
+    2026-12-22, spec-author: the agreement is amended before this item's
+    tests are written. Spec-reviewer's round-1 finding 3 for decisions
+    0006 to 0008 is open: an `item` record naming another strategy,
+    `--feature` with `item`, and a manifest that declares no work-item
+    files (`0001-F19` § 10, 2026-12-22, and § 12).
 
 out_of_scope:
   - "A `task` id - § 5 row 30; and an `epic` id under any strategy - items 0512 and 0513."

@@ -2,7 +2,7 @@ id: "0498"
 type: task
 title: Cut schema 0.5.1 with the sequence strategy and the item record
 
-status: ready-for-architecture
+status: done
 
 value: 3
 risk: 3
@@ -19,10 +19,18 @@ claims:
   - B-093
   - B-094
   - B-095
+  - 0001-F5 B-022 # cross-Feature: B-125's rejection exits 3
+  - 0001-F5 B-023 # cross-Feature: B-125's rejection is the run's only output
+  - 0001-F5 B-083 # cross-Feature: the ids key admits item from 0.5.1
+  - 0001-F5 B-084 # cross-Feature: a form in an item record rejected
+  - 0001-F5 B-097 # cross-Feature: no shipped record fills an item record
+  - 0001-F5 B-124 # cross-Feature: an item record of plain and id accepted
+  - 0001-F5 B-125 # cross-Feature: an item record without its plain or id rejected
+  - 0001-F5 B-126 # cross-Feature: the check's verdicts unchanged by the item record
 
 created: "2026-12-16"
-updated: "2026-12-22"
-closed: null
+updated: "2026-12-23"
+closed: "2026-12-23"
 
 summary: |
   As a consumer that cites ids by sequential number, I want a schema
@@ -46,8 +54,8 @@ acceptance_criteria:
   - "B-093 - `sequence` beside `encoding` or `attempts` is an invalid manifest"
   - "B-094 - a pin below 0.5.1 naming `sequence` is an invalid manifest"
   - "B-095 - 0.5.1 accepts an `ids` record whose `mint` names `sequence`"
-  - "C-26 - the `item` record enters 0.5.1 and no lower version; OQ-32's default shapes it"
-  - "§ 9 carries a row naming a test for each id above."
+  - "C-26; `0001-F5` B-083, B-084, B-097 and B-124 to B-126 - the `item` record is accepted from 0.5.1 and refused below it, needs its `plain` and `id`, takes no `form`, and changes no verdict; OQ-32's default shapes it"
+  - "§ 9 of the claim's own Feature carries a row naming a test for each claim above."
 
 decisions:
   - |

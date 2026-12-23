@@ -10,11 +10,12 @@ namespace Specht.Tests.Versioning;
 /// (<c>0001-F5</c> B-102, <c>0001-F7</c> B-066), names 0.4.0's, and adds <c>SPEC3003</c> and <c>SPEC3004</c> (<c>0101-F6</c>
 /// B-012 to B-014, C-6, decision 0004), and <c>SPEC5005</c> and <c>SPEC5006</c> (<c>0101-F8</c> B-030 to B-032, C-10,
 /// decision 0008), and <c>SPEC3005</c> (<c>0101-F7</c> B-025, C-11,
-/// decision 0006). The rules that enter 0.5.0 later add their ids to its row.
+/// decision 0006). 0.5.1, a patch of 0.5.0 with no rule id of its
+/// own (<c>0001-F7</c> B-066, B-154; <c>0001-F19</c> C-26; item <c>0498</c>), names 0.5.0's.
 /// </summary>
 public sealed class ShippedVocabularies : TheoryData<string, string[]>
 {
-    /// <summary>Initializes the 0.2.0, 0.2.1, 0.3.0, 0.3.1, 0.4.0 and 0.5.0 rows.</summary>
+    /// <summary>Initializes the 0.2.0, 0.2.1, 0.3.0, 0.3.1, 0.4.0, 0.5.0 and 0.5.1 rows.</summary>
     public ShippedVocabularies()
     {
         string[] threeDigit =
@@ -35,6 +36,8 @@ public sealed class ShippedVocabularies : TheoryData<string, string[]>
         Add("0.3.1", fourDigit);
         string[] zeroFourZero = [.. fourDigit, "SPEC2003", "SPEC4008", "SPEC4010", "SPEC4011", "SPEC4012", "SPEC4013"];
         Add("0.4.0", zeroFourZero);
-        Add("0.5.0", [.. zeroFourZero, "SPEC3003", "SPEC3004", "SPEC3005", "SPEC5005", "SPEC5006"]);
+        string[] zeroFiveZero = [.. zeroFourZero, "SPEC3003", "SPEC3004", "SPEC3005", "SPEC5005", "SPEC5006"];
+        Add("0.5.0", zeroFiveZero);
+        Add("0.5.1", zeroFiveZero);
     }
 }

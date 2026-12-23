@@ -71,6 +71,8 @@ Schema `0.5.0` also accepts three record keys, each filled from the pinned defau
 - `rootRecordFolders`: the repository-wide record folders, root-relative, default `.spec/adr` and `.spec/lessons`. An absolute path or one leaving the root exits `3`.
 - `recordFile`: the record file shape, default `{id}-*.md`, `{id}` the record number and `*` any text.
 
+Schema `0.5.1` reads every key and reports every rule `0.5.0` does. It also accepts an `ids.item` record and the `sequence` strategy in a record's `mint`, both opt-in, and older pins refuse them; [Id records](#id-records) and [Minted ids](#minted-ids) describe them.
+
 Under schema `0.3.0`, `markers` also names `done`, default `done`: the delivery `status` at which `SPEC7001` reports a `Missing` cell. An empty one exits `3`. From schema `0.3.0` any marker of white space alone exits `3` too.
 
 Under schema `0.3.0`, two more keys are filled name by name from the pinned default manifest, and older pins reject them:
@@ -211,6 +213,11 @@ Under schema `0.4.0` these exit `3`, each message naming where the setting goes:
   other than the three above, `mint` or a `$`-led one, and a `plain`, `form` or
   `id` the rules above reject.
 
+From schema `0.5.1`, `ids` may also hold an `item` record, for work-item ids. It
+takes `plain`, `id` and `mint`, and no `form`. No shipped record fills it: one
+without its `plain` or `id` exits `3`. The check reads nothing from it and reads
+work-item ids by `workItemGrammar`. `specht mint item` is not built yet.
+
 To move a manifest to `0.4.0`, run `specht schema pin 0.4.0`, then
 `specht upgrade`, which moves those settings into `ids` once. An `identifiers`
 entry equal to a shipped default below `0.4.0` is dropped, and the type reads
@@ -276,6 +283,20 @@ and lower-case letters:
 | `prefix`          | `B-`, `C-`, `OQ-`, `S-` for claims, constraints, open questions, scenarios      | Below `0.4.0`, text written before the draw; empty for any other type. From `0.4.0` it exits `3`: the record gives the head. |
 | `encoding`        | `base32` for Snowflake, `none` otherwise                                        | `base32` is offered to Snowflake alone.                                                                                      |
 | `attempts`        | `8`                                                                             | Candidates drawn before the request is refused because the tree holds each one.                                              |
+
+From schema `0.5.1` a record's `mint` may name the strategy `sequence`, which
+counts up in decimal:
+
+| Member           | Default | Does                                                     |
+| ---------------- | ------- | -------------------------------------------------------- |
+| `sequence.start` | `1`     | The number a type the tree holds no id of begins at.     |
+| `sequence.width` | `4`     | The number of digits the number is padded to with zeros. |
+
+`specht mint` does not mint under `sequence` yet: the check accepts the
+settings, and a request for the type exits `3`. A request for `item` exits `4`
+instead, since the command does not mint work-item ids yet. A manifest that names
+`sequence` below `0.5.1`, or beside an `encoding` or `attempts`, exits `3` on
+every mint request, whatever type is asked for.
 
 A setting no id can be drawn from, such as an empty alphabet, exits `3` and
 prints no id.
