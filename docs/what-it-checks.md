@@ -11,11 +11,11 @@ naming the group; under `0.1.0` to `0.2.1` it is the three-digit id in
 brackets below. No version accepts the other form.
 [brief § 4](../.spec/brief.md#4-the-rule-vocabulary-fixed-versioned-with-the-schema)
 summarises them, each has a page under the pinned version's folder, such as
-[`rules/v0.5.0/`](rules/v0.5.0/), and each finding says what the rule expected.
+[`rules/v0.5.1/`](rules/v0.5.1/), and each finding says what the rule expected.
 
 Specht checks structure, not meaning. A clean run proves the tree well-formed
 and traceable, not consistent or testable: `errors: 0` is not ready for review.
-The [rule pages](rules/v0.5.0/) say what is checked.
+The [rule pages](rules/v0.5.1/) say what is checked.
 
 A specification is a `<area>/.spec/README.md` beside the code it covers, with
 its `.feature` file in the same folder. The repository-root `.spec/` holds the
@@ -68,7 +68,7 @@ specification reaching approved, lowers the rule in its manifest:
 ```
 
 That is the sanctioned way to choose otherwise. `warning` still fails a run
-under `--strict`; `off` stops the rule. This repository pins `0.5.0` and
+under `--strict`; `off` stops the rule. This repository pins `0.5.1` and
 sets no level.
 `specht rules set <id> <level>` sets one rule's level
 ([command line](cli.md#specht-rules-set)), or edit `rules` by hand

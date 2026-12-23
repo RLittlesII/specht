@@ -191,18 +191,19 @@ public sealed partial class ManifestSteps
             ["epic"] = "^[0-9]{4}$",
         };
 
-    [Then("^the rejection names (the ids key|the task member|the claim record|the claim record's prefix|the claim record's size)$")]
+    [Then("^the rejection names (the ids key|the task member|the item member|the claim record|the claim record's prefix|the claim record's size)$")]
     public void ThenTheRejectionNamesTheIdsMember(string member) =>
         _rejection!.Message.Should().Contain(member switch
         {
             "the ids key" => "ids",
             "the task member" => "ids.task",
+            "the item member" => "ids.item",
             "the claim record" => "ids.claim",
             "the claim record's prefix" => "ids.claim.prefix",
             _ => "ids.claim.size",
         });
 
-    [Then("^the rejection names (claim IDs|ADR numbers) and \"(.*)\"$")]
+    [Then("^the rejection names (claim IDs|ADR numbers|work-item IDs) and \"(.*)\"$")]
     public void ThenTheRejectionNamesTheTypeAndTheText(string type, string text) =>
         _rejection!.Message.Should().Contain($"ids.{TypesNamed(type).Single()}").And.Contain(text);
 
@@ -323,6 +324,7 @@ public sealed partial class ManifestSteps
             {
                 "open question" => "openQuestion",
                 "ADR" => "adr",
+                "work-item" => "item",
                 _ => name,
             });
     }

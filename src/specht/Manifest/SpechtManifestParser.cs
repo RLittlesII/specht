@@ -16,6 +16,9 @@ public sealed class SpechtManifestParser(SchemaVersions versions)
     /// <summary>The first schema version that reads <c>ids</c> and rejects the old id settings (0001-F5 B-081, B-092).</summary>
     internal static readonly SemanticVersion IdsVersion = new(0, 4, 0);
 
+    /// <summary>The first schema version that admits an <c>item</c> record in <c>ids</c> and the sequence strategy (0001-F5 A-9; 0001-F19 C-26).</summary>
+    internal static readonly SemanticVersion SequenceVersion = new(0, 5, 1);
+
     /// <summary>Returns the validated structure with omitted values supplied by the default manifest.</summary>
     /// <param name="text">The manifest JSON to validate.</param>
     /// <returns>The structure and its upstream schema source, if declared.</returns>
@@ -107,8 +110,10 @@ public sealed class SpechtManifestParser(SchemaVersions versions)
     /// <implements epic="0001" feature="F5" claim="B-085" />
     /// <implements epic="0001" feature="F5" claim="B-094" />
     /// <implements epic="0001" feature="F5" claim="B-097" />
+    /// <implements epic="0001" feature="F5" claim="B-124" />
+    /// <implements epic="0001" feature="F5" claim="B-126" />
     private static Dictionary<string, SpechtIdRecord> Ids(
-        JsonObject manifest, JsonObject defaults, StringComparison comparison, List<string> faults, JsonObject? document)
+        JsonObject manifest, JsonObject defaults, bool items, StringComparison comparison, List<string> faults, JsonObject? document)
     {
         var shipped = Present(defaults["ids"]).AsObject();
         var records = IdTypes.RepositoryWide.Concat(IdTypes.PerFeature).ToDictionary(
@@ -133,9 +138,11 @@ public sealed class SpechtManifestParser(SchemaVersions versions)
                     continue;
                 }
 
-                if (!records.TryGetValue(type, out var filled))
+                var item = items && type == IdTypes.Item;
+                if (!records.TryGetValue(type, out var filled) && !item)
                 {
-                    faults.Add($"ids.{type} is not an id type; ids names {string.Join(", ", records.Keys.Select(static name => $"'{name}'"))}");
+                    var types = items ? records.Keys.Append(IdTypes.Item) : records.Keys;
+                    faults.Add($"ids.{type} is not an id type; ids names {string.Join(", ", types.Select(static name => $"'{name}'"))}");
                     continue;
                 }
 
@@ -149,6 +156,12 @@ public sealed class SpechtManifestParser(SchemaVersions versions)
                     .Select(static member => member.Key)
                     .Where(static member => !member.StartsWith('$') && member is not ("plain" or "form" or "id" or "mint"))
                     .Select(member => $"ids.{type}.{member} is not 'plain', 'form', 'id' or 'mint'"));
+
+                if (filled is null)
+                {
+                    CheckItem(record, faults);
+                    continue;
+                }
 
                 records[type] = new SpechtIdRecord(
                     record.TryGetPropertyValue("plain", out var plain) ? Plain(type, plain, faults) ?? filled.Plain : filled.Plain,
@@ -189,6 +202,37 @@ public sealed class SpechtManifestParser(SchemaVersions versions)
         return records;
     }
 
+    /// <summary>Checks an <c>item</c> record, which no shipped record fills and no verdict reads (C-14).</summary>
+    /// <implements epic="0001" feature="F5" claim="B-084" />
+    /// <implements epic="0001" feature="F5" claim="B-085" />
+    /// <implements epic="0001" feature="F5" claim="B-124" />
+    /// <implements epic="0001" feature="F5" claim="B-125" />
+    private static void CheckItem(JsonObject record, List<string> faults)
+    {
+        if (record.TryGetPropertyValue("plain", out var plain))
+        {
+            _ = Plain(IdTypes.Item, plain, faults);
+        }
+        else
+        {
+            faults.Add($"ids.{IdTypes.Item}.plain is missing, and no shipped record fills it");
+        }
+
+        if (record.TryGetPropertyValue("id", out var id))
+        {
+            _ = Id(IdTypes.Item, id, faults);
+        }
+        else
+        {
+            faults.Add($"ids.{IdTypes.Item}.id is missing, and no shipped record fills it");
+        }
+
+        if (record.TryGetPropertyValue("form", out var form))
+        {
+            _ = Form(IdTypes.Item, form, faults);
+        }
+    }
+
     /// <implements epic="0001" feature="F5" claim="B-084" />
     private static string? Plain(string type, JsonNode? node, List<string> faults)
     {
@@ -205,7 +249,7 @@ public sealed class SpechtManifestParser(SchemaVersions versions)
     /// <implements epic="0001" feature="F5" claim="B-084" />
     private static string? Form(string type, JsonNode? node, List<string> faults)
     {
-        if (type is "adr" or "lesson")
+        if (type is "adr" or "lesson" or IdTypes.Item)
         {
             faults.Add($"ids.{type}.form {Quoted(node)} is not read: an {type} id has no form in a Feature");
             return null;
@@ -1227,7 +1271,7 @@ public sealed class SpechtManifestParser(SchemaVersions versions)
         List<string> idFaults = [];
         if (ids)
         {
-            structure = structure with { Ids = Ids(manifest, defaults, structure.TagComparison, idFaults, document) };
+            structure = structure with { Ids = Ids(manifest, defaults, number.CompareTo(SequenceVersion) >= 0, structure.TagComparison, idFaults, document) };
             idFaults.AddRange(OldIdFaults(manifest));
         }
 

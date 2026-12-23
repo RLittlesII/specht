@@ -81,10 +81,50 @@ public sealed class Minter(IRandomSource random, HeldIds held, IClock clock)
     /// <implements epic="0001" feature="F19" claim="B-078" />
     /// <implements epic="0001" feature="F19" claim="B-079" />
     /// <implements epic="0001" feature="F19" claim="B-080" />
-    public string Mint(SpechtManifestDocument manifest, string type, string root, string? feature) =>
-        manifest.Structure.Ids is { } records
+    /// <implements epic="0001" feature="F19" claim="B-093" />
+    /// <implements epic="0001" feature="F19" claim="B-094" />
+    public string Mint(SpechtManifestDocument manifest, string type, string root, string? feature)
+    {
+        CheckSequence(manifest);
+        return manifest.Structure.Ids is { } records
             ? MintFromRecord(manifest.Structure, records, manifest.Document, type, root, feature)
             : MintBelowIds(manifest.Document, type, root, manifest.Structure.Discovery, feature);
+    }
+
+    /// <summary>
+    /// Refuses a manifest any of whose entries names the sequence strategy under a pin below schema 0.5.1 (B-094, C-26), or
+    /// beside an <c>encoding</c> or an <c>attempts</c> from it (B-093, C-21), whatever type is requested (A-15).
+    /// </summary>
+    /// <param name="manifest">The manifest whose pin and entries are read.</param>
+    /// <exception cref="IdRefusedException">An entry is refused; the message names it.</exception>
+    /// <implements epic="0001" feature="F19" claim="B-093" />
+    /// <implements epic="0001" feature="F19" claim="B-094" />
+    private static void CheckSequence(SpechtManifestDocument manifest)
+    {
+        var records = manifest.Structure.Ids is not null;
+        var accepted = manifest.Structure.SchemaVersion.CompareTo(SpechtManifestParser.SequenceVersion) >= 0;
+        var settings = manifest.Document[records ? "ids" : "mint"] as JsonObject;
+        foreach (var type in records ? Types.Append(IdTypes.Item) : Types)
+        {
+            var entry = records ? MintOf(settings, type) : settings?[type] as JsonObject;
+            if (StrategyOf(entry) != "sequence")
+            {
+                continue;
+            }
+
+            var key = records ? $"ids.{type}.mint" : $"mint.{type}";
+            if (!accepted)
+            {
+                throw new IdRefusedException(
+                    $"'{key}' names the strategy 'sequence', which schema {SpechtManifestParser.SequenceVersion} is the first to accept.");
+            }
+
+            if (new[] { "encoding", "attempts" }.FirstOrDefault(entry!.ContainsKey) is { } member)
+            {
+                throw new IdRefusedException($"'{key}.{member}' is set, and the strategy 'sequence' takes no '{member}'.");
+            }
+        }
+    }
 
     /// <summary>The strategy a <c>mint</c> member names: its <c>strategy</c> when the member is an object and that is a string.</summary>
     /// <param name="member">The member's value.</param>
@@ -249,7 +289,7 @@ public sealed class Minter(IRandomSource random, HeldIds held, IClock clock)
         var key = $"ids.{type}.mint";
         if (!records.TryGetValue(type, out var record) || MintOf(ids, type) is not { } entry)
         {
-            throw new IdNotOptedInException($"The type '{type}' is not opted in under '{key}'.");
+            throw new IdNotOptedInException($"No '{type}' id is minted under '{key}': the type is not opted in, or is none this command mints.");
         }
 
         var name = StrategyOf(entry) ?? throw new IdNotOptedInException($"'{key}' names no strategy, so '{type}' is not opted in.");
@@ -286,7 +326,7 @@ public sealed class Minter(IRandomSource random, HeldIds held, IClock clock)
     {
         "nanoid" => new NanoIdStrategy(entry["nanoid"], type, random, key),
         "snowflake" => new SnowflakeStrategy(entry["snowflake"], type, random, clock, key),
-        _ => throw new IdRefusedException($"'{key}' names the strategy '{name}', which is neither 'nanoid' nor 'snowflake'."),
+        _ => throw new IdRefusedException($"'{key}' names the strategy '{name}', and this command mints with 'nanoid' and 'snowflake' alone."),
     };
 
     /// <summary>The types of the first slice (C-13), the members of <c>mint</c> whose grammar B-043 requires once they opt in.</summary>

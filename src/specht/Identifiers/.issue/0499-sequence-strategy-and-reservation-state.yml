@@ -33,7 +33,7 @@ claims:
   - B-103
 
 created: "2026-12-16"
-updated: "2026-12-16"
+updated: "2026-12-22"
 closed: null
 
 summary: |
@@ -72,6 +72,11 @@ decisions:
     2026-12-16, spec-author: cut on the repository owner's selections
     recorded in decision 0007 for OQ-25, OQ-29, OQ-30 and OQ-31, and on
     decision 0006. The slicing, value and risk are spec-author's.
+  - |
+    2026-12-22, spec-author: the agreement is amended before this item's
+    tests are written. Spec-reviewer's round-1 finding 2 for decisions
+    0006 to 0008 is open: B-103's exit code against B-075, B-093, B-094,
+    B-113 and B-060 (`0001-F19` § 10, 2026-12-22, and § 12).
 
 out_of_scope:
   - "Per-Feature state and the repository-wide `adr` and `lesson` places - item 0500."

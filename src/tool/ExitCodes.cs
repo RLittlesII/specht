@@ -21,8 +21,9 @@ public static class ExitCodes
 
     /// <summary>
     /// The manifest is not well-formed JSON, not the manifest's shape, or a manifest the engine rejects, a <c>mint</c> entry
-    /// that opts in <c>epic</c>, <c>feature</c> or <c>task</c>, a <c>prefix</c> in an <c>ids</c> record's <c>mint</c>, and one
-    /// that names a strategy and gives no id for the type requested included.
+    /// that opts in <c>epic</c>, <c>feature</c> or <c>task</c>, a <c>prefix</c> in an <c>ids</c> record's <c>mint</c>, one that
+    /// names <c>sequence</c> below schema 0.5.1 or beside an <c>encoding</c> or an <c>attempts</c>, and one that names a
+    /// strategy and gives no id for the type requested included.
     /// </summary>
     public const int InvalidManifest = 3;
 

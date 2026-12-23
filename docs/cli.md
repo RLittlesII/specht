@@ -577,6 +577,7 @@ Listing reads no schema or specification files and fetches nothing.
 0.3.1
 0.4.0
 0.5.0
+0.5.1
 ```
 
 ## `specht schema pin`
@@ -720,14 +721,17 @@ no network request and never reserves the id.
 `--feature` with `adr` or `lesson`, or a per-Feature type requested without
 `--feature`; `3` for an invalid manifest, a `mint`
 key the pin does not accept, a `mint` key that opts in `epic`, `feature` or
-`task`, a `prefix` in any record's `mint` from `0.4.0`, or an entry that names
-a strategy and gives no id: a record type with no grammar, a strategy other
-than `nanoid` or `snowflake`, settings it cannot draw from, a Snowflake clock
+`task`, a `prefix` in any record's `mint` from `0.4.0`, any entry that names
+`sequence` below `0.5.1` or beside an `encoding` or `attempts`, or an entry that
+names a strategy and gives no id: a record type with no grammar, a strategy
+other than `nanoid` or `snowflake`, `sequence` included, which the command does
+not mint with yet, settings it cannot draw from, a Snowflake clock
 that reads earlier than at the draw before it, a candidate its type's grammar
 or record's `id` rejects, or one that begins with the other type's longer
 claim or scenario head; `4` for a type with no entry or record `mint`, or
-whose entry names no strategy, a name that is no id type, or a `--feature`
-folder that holds no Feature's `.spec/`.
+whose entry names no strategy, a name that is no id type, `item`, which the
+command does not mint yet even where the manifest holds an `ids.item.mint`, or a
+`--feature` folder that holds no Feature's `.spec/`.
 
 ```sh
 specht mint adr --root .
