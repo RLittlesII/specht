@@ -31,6 +31,9 @@ claims:
   - B-092
   - B-102
   - B-103
+  - B-123
+  - B-124
+  - B-125
 
 created: "2026-12-16"
 updated: "2026-12-24"
@@ -64,7 +67,10 @@ acceptance_criteria:
   - "B-087, B-088 - `start`, default 1"
   - "B-089, B-090 - `width`, default 4"
   - "B-091, B-092 - a `start` or `width` that is not a whole number above zero"
+  - "B-125 - `sequence` settings that are not an object"
   - "B-102, B-103 - no git repository: nothing printed, exit 2"
+  - "B-123, B-124 - reservation state that holds no readable number, or that the number cannot be written to: nothing printed"
+  - "Until item 0500, a per-Feature type opted in to `sequence` gets no id and no reservation state is written"
   - "§ 9 carries a row naming a test for each id above."
 
 decisions:
@@ -77,6 +83,18 @@ decisions:
     tests are written. Spec-reviewer's round-1 finding 2 for decisions
     0006 to 0008 is open: B-103's exit code against B-075, B-093, B-094,
     B-113 and B-060 (`0001-F19` § 10, 2026-12-22, and § 12).
+  - |
+    2026-12-24, spec-author: finding 2 is settled in B-103 as amended and
+    A-15, each order and its basis in `0001-F19` § 10, 2026-12-24;
+    spec-reviewer approved it in § 12, round 3.
+  - |
+    2026-12-24, spec-author, on round 3's finding 18: this item mints
+    under `sequence` for `adr` and `lesson` alone. Until item 0500 a
+    request for a per-Feature type opted in to it is refused, with no id
+    and no state written, so nothing has to be re-keyed (C-23, C-27);
+    outside a git repository B-103 still gives 2. Until 0500 the tree's
+    highest `adr` or `lesson` id is read from the places B-038 and B-039
+    name, which can only raise the number.
 
 out_of_scope:
   - "Per-Feature state and the repository-wide `adr` and `lesson` places - item 0500."
