@@ -149,6 +149,16 @@ does not write there.
 The `.feature` file belongs to `spec-author`; its step definitions belong to
 `test-writer`. Role contracts are in [`.agents/roles/`](../../roles/README.md).
 
+Each role writes its sections in the specification change that lands before a
+Feature's items are cut: § 8 names each claim's planned test in its per-claim
+line, and every § 9 row is written with `Missing`. A delivery item writes no
+section, § 8 and § 9 included; a gap it finds lands as a specification change
+first. One close-out specification change after the Feature's last item merges
+fills § 9 and sets `status: done`. § 12 holds the specification's own review;
+an implementation review is recorded in the item's `reviews:`. The rule and why
+§ 9 waits are
+[references/delivery.md](references/delivery.md) § "Specification first, once".
+
 ## ID schemes
 
 | Scheme        | Form              | Scope                                      | Cited from outside as |
@@ -210,11 +220,11 @@ authored, and what is derived". The item schema is
 ## The flow
 
 ```
-specification  →  grooming  →  .issue/ items  →  scenarios  →  tests  →  implementation  →  PR
+specification and scenarios  →  grooming  →  .issue/ items  →  tests  →  implementation  →  PR
 ```
 
 The specification exists first and stands alone; items are cut from its § 3
-claims after agreement. A bug, spike or chore starts at the item instead and may
+claims after agreement, and a delivery item changes no specification. A bug, spike or chore starts at the item instead and may
 produce a spec delta afterwards. A refactor starts at the item too, and produces
 none.
 

@@ -1,0 +1,38 @@
+id: "0503"
+type: chore
+title: Deliver without editing the specification
+status: done
+value: 3
+risk: 1
+parent: null
+children: []
+depends_on: []
+spikes: []
+spec: null
+claims: []
+created: "2026-12-16"
+updated: "2026-12-16"
+closed: "2026-12-16"
+summary: |
+  Four open pull requests (#1027 to #1030) each edited the 0201-F6
+  specification while delivering it, so every merge left the rest
+  conflicting. Record the incident as lesson 0018 and write the rule that
+  removes the shared write set: the specification is written once, before
+  the items are cut, with § 8 naming each planned test and § 9 left Missing;
+  a delivery item changes no specification; one close-out specification
+  change fills § 9 and sets the Feature done; a gap found
+  during delivery lands as a specification change first, and an
+  implementation review is recorded in the item rather than § 12.
+acceptance_criteria:
+  - "Lesson 0018 records the symptom and root cause."
+  - "specht-conventions § \"Section ownership\" and references/delivery.md § \"Specification first, once\" state the rule, with Never add entries."
+  - "deliver-change, spec-and-traceability and next state the portable form; none names a repository path."
+  - "The test-writer, implementer, spec-reviewer and spec-author contracts no longer direct a delivery to write the specification."
+  - ".spec/templates/item.yml holds the implementation review in reviews:."
+  - "The self-check passes."
+  - "No .feature change needed: process documentation; product behavior is unchanged. Constraints preserved: 0001-F1 C-5."
+decisions: []
+reviews: []
+out_of_scope:
+  - "A change to next.py's lane computation, which still lanes items by spec:."
+  - "A change to the checker's § 9 rules; the repository owner chose 'Close-out spec change (Recommended)' on 2026-12-16."

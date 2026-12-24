@@ -304,9 +304,10 @@ preserves, as an exemption does.
 
 ### Four non-discretionary rules
 
-1. **Specify before implementing.** Scenarios are authored or amended in the same
-   pull request as the implementation. Code follows the (failing) scenario, not the
-   other way around; the PR lands with it passing.
+1. **Specify before implementing.** Scenarios are authored or amended in a
+   specification change that lands before the implementation; a delivery pull
+   request changes no specification. Code follows the scenario, not the other
+   way around; the delivery PR lands with it passing.
 
 2. **Correct the specification, not the chat.** When an implementation does the
    wrong thing, first ask whether the scenario was wrong. If it was, change the
@@ -326,7 +327,7 @@ preserves, as an exemption does.
 
 ### Exemptions
 
-A behaviour change that touches no scenario is suspect. Claiming an exemption
+A behaviour change that no scenario states is suspect. Claiming an exemption
 requires **citing the constraints the change preserves** — a closed category
 (refactor, rename, formatting, dependency bump), a real reason, and the existing
 constraint IDs that still hold:
@@ -390,8 +391,11 @@ are `SPEC` and four digits from schema `0.3.0` (brief § 4) and diagnostics are 
 annotates them on the diff. It is deterministic and offline — it never calls
 GitHub.
 
-`Missing` in § 9 is **not** a failure: it blocks an issue reaching done, not a
-specification reaching `approved`.
+`Missing` in § 9 is **not** a failure: it blocks the Feature reaching done, not
+a specification reaching `approved`. The specification change writes every § 9
+row with `Missing` and names each claim's planned test in § 8; a delivery edits
+neither, and one close-out specification change after the Feature's last item
+merges fills § 9 and sets `status: done`.
 
 ### Where a specification lives
 
@@ -425,9 +429,9 @@ No role is mandatory for a small change; the ordering is.
 
 ### Lessons from bugs
 
-A bug fix that reveals a specification gap records the lesson in the same pull
-request as the fix: symptom, root cause, the specification delta, and the claim
-that now proves it. A **process** lesson also updates the skill that would have
+A bug fix that reveals a specification gap records the lesson in the
+specification change that closes the gap, landed before the fix: symptom, root
+cause, the specification delta, and the claim that will prove it. A **process** lesson also updates the skill that would have
 prevented it, in the same PR — the skill holds the rule, the lesson keeps the
 incident. A **product** lesson touches no skill; its remedy is a claim and a
 scenario.

@@ -33,6 +33,13 @@ Writes no production code and no claims.
 
 ## Produce
 
+Steps 4 and 6 are written in the specification change that lands before the
+Feature's items are cut, and step 4 is completed in the close-out specification
+change after the last item merges. The rest is the delivery, which edits no
+specification
+([`specht-conventions` § Delivery](../skills/specht-conventions/references/delivery.md)
+§ "Specification first, once").
+
 1. **Failing tests, red for the right reason.** A behavioural failure, not a
    compile error and not a missing fixture. `Given_When_Should` as one identifier,
    with `// Given` / `// When` / `// Then` blocks, AwesomeAssertions for the
@@ -51,9 +58,10 @@ Writes no production code and no claims.
    test in" is never a verdict; it is a gap reported to `implementer`, and the
    row stays `Partial` until it closes. A green scenario is not coverage of the
    concern beneath it.
-4. **A § 9 row per claim.** Every id in § 3 appears in § 9 exactly once. The row
-   anchors to the scenario's `@B-00n` **tag**, not the title in the Scenario
-   column. The Test cell names every test that pins the claim, the step class
+4. **A § 9 row per claim.** Every id in § 3 appears in § 9 exactly once,
+   written with `Missing` in the specification change while § 8 names the
+   planned test, and filled in the close-out. The row anchors to the scenario's
+   `@B-00n` **tag**, not the title in the Scenario column. The Test cell names every test that pins the claim, the step class
    and the unit test both. `Covered` means the mechanism is pinned too; a
    scenario over an untested mechanism is `Partial`. `Missing` is an honest value
    and the correct one until the test exists.
@@ -82,6 +90,8 @@ Writes no production code and no claims.
   clock. Time is injected; fixtures are synthetic and committed with the test.
 - `Thread.Sleep`, a retry loop, or a delay to stabilise a test.
 - `@ignore` on a scenario, or deleting a § 9 row to clear a `Missing`.
+- Editing § 8 or § 9 from a delivery. A test § 8 did not plan is a gap, and it
+  lands as a specification change first; § 9 is filled only in the close-out.
 - A fixture copied from a real repository's `.spec/` tree, this one's included.
   A tree is built with `SpechtTree` in the test, with repository-relative paths
   throughout, never captured.

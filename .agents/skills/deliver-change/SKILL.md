@@ -12,23 +12,32 @@ report publication —
 
 ## The shape of it
 
-1. **A Feature starts at its specification.** Items are cut from its claims after
-   agreement, not before. A bug, spike, chore or refactor starts at the item
-   instead; a refactor cites the constraints it preserves, never a claim.
+1. **A Feature starts at its specification, written once.** One specification
+   change carries the claims, constraints, boundaries, design, a testing
+   strategy naming each claim's planned test, decisions, scenarios and a
+   coverage row per claim marked missing. Items are cut from its claims only
+   after it lands, and one close-out specification change after the last item
+   lands fills the coverage rows and marks the Feature done. A bug, spike, chore
+   or refactor starts at the item instead; a refactor cites the constraints it
+   preserves, never a claim.
 2. **Take exactly one item.** Signal that you have it in the tracker _before_ the
    branch, before the worktree, and before the first edit. An item already
    signalled as taken is never picked up — that signal is the only thing stopping
    two people building the same thing.
-3. **One item in progress at a time, per Feature.** A task that cannot be finished
-   without a sibling finishing first is a decomposition problem, not a small task.
-   Two changes that amend one specification's agreement are sequenced the same
-   way, never written side by side: each would take the same next id.
+3. **A delivery item changes no specification.** It changes code, tests and its
+   own item, so several items of one Feature run in parallel when they share no
+   other write set. A task that cannot be finished without a sibling finishing
+   first is a decomposition problem, not a small task. Two changes that amend
+   one specification are sequenced, never written side by side: both edit the
+   same file.
 4. **Do not start an item whose specification is unresolved.** Open questions that
    block the claims you are about to build are resolved first, or the exception is
    written down as a decision record naming what was assumed.
-5. **The specification delta is part of the change.** Scenario and claim edits ship
-   in the same pull request as the code, not after it. A correction that lives only
-   in conversation does not survive to the next session.
+5. **A specification gap stops the item.** A claim, scenario or design found
+   wrong or missing during delivery lands as a specification change first; the
+   item resumes from the updated trunk. The fix never rides in the delivery pull
+   request, and a correction that lives only in conversation does not survive
+   to the next session.
 6. **Cite the claim where the citation survives the merge.** Know which merge
    strategies the project uses before deciding where a citation goes: a squash or
    rebase merge can discard a pull-request body.
@@ -41,7 +50,9 @@ report publication —
    change, commit, push, then resolve every thread the commit addressed with a
    reply naming only that commit. Nothing else goes in the thread - the diff is
    the answer, and a reviewer who wants more reopens it. A comment you disagree
-   with is answered in the thread before any resolve, and stays open.
+   with is answered in the thread before any resolve, and stays open. The
+   review's verdict is recorded in the item and the pull-request review; the
+   specification's sign-off records only the specification's own review.
 10. **End with a delivery report.** Gather every contributor's handoff across
     the chain, create the report described below, publish it using the companion's
     conventions, and hand over its link. Update the same report after subsequent
@@ -104,7 +115,7 @@ report and states the observed delivery outcome.
 
 ## Exemptions
 
-A behaviour change that touches no scenario is suspect. An exemption is claimed by
+A behaviour change that no scenario states is suspect. An exemption is claimed by
 **citing the constraints the change preserves** — a closed category (refactor,
 rename, formatting, dependency bump), a real reason, and the existing constraint
 ids that still hold. Reaching for an exemption because writing a scenario feels
@@ -113,18 +124,21 @@ check; review enforces it.
 
 ## When a bug fix reveals a gap
 
-The fix ships with a lesson in the same pull request: symptom, root cause, the
-specification delta, and the claim that now proves it. A fix that reveals nothing
-writes no lesson. A **process** lesson also updates the skill that would have
-prevented it — the skill holds the rule, the lesson keeps the incident.
+The specification change that closes the gap lands before the fix and carries
+the lesson: symptom, root cause, the specification delta, and the claim that
+will prove it. A fix that reveals nothing writes no lesson. A **process**
+lesson also updates the skill that would have prevented it — the skill holds
+the rule, the lesson keeps the incident.
 
 ## Never add
 
 - Vendor-specific AI names in any artifact, including attribution and sign-off.
 - A second item in progress alongside the first.
+- A specification edit - claim, scenario, design or coverage row - in a delivery
+  pull request.
+- An implementation review's verdict written into the specification's sign-off.
 - A branch or an edit before the item is signalled as taken.
 - A claim, a status, or a rule duplicated into the item from the specification.
-- A scenario edit deferred to a follow-up pull request.
 - A skipped phase because the change "is small". Small changes skip roles, not
   the ordering.
 - A green build read as proof of coverage.
