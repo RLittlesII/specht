@@ -2,7 +2,7 @@ id: "0499"
 type: task
 title: Mint sequential ids reserved in the clone's git common directory
 
-status: ready-for-architecture
+status: in-progress
 
 value: 4
 risk: 4
@@ -33,7 +33,7 @@ claims:
   - B-103
 
 created: "2026-12-16"
-updated: "2026-12-22"
+updated: "2026-12-24"
 closed: null
 
 summary: |
