@@ -225,6 +225,12 @@ public sealed class SpechtDiscovery(IFileSystem fileSystem, IChildProcess childP
             .ToList();
     }
 
+    /// <inheritdoc />
+    /// <implements epic="0001" feature="F19" claim="B-081" />
+    /// <implements epic="0001" feature="F19" claim="B-086" />
+    /// <implements epic="0001" feature="F19" claim="B-102" />
+    public string? CommonDirectoryOf(string root) => throw new NotSupportedException();
+
     /// <summary>The anchored expression a glob is read as, <c>**</c> spanning directories and <c>*</c> matching within one.</summary>
     /// <param name="glob">The glob.</param>
     /// <returns>The expression's text.</returns>

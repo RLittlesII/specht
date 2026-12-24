@@ -34,6 +34,8 @@ claims:
   - B-123
   - B-124
   - B-125
+  - B-126
+  - B-127
 
 created: "2026-12-16"
 updated: "2026-12-24"
@@ -68,8 +70,12 @@ acceptance_criteria:
   - "B-089, B-090 - `width`, default 4"
   - "B-091, B-092 - a `start` or `width` that is not a whole number above zero"
   - "B-125 - `sequence` settings that are not an object"
+  - "B-126 - a `width` above 255"
   - "B-102, B-103 - no git repository: nothing printed, exit 2"
   - "B-123, B-124 - reservation state that holds no readable number, or that the number cannot be written to: nothing printed"
+  - "B-127 - reservation state another request keeps holding: the request ends and prints no id"
+  - "`0132-F4` B-029 - the MCP tool `mint` is not declared read-only"
+  - "`0001-F1` C-12's guard admits `SequenceStateStore`, and only it"
   - "Until item 0500, a per-Feature type opted in to `sequence` gets no id and no reservation state is written"
   - "§ 9 carries a row naming a test for each id above."
 
@@ -95,6 +101,14 @@ decisions:
     outside a git repository B-103 still gives 2. Until 0500 the tree's
     highest `adr` or `lesson` id is read from the places B-038 and B-039
     name, which can only raise the number.
+  - |
+    2026-12-24, spec-author, after the design pass: `width` is bounded at
+    255 (B-126), a request ends when the state stays held (B-127), and the
+    collision guard is not around this strategy (C-4). `0001-F1` C-12
+    admits `SequenceStateStore` on ADR-0038, which is proposed and waits
+    for the repository owner (`0001-F1` OQ-3). `0132-F4` B-016, B-029 and
+    C-3 are amended here, not in a later item: they are false of the MCP
+    tool `mint` as soon as the pinned command reserves.
 
 out_of_scope:
   - "Per-Feature state and the repository-wide `adr` and `lesson` places - item 0500."

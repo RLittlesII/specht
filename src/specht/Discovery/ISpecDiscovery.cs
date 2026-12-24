@@ -148,4 +148,14 @@ public interface ISpecDiscovery
         IReadOnlyList<SpechtRecordFolder> names,
         IReadOnlyList<SpechtRecordFolder> roots,
         IReadOnlyList<string> exclusions);
+
+    /// <summary>
+    /// Finds the git common directory of the clone <paramref name="root"/> lies in, which every worktree of that clone shares
+    /// (<c>0001-F19</c> A-10), from the files alone.
+    /// </summary>
+    /// <param name="root">The repository root.</param>
+    /// <returns>The common directory's full path, or <see langword="null"/> when the root lies in no git repository.</returns>
+    /// <implements epic="0001" feature="F19" claim="B-081" />
+    /// <implements epic="0001" feature="F19" claim="B-102" />
+    string? CommonDirectoryOf(string root);
 }

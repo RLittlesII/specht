@@ -64,4 +64,7 @@ internal sealed class RecordingSpecDiscovery(ISpecDiscovery inner) : ISpecDiscov
         RecordFolderSearches.Add(new RecordedRecordFolderSearch(listed.Select(static location => location.RelativePath).ToList(), names, roots, exclusions));
         return inner.FindRecordFolders(root, listed, names, roots, exclusions);
     }
+
+    /// <inheritdoc />
+    public string? CommonDirectoryOf(string root) => inner.CommonDirectoryOf(root);
 }

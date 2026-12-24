@@ -14,9 +14,10 @@ namespace Specht.Identifiers;
 /// <param name="random">The random source every strategy it builds draws from.</param>
 /// <param name="held">Where the guard reads the ids each type already holds in the tree.</param>
 /// <param name="clock">The clock the Snowflake strategy reads.</param>
+/// <param name="sequences">Where the sequence strategy keeps the numbers the clone has reserved.</param>
 /// <implements epic="0001" feature="F19" claim="B-008" />
 /// <implements epic="0001" feature="F19" claim="B-034" />
-public sealed class Minter(IRandomSource random, HeldIds held, IClock clock)
+public sealed class Minter(IRandomSource random, HeldIds held, IClock clock, SequenceStateStore sequences)
 {
     /// <summary>
     /// Mints one id for <paramref name="type"/>: below schema 0.4.0 from the manifest's <c>mint</c> and <c>identifiers</c>
@@ -273,6 +274,8 @@ public sealed class Minter(IRandomSource random, HeldIds held, IClock clock)
     /// <implements epic="0001" feature="F19" claim="B-076" />
     /// <implements epic="0001" feature="F19" claim="B-077" />
     /// <implements epic="0001" feature="F19" claim="B-078" />
+    /// <implements epic="0001" feature="F19" claim="B-102" />
+    /// <implements epic="0001" feature="F19" claim="B-103" />
     private string MintFromRecord(
         SpechtStructure structure, IReadOnlyDictionary<string, SpechtIdRecord> records, JsonObject manifest, string type, string root, string? feature)
     {
@@ -294,6 +297,13 @@ public sealed class Minter(IRandomSource random, HeldIds held, IClock clock)
 
         var name = StrategyOf(entry) ?? throw new IdNotOptedInException($"'{key}' names no strategy, so '{type}' is not opted in.");
         var location = FeatureOf(type, root, structure.Discovery, feature);
+        if (name == "sequence")
+        {
+            var common = held.CommonDirectoryOf(root)
+                ?? throw new IdRepositoryNotFoundException($"'{key}' names the strategy 'sequence', and the root lies in no git repository.");
+            return sequences.Reserve(common, type, static _ => throw new NotSupportedException());
+        }
+
         var strategy = StrategyNamed(name, entry, type, key);
         var heads = structure.ClaimGrammar(location is null ? null : held.ClaimPrefixOf(root, location, structure.FeatureKeys.ClaimPrefix));
         var formatted = new FormattingDecorator(strategy, JsonValue.Create(record.Head(heads.Prefix)), entry["encoding"], name, type, key);

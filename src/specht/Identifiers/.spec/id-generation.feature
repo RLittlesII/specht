@@ -146,6 +146,7 @@ Feature: Id generation
       | an ADR number requested of a tree holding every candidate it tries           |
       | an ADR number requested in sequence when the reserved numbers cannot be read |
       | an ADR number requested in sequence when it cannot be reserved               |
+      | an ADR number requested in sequence while the reserved numbers stay held     |
 
   @B-018 @boundary
   Scenario Outline: Epic, Feature and task ids are not minted
@@ -1386,3 +1387,23 @@ Feature: Id generation
       | a number |
       | a list   |
       | text     |
+
+  @B-126 @boundary
+  Scenario Outline: No id is minted from a width above 255
+    Given a manifest that opts ADR numbers in to the sequence strategy with a width of <width>
+    When an ADR number is requested
+    Then no ADR number is minted
+
+    Examples:
+      | width      |
+      | 256        |
+      | 3000000000 |
+
+  @B-127 @boundary
+  Scenario: A request ends when the reserved numbers stay held
+    Given a manifest that opts ADR numbers in to the sequence strategy
+    And ADRs numbered up to 37
+    And another request keeps hold of the clone's record of reserved ADR numbers
+    When an ADR number is requested
+    Then the request ends
+    And no ADR number is minted

@@ -901,7 +901,7 @@ public sealed partial class IdGenerationSteps
                 new SpechtDiscovery(new FileSystem(), new ChildProcess()),
                 new Tree.SpechtTreeStore(new FileSystem()),
                 new SpechtDocumentParser(new FrontmatterReader()),
-                new FeatureTagParser()), new FixedClock(run.Readings));
+                new FeatureTagParser()), new FixedClock(run.Readings), new SequenceStateStore(new FileSystem()));
         var exitCode = await new MintCommand(console, EngineServices.Reader(), minter, errors)
             .ExecuteAsync(null!, new MintCommand.Settings { Type = type, Feature = feature, Root = Tree.Root }, CancellationToken.None);
 

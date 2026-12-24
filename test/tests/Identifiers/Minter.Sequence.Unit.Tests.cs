@@ -36,7 +36,8 @@ public sealed class MinterSequenceUnitTests
                 new SpechtTreeStore(new MockFileSystem()),
                 new SpechtDocumentParser(new FrontmatterReader()),
                 new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime));
+            new FixedClock(FixedClock.CheckTime),
+            new SequenceStateStore(new MockFileSystem()));
 
         // When
         var mint = () => minter.Mint(manifest, type, ".", feature);
@@ -69,7 +70,8 @@ public sealed class MinterSequenceUnitTests
                 new SpechtTreeStore(fileSystem),
                 new SpechtDocumentParser(new FrontmatterReader()),
                 new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime));
+            new FixedClock(FixedClock.CheckTime),
+            new SequenceStateStore(new MockFileSystem()));
 
         // When
         var id = minter.Mint(manifest, "lesson", "repo", null);
