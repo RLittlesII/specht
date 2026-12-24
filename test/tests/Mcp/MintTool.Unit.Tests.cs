@@ -6,7 +6,8 @@ namespace Specht.Tests.Mcp;
 
 /// <summary>
 /// Holds the tool <c>mint</c> over a scripted set of programs and no process: the answer is what the run its call makes wrote, and the
-/// command that run is given, with and without a Feature (0132-F4 B-023, B-025, B-026, and B-022 for its arguments). The tool is the one
+/// command that run is given, with and without a Feature (0132-F4 B-023, B-025, B-026, and B-022 for its arguments), and that the tool is not
+/// declared read-only, since the command may write its reservation (B-029; item <c>0499</c>). The tool is the one
 /// the host registers, found by name, so a host that registers no <c>mint</c> fails here on its absence and not on a missing type.
 /// </summary>
 [Trait("Tier", "Unit")]
@@ -98,6 +99,19 @@ public sealed class MintToolUnitTests
         // Then
         process.Requests.Should().BeEmpty();
         result.IsError.Should().BeTrue();
+    }
+
+    [Fact]
+    public void TheToolsTheHostRegisters_WhenTheyAreDeclared_ShouldNotDeclareMintReadOnly()
+    {
+        // Given
+        using RegisteredTools tools = new RegisteredToolsFixture().WithProcess(ScriptedProcessRun.Tool(pinned: true, "0.6.1"));
+
+        // When
+        var mint = tools.Declared("mint");
+
+        // Then
+        mint.Annotations?.ReadOnlyHint.Should().NotBe(true);
     }
 
     private static List<List<string>> MintRuns(ScriptedProcessRun process) =>

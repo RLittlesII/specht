@@ -1,6 +1,7 @@
 using System.IO.Abstractions;
 using AwesomeAssertions;
 using Specht.Discovery;
+using Specht.Identifiers;
 using Specht.Manifest;
 using Specht.Report;
 using Specht.Resources;
@@ -11,8 +12,8 @@ namespace Specht.Tests.Engine;
 
 /// <summary>
 /// Where the engine touches I/O (<c>0001-F1</c> C-12; ADR-0010 § "I/O is confined" and § "The guard"; item <c>0167</c>):
-/// the library <c>src/specht</c> builds, read from disk, has only the four stores and <c>Specht.Composition</c>, which
-/// registers it, reference <c>IFileSystem</c>, and only <c>SpechtResources</c> read an embedded resource; and the same read
+/// the library <c>src/specht</c> builds, read from disk, has only the five stores C-12 names, <c>SequenceStateStore</c>
+/// (ADR-0038; item <c>0499</c>) among them, and <c>Specht.Composition</c>, which registers it, reference <c>IFileSystem</c>, and only <c>SpechtResources</c> read an embedded resource; and the same read
 /// over an assembly whose type takes a file system by constructor, and whose type reads a resource, finds each, so the
 /// guard is not vacuous.
 /// </summary>
@@ -20,7 +21,7 @@ namespace Specht.Tests.Engine;
 public sealed class IoConfinementIntegrationTests
 {
     [Fact]
-    public void TheEngineAssembly_WhenItsFileSystemReferencesAreRead_ShouldFindThemOnlyInTheFourStoresAndTheComposition()
+    public void TheEngineAssembly_WhenItsFileSystemReferencesAreRead_ShouldFindThemOnlyInTheFiveStoresAndTheComposition()
     {
         // Given
         string[] stores =
@@ -29,6 +30,7 @@ public sealed class IoConfinementIntegrationTests
             typeof(SpechtDiscovery).FullName!,
             typeof(SpechtTreeStore).FullName!,
             typeof(SpechtReportStore).FullName!,
+            typeof(SequenceStateStore).FullName!,
         ];
 
         // When
