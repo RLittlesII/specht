@@ -309,10 +309,14 @@ the number: `[0-9]{4}` accepts none after 9999.
   directory that every worktree of a clone shares, the one
   `git rev-parse --git-common-dir` prints. Git does not track it. A root in no
   git repository exits `2`.
-- **Gaps are normal.** A number printed and never used is not given again.
+- **Gaps are normal.** A number printed and never used is not given again,
+  unless a power failure or a system crash brings back an earlier last number.
 - **One clone only.** Separate clones, on one machine or several, do not see
   each other's numbers, and can both print the same one until each has the
   other's files.
+- **File locks.** Keep the clone on a file system with working file locks, which
+  some network shares lack. Without them two requests at once can print the same
+  number, with no warning.
 
 When the reserved number cannot be used the request exits `3` and prints no id:
 

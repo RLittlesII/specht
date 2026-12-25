@@ -2,7 +2,7 @@ id: "0499"
 type: task
 title: Mint sequential ids reserved in the clone's git common directory
 
-status: in-progress
+status: done
 
 value: 4
 risk: 4
@@ -39,7 +39,7 @@ claims:
 
 created: "2026-12-16"
 updated: "2026-12-24"
-closed: null
+closed: "2026-12-24"
 
 summary: |
   As an agent session in one of several worktrees of one clone, I want
