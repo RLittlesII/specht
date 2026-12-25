@@ -44,6 +44,9 @@ public sealed partial class CheckSteps(IUnitTestRuntimeProvider runtime, PackedT
         var manifestPath = Path.Combine(Tree.Root, SpechtTree.ManifestPath);
         var manifest = JsonNode.Parse(File.ReadAllText(manifestPath))!.AsObject();
         manifest["rules"] = new JsonObject { [RuleIds.Under(manifest, "SPEC060")] = "warning" };
+        manifest.Remove("workItemFiles");
+        manifest.Remove("workItemGrammar");
+        manifest.Remove("workItemSequence");
         File.WriteAllText(manifestPath, manifest.ToJsonString());
 
         Succeed(Tree.Root, "git", "init", "--quiet");

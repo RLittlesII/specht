@@ -104,7 +104,9 @@ Corrections read at `ffa0c8e9`, not decisions:
 
 A defect found in passing: the id `0220` is held twice, by this item and by
 `.performance/benchmarks/Startup/.issue/0220-cold-start-baseline-bundled-framework.yml`
-(done).
+(done). Noted 2026-12-24: that other item is now `0517`,
+`.performance/benchmarks/Startup/.issue/0517-cold-start-baseline-bundled-framework.yml`
+(item `0475`), and this item keeps `0220`.
 
 ## Decision drivers
 

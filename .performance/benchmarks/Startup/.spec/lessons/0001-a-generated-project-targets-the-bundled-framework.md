@@ -50,8 +50,8 @@ No delta. B-007 and C-8 hold as written, and the generated project was wrong.
 It now targets `net$(BundledNETCoreAppTargetFrameworkVersion)`, the framework of
 the SDK that builds it, whose packs that SDK carries. [§ 7](../README.md)
 records why, and which framework `specht` runs on beside it. Item
-[`0220`](../../.issue/0220-cold-start-baseline-bundled-framework.yml) records
-the fix.
+[`0517`](../../.issue/0517-cold-start-baseline-bundled-framework.yml) (`0220`
+until 2026-12-24) records the fix.
 
 ## Claim
 

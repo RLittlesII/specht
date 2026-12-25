@@ -166,8 +166,9 @@ Always carry the prefix in prose — several sequences have a twelfth member.
 
 **Ids are never reused and never renumbered.** Renumbering breaks every citation
 in every past commit, review, issue and sibling specification. A dropped claim
-leaves its number retired. The rule ids are the one exception: renumbered once,
-in the unpublished schema `0.3.0`, on the owner's ruling ([ADR-0029](../../../.spec/adr/0029-rule-ids-take-four-digits-in-schema-0-3-0-and-published-versions-keep-theirs.md)).
+leaves its number retired. [AGENTS.md § Stable IDs](../../../AGENTS.md#stable-ids)
+lists the two exceptions: work items whose id was claimed twice on `main`, and
+the rule ids, renumbered once, in the unpublished schema `0.3.0`, on the owner's ruling ([ADR-0029](../../../.spec/adr/0029-rule-ids-take-four-digits-in-schema-0-3-0-and-published-versions-keep-theirs.md)).
 
 That holds from the moment an id is on `main`. Until then a number is a claim
 other branches cannot see; how one is checked, reserved, and renumbered when two

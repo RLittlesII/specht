@@ -392,7 +392,7 @@ for a regression comparison and no number gates the build.
 
 ## 10. Lessons / Spec Deltas
 
-<!-- last written by: spec-author, 2026-10-13, 2026-10-14 (lesson 0001, item 0220), 2026-10-23 (`0055-F2` decision 0005), 2026-11-01 (B-006 deferred) -->
+<!-- last written by: spec-author, 2026-10-13, 2026-10-14 (lesson 0001, item 0517, `0220` until 2026-12-24), 2026-10-23 (`0055-F2` decision 0005), 2026-11-01 (B-006 deferred) -->
 
 - 2026-11-01, the owner deferred B-006's delivery, item `0206`, until an observer meets C-7, and kept the claim. B-006 stays Active and `Missing`; `0206` stays held on ADR-0001's negative feasibility result. No claim, constraint or scenario changes. The timing rows, B-001 to B-005 and B-007 to B-009, are delivered; the Feature is unfinished until B-006 is.
 
@@ -415,7 +415,7 @@ for a regression comparison and no number gates the build.
   summary; B-006 remains separate, unimplemented memory work.
 
 - 2026-10-14, [lesson 0001](lessons/0001-a-generated-project-targets-the-bundled-framework.md),
-  item 0220: the baseline's restore failed on `main` once `global.json` pinned
+  item 0517 (`0220` until 2026-12-24): the baseline's restore failed on `main` once `global.json` pinned
   SDK 11, because the generated project named `net10.0`. It now targets the
   SDK's bundled framework (§ 7). No claim, constraint or scenario changed;
   B-007 and C-8 hold.

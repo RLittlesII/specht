@@ -358,9 +358,15 @@ Identifiers are the citation mechanism that makes the chain navigable:
 - Rules: `SPEC4004` from schema `0.3.0`, `SPEC031` below it, fixed per
   published schema version (brief § 4).
 
-IDs are **never reused and never renumbered** — not to tidy a sequence. The
-one exception is the rule ids, renumbered once, in the unpublished schema
+IDs are **never reused and never renumbered** — not to tidy a sequence. There
+are two exceptions. The first is the rule ids, renumbered once, in the unpublished schema
 `0.3.0`, on the owner's ruling ([ADR-0029](.spec/adr/0029-rule-ids-take-four-digits-in-schema-0-3-0-and-published-versions-keep-theirs.md)); the published versions keep theirs.
+The second is a work item whose id was claimed twice on `main`, renumbered on
+the owner's ruling: `0118` to `0134` (2026-10-10;
+[lesson 0005](.spec/lessons/0005-an-id-is-not-reserved-until-it-merges.md)), and
+`0193` to `0516`, `0220` to `0517` and `0433` to `0518` (ruled 2026-12-21,
+renumbered 2026-12-24; item `0475`). The other holder keeps the number, and
+commits before the renumber keep the old one.
 Renumbering breaks every citation in every past commit, review, issue, and
 decision record. A dropped constraint leaves its number retired.
 
