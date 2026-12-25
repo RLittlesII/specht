@@ -1407,3 +1407,43 @@ Feature: Id generation
     When an ADR number is requested
     Then the request ends
     And no ADR number is minted
+
+  @B-128 @boundary
+  Scenario Outline: Work item numbers take no strategy but the sequence
+    Given a manifest pinned to schema 0.5.1
+    And it opts work item numbers in to <a strategy>
+    And it opts ADR numbers in to Nano ID
+    When <a request is made>
+    Then the request ends as it does for an invalid manifest
+
+    Examples:
+      | a strategy                   | a request is made                             |
+      | Nano ID                      | a work item number is requested               |
+      | Snowflake                    | a work item number is requested               |
+      | a strategy that is not known | a work item number is requested               |
+      | Nano ID                      | an ADR number is requested                    |
+      | Nano ID                      | a lesson number is requested                  |
+      | Nano ID                      | a work item number is requested for a Feature |
+
+  @B-129 @boundary
+  Scenario: A work item request is refused a Feature
+    Given a manifest pinned to schema 0.5.1
+    And it opts work item numbers in to the sequence strategy
+    When a work item number is requested for a Feature
+    Then the request ends as a usage failure
+
+  @B-130 @boundary
+  Scenario Outline: Work item numbers without declared work items are an invalid manifest for minting
+    Given a manifest pinned to schema 0.5.1
+    And it opts work item numbers in to the sequence strategy
+    And it opts ADR numbers in to Nano ID
+    And it does not say which files are work items
+    When <a request is made>
+    Then the request ends as it does for an invalid manifest
+
+    Examples:
+      | a request is made                             |
+      | a work item number is requested               |
+      | an ADR number is requested                    |
+      | a lesson number is requested                  |
+      | a work item number is requested for a Feature |

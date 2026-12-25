@@ -56,6 +56,12 @@ decisions:
     selection "Both random, epic sequence (Recommended)", among options
     an agent wrote (decision 0009). The slicing, value and risk are
     spec-author's.
+  - |
+    2026-12-25, spec-author: what a request does for an `epic` type
+    opted in to the sequence strategy where the manifest declares no
+    work-item files is this item's to settle before its tests are
+    written. B-130 refuses it for `item` alone; a repository with epics
+    may have no work items (`0001-F19` § 10, 2026-12-25).
 
 out_of_scope:
   - "The `epic` record and its Nano ID and Snowflake ids - item 0512."

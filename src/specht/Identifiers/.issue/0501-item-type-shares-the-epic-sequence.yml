@@ -18,6 +18,9 @@ spec: src/specht/Identifiers/.spec/README.md
 claims:
   - B-100
   - B-101
+  - B-128
+  - B-129
+  - B-130
 
 created: "2026-12-16"
 updated: "2026-12-25"
@@ -45,6 +48,11 @@ summary: |
 acceptance_criteria:
   - "B-100 - a number above the highest epic"
   - "B-101 - a number above the highest work item"
+  - "B-128 - another strategy for work items is an invalid manifest"
+  - "B-129 - a work-item request that names a Feature is a usage failure"
+  - "B-130 - work items minted for but not declared are an invalid manifest"
+  - "This item merges before a published package carries schema 0.5.1 (`0001-F7` C-1)."
+  - "`docs/configuration.md` and `docs/cli.md` state that `item` is minted, takes `sequence` alone, refuses `--feature` and needs work-item files declared, and the first carries OQ-35's warning."
   - "§ 9 carries a row naming a test for each id above."
 
 decisions:
@@ -66,6 +74,15 @@ decisions:
     code of each refusal, a manifest that declares no work-item files,
     and the claims for all three are still this item's to settle before
     its tests are written (`0001-F19` § 10, 2026-12-25).
+  - |
+    2026-12-25, spec-author: finding 3 is settled in the agreement by
+    B-128 (another strategy, exit `3`), B-129 (`--feature`, exit `2`)
+    and B-130 (no work-item files declared, exit `3`). The exit codes,
+    and all of B-130, are spec-author's derivation from B-015, B-043,
+    B-113 to B-115 and C-24, not the owner's ruling (`0001-F19` § 10,
+    2026-12-25). OQ-35 is open: a minted id `workItemGrammar` does not
+    read back whole; this item proceeds on its default, which adds a
+    warning to `docs/configuration.md` and no behaviour.
 
 out_of_scope:
   - "A `task` id - § 5 row 30; and an `epic` id under any strategy - items 0512 and 0513."
