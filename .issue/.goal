@@ -29,6 +29,10 @@
 0505
 0506
 0507
+# MCP tools for the tree's facts and claim coverage, 0132-F4. Both proceed on
+# the default of 0132-F4 OQ-10, a host minimum of 0.7.1.
+0514
+0515
 # This repository's specht.tool pin, which its MCP host refuses.
 0510
 # Small CLI, CI and documentation fixes.
