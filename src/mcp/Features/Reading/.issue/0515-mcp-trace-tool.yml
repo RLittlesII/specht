@@ -2,7 +2,7 @@ id: "0515"
 type: task
 title: Claim coverage through MCP
 
-status: ready
+status: in-progress
 
 value: 3
 risk: 1
@@ -19,7 +19,7 @@ claims:
   - B-007
 
 created: "2026-12-24"
-updated: "2026-12-24"
+updated: "2026-12-25"
 closed: null
 
 summary: |
