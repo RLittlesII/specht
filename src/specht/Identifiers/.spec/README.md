@@ -289,9 +289,9 @@ An author on a branch takes the next free number from their own copy of the tree
 
 ## 6. Concern Separation
 
-<!-- last written by: implementer, 2026-11-07 (item `0413`: the `mint` key under `0.3.1`); implementer, 2026-11-08 (item `0414`: the minting pipeline and Nano ID); implementer, 2026-11-08 (item `0414`, review round 3: `Specht.Identifiers`, `Minter`, `RandomSource`, the settings read by `NanoIdStrategy`); implementer, 2026-11-08 (item `0422`: the refusal row is Both, B-046 to B-051); implementer, 2026-11-08 (item `0422` review: B-046 withdrawn, the row cites B-001 and B-047 to B-051, and the command's claims as § 5 row 14 does); implementer, 2026-11-09 (item `0415`: the `mint` command, B-043's grammar check); implementer, 2026-11-09 (item `0415`, round 2: B-002 exits `4`; B-043 over C-13's types); implementer, 2026-11-09 (item `0415`, round 3: an entry naming no strategy exits `4`; B-043 over the C-13 types `mint` opts in); implementer, 2026-11-10 (item `0416`: the collision guard); implementer, 2026-11-10 (item `0417`: the formatting decorator); implementer, 2026-11-10 (item `0417`: B-055 cited, OQ-14 answered); implementer, 2026-11-10 (item `0419`'s design pass: the Snowflake strategy, the clock, both encodings; the unset-encoding row on OQ-13's answer); implementer, 2026-11-10 (item `0419` built: `random` for a field is unnamed, ADR-0033 OQ-1); implementer, 2026-11-11 (item `0420`'s design pass: the validation decorator); implementer, 2026-11-11 (item `0418`'s design pass: the per-Feature types, their places and refusals); implementer, 2026-11-11 (item `0418` built: the rows hold as designed); implementer, 2026-11-11 (item `0421`'s design pass: B-061's refusal, B-018 through B-002 and B-061, B-062 with the check unchanged; item `0420`'s no-grammar row narrowed to OQ-19); implementer, 2026-11-13 (item `0437`'s design pass: minting from the `ids` record; three earlier rows scoped below `0.4.0`); implementer, 2026-11-13 (item `0437` built: the refusals' keys under the record, two Nano ID and Snowflake rows name the key); implementer, 2026-11-14 (item `0440`, B-078 amended: the native-claim row, a set kept by identity or by its `record`); implementer, 2026-12-22 (item `0498`: schema `0.5.1` and the `sequence` refusals); implementer, 2026-12-24 (item `0499`'s design pass: the sequence strategy and its reservation state) -->
+<!-- last written by: implementer, 2026-11-07 (item `0413`: the `mint` key under `0.3.1`); implementer, 2026-11-08 (item `0414`: the minting pipeline and Nano ID); implementer, 2026-11-08 (item `0414`, review round 3: `Specht.Identifiers`, `Minter`, `RandomSource`, the settings read by `NanoIdStrategy`); implementer, 2026-11-08 (item `0422`: the refusal row is Both, B-046 to B-051); implementer, 2026-11-08 (item `0422` review: B-046 withdrawn, the row cites B-001 and B-047 to B-051, and the command's claims as § 5 row 14 does); implementer, 2026-11-09 (item `0415`: the `mint` command, B-043's grammar check); implementer, 2026-11-09 (item `0415`, round 2: B-002 exits `4`; B-043 over C-13's types); implementer, 2026-11-09 (item `0415`, round 3: an entry naming no strategy exits `4`; B-043 over the C-13 types `mint` opts in); implementer, 2026-11-10 (item `0416`: the collision guard); implementer, 2026-11-10 (item `0417`: the formatting decorator); implementer, 2026-11-10 (item `0417`: B-055 cited, OQ-14 answered); implementer, 2026-11-10 (item `0419`'s design pass: the Snowflake strategy, the clock, both encodings; the unset-encoding row on OQ-13's answer); implementer, 2026-11-10 (item `0419` built: `random` for a field is unnamed, ADR-0033 OQ-1); implementer, 2026-11-11 (item `0420`'s design pass: the validation decorator); implementer, 2026-11-11 (item `0418`'s design pass: the per-Feature types, their places and refusals); implementer, 2026-11-11 (item `0418` built: the rows hold as designed); implementer, 2026-11-11 (item `0421`'s design pass: B-061's refusal, B-018 through B-002 and B-061, B-062 with the check unchanged; item `0420`'s no-grammar row narrowed to OQ-19); implementer, 2026-11-13 (item `0437`'s design pass: minting from the `ids` record; three earlier rows scoped below `0.4.0`); implementer, 2026-11-13 (item `0437` built: the refusals' keys under the record, two Nano ID and Snowflake rows name the key); implementer, 2026-11-14 (item `0440`, B-078 amended: the native-claim row, a set kept by identity or by its `record`); implementer, 2026-12-22 (item `0498`: schema `0.5.1` and the `sequence` refusals); implementer, 2026-12-24 (item `0499`'s design pass: the sequence strategy and its reservation state); implementer, 2026-12-25 (item `0501`'s design pass: the `item` type in one sequence with the epics) -->
 
-Item `0413` builds the first three rows, item `0414` the next seven, item `0415` the next six, item `0416` the next six, item `0417` the next five, the unset-encoding one amended by item `0419`, item `0419` the next eight, item `0420` the next five, item `0418` the next twelve, item `0421` the next three, narrowing item `0420`'s no-grammar row, and item `0437` the last thirteen, scoping three earlier rows below `0.4.0`, item `0440` the native-claim row, item `0498` the next three, and item `0499` the last seven; every later item extends the table.
+Item `0413` builds the first three rows, item `0414` the next seven, item `0415` the next six, item `0416` the next six, item `0417` the next five, the unset-encoding one amended by item `0419`, item `0419` the next eight, item `0420` the next five, item `0418` the next twelve, item `0421` the next three, narrowing item `0420`'s no-grammar row, and item `0437` the last thirteen, scoping three earlier rows below `0.4.0`, item `0440` the native-claim row, item `0498` the next three, item `0499` the next seven, and item `0501` the last six; every later item extends the table.
 
 | Concern                                                                                                                                                                                                                                                             | Classification | Where                                                                                                                                                                                                                                                                                                                         |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -374,6 +374,12 @@ Item `0413` builds the first three rows, item `0414` the next seven, item `0415`
 | A root in no git repository gives no id and exits `2`, after the refusals of the manifest, the opt-in and the Feature and before those of the settings (B-102, B-103; A-15)                                                                                         | Both           | `Minter.Mint` throws `IdRepositoryNotFoundException` when `CommonDirectoryOf` gives nothing; `MintCommand` folds it into `2`                                                                                                                                                                                                  |
 | State that holds no readable number, cannot be read or written, or stays held gives no id and exits `3` (B-123, B-124, B-127; C-10; `3` a design choice under OQ-11's default)                                                                                      | Both           | `IdRefusedException`, from `SequenceState`'s constructor for text that is no number and from `SequenceStateStore.Reserve` for a fault or a hold; the message names the state by its path under the common directory                                                                                                           |
 | Until item `0500` a per-Feature type opted in to `sequence` gives no id, writes no state and exits `3` in a git repository (C-23, C-27; § 10, 2026-12-24)                                                                                                           | Both           | `Minter.Mint`, after the git repository is found and before the settings are read                                                                                                                                                                                                                                             |
+| An `item` id is the number one above the highest among the worktree's work-item ids, less the `item` head, and its epic ids, each a whole decimal number (B-100, B-101; A-11, A-13; C-24)                                                                           | Business       | `HeldIds.SharedNumbersOf`, over the check's listings, `SpechtWorkItems.IdOf` and `SpechtStructure.EpicIdExpression`; `SequenceStrategy`, unchanged                                                                                                                                                                            |
+| Work items and epics are one sequence with one reservation state (B-122; C-22, C-27)                                                                                                                                                                                | Business       | `SequenceStateStore.Reserve` under the name `IdTypes.Item`, the file `specht/sequence/item`; item `0513` passes the same name for `epic`                                                                                                                                                                                      |
+| An `item` record whose `mint` names another strategy, or that opts `item` in where no work-item files are declared, refuses every request with `3`, whatever type it names (B-128, B-130; A-15, C-21)                                                               | Both           | `Minter`'s private `CheckItem`, after B-075's loop and before the opt-in lookup, throws `IdRefusedException`                                                                                                                                                                                                                  |
+| A `prefix` in the `item` record's `mint` refuses every request with `3`, as in any record (B-075; C-21)                                                                                                                                                             | Both           | `Minter`'s B-075 loop, over the seven types and `item`                                                                                                                                                                                                                                                                        |
+| `--feature` with an opted-in `item` exits `2`, whatever folder it names, and with one not opted in `4` (B-129, B-002; C-10)                                                                                                                                         | Both           | `Minter`'s private `FeatureOf` throws `IdFeatureRefusedException`, after the opt-in lookup; `MintCommand` folds it into `2`                                                                                                                                                                                                   |
+| The check reads no `item` record; mint reads its `plain` and `id` from the document, as it reads every record's `mint` (B-014; `0001-F5` B-126; C-8, C-13)                                                                                                          | Technical      | `Minter`'s private `RecordOf`; `SpechtStructure.Ids` and `IdTypes`' two lists keep the seven types                                                                                                                                                                                                                            |
 
 ## 7. Technical Design
 
@@ -1287,6 +1293,88 @@ Rejected:
 - **Reserving first and validating after.** It burns a number on every request a wrong grammar refuses.
 - **The guard kept over a filtered list.** The filter leaves it nothing to hold.
 - **An exit of `2` for state that cannot be read or written.** It would need another exception type; OQ-11 leaves the code open, and every other minter refusal is `3`.
+
+### The `item` type and the epics' ids (item `0501`)
+
+<!-- last written by: implementer, 2026-12-25 (item `0501`'s design pass, before its tests) -->
+
+Designed, not built. The strategy, its settings, the store and the state are item `0499`'s, unchanged.
+
+| Type                        | File                                                           | Change                                                                                                                                                                                          |
+| --------------------------- | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `IdFeatureRefusedException` | `IdFeatureRefusedException.cs`                                 | New: `public sealed class IdFeatureRefusedException(string message) : IdRefusedException(message)`, a request that names a Feature for a type numbered for the whole repository (B-129).        |
+| `HeldIds`                   | [`HeldIds.cs`](../HeldIds.cs)                                  | Gains `public IReadOnlyList<string> SharedNumbersOf(string root, SpechtStructure structure, string head)`. The constructor stays.                                                               |
+| `SpechtStructure`           | [`SpechtStructure.cs`](../../Manifest/SpechtStructure.cs)      | Gains `public Regex EpicIdExpression()`: the manifest's epic grammar, matching an epic's id whole.                                                                                              |
+| `Minter`                    | [`Minter.cs`](../Minter.cs)                                    | `Mint` and the constructor keep their signatures. Private `CheckItem` and `RecordOf`; `FeatureOf` refuses a Feature for `item`; `MintInSequence` takes `item`'s numbers from `SharedNumbersOf`. |
+| `MintCommand`               | [`MintCommand.cs`](../../../tool/Features/Mint/MintCommand.cs) | The clause that folds into `2` also catches `IdFeatureRefusedException`.                                                                                                                        |
+
+```mermaid
+flowchart TD
+ A["CheckSequence: B-094, B-093"] --> B["B-075: a prefix in any record's mint, item's included"]
+ B --> C["CheckItem: B-128, then B-130"]
+ C --> D{"item opted in?"}
+ D -- "no" --> N["IdNotOptedInException, 4"]
+ D -- "yes" --> F{"--feature named?"}
+ F -- "yes" --> U["IdFeatureRefusedException, 2"]
+ F -- "no" --> G{"git repository?"}
+ G -- "no" --> V["IdRepositoryNotFoundException, 2"]
+ G -- "yes" --> H["SequenceSettings, SharedNumbersOf, Reserve as item 0499"]
+ A -- "refused" --> R["IdRefusedException, 3"]
+ B -- "refused" --> R
+ C -- "refused" --> R
+ H -- "refused" --> R
+ H --> O["the id, 0"]
+```
+
+**The refusals of the manifest.** The first three steps run on every request, whatever type it names (A-15). All refuse with `3`, so their order decides only which fault the message names. `CheckItem` reads the document's `ids.item.mint`:
+
+- It names a strategy other than `sequence`, a name no strategy has among them: refused, naming `ids.item.mint.strategy` (B-128).
+- It names `sequence` and `SpechtStructure.WorkItems` is null: refused, naming `ids.item.mint` and `workItemFiles` (B-130).
+- It is absent, is no object or names no strategy: it opts nothing in, so neither refusal applies (C-2). A request for `item` then exits `4` (B-002), with `--feature` or without, and another type mints.
+
+Neither step tests the pin: the parser refuses an `item` record below `0.5.1` (`0001-F5` B-083).
+
+**`--feature`.** `MintCommand` refuses it for `adr` and `lesson` from the arguments alone. It does not for `item`, whose claim excepts a manifest B-015 refuses and a type not opted in, both of which the engine decides. The folder is not looked up, so one that holds no Feature exits `2` and not B-060's `4`. No existing exception fits: `IdFeatureNotNamedException` is a request that names none. Item `0512` throws the same type for B-115.
+
+**The record.** `SpechtStructure.Ids` holds the seven shipped records, and `0001-F5` B-126 keeps the `item` record from every rule. `RecordOf` gives a C-13 type's record from there, and builds `item`'s `SpechtIdRecord` from the document's `plain` and `id`, which the parser has checked (`0001-F5` B-084, B-085, B-125), with no `form`. Head, formatting and validation then run as for `adr`.
+
+**The numbers held.** `SharedNumbersOf` gives digits alone, their heads taken off, so ids with different heads are compared as numbers:
+
+| Source                                   | Listed by                                                                          | Id                                                                           | Digits                                                                             |
+| ---------------------------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Work items                               | `ISpecDiscovery.FindWorkItems`, with `workItemFiles` and the manifest's exclusions | `SpechtWorkItems.IdOf` of the file name                                      | What follows `head`, compared in any letter case as `SequenceStrategy` compares it |
+| Epics, unless `SpechtStructure.EpicLess` | `ISpecDiscovery.FindEpics`, with the manifest's discovery inputs                   | `EpicFile.Id` of the file's frontmatter, where `EpicIdExpression` matches it | The whole id                                                                       |
+
+An id counts where the digits column is one or more ASCII digits and nothing else. So `0001-x`, which `SequenceStrategy` counts as 1 in a file name, counts for nothing as an id. `MintInSequence` hands the digits to `SequenceStrategy` with an empty head, in place of `HeldIds.Of`'s names and the record's head; the record's head still goes to formatting.
+
+- The exclusions are applied as the check applies them (A-13), with the root `.spec/` skip that `HeldIds.Of` leaves out for `adr` and `lesson`.
+- A file whose name holds no id, or an epic whose frontmatter holds none the grammar matches, counts for nothing, as for the sequence rule (`0101-F8` C-15, B-035).
+- The file `workItemSequence` names is not read or written: it is no work item (A-13) and no reservation state (C-22).
+- `EpicIdExpression` is not a third copy. `WorkItemIdClaimedTwiceRule` and `WorkItemSequenceRule` each build that expression today; item `0501` moves both to the method, with their verdicts unchanged.
+
+**The state.** `item` reserves under the name `IdTypes.Item`, so the state is `specht/sequence/item` with `item.lock` and `item.tmp` beside it. Item `0513` passes the same name for an `epic` request, and nothing is migrated. A refusal of the state then names `specht/sequence/item` for either type, which is the file to repair.
+
+**`IdTypes`.** `Item` stays apart from `RepositoryWide` and `PerFeature`, whose readers, the parser, the pin editor, the id mover and Nano ID's default size, mean C-13's seven. `Minter` names the seven and `item` once, for `CheckSequence` and B-075's loop. Below `0.4.0` it reads the seven alone.
+
+**Not changed.** A per-Feature type under `sequence` stays refused until item `0500`. `src/mcp` passes the type and the Feature through to the pinned tool.
+
+**Text that changes with the build:**
+
+- `docs/configuration.md`: the `item` record is minted from; § "Numbers in sequence" numbers `item`, above the highest work item and epic, in `specht/sequence/item`; `item` takes `sequence` alone and needs `workItemFiles`; the warning OQ-35's default asks for, that `workItemGrammar` must read back whole every id the record mints.
+- `docs/cli.md` and `docs/exit-codes.md`: `--feature` with `item` is `2`; B-128 and B-130 are `3`; `item` leaves the list of names that exit `4`.
+- `MintCommand.Settings.Feature`'s description, "refused for adr, lesson and item", which `docs/cli.md` repeats, and the summaries of `ExitCodes`, `IdTypes.Item`, `HeldIds` and `Minter`.
+- `docs/mcp.md` and the two `README.md` files name no type this changes.
+
+Rejected:
+
+- **`item` in `IdTypes.RepositoryWide`.** The parser would look for a shipped record, `upgrade` would move an id grammar for it, and Nano ID would give it a size.
+- **`IdTypes.Item` refused `--feature` in `MintCommand`, as `adr` is.** It would exit `2` for a manifest B-128 refuses and for a type not opted in.
+- **The whole model from `SpechtModelReader.Read`, which holds both listings.** It compiles the frontmatter schemas and reads every specification, item and test, and a fault in one of them would refuse an id.
+- **`HeldIds.Of` giving both kinds of id.** Its callers read one head and one name rule; these ids have two heads and must be whole.
+- **A second constructor on `SequenceStrategy`, taking a number.** Digits with an empty head need no second way in.
+- **`WorkItemSequenceRule`'s `Claimants` shared whole.** It takes the check's model, pairs each id with its path for a finding, and gives a work item with a head no number.
+- **A neutral name for the state, such as `item-epic`.** It would be the one state not named for a type, and the shared file needs no name of its own.
+- **`IdFeatureNotNamedException` for B-129**, or a bare `IdRefusedException`. The first says the opposite; the second is `3`.
 
 ## 8. Testing Strategy
 
