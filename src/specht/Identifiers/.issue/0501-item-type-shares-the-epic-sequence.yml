@@ -2,7 +2,7 @@ id: "0501"
 type: task
 title: Mint work-item ids in one sequence with the epics
 
-status: ready-for-architecture
+status: in-progress
 
 value: 4
 risk: 3
