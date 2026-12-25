@@ -1491,3 +1491,6 @@ Feature: Id generation
     And work item number 9999 has been given and no work item has taken it
     When a work item number is requested
     Then the clone's record of reserved work item numbers is unchanged
+    When the manifest is changed to read its work item files for an id of four or more digits
+    And a work item number is requested
+    Then the number of the minted id is 10000
