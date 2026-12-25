@@ -17,7 +17,8 @@ namespace Specht.Tests.Identifiers;
 /// per-Feature type's ids are held in that Feature's places: the file names in its <c>.spec/decisions/</c>, the first cells
 /// of its <c>.spec/README.md</c> tables and the tags of its companion, less the <c>@</c> (B-040 to B-042; item <c>0418</c>). A
 /// Feature's claim prefix is the text its <c>.spec/README.md</c> frontmatter holds under the key the manifest names, and nothing
-/// for no key (A-9; B-063, item <c>0437</c>).
+/// for no key (A-9; B-063, item <c>0437</c>). Work items and epics hold their numbers in one sequence, read as the check reads
+/// both ids, under the exclusions as the manifest states them (A-13; B-100, B-101; item <c>0501</c>).
 /// </summary>
 [Trait("Tier", "Unit")]
 public sealed class HeldIdsUnitTests
@@ -158,5 +159,28 @@ public sealed class HeldIdsUnitTests
 
         // Then
         prefix.Should().Be(expected);
+    }
+
+    [Theory]
+    [ClassData(typeof(SharedNumbers))]
+    public void WorkItemsAndEpicsInATree_WhenTheirSharedNumbersAreRead_ShouldGiveTheDigitsOfEachIdThatHoldsAWholeNumber(
+        string members, string head, string[] files, string[] expected)
+    {
+        // Given
+        var tree = new MockFileSystem(files.Select(static file => file.Split('|'))
+            .ToDictionary(static file => file[0], static file => new MockFileData(file[1])));
+        tree.AddFile("repo/.specht/manifest.json", new MockFileData(members));
+        var root = tree.Path.GetFullPath("repo");
+        var structure = EngineServices.Manifest(tree, root);
+
+        // When
+        var numbers = new HeldIds(
+            new SpechtDiscovery(tree, new UnexpectedChildProcess()),
+            new SpechtTreeStore(tree),
+            new SpechtDocumentParser(new FrontmatterReader()),
+            new FeatureTagParser()).SharedNumbersOf(root, structure, head);
+
+        // Then
+        numbers.Should().BeEquivalentTo(expected);
     }
 }

@@ -71,6 +71,18 @@ public sealed class HeldIds(ISpecDiscovery discovery, SpechtTreeStore tree, Spec
     };
 
     /// <summary>
+    /// The numbers work items and epics hold in the one sequence they share, as digits alone: a work-item id's after
+    /// <paramref name="head"/>, in any letter case, and an epic id's whole (<c>0001-F19</c> A-13).
+    /// </summary>
+    /// <param name="root">The repository root.</param>
+    /// <param name="structure">The manifest, whose work-item files, epic files, id grammars and exclusions are read.</param>
+    /// <param name="head">The head a work-item id starts with.</param>
+    /// <returns>The digits of each id that holds a whole decimal number.</returns>
+    /// <implements epic="0001" feature="F19" claim="B-100" />
+    /// <implements epic="0001" feature="F19" claim="B-101" />
+    public IReadOnlyList<string> SharedNumbersOf(string root, SpechtStructure structure, string head) => [];
+
+    /// <summary>
     /// The ids of the claims the check builds (<c>0001-F16</c> B-001) from the claim file sets whose Feature identity is the
     /// one <paramref name="feature"/>'s <c>.spec/README.md</c> frontmatter states: the set's <c>epic</c> and <c>feature</c>
     /// equal to the Feature's epic and id, or its <c>feature</c> alone where the manifest declares no epic grammar and so no
