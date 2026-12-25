@@ -39,4 +39,24 @@ public sealed class SpechtDiscoveryCommonDirectoryUnitTests
         // Then
         (found is null ? null : fileSystem.Path.GetFullPath(found)).Should().Be(common is null ? null : fileSystem.Path.GetFullPath(common), because);
     }
+
+    [Theory]
+    [InlineData("linked/.git")]
+    [InlineData("repo/.git/worktrees/linked/commondir")]
+    public void AWorktreeWhosePointerCannotBeRead_WhenItsCommonDirectoryIsFound_ShouldBeNothing(string unreadable)
+    {
+        // Given
+        var fileSystem = new MockFileSystem();
+        fileSystem.AddDirectory("repo/.git/objects");
+        fileSystem.AddFile("linked/.git", new MockFileData("gitdir: ../repo/.git/worktrees/linked\n"));
+        fileSystem.AddFile("repo/.git/worktrees/linked/commondir", new MockFileData("../..\n"));
+        fileSystem.GetFile(unreadable).AllowedFileShare = FileShare.None;
+        var discovery = new SpechtDiscovery(fileSystem, new UnexpectedChildProcess());
+
+        // When
+        var found = discovery.CommonDirectoryOf(fileSystem.Path.GetFullPath("linked"));
+
+        // Then
+        found.Should().BeNull();
+    }
 }
