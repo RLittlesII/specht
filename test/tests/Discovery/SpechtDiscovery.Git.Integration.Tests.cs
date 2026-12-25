@@ -230,10 +230,4 @@ public sealed class SpechtDiscoveryGitIntegrationTests
             new SpechtRecordFolderFiles("src/a/.spec/decisions", "decision", ["src/a/.spec/decisions/0001-a.md"]),
             static options => options.WithStrictOrdering());
     }
-
-    private sealed class AbsentGit : IChildProcess
-    {
-        /// <inheritdoc />
-        public ChildProcessResult? Run(string fileName, IReadOnlyList<string> arguments, string workingDirectory) => null;
-    }
 }

@@ -632,9 +632,11 @@ public sealed class DiscoverySteps(PackedTool tool)
         ThroughGit.Items.Should().BeEquivalentTo(Walked.Items);
         ThroughGit.Epics.Should().BeEquivalentTo(Walked.Epics);
         ThroughGit.Companions.Should().BeEquivalentTo(Walked.Companions);
+        ThroughGit.WorkItems.Should().Equal(Walked.WorkItems);
         ThroughGit.Specifications.Should().NotBeEmpty();
         ThroughGit.Epics.Should().NotBeEmpty();
         ThroughGit.Companions.Should().NotBeEmpty();
+        ThroughGit.WorkItems.Should().NotBeEmpty();
     }
 
     [Then("both list them in the same order")]
@@ -790,7 +792,10 @@ public sealed class DiscoverySteps(PackedTool tool)
         get
         {
             var run = _gitRun ?? throw new InvalidOperationException("Nothing was discovered through git.");
-            run.Calls.Should().HaveCount(2, "the specifications and the epics are each listed through git once")
+            var declaresWorkItems = EngineServices.Manifest(new FileSystem(), _checkout ?? Tree.Root).WorkItems is not null;
+            run.Calls.Should().HaveCount(
+                    declaresWorkItems ? 3 : 2,
+                    "the specifications, the epics and the work items a manifest declares are each listed through git once")
                 .And.OnlyContain(static call => call.FileName == "git" && call.Result != null && call.Result.ExitCode == 0);
             return field ?? throw new InvalidOperationException("Nothing was discovered through git.");
         }

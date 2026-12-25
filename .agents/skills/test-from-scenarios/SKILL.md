@@ -74,6 +74,13 @@ leading literal or a second entry, and a pass on one shape says nothing of
 another. A recorded double pins what the code sends, not what the dependency
 does with it.
 
+## A harness hides what it supplies
+
+A harness that sets a value for its own hygiene - an environment variable, a
+default, a flag - passes for code that should set it and does not. The test of
+that behaviour runs with the value absent, and again with a contrary one, and
+reads what crossed the boundary.
+
 ## Never add
 
 - A test that reaches the network or needs a credential.
@@ -85,3 +92,4 @@ does with it.
 - A green coverage signal for a test that does not exist.
 - A real-dependency test that runs one input shape where the code builds
   several.
+- A test of a value the code must supply, in a harness that supplies it.

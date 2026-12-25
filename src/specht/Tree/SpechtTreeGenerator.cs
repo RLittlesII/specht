@@ -18,8 +18,8 @@ public sealed class SpechtTreeGenerator(SpechtResources resources, SpechtManifes
     /// <param name="specifications">How many specifications the tree holds.</param>
     /// <returns>
     /// The shipped default manifest, the pinned version's three frontmatter schemas under the manifest's names, the
-    /// test file, the work-item sequence file when the manifest names one, then each specification and its Gherkin file in
-    /// index order; the same files with the same contents for the same size.
+    /// test file, the work-item sequence file the manifest names, then each specification and its Gherkin file in index
+    /// order; the same files with the same contents for the same size.
     /// </returns>
     /// <implements epic="0109" feature="F1" claim="B-015" />
     /// <implements epic="0109" feature="F1" claim="B-016" />
@@ -37,12 +37,8 @@ public sealed class SpechtTreeGenerator(SpechtResources resources, SpechtManifes
             Text(schema + names["task"], version.ItemSchema),
             Text(schema + names["epic"], version.EpicSchema),
             Text(TestFile, Tests()),
+            Text(structure.WorkItems!.Sequence!, LastId + "\n"),
         ];
-
-        if (structure.WorkItems?.Sequence is { } sequence)
-        {
-            files.Add(Text(sequence, LastId + "\n"));
-        }
 
         for (var index = 1; index <= specifications; index++)
         {

@@ -715,18 +715,24 @@ those whose `record` is its `.spec/README.md`.
 | `-h, --help`      | none    | none                  | Prints the command's help.                                                                                                                                                                                     |
 
 **Stdout.** One line holding the id and nothing else. A refused request writes
-nothing on stdout and says why on stderr. The command writes no file, makes
-no network request and never reserves the id.
+nothing on stdout and says why on stderr. The command makes no network request
+and writes nothing in the tree. Under the `sequence` strategy it reserves the
+number it prints, in the clone's git directory, so no other worktree of the
+clone is given it; [Numbers in sequence](configuration.md#numbers-in-sequence)
+says where and how to recover. Under any other strategy it writes no file and
+reserves nothing.
 
 **Exit codes.** `0` when an id is printed; `2` for a missing root or manifest,
-`--feature` with `adr` or `lesson`, or a per-Feature type requested without
-`--feature`; `3` for an invalid manifest, a `mint`
+`--feature` with `adr` or `lesson`, a per-Feature type requested without
+`--feature`, or a type opted in to `sequence` under a root in no git
+repository; `3` for an invalid manifest, a `mint`
 key the pin does not accept, a `mint` key that opts in `epic`, `feature` or
 `task`, a `prefix` in any record's `mint` from `0.4.0`, any entry that names
 `sequence` below `0.5.1` or beside an `encoding` or `attempts`, or an entry that
 names a strategy and gives no id: a record type with no grammar, a strategy
-other than `nanoid` or `snowflake`, `sequence` included, which the command does
-not mint with yet, settings it cannot draw from, a Snowflake clock
+other than `nanoid`, `snowflake` or `sequence`, `sequence` for a per-Feature
+type, which the command does not number yet, settings it cannot use, reserved
+numbers that stay held or cannot be read or written, a Snowflake clock
 that reads earlier than at the draw before it, a candidate its type's grammar
 or record's `id` rejects, or one that begins with the other type's longer
 claim or scenario head; `4` for a type with no entry or record `mint`, or

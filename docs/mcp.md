@@ -8,8 +8,9 @@ type: reference
 
 `specht-mcp` is a local MCP server that speaks over standard input and output
 and runs the repository's pinned `specht`, relaying what it prints. It opens no
-port, makes no outbound call, writes nothing and never restores or installs a
-tool; the .NET SDK is needed to run it.
+port, makes no outbound call, writes nothing itself and never restores or
+installs a tool; the .NET SDK is needed to run it. The one command it runs that
+writes is `mint`, for a type that [counts in sequence](configuration.md#numbers-in-sequence).
 
 ## Install
 
@@ -53,6 +54,10 @@ From a global install:
 
 Where a client reads its configuration from is the client's own documentation.
 
+The server turns .NET CLI telemetry off in every `dotnet` it starts; the `dotnet`
+a client starts follows the client's own environment, where
+`DOTNET_CLI_TELEMETRY_OPTOUT=1` turns it off.
+
 The server speaks protocol revision 2026-07-28 and, for a client that opens with
 `initialize`, revisions 2025-11-25, 2025-06-18, 2025-03-26 and 2024-11-05. An
 `initialize` naming 2026-07-28, or a later revision, is refused with an error
@@ -89,7 +94,9 @@ effect. Optional `defaults` (true) is `--defaults`.
 
 Serves [`specht mint <type> [--feature <dir>]`](cli.md#specht-mint): one new id
 for a type the manifest opts in, by `ids.<type>.mint` from schema `0.4.0`. `type` is required, such as `adr`; optional
-`feature`, the Feature's folder, is `--feature`.
+`feature`, the Feature's folder, is `--feature`. For a type opted in to the
+`sequence` strategy each call reserves the number it answers with, so the tool
+is not declared read-only.
 
 ## Restore the tool
 

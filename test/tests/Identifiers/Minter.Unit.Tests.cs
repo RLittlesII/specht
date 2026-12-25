@@ -65,7 +65,8 @@ public sealed class MinterUnitTests
                 new SpechtTreeStore(new MockFileSystem()),
                 new SpechtDocumentParser(new FrontmatterReader()),
                 new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime));
+            new FixedClock(FixedClock.CheckTime),
+            new SequenceStateStore(new MockFileSystem()));
 
         // When
         var adr = minter.Mint(new SpechtManifestDocument(EngineServices.Parser().Parse(ManifestBelowIds), manifest), "adr", ".", null);
@@ -118,7 +119,8 @@ public sealed class MinterUnitTests
                 new SpechtTreeStore(new MockFileSystem()),
                 new SpechtDocumentParser(new FrontmatterReader()),
                 new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime));
+            new FixedClock(FixedClock.CheckTime),
+            new SequenceStateStore(new MockFileSystem()));
 
         // When
         var id = minter.Mint(new SpechtManifestDocument(EngineServices.Parser().Parse(ManifestBelowIds), manifest), "adr", ".", null);
@@ -152,7 +154,7 @@ public sealed class MinterUnitTests
                 new SpechtDiscovery(new MockFileSystem(), new UnexpectedChildProcess()),
                 new SpechtTreeStore(new MockFileSystem()),
                 new SpechtDocumentParser(new FrontmatterReader()),
-                new FeatureTagParser()), new FixedClock(FixedClock.CheckTime))
+                new FeatureTagParser()), new FixedClock(FixedClock.CheckTime), new SequenceStateStore(new MockFileSystem()))
             .Mint(new SpechtManifestDocument(EngineServices.Parser().Parse(ManifestBelowIds), manifest), "adr", ".", null);
 
         // Then
@@ -185,7 +187,8 @@ public sealed class MinterUnitTests
                 new SpechtTreeStore(new MockFileSystem()),
                 new SpechtDocumentParser(new FrontmatterReader()),
                 new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime))
+            new FixedClock(FixedClock.CheckTime),
+            new SequenceStateStore(new MockFileSystem()))
             .Mint(new SpechtManifestDocument(EngineServices.Parser().Parse(ManifestBelowIds), manifest), "adr", ".", null);
 
         // Then
@@ -213,7 +216,7 @@ public sealed class MinterUnitTests
                 new SpechtDiscovery(new MockFileSystem(), new UnexpectedChildProcess()),
                 new SpechtTreeStore(new MockFileSystem()),
                 new SpechtDocumentParser(new FrontmatterReader()),
-                new FeatureTagParser()), new FixedClock(FixedClock.CheckTime))
+                new FeatureTagParser()), new FixedClock(FixedClock.CheckTime), new SequenceStateStore(new MockFileSystem()))
             .Mint(new SpechtManifestDocument(EngineServices.Parser().Parse(ManifestBelowIds), manifest), "adr", ".", null);
 
         // Then
@@ -243,7 +246,7 @@ public sealed class MinterUnitTests
                 new SpechtDiscovery(new MockFileSystem(), new UnexpectedChildProcess()),
                 new SpechtTreeStore(new MockFileSystem()),
                 new SpechtDocumentParser(new FrontmatterReader()),
-                new FeatureTagParser()), new FixedClock(FixedClock.CheckTime))
+                new FeatureTagParser()), new FixedClock(FixedClock.CheckTime), new SequenceStateStore(new MockFileSystem()))
             .Mint(new SpechtManifestDocument(EngineServices.Parser().Parse(ManifestBelowIds), manifest), "adr", ".", null);
 
         // Then
@@ -267,7 +270,9 @@ public sealed class MinterUnitTests
                 new SpechtTreeStore(new MockFileSystem()),
                 new SpechtDocumentParser(new FrontmatterReader()),
                 new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime)).Mint(new SpechtManifestDocument(EngineServices.Parser().Parse(ManifestBelowIds), document), type, ".", null);
+            new FixedClock(FixedClock.CheckTime),
+            new SequenceStateStore(new MockFileSystem()))
+            .Mint(new SpechtManifestDocument(EngineServices.Parser().Parse(ManifestBelowIds), document), type, ".", null);
 
         // Then
         mint.Should().Throw<IdRefusedException>().Which.Should().NotBeOfType<IdNotOptedInException>();
@@ -300,7 +305,8 @@ public sealed class MinterUnitTests
                 new SpechtTreeStore(new MockFileSystem()),
                 new SpechtDocumentParser(new FrontmatterReader()),
                 new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime))
+            new FixedClock(FixedClock.CheckTime),
+            new SequenceStateStore(new MockFileSystem()))
             .Mint(new SpechtManifestDocument(EngineServices.Parser().Parse(ManifestBelowIds), manifest), "adr", ".", null);
 
         // Then
@@ -324,7 +330,9 @@ public sealed class MinterUnitTests
                 new SpechtTreeStore(new MockFileSystem()),
                 new SpechtDocumentParser(new FrontmatterReader()),
                 new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime)).Mint(new SpechtManifestDocument(EngineServices.Parser().Parse(ManifestBelowIds), document), type, ".", null);
+            new FixedClock(FixedClock.CheckTime),
+            new SequenceStateStore(new MockFileSystem()))
+            .Mint(new SpechtManifestDocument(EngineServices.Parser().Parse(ManifestBelowIds), document), type, ".", null);
 
         // Then
         mint.Should().ThrowExactly<IdRefusedException>();
@@ -347,7 +355,9 @@ public sealed class MinterUnitTests
                 new SpechtTreeStore(new MockFileSystem()),
                 new SpechtDocumentParser(new FrontmatterReader()),
                 new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime)).Mint(new SpechtManifestDocument(EngineServices.Parser().Parse(ManifestBelowIds), document), type, ".", null);
+            new FixedClock(FixedClock.CheckTime),
+            new SequenceStateStore(new MockFileSystem()))
+            .Mint(new SpechtManifestDocument(EngineServices.Parser().Parse(ManifestBelowIds), document), type, ".", null);
 
         // Then
         mint.Should().Throw<IdNotOptedInException>();
@@ -373,7 +383,8 @@ public sealed class MinterUnitTests
                 new SpechtTreeStore(new MockFileSystem()),
                 new SpechtDocumentParser(new FrontmatterReader()),
                 new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime));
+            new FixedClock(FixedClock.CheckTime),
+            new SequenceStateStore(new MockFileSystem()));
 
         // When
         var id = minter.Mint(new SpechtManifestDocument(EngineServices.Parser().Parse(ManifestBelowIds), manifest), "adr", ".", null);
@@ -403,7 +414,7 @@ public sealed class MinterUnitTests
                 new SpechtDiscovery(files, new UnexpectedChildProcess()),
                 new SpechtTreeStore(files),
                 new SpechtDocumentParser(new FrontmatterReader()),
-                new FeatureTagParser()), new FixedClock(FixedClock.CheckTime));
+                new FeatureTagParser()), new FixedClock(FixedClock.CheckTime), new SequenceStateStore(new MockFileSystem()));
 
         // When
         var id = minter.Mint(
@@ -433,7 +444,7 @@ public sealed class MinterUnitTests
                 new SpechtDiscovery(new MockFileSystem(), new UnexpectedChildProcess()),
                 new SpechtTreeStore(new MockFileSystem()),
                 new SpechtDocumentParser(new FrontmatterReader()),
-                new FeatureTagParser()), new FixedClock(FixedClock.CheckTime))
+                new FeatureTagParser()), new FixedClock(FixedClock.CheckTime), new SequenceStateStore(new MockFileSystem()))
             .Mint(new SpechtManifestDocument(EngineServices.Parser().Parse(ManifestBelowIds), manifest), "adr", ".", null);
 
         // Then
@@ -468,7 +479,8 @@ public sealed class MinterUnitTests
                 new SpechtTreeStore(new MockFileSystem()),
                 new SpechtDocumentParser(new FrontmatterReader()),
                 new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime));
+            new FixedClock(FixedClock.CheckTime),
+            new SequenceStateStore(new MockFileSystem()));
 
         // When
         var id = minter.Mint(new SpechtManifestDocument(EngineServices.Parser().Parse(ManifestBelowIds), manifest), "adr", ".", null);
@@ -501,7 +513,7 @@ public sealed class MinterUnitTests
                 new SpechtTreeStore(files),
                 new SpechtDocumentParser(new FrontmatterReader()),
                 new FeatureTagParser()),
-            clock);
+            clock, new SequenceStateStore(new MockFileSystem()));
 
         // When
         var mint = () => minter.Mint(
@@ -531,7 +543,7 @@ public sealed class MinterUnitTests
                 new SpechtDiscovery(new MockFileSystem(), new UnexpectedChildProcess()),
                 new SpechtTreeStore(new MockFileSystem()),
                 new SpechtDocumentParser(new FrontmatterReader()),
-                new FeatureTagParser()), new FixedClock(FixedClock.CheckTime))
+                new FeatureTagParser()), new FixedClock(FixedClock.CheckTime), new SequenceStateStore(new MockFileSystem()))
             .Mint(new SpechtManifestDocument(EngineServices.Parser().Parse(ManifestBelowIds), manifest), "adr", ".", null);
 
         // Then
@@ -563,7 +575,8 @@ public sealed class MinterUnitTests
                 new SpechtTreeStore(files),
                 new SpechtDocumentParser(new FrontmatterReader()),
                 new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime));
+            new FixedClock(FixedClock.CheckTime),
+            new SequenceStateStore(new MockFileSystem()));
 
         // When
         var mintAdr = () => minter.Mint(
@@ -594,7 +607,8 @@ public sealed class MinterUnitTests
                 new SpechtTreeStore(new MockFileSystem()),
                 new SpechtDocumentParser(new FrontmatterReader()),
                 new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime));
+            new FixedClock(FixedClock.CheckTime),
+            new SequenceStateStore(new MockFileSystem()));
 
         // When
         var mint = () => minter.Mint(new SpechtManifestDocument(EngineServices.Parser().Parse(ManifestBelowIds), manifest), type, ".", null);
@@ -631,7 +645,8 @@ public sealed class MinterUnitTests
                 new SpechtTreeStore(files),
                 new SpechtDocumentParser(new FrontmatterReader()),
                 new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime));
+            new FixedClock(FixedClock.CheckTime),
+            new SequenceStateStore(new MockFileSystem()));
 
         // When
         var mint = () => minter.Mint(new SpechtManifestDocument(EngineServices.Manifest(files, root), manifest), "claim", root, folder);
@@ -654,7 +669,8 @@ public sealed class MinterUnitTests
                 new SpechtTreeStore(new MockFileSystem()),
                 new SpechtDocumentParser(new FrontmatterReader()),
                 new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime));
+            new FixedClock(FixedClock.CheckTime),
+            new SequenceStateStore(new MockFileSystem()));
 
         // When
         var mint = () => minter.Mint(new SpechtManifestDocument(EngineServices.Parser().Parse(ManifestBelowIds), document), type, ".", feature);
@@ -696,7 +712,8 @@ public sealed class MinterUnitTests
                 new SpechtTreeStore(files),
                 new SpechtDocumentParser(new FrontmatterReader()),
                 new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime));
+            new FixedClock(FixedClock.CheckTime),
+            new SequenceStateStore(new MockFileSystem()));
 
         // When
         var id = minter.Mint(new SpechtManifestDocument(EngineServices.Manifest(files, root), manifest), type, root, "features/one");
@@ -725,7 +742,8 @@ public sealed class MinterUnitTests
                 new SpechtTreeStore(new MockFileSystem()),
                 new SpechtDocumentParser(new FrontmatterReader()),
                 new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime))
+            new FixedClock(FixedClock.CheckTime),
+            new SequenceStateStore(new MockFileSystem()))
             .Mint(new SpechtManifestDocument(EngineServices.Parser().Parse(ManifestBelowIds), manifest), "widget", ".", null);
 
         // Then

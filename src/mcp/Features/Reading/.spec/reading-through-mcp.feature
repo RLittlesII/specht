@@ -179,6 +179,11 @@ Feature: Reading through MCP
     When a new ADR id is asked for
     Then the answer is exactly what the pinned tool's mint command printed for that call
 
+  @B-029
+  Scenario: A minted id is not declared an answer that changes nothing
+    When the answers the server offers are listed
+    Then a minted id is not declared an answer that changes nothing
+
   @B-025
   Scenario: The mint command is run for the Feature the call names
     Given the repository's manifest opts claim ids in

@@ -101,6 +101,9 @@ public sealed partial class McpHostSteps
         "the shipped schema versions, the frontmatter schemas and templates, and a minted id")]
     public void ThenEachIsAnAnswer() => Names().Should().OnlyContain(static name => AnswerTools.Contains(name));
 
+    [Then("a minted id is not declared an answer that changes nothing")]
+    public void ThenMintIsNotDeclaredReadOnly() => Tool("mint")["annotations"]?["readOnlyHint"]?.GetValue<bool>().Should().NotBe(true);
+
     [Then("none initialises, upgrades, pins, formats, sets a rule's level or writes a report")]
     public void ThenNoneWrites() => Names().Should().NotBeEmpty().And.NotContain(static name => WriteTools.Contains(name));
 

@@ -31,6 +31,11 @@ Execution gate for the remaining structural stages replaced 2026-10-31 by
 stage's pull request shows no regression on the whole-check benchmark beside
 the golden report, and item `0153` follows stage 3.
 
+Count and list of stores, in § "I/O is confined" and § "The guard", superseded
+2026-12-24 by
+[ADR-0038](0038-the-sequence-reservation-state-has-a-store-of-its-own.md):
+`SequenceStateStore` is a fifth store. The rest of both sections stands.
+
 Supersedes in part, each record's body unedited and its Status gaining one
 line pointing here:
 [ADR-0001](0001-resolve-the-engine-from-the-container.md),
