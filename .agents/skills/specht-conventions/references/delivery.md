@@ -281,6 +281,12 @@ A squash of one commit takes that commit's body. A squash of several builds a
 body opens with the list and not with the citation. The citation inside that
 list satisfies the rule.
 
+The repository owner is the one who merges, and the one who enables an
+auto-merge; whoever delivers does neither and does not ask to
+([`deliver-change`](../../deliver-change/SKILL.md) step 8,
+[lesson 0019](../../../../.spec/lessons/0019-the-owner-merges-and-a-correction-is-a-lesson.md)).
+The first two points below are for the owner.
+
 The rule is checked on the merged commit, not on the branch
 ([lesson 0007](../../../../.spec/lessons/0007-a-citation-is-checked-on-the-merged-commit.md)):
 

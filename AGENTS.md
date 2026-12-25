@@ -629,9 +629,11 @@ Feature, soonest.
   `Specifies <feature path>` when authoring a specification — the commit, not
   only the pull request, carries the citation (rule 3 above), and a commit with
   no body carries none. A squash of several commits lists them, and the
-  citation inside that list counts. Merge without overriding the squash body,
-  then read the merged commit on `main`: a citation it lacks is recorded, never
-  restored by rewriting history
+  citation inside that list counts. The owner reviews and merges; whoever
+  delivers never merges, never enables auto-merge, and never offers or asks to
+  ([`deliver-change`](.agents/skills/deliver-change/SKILL.md) step 8). The owner
+  merges without overriding the squash body, and the merged commit is then read
+  on `main`: a citation it lacks is recorded, never restored by rewriting history
   ([`specht-conventions` § Delivery](.agents/skills/specht-conventions/references/delivery.md)).
   Neither a commit nor a pull-request body closes a mirrored issue with
   `Closes`; the mirror closes it from the item.
