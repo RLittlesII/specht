@@ -20,7 +20,7 @@ claims:
   - B-101
 
 created: "2026-12-16"
-updated: "2026-12-22"
+updated: "2026-12-25"
 closed: null
 
 summary: |
@@ -32,8 +32,9 @@ summary: |
   The `item` type covers this repository's work-item grammar,
   `.issue/<id>-<slug>.yml`; its highest id is read over the work items
   and the epics (A-13) and its reservation state is the one sequence
-  both share (C-27). `task` stays refused (B-061). It proceeds on OQ-32's
-  default for the record's shape and places.
+  both share (C-27). `task` stays refused (B-061). The record's
+  shape and places are OQ-32's default, which the repository owner
+  accepted on 2026-12-25.
 
   This item only reads epic ids already in the tree. Item 0513, after it,
   mints `epic` ids from the same sequence (decision 0009).
@@ -58,6 +59,13 @@ decisions:
     0006 to 0008 is open: an `item` record naming another strategy,
     `--feature` with `item`, and a manifest that declares no work-item
     files (`0001-F19` § 10, 2026-12-22, and § 12).
+  - |
+    2026-12-25, spec-author: OQ-32 is resolved; the repository owner
+    accepted its default. That decides part of finding 3: `item` takes
+    the `sequence` strategy alone, and `--feature` is refused. The exit
+    code of each refusal, a manifest that declares no work-item files,
+    and the claims for all three are still this item's to settle before
+    its tests are written (`0001-F19` § 10, 2026-12-25).
 
 out_of_scope:
   - "A `task` id - § 5 row 30; and an `epic` id under any strategy - items 0512 and 0513."

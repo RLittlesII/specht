@@ -22,7 +22,7 @@ claims:
   - B-122
 
 created: "2026-12-22"
-updated: "2026-12-22"
+updated: "2026-12-25"
 closed: null
 
 summary: |
@@ -34,7 +34,8 @@ summary: |
   Item 0501 counts epic ids toward the next work-item number. This item
   mints the epic side from the same highest number and the same
   reservation state (C-27), each id at its own type's `width` (B-089).
-  Its `item` side stands on OQ-32's default.
+  Its `item` side stands on OQ-32's default, which the repository
+  owner accepted on 2026-12-25.
 
   Value 3 and risk 2 are spec-author's cut call, not an owner ruling: a
   second type over the state 0501 builds.
