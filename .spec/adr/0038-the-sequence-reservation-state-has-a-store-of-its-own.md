@@ -1,6 +1,6 @@
 ---
 title: "ADR-0038: the sequence strategy's reservation state has a store of its own"
-description: "A fifth engine type, SequenceStateStore, may hold IFileSystem beside the four stores ADR-0010 names, because the owner's decision 0006 of 0001-F19 requires state that a request reads and writes and none of the four covers it. Supersedes ADR-0010 only in the count and list of stores. Proposed pending the owner's ratification, 0001-F1 OQ-3."
+description: 'A fifth engine type, SequenceStateStore, may hold IFileSystem beside the four stores ADR-0010 names, because the owner''s decision 0006 of 0001-F19 requires state that a request reads and writes and none of the four covers it. Supersedes ADR-0010 only in the count and list of stores. Accepted 2026-12-24 by the repository owner: "Accept ADR-0038".'
 type: adr
 ---
 
@@ -8,14 +8,13 @@ type: adr
 
 ## Status
 
-proposed - 2026-12-24, by spec-author, from item `0499`'s design pass. Decider:
-the repository owner, who has not ruled; `0001-F1` OQ-3 asks. The owner's own
-choice is the state (`0001-F19` decision 0006), not the type that holds it.
+accepted - 2026-12-24. Decider: the repository owner: "Accept ADR-0038"
+(`0001-F1` OQ-3). Proposed the same day by spec-author, from item `0499`'s
+design pass; the choice of option 1 is spec-author's proposal.
 Supersedes, in
 [ADR-0010](0010-layered-engine-boundaries-with-io-at-the-edge-and-a-mediator.md),
 the count and list of stores in § "I/O is confined" and § "The guard", and
-nothing else. ADR-0010 is an accepted record and is not edited; its Status
-gains a pointer here when the owner accepts this one.
+nothing else. ADR-0010's Status points here; its body is not edited.
 
 ## Context
 
@@ -67,5 +66,3 @@ Paid:
 
 - One more type holds `IFileSystem`, and the next that asks needs a record of
   its own.
-- If the owner declines, C-12 returns to four stores and item `0499` waits for
-  another home for the state.

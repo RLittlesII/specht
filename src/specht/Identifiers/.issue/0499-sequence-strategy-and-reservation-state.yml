@@ -38,7 +38,7 @@ claims:
   - B-127
 
 created: "2026-12-16"
-updated: "2026-12-24"
+updated: "2026-12-25"
 closed: "2026-12-24"
 
 summary: |
@@ -109,6 +109,9 @@ decisions:
     for the repository owner (`0001-F1` OQ-3). `0132-F4` B-016, B-029 and
     C-3 are amended here, not in a later item: they are false of the MCP
     tool `mint` as soon as the pinned command reserves.
+  - |
+    2026-12-24, the repository owner: "Accept ADR-0038". Recorded
+    2026-12-25 by spec-author; `0001-F1` OQ-3 is resolved.
 
 out_of_scope:
   - "Per-Feature state and the repository-wide `adr` and `lesson` places - item 0500."
