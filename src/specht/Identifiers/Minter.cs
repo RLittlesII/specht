@@ -14,9 +14,10 @@ namespace Specht.Identifiers;
 /// <param name="random">The random source every strategy it builds draws from.</param>
 /// <param name="held">Where the guard reads the ids each type already holds in the tree.</param>
 /// <param name="clock">The clock the Snowflake strategy reads.</param>
+/// <param name="sequences">Where the sequence strategy keeps the numbers the clone has reserved.</param>
 /// <implements epic="0001" feature="F19" claim="B-008" />
 /// <implements epic="0001" feature="F19" claim="B-034" />
-public sealed class Minter(IRandomSource random, HeldIds held, IClock clock)
+public sealed class Minter(IRandomSource random, HeldIds held, IClock clock, SequenceStateStore sequences)
 {
     /// <summary>
     /// Mints one id for <paramref name="type"/>: below schema 0.4.0 from the manifest's <c>mint</c> and <c>identifiers</c>
@@ -273,6 +274,8 @@ public sealed class Minter(IRandomSource random, HeldIds held, IClock clock)
     /// <implements epic="0001" feature="F19" claim="B-076" />
     /// <implements epic="0001" feature="F19" claim="B-077" />
     /// <implements epic="0001" feature="F19" claim="B-078" />
+    /// <implements epic="0001" feature="F19" claim="B-102" />
+    /// <implements epic="0001" feature="F19" claim="B-103" />
     private string MintFromRecord(
         SpechtStructure structure, IReadOnlyDictionary<string, SpechtIdRecord> records, JsonObject manifest, string type, string root, string? feature)
     {
@@ -294,6 +297,15 @@ public sealed class Minter(IRandomSource random, HeldIds held, IClock clock)
 
         var name = StrategyOf(entry) ?? throw new IdNotOptedInException($"'{key}' names no strategy, so '{type}' is not opted in.");
         var location = FeatureOf(type, root, structure.Discovery, feature);
+        if (name == "sequence")
+        {
+            var common = held.CommonDirectoryOf(root)
+                ?? throw new IdRepositoryNotFoundException($"'{key}' names the strategy 'sequence', and the root lies in no git repository.");
+            return location is null
+                ? MintInSequence(structure, record, entry, type, key, root, common)
+                : throw new IdRefusedException($"'{key}' names the strategy 'sequence', which numbers 'adr' and 'lesson' alone.");
+        }
+
         var strategy = StrategyNamed(name, entry, type, key);
         var heads = structure.ClaimGrammar(location is null ? null : held.ClaimPrefixOf(root, location, structure.FeatureKeys.ClaimPrefix));
         var formatted = new FormattingDecorator(strategy, JsonValue.Create(record.Head(heads.Prefix)), entry["encoding"], name, type, key);
@@ -302,6 +314,29 @@ public sealed class Minter(IRandomSource random, HeldIds held, IClock clock)
         var names = held.Of(type, root, structure.Discovery, location);
         IReadOnlyList<string> holding = type == "claim" && location is not null ? [.. names, .. held.NativeClaimsOf(root, structure, location)] : names;
         return new CollisionGuardDecorator(validated, entry["attempts"], type, holding, key).Next();
+    }
+
+    /// <summary>
+    /// Mints the next number of a repository-wide type, whose head and grammar its record gives: the names held are listed first,
+    /// and formatting and validation run while the state is held, so a refused candidate reserves nothing (C-4). No guard
+    /// follows, since the number is above every one held (C-24).
+    /// </summary>
+    /// <implements epic="0001" feature="F19" claim="B-010" />
+    /// <implements epic="0001" feature="F19" claim="B-082" />
+    /// <implements epic="0001" feature="F19" claim="B-083" />
+    /// <implements epic="0001" feature="F19" claim="B-089" />
+    private string MintInSequence(
+        SpechtStructure structure, SpechtIdRecord record, JsonObject entry, string type, string key, string root, string common)
+    {
+        var settings = new SequenceSettings(entry["sequence"], key);
+        var head = record.Head(null);
+        var names = held.Of(type, root, structure.Discovery, null);
+        return sequences.Reserve(common, type, state =>
+        {
+            var strategy = new SequenceStrategy(settings, state, head, names);
+            var formatted = new FormattingDecorator(strategy, JsonValue.Create(head), null, "sequence", type, key);
+            return new ValidationDecorator(formatted, record.Grammar(null), $"ids.{type}.id", type, null, structure.TagComparison).Next();
+        });
     }
 
     /// <summary>The Feature a per-Feature type is minted for, as the check lists it; nothing for a repository-wide type.</summary>
@@ -318,7 +353,7 @@ public sealed class Minter(IRandomSource random, HeldIds held, IClock clock)
             ?? throw new IdFeatureNotFoundException($"The folder named for the '{type}' id holds no Feature's '.spec/'.");
 
     /// <summary>The strategy an entry names, built from that entry's settings alone.</summary>
-    /// <exception cref="IdRefusedException">The name is neither <c>nanoid</c> nor <c>snowflake</c>, or the strategy refuses its settings.</exception>
+    /// <exception cref="IdRefusedException">The name is no strategy the minter builds, or the strategy refuses its settings.</exception>
     /// <implements epic="0001" feature="F19" claim="B-005" />
     /// <implements epic="0001" feature="F19" claim="B-007" />
     /// <implements epic="0001" feature="F19" claim="B-010" />
@@ -326,7 +361,7 @@ public sealed class Minter(IRandomSource random, HeldIds held, IClock clock)
     {
         "nanoid" => new NanoIdStrategy(entry["nanoid"], type, random, key),
         "snowflake" => new SnowflakeStrategy(entry["snowflake"], type, random, clock, key),
-        _ => throw new IdRefusedException($"'{key}' names the strategy '{name}', and this command mints with 'nanoid' and 'snowflake' alone."),
+        _ => throw new IdRefusedException($"'{key}' names the strategy '{name}', which is no strategy an id is minted with."),
     };
 
     /// <summary>The types of the first slice (C-13), the members of <c>mint</c> whose grammar B-043 requires once they opt in.</summary>

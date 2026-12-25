@@ -84,8 +84,8 @@ src/specht/                     no .cs at the project root
 ```
 
 A folder references only folders below it in that list, and a test holds the
-direction. Only the four stores and the embedded-resource reader touch the
-file system or a resource. A command calls the engine directly through the
+direction. Only the five stores, `SequenceStateStore` among them, and the
+embedded-resource reader touch the file system or a resource. A command calls the engine directly through the
 existing composition and folds the result; no mediator or dispatcher stands
 between them.
 
