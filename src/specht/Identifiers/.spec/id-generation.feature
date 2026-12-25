@@ -1447,3 +1447,47 @@ Feature: Id generation
       | an ADR number is requested                    |
       | a lesson number is requested                  |
       | a work item number is requested for a Feature |
+
+  @B-131 @boundary
+  Scenario Outline: A work item number its files' id grammar would not read back is refused
+    Given a manifest pinned to schema 0.5.1
+    And it opts work item numbers in to the sequence strategy
+    And its work item record <mints another shape of id>
+    And its work item files are read for an id of four digits
+    When a work item number is requested
+    Then the request ends as it does for an invalid manifest
+
+    Examples:
+      | mints another shape of id                                      |
+      | has the plain text "WI-{id}" and an id that admits four digits |
+      | names a width of 6 and has an id that admits six digits        |
+
+  @B-131 @boundary
+  Scenario: A work item sequence that outgrows its files' id grammar is refused
+    Given a manifest pinned to schema 0.5.1
+    And it opts work item numbers in to the sequence strategy
+    And its work item record has an id that admits any number of digits
+    And its work item files are read for an id of four digits
+    And a work item numbered 9999
+    When a work item number is requested
+    Then the request ends as it does for an invalid manifest
+
+  @B-131
+  Scenario: An unreadable work item number refuses no other type
+    Given a manifest pinned to schema 0.5.1
+    And it opts work item numbers in to the sequence strategy
+    And its work item record names a width of 6 and has an id that admits six digits
+    And its work item files are read for an id of four digits
+    And it opts ADR numbers in to Nano ID
+    When an ADR number is requested
+    Then the request ends in success
+
+  @B-132 @boundary
+  Scenario: A refused work item number is not reserved
+    Given a manifest pinned to schema 0.5.1
+    And it opts work item numbers in to the sequence strategy
+    And its work item record has an id that admits any number of digits
+    And its work item files are read for an id of four digits
+    And work item number 9999 has been given and no work item has taken it
+    When a work item number is requested
+    Then the clone's record of reserved work item numbers is unchanged

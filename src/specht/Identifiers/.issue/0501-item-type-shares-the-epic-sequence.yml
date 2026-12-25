@@ -21,6 +21,8 @@ claims:
   - B-128
   - B-129
   - B-130
+  - B-131
+  - B-132
 
 created: "2026-12-16"
 updated: "2026-12-25"
@@ -51,8 +53,10 @@ acceptance_criteria:
   - "B-128 - another strategy for work items is an invalid manifest"
   - "B-129 - a work-item request that names a Feature is a usage failure"
   - "B-130 - work items minted for but not declared are an invalid manifest"
+  - "B-131 - an id the work-item grammar does not read back whole is refused"
+  - "B-132 - a refused request reserves no number"
   - "This item merges before a published package carries schema 0.5.1 (`0001-F7` C-1)."
-  - "`docs/configuration.md` and `docs/cli.md` state that `item` is minted, takes `sequence` alone, refuses `--feature` and needs work-item files declared, and the first carries OQ-35's warning and what § 5 row 39 says of the file `workItemSequence` names."
+  - "`docs/configuration.md` and `docs/cli.md` state that `item` is minted, takes `sequence` alone, refuses `--feature` and needs work-item files declared, and the first states that mint refuses an `item` id `workItemGrammar` does not read back whole, that a sequence outgrowing its grammar (`9999` to `10000` under `[0-9]{4}`) is refused until the grammar is widened, and what § 5 row 39 says of the file `workItemSequence` names."
   - "§ 9 carries a row naming a test for each id above."
 
 decisions:
@@ -83,6 +87,12 @@ decisions:
     2026-12-25). OQ-35 is open: a minted id `workItemGrammar` does not
     read back whole; this item proceeds on its default, which adds a
     warning to `docs/configuration.md` and no behaviour.
+  - |
+    2026-12-25, spec-author: the repository owner ruled on OQ-35,
+    "Refuse to mint when they disagree", which replaces its default.
+    B-131 states the refusal and B-132 that it reserves no number. The
+    exit code `3` and B-132 are spec-author's, not the owner's ruling
+    (`0001-F19` § 10 and § 11, 2026-12-25).
 
 out_of_scope:
   - "A `task` id - § 5 row 30; and an `epic` id under any strategy - items 0512 and 0513."
