@@ -10,7 +10,14 @@ public sealed class FailingFakeCommands : TheoryData<string[], string, int, stri
 {
     public FailingFakeCommands()
     {
-        foreach (var command in new[] { new[] { "--json" }, ["rules", "--json"], ["manifest", "--json"], ["--explain", AcceptanceTool.FakeTools.KnownRule] })
+        foreach (var command in new[]
+                 {
+                     new[] { "--json" },
+                     ["rules", "--json"],
+                     ["manifest", "--json"],
+                     ["trace", "--json"],
+                     ["--explain", AcceptanceTool.FakeTools.KnownRule],
+                 })
         {
             Add(command, "removed", 2, AcceptanceTool.FakeTools.MissingManifestMessage);
             Add(command, "rejected", 3, AcceptanceTool.FakeTools.RejectedManifestMessage);

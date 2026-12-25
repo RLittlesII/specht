@@ -6,10 +6,10 @@ using Specht.Tests.Shared;
 namespace Specht.Tests.Mcp;
 
 /// <summary>
-/// Runs the built MCP as a process against a fake pinned <c>specht</c> and holds what the tools <c>explain</c>, <c>rules</c> and
-/// <c>manifest</c> answer, the arguments they and <c>check</c> (its schema source and <c>strict</c>) pass on, the failures a command
-/// reports, a pin moved between two calls and a minted id with the command its call runs (0132-F4 B-003, B-004, B-005, B-010, B-012, B-014,
-/// B-022, B-023, B-025, B-026). A fake writes a stated stdout for
+/// Runs the built MCP as a process against a fake pinned <c>specht</c> and holds what the tools <c>explain</c>, <c>rules</c>,
+/// <c>manifest</c> and <c>trace</c> answer, the arguments they and <c>check</c> (its schema source and <c>strict</c>) pass on, the failures a command
+/// reports, a pin moved between two calls and a minted id with the command its call runs (0132-F4 B-003, B-004, B-005, B-007, B-010, B-012,
+/// B-014, B-022, B-023, B-025, B-026). A fake writes a stated stdout for
 /// each command derived from the root it runs on, so an answer is compared byte for byte with what the command wrote. Every test reads
 /// the tool list first and fails when the host offers none of the tool, so none passes on the error a missing tool is.
 /// </summary>
@@ -70,6 +70,25 @@ public sealed class McpHostReadingIntegrationTests
         // Then
         AcceptanceTool.McpFailure(answer).Should().BeNull();
         AcceptanceTool.McpTextBlocks(answer).Should().Equal(AcceptanceTool.FakeTools.ManifestOutput(AcceptanceTool.FakeTools.Pinned, tree.Root));
+    }
+
+    [Fact(Skip = "The fake tools are shell scripts, which Windows does not run.", SkipWhen = nameof(IsWindows))]
+    public void ARepositoryWithAViolation_WhenTraceIsCalled_ShouldAnswerWithExactlyTheCommandsJsonOutput()
+    {
+        // Given
+        using var tree = new SpechtTree();
+        using AcceptanceTool.FakeTools tools = new FakeToolsFixture().WithPin(tree.Root);
+        AcceptanceTool.FakeTools.WriteSpecifications(tree.Root);
+        McpSessionStart start = new McpSessionFixture().WithRoot(tree.Root).WithTools(tools);
+
+        // When
+        using var session = AcceptanceTool.McpSession.Start(start.Root, start.Environment, start.Arguments);
+        var answer = session.CallTool(10, "trace");
+        session.Close();
+
+        // Then
+        AcceptanceTool.McpFailure(answer).Should().BeNull();
+        AcceptanceTool.McpTextBlocks(answer).Should().Equal(AcceptanceTool.FakeTools.TraceOutput(AcceptanceTool.FakeTools.Pinned, tree.Root));
     }
 
     [Fact(Skip = "The fake tools are shell scripts, which Windows does not run.", SkipWhen = nameof(IsWindows))]
