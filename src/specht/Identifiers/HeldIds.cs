@@ -38,6 +38,12 @@ public sealed class HeldIds(ISpecDiscovery discovery, SpechtTreeStore tree, Spec
         discovery.FindSpecifications(root, inputs)
             .FirstOrDefault(location => string.Equals(location.RelativePath, folder.TrimEnd('/') + "/.spec/README.md", StringComparison.Ordinal));
 
+    /// <summary>The git common directory of the clone the tree lies in, as the discovery finds it (<c>0001-F19</c> A-10).</summary>
+    /// <param name="root">The repository root.</param>
+    /// <returns>The directory's full path, or <see langword="null"/> when the root lies in no git repository.</returns>
+    /// <implements epic="0001" feature="F19" claim="B-102" />
+    public string? CommonDirectoryOf(string root) => discovery.CommonDirectoryOf(root);
+
     /// <summary>
     /// Lists the names a type's ids are held by: for <c>adr</c>, <c>lesson</c> and <c>decision</c> the name of each file in the
     /// folders they are held in, outside the manifest's exclusions less the root <c>.spec/</c> skip; for <c>claim</c>,

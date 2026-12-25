@@ -36,6 +36,7 @@ public sealed class MintCommand(IAnsiConsole console, SpechtModelReader reader, 
     /// <implements epic="0001" feature="F19" claim="B-059" />
     /// <implements epic="0001" feature="F19" claim="B-060" />
     /// <implements epic="0001" feature="F19" claim="B-061" />
+    /// <implements epic="0001" feature="F19" claim="B-103" />
     public override async Task<int> ExecuteAsync(CommandContext context, Settings settings, CancellationToken cancellationToken)
     {
         if (settings.Feature is not null && IdTypes.RepositoryWide.Contains(settings.Type))
@@ -59,7 +60,7 @@ public sealed class MintCommand(IAnsiConsole console, SpechtModelReader reader, 
         {
             return await Fail(ExitCodes.MissingInput, $"specht: {exception.Message}");
         }
-        catch (IdFeatureNotNamedException exception)
+        catch (Exception exception) when (exception is IdFeatureNotNamedException or IdRepositoryNotFoundException)
         {
             return await Fail(ExitCodes.MissingInput, $"specht: {exception.Message}");
         }

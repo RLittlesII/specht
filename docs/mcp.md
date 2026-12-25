@@ -8,8 +8,9 @@ type: reference
 
 `specht-mcp` is a local MCP server that speaks over standard input and output
 and runs the repository's pinned `specht`, relaying what it prints. It opens no
-port, makes no outbound call, writes nothing and never restores or installs a
-tool; the .NET SDK is needed to run it.
+port, makes no outbound call, writes nothing itself and never restores or
+installs a tool; the .NET SDK is needed to run it. The one command it runs that
+writes is `mint`, for a type that [counts in sequence](configuration.md#numbers-in-sequence).
 
 ## Install
 
@@ -89,7 +90,9 @@ effect. Optional `defaults` (true) is `--defaults`.
 
 Serves [`specht mint <type> [--feature <dir>]`](cli.md#specht-mint): one new id
 for a type the manifest opts in, by `ids.<type>.mint` from schema `0.4.0`. `type` is required, such as `adr`; optional
-`feature`, the Feature's folder, is `--feature`.
+`feature`, the Feature's folder, is `--feature`. For a type opted in to the
+`sequence` strategy each call reserves the number it answers with, so the tool
+is not declared read-only.
 
 ## Restore the tool
 

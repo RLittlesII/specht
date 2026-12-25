@@ -15,7 +15,8 @@ public static class ExitCodes
 
     /// <summary>
     /// The root or manifest is missing, a version is required without an interactive terminal, or <c>mint</c> is given
-    /// <c>--feature</c> for a repository-wide type or none for a per-Feature type the manifest opts in.
+    /// <c>--feature</c> for a repository-wide type or none for a per-Feature type the manifest opts in, or requests a type opted
+    /// in to the <c>sequence</c> strategy under a root in no git repository.
     /// </summary>
     public const int MissingInput = 2;
 
@@ -23,7 +24,8 @@ public static class ExitCodes
     /// The manifest is not well-formed JSON, not the manifest's shape, or a manifest the engine rejects, a <c>mint</c> entry
     /// that opts in <c>epic</c>, <c>feature</c> or <c>task</c>, a <c>prefix</c> in an <c>ids</c> record's <c>mint</c>, one that
     /// names <c>sequence</c> below schema 0.5.1 or beside an <c>encoding</c> or an <c>attempts</c>, and one that names a
-    /// strategy and gives no id for the type requested included.
+    /// strategy and gives no id for the type requested included, as one does whose reserved numbers stay held by other requests or
+    /// cannot be read or written.
     /// </summary>
     public const int InvalidManifest = 3;
 
