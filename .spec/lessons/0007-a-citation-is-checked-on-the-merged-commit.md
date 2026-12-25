@@ -82,8 +82,8 @@ audit.
 ## Spec delta
 
 None. No Feature specification changes and `specht`'s behaviour is untouched.
-Item [`0193`](../../.issue/0193-commit-citations-survive-the-merge.yml) records
-this lesson, the rule, and the repository owner's decision of 2026-10-12,
+Item [`0516`](../../.issue/0516-commit-citations-survive-the-merge.yml)
+(`0193` until 2026-12-24) records this lesson, the rule, and the repository owner's decision of 2026-10-12,
 "Forward fix only": `main`'s history is not rewritten and no git note is
 added.
 

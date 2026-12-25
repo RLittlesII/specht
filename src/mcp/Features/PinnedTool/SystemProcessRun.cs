@@ -16,11 +16,13 @@ namespace Specht.Mcp.Features.PinnedTool;
 /// <implements epic="0132" feature="F3" claim="B-017" />
 /// <implements epic="0132" feature="F3" claim="B-040" />
 /// <implements epic="0132" feature="F3" claim="B-041" />
+/// <implements epic="0132" feature="F3" claim="B-056" />
 public sealed class SystemProcessRun : IProcessRun
 {
     /// <inheritdoc />
     /// <implements epic="0132" feature="F3" claim="B-017" />
     /// <implements epic="0132" feature="F3" claim="B-040" />
+    /// <implements epic="0132" feature="F3" claim="B-056" />
     public async Task<ProcessResult?> RunAsync(ProcessRequest request, CancellationToken cancellationToken)
     {
         var utf8 = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
@@ -37,6 +39,11 @@ public sealed class SystemProcessRun : IProcessRun
         foreach (var argument in request.Arguments)
         {
             start.ArgumentList.Add(argument);
+        }
+
+        foreach (var (name, value) in request.Environment)
+        {
+            start.Environment[name] = value;
         }
 
         using var process = new Process { StartInfo = start };

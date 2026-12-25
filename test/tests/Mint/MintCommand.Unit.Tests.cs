@@ -57,7 +57,8 @@ public sealed class MintCommandUnitTests
                     new SpechtTreeStore(files),
                     new SpechtDocumentParser(new FrontmatterReader()),
                     new FeatureTagParser()),
-                new FixedClock(FixedClock.CheckTime)),
+                new FixedClock(FixedClock.CheckTime),
+                new SequenceStateStore(new MockFileSystem())),
             errors);
         var root = files.Path.GetFullPath("consumer");
 
@@ -112,7 +113,8 @@ public sealed class MintCommandUnitTests
                 new SpechtTreeStore(files),
                 new SpechtDocumentParser(new FrontmatterReader()),
                 new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime));
+            new FixedClock(FixedClock.CheckTime),
+            new SequenceStateStore(new MockFileSystem()));
         var command = new MintCommand(console, EngineServices.Reader(files), minter, errors);
 
         // When
@@ -148,7 +150,7 @@ public sealed class MintCommandUnitTests
                 new SpechtDiscovery(files, new UnexpectedChildProcess()),
                 new SpechtTreeStore(files),
                 new SpechtDocumentParser(new FrontmatterReader()),
-                new FeatureTagParser()), new FixedClock(FixedClock.CheckTime));
+                new FeatureTagParser()), new FixedClock(FixedClock.CheckTime), new SequenceStateStore(new MockFileSystem()));
         var command = new MintCommand(console, EngineServices.Reader(files), minter, errors);
 
         // When
@@ -182,7 +184,7 @@ public sealed class MintCommandUnitTests
                 new SpechtDiscovery(files, new UnexpectedChildProcess()),
                 new SpechtTreeStore(files),
                 new SpechtDocumentParser(new FrontmatterReader()),
-                new FeatureTagParser()), new FixedClock(FixedClock.CheckTime));
+                new FeatureTagParser()), new FixedClock(FixedClock.CheckTime), new SequenceStateStore(new MockFileSystem()));
         var command = new MintCommand(new TestConsole(), EngineServices.Reader(files), minter, errors);
 
         // When
@@ -224,7 +226,8 @@ public sealed class MintCommandUnitTests
                     new SpechtTreeStore(files),
                     new SpechtDocumentParser(new FrontmatterReader()),
                     new FeatureTagParser()),
-                new FixedClock(FixedClock.CheckTime)),
+                new FixedClock(FixedClock.CheckTime),
+                new SequenceStateStore(new MockFileSystem())),
             errors);
 
         // When

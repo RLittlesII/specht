@@ -12,7 +12,9 @@ namespace Specht.Mcp.Features.Reading;
 /// <summary>
 /// The tool <c>mint</c> (<c>0132-F4</c>): the pinned <c>specht mint</c>'s standard output for a record type in the session's root,
 /// relayed as one text block unchanged. It offers one required argument, the type, and one optional argument, the Feature, mints
-/// nothing itself, writes nothing and runs nothing but the command it is named for.
+/// nothing itself, writes nothing itself and runs nothing but the command it is named for. That command reserves a number in the
+/// clone for a type opted in to the sequence strategy, so the tool is declared neither read-only nor idempotent, and not
+/// destructive, since a reservation takes nothing away.
 /// </summary>
 /// <param name="tool">Finds the <c>specht</c> to run and runs it.</param>
 /// <implements epic="0132" feature="F4" claim="B-012" />
@@ -31,6 +33,7 @@ public sealed class MintTool(SpechtTool tool)
     /// <returns>The tool, ready to be listed and called.</returns>
     /// <implements epic="0132" feature="F4" claim="B-019" />
     /// <implements epic="0132" feature="F4" claim="B-024" />
+    /// <implements epic="0132" feature="F4" claim="B-029" />
     public McpServerTool Declare() =>
         McpServerTool.Create(
             (Func<string, string?, CancellationToken, Task<CallToolResult>>) MintAsync,
@@ -38,7 +41,9 @@ public sealed class MintTool(SpechtTool tool)
             {
                 Name = Name,
                 Description = "A new id for a record type the root's manifest opts in: what `specht mint <type> [--feature <dir>]` prints.",
-                ReadOnly = true,
+                ReadOnly = false,
+                Destructive = false,
+                Idempotent = false,
                 OpenWorld = false,
             });
 

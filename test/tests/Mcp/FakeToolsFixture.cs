@@ -5,7 +5,8 @@ namespace Specht.Tests.Mcp;
 
 /// <summary>
 /// Builds the fake <c>specht</c> tools over nothing installed until a test states what is: a local tool manifest pinning a restored or
-/// an unrestored tool, a manifest without the pin or removed, a global tool and a tool on the path. They are applied in that order.
+/// an unrestored tool, a manifest without the pin or removed, a global tool, a tool on the path and a watched <c>dotnet</c>. They are
+/// applied in that order.
 /// </summary>
 internal sealed class FakeToolsFixture : AutoFixtureBase<FakeToolsFixture>
 {
@@ -20,6 +21,8 @@ internal sealed class FakeToolsFixture : AutoFixtureBase<FakeToolsFixture>
     public FakeToolsFixture WithGlobal(string version = AcceptanceTool.FakeTools.GlobalVersion) => With(ref _global, version);
 
     public FakeToolsFixture WithOnPath(string version = AcceptanceTool.FakeTools.PathVersion) => With(ref _onPath, version);
+
+    public FakeToolsFixture WithWatchedDotnet(string? sessionOptOut) => With(ref _watch, new WatchState(sessionOptOut));
 
     public FakeToolsFixture WithPinnedOrGlobal(bool pinned, string directory, string? version = null) =>
         pinned
@@ -54,12 +57,19 @@ internal sealed class FakeToolsFixture : AutoFixtureBase<FakeToolsFixture>
             tools.InstallOnPath(onPath);
         }
 
+        if (fixture._watch is { } watch)
+        {
+            tools.WatchDotnet(watch.SessionOptOut);
+        }
+
         return tools;
     }
 
     private sealed record PinState(string Directory, string Version, bool Restored);
 
     private sealed record UnpinState(string Directory, bool ManifestRemoved);
+
+    private sealed record WatchState(string? SessionOptOut);
 
     private PinState? _pin;
 
@@ -70,4 +80,6 @@ internal sealed class FakeToolsFixture : AutoFixtureBase<FakeToolsFixture>
     private string? _global;
 
     private string? _onPath;
+
+    private WatchState? _watch;
 }

@@ -9,7 +9,8 @@ namespace Specht.Acceptance.Mcp;
 /// <summary>
 /// Runs the built MCP as a process and holds what the host does over its standard input and output (0132-F3 B-001 to B-006,
 /// B-008, B-010 to B-014, B-019, B-032, B-033) and the pinned-tool resolution through the tool check (0361: B-017, B-018, B-020 to
-/// B-030, B-034, B-009), which 0330 registers. The documentation scenarios (0332) are bound in McpPageSteps.
+/// B-030, B-034, B-009), which 0330 registers, and the telemetry opt-out of what the host starts (0507: B-056).
+/// The documentation scenarios (0332) are bound in McpPageSteps.
 /// Reading through MCP (0132-F4) shares the world these steps build, so its steps are the other part of this class.
 /// </summary>
 [Binding]
@@ -129,6 +130,9 @@ public sealed partial class McpHostSteps
             _arguments = ["--root", Tree.Root];
         }
     }
+
+    [Given(@"^the client's environment (does not mention \.NET command telemetry|leaves \.NET command telemetry turned on)$")]
+    public void GivenATelemetryState(string state) => Fakes().WatchDotnet(state == "does not mention .NET command telemetry" ? null : "0");
 
     [When("the client sends the protocol's discovery request")]
     public void WhenDiscovery() =>
@@ -301,6 +305,13 @@ public sealed partial class McpHostSteps
         Fakes().Runs.Should().NotBeEmpty().And.OnlyContain(static run => run.Label == AcceptanceTool.FakeTools.Pinned);
     }
 
+    [Then("every .NET command the server started was told to send no telemetry")]
+    public void ThenEveryDotnetIsOptedOut() =>
+        Fakes().DotnetRuns.Should().Equal(
+            new AcceptanceTool.DotnetRun("1", "tool list"),
+            new AcceptanceTool.DotnetRun("1", "tool run specht -- --version"),
+            new AcceptanceTool.DotnetRun("1", "tool run specht -- --json"));
+
     [Then("the server has not restored the pinned tool")]
     public void ThenNothingRestored()
     {
@@ -394,7 +405,7 @@ public sealed partial class McpHostSteps
     private void RunCalls(AcceptanceTool.FakeTools tools)
     {
         _before = AcceptanceTool.Snapshot(Tree.Root);
-        using var session = AcceptanceTool.McpSession.Start(_elsewhere?.Root ?? Tree.Root, tools.Environment, _arguments);
+        using var session = tools.StartSession(_elsewhere?.Root ?? Tree.Root, _arguments);
         _answers = Enumerable.Range(0, _calls).Select(index => session.CallTool(10 + (index * 10), "check")).ToList();
         _result = session.Close();
     }

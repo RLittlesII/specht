@@ -140,10 +140,13 @@ Feature: Id generation
     Then it ends with a failure code the check already gives
 
     Examples:
-      | a request that prints no id                                        |
-      | an ADR number requested of a manifest that opts no type in         |
-      | an ADR number requested for a Feature                              |
-      | an ADR number requested of a tree holding every candidate it tries |
+      | a request that prints no id                                                  |
+      | an ADR number requested of a manifest that opts no type in                   |
+      | an ADR number requested for a Feature                                        |
+      | an ADR number requested of a tree holding every candidate it tries           |
+      | an ADR number requested in sequence when the reserved numbers cannot be read |
+      | an ADR number requested in sequence when it cannot be reserved               |
+      | an ADR number requested in sequence while the reserved numbers stay held     |
 
   @B-018 @boundary
   Scenario Outline: Epic, Feature and task ids are not minted
@@ -906,11 +909,12 @@ Feature: Id generation
 
   @B-089
   Scenario: The number is padded to the configured width
-    Given a manifest that opts constraint ids in to the sequence strategy with a width of 6
-    And a Feature whose constraints are numbered up to 37
-    And no constraint id has been reserved for that Feature
-    When a constraint id is requested for that Feature
-    Then the minted id is "C-000038"
+    Given a manifest that opts ADR numbers in to the sequence strategy with a width of 6
+    And its ADR record has the plain text "ADR-{id}" and an id that admits six digits
+    And ADRs numbered up to "ADR-000037"
+    And no ADR number has been reserved in the clone
+    When an ADR number is requested
+    Then the minted id is "ADR-000038"
 
   @B-090
   Scenario: The number is padded to four digits when no width is configured
@@ -1057,6 +1061,41 @@ Feature: Id generation
     And a root that lies in no git repository
     When an ADR number is requested
     Then the request ends as a usage failure
+
+  @B-103 @boundary
+  Scenario Outline: Outside a git repository refused id settings are still an invalid manifest
+    Given a manifest that opts ADR numbers in to the sequence strategy
+    And <a refused setting>
+    And a root that lies in no git repository
+    When an ADR number is requested
+    Then the request ends as it does for an invalid manifest
+
+    Examples:
+      | a refused setting                                       |
+      | the manifest is pinned to schema 0.5.0                  |
+      | its opt-in for ADR numbers also names the encoding none |
+      | its lesson record's opt-in names a prefix               |
+
+  @B-103 @boundary
+  Scenario: Outside a git repository a folder that holds no Feature is still not found
+    Given a manifest that opts claim ids in to the sequence strategy
+    And a folder under the root that holds no specification
+    And a root that lies in no git repository
+    When a claim id is requested for that folder
+    Then the request ends as it does for something named on the command line that is not found
+
+  @B-103 @boundary
+  Scenario Outline: Outside a git repository a malformed sequence setting is a usage failure
+    Given a manifest that opts ADR numbers in to the sequence strategy <with a malformed setting>
+    And a root that lies in no git repository
+    When an ADR number is requested
+    Then the request ends as a usage failure
+
+    Examples:
+      | with a malformed setting                     |
+      | starting at 0                                |
+      | with a width of 0                            |
+      | with its sequence settings given as a number |
 
   @B-104
   Scenario: An upper-case base32 Snowflake id is the number in upper-case base32
@@ -1315,3 +1354,56 @@ Feature: Id generation
     And epic number 498 has been given and no epic has taken it
     When a work item number is requested
     Then the number of the minted id is 499
+
+  @B-123 @boundary
+  Scenario Outline: No number is given when the reserved numbers cannot be read
+    Given a manifest that opts ADR numbers in to the sequence strategy
+    And ADRs numbered up to 37
+    And the clone's record of reserved ADR numbers <is damaged>
+    When an ADR number is requested
+    Then nothing is written on standard output
+
+    Examples:
+      | is damaged                        |
+      | holds text in place of a number   |
+      | is there and holds nothing at all |
+
+  @B-124 @boundary
+  Scenario: No number is given when it cannot be reserved
+    Given a manifest that opts ADR numbers in to the sequence strategy
+    And ADRs numbered up to 37
+    And the clone's record of reserved ADR numbers cannot be written
+    When an ADR number is requested
+    Then nothing is written on standard output
+
+  @B-125 @boundary
+  Scenario Outline: No id is minted from sequence settings that are not named settings
+    Given a manifest that opts ADR numbers in to the sequence strategy with its sequence settings given as <a value>
+    When an ADR number is requested
+    Then no ADR number is minted
+
+    Examples:
+      | a value  |
+      | a number |
+      | a list   |
+      | text     |
+
+  @B-126 @boundary
+  Scenario Outline: No id is minted from a width above 255
+    Given a manifest that opts ADR numbers in to the sequence strategy with a width of <width>
+    When an ADR number is requested
+    Then no ADR number is minted
+
+    Examples:
+      | width      |
+      | 256        |
+      | 3000000000 |
+
+  @B-127 @boundary
+  Scenario: A request ends when the reserved numbers stay held
+    Given a manifest that opts ADR numbers in to the sequence strategy
+    And ADRs numbered up to 37
+    And another request keeps hold of the clone's record of reserved ADR numbers
+    When an ADR number is requested
+    Then the request ends
+    And no ADR number is minted

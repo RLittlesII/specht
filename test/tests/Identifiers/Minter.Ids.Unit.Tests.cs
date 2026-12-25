@@ -51,7 +51,8 @@ public sealed class MinterIdsUnitTests
                 new SpechtTreeStore(files),
                 new SpechtDocumentParser(new FrontmatterReader()),
                 new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime));
+            new FixedClock(FixedClock.CheckTime),
+            new SequenceStateStore(new MockFileSystem()));
 
         // When
         var id = minter.Mint(manifest, type, root, feature);
@@ -86,7 +87,8 @@ public sealed class MinterIdsUnitTests
                 new SpechtTreeStore(files),
                 new SpechtDocumentParser(new FrontmatterReader()),
                 new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime));
+            new FixedClock(FixedClock.CheckTime),
+            new SequenceStateStore(new MockFileSystem()));
 
         // When
         var mint = () => minter.Mint(manifest, "claim", root, "features/one");
@@ -114,7 +116,8 @@ public sealed class MinterIdsUnitTests
                 new SpechtTreeStore(files),
                 new SpechtDocumentParser(new FrontmatterReader()),
                 new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime));
+            new FixedClock(FixedClock.CheckTime),
+            new SequenceStateStore(new MockFileSystem()));
 
         // When
         var mint = () => minter.Mint(EngineServices.Parser().ParseDocument(text), type, root, "features/one");
@@ -141,7 +144,8 @@ public sealed class MinterIdsUnitTests
                 new SpechtTreeStore(files),
                 new SpechtDocumentParser(new FrontmatterReader()),
                 new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime));
+            new FixedClock(FixedClock.CheckTime),
+            new SequenceStateStore(new MockFileSystem()));
 
         // When
         var id = minter.Mint(EngineServices.Parser().ParseDocument(text), type, root, "features/one");
@@ -181,7 +185,8 @@ public sealed class MinterIdsUnitTests
                 new SpechtTreeStore(files),
                 new SpechtDocumentParser(new FrontmatterReader()),
                 new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime));
+            new FixedClock(FixedClock.CheckTime),
+            new SequenceStateStore(new MockFileSystem()));
 
         // When
         var id = minter.Mint(manifest, type, root, "features/one");
@@ -221,7 +226,8 @@ public sealed class MinterIdsUnitTests
                 new SpechtTreeStore(files),
                 new SpechtDocumentParser(new FrontmatterReader()),
                 new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime));
+            new FixedClock(FixedClock.CheckTime),
+            new SequenceStateStore(new MockFileSystem()));
 
         // When
         var id = minter.Mint(manifest, "claim", root, "features/one");
@@ -251,7 +257,8 @@ public sealed class MinterIdsUnitTests
                 new SpechtTreeStore(files),
                 new SpechtDocumentParser(new FrontmatterReader()),
                 new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime));
+            new FixedClock(FixedClock.CheckTime),
+            new SequenceStateStore(new MockFileSystem()));
 
         // When
         var mint = () => minter.Mint(manifest, type, root, feature);
@@ -275,7 +282,8 @@ public sealed class MinterIdsUnitTests
                 new SpechtTreeStore(new MockFileSystem()),
                 new SpechtDocumentParser(new FrontmatterReader()),
                 new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime));
+            new FixedClock(FixedClock.CheckTime),
+            new SequenceStateStore(new MockFileSystem()));
 
         // When
         var mint = () => minter.Mint(manifest, type, ".", feature);
@@ -298,7 +306,8 @@ public sealed class MinterIdsUnitTests
                 new SpechtTreeStore(new MockFileSystem()),
                 new SpechtDocumentParser(new FrontmatterReader()),
                 new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime));
+            new FixedClock(FixedClock.CheckTime),
+            new SequenceStateStore(new MockFileSystem()));
 
         // When
         var minting = () => minter.Mint(manifest, "adr", ".", null);
@@ -321,7 +330,8 @@ public sealed class MinterIdsUnitTests
                 new SpechtTreeStore(new MockFileSystem()),
                 new SpechtDocumentParser(new FrontmatterReader()),
                 new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime));
+            new FixedClock(FixedClock.CheckTime),
+            new SequenceStateStore(new MockFileSystem()));
 
         // When
         var mint = () => minter.Mint(manifest, type, ".", null);
@@ -353,7 +363,8 @@ public sealed class MinterIdsUnitTests
                 new SpechtTreeStore(files),
                 new SpechtDocumentParser(new FrontmatterReader()),
                 new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime));
+            new FixedClock(FixedClock.CheckTime),
+            new SequenceStateStore(new MockFileSystem()));
 
         // When
         var mint = () => minter.Mint(manifest, "adr", files.Path.GetFullPath("repo"), null);
@@ -391,7 +402,8 @@ public sealed class MinterIdsUnitTests
                 new SpechtTreeStore(files),
                 new SpechtDocumentParser(new FrontmatterReader()),
                 new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime));
+            new FixedClock(FixedClock.CheckTime),
+            new SequenceStateStore(new MockFileSystem()));
 
         // When
         var id = minter.Mint(EngineServices.Parser().ParseDocument(Manifest), "claim", root, "features/one");
@@ -429,7 +441,8 @@ public sealed class MinterIdsUnitTests
                 new SpechtTreeStore(files),
                 new SpechtDocumentParser(new FrontmatterReader()),
                 new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime));
+            new FixedClock(FixedClock.CheckTime),
+            new SequenceStateStore(new MockFileSystem()));
 
         // When
         var id = minter.Mint(EngineServices.Parser().ParseDocument(Manifest), "claim", root, "features/one");
@@ -471,7 +484,8 @@ public sealed class MinterIdsUnitTests
                 new SpechtTreeStore(files),
                 new SpechtDocumentParser(new FrontmatterReader()),
                 new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime));
+            new FixedClock(FixedClock.CheckTime),
+            new SequenceStateStore(new MockFileSystem()));
 
         // When
         var id = minter.Mint(EngineServices.Parser().ParseDocument(Manifest), "claim", root, "features/one");
@@ -507,7 +521,8 @@ public sealed class MinterIdsUnitTests
                 new SpechtTreeStore(files),
                 new SpechtDocumentParser(new FrontmatterReader()),
                 new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime));
+            new FixedClock(FixedClock.CheckTime),
+            new SequenceStateStore(new MockFileSystem()));
 
         // When
         var id = minter.Mint(EngineServices.Parser().ParseDocument(manifest), "claim", root, "features/one");

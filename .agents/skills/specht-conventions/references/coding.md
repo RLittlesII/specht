@@ -118,9 +118,11 @@ the owner's acceptance authorizes.
 **Only a store touches the file system**
 ([ADR-0010](../../../../.spec/adr/0010-layered-engine-boundaries-with-io-at-the-edge-and-a-mediator.md),
 accepted 2026-10-11). The engine reads, builds an in-memory model, works on
-it, and writes. `IFileSystem` belongs to four stores - the manifest's, the
-discovery walk, the tree's and the report's - and one type reads the
-assembly's embedded resources, once, at composition. One reader sequences the
+it, and writes. `IFileSystem` belongs to five stores - the manifest's, the
+discovery walk, the tree's, the report's and `SequenceStateStore`, for the
+sequence strategy's reservation state
+([ADR-0038](../../../../.spec/adr/0038-the-sequence-reservation-state-has-a-store-of-its-own.md)) -
+and one type reads the assembly's embedded resources, once, at composition. One reader sequences the
 stores and hands their text to the builder. A parser, a builder, a rule and
 the evaluator take text or the model, never a store, a loader or an
 `IFileSystem`. The existing code that breaks this migrates in ADR-0010's

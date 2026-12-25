@@ -51,6 +51,10 @@ renumber made after a merge, an exception to the rule under § Skill, and that
 rule was not changed with it. Commits and review rows from before that date
 carry `0118` for both items.
 
+**Noted 2026-12-24.** It is no longer the one renumber made after a merge: item
+`0475` renumbered three more done items whose ids were claimed twice on `main`,
+`0193` to `0516`, `0220` to `0517` and `0433` to `0518`.
+
 Each later pull request paid for a merge of `main`, a renumber with every
 citation followed through the specifications, the `@B-` tags, the items and
 `README.md`, a fresh `spec-reviewer` round, and corrected commit messages and

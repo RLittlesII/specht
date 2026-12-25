@@ -2,7 +2,7 @@ id: "0475"
 type: chore
 title: Adopt the work-item id rules in this repository
 
-status: ready
+status: done
 
 value: 3
 risk: 2
@@ -18,8 +18,8 @@ spec: null
 claims: []
 
 created: "2026-12-03"
-updated: "2026-12-21"
-closed: null
+updated: "2026-12-25"
+closed: "2026-12-25"
 
 summary: |
   `SPEC5005` and `SPEC5006` shipped in schema `0.5.0` (items 0472 and 0473),
@@ -78,6 +78,16 @@ decisions:
   - "2026-12-09, repository owner: schedule this item in 0.11.0 beside the adopted outside report #988 (item 0479)."
   - "2026-12-21, repository owner, on the three pairs: selected \"Renumber one of each (Recommended)\". One done item in each pair takes a new id, as ruled for the 0118 pair on 2026-10-10; `SPEC5005` stays an error. Recorded by spec-author (item 0508)."
   - "2026-12-21, spec-author's call: which item of the 0220 and 0433 pairs moves is delivery's, by fewest citations."
+  - "2026-12-24, implementer: findings before the renumber, both keys declared: `./build.sh Specht` reported six `SPEC5005` errors, one per claimant file of ids 0193, 0220 and 0433, and no `SPEC5006`. All six belong to the three pairs already ruled on, so no new ruling was needed."
+  - "2026-12-24, implementer: renumbers: 0193 to 0516 (`.issue/0516-commit-citations-survive-the-merge.yml`; epic 0193 keeps the id), 0220 to 0517 (the cold-start item; the rule-page spike keeps 0220), 0433 to 0518 (the walkthrough item; the mint item keeps 0433). Tracked citations counted outside each item's own file and outside passages about the pair itself: cold-start 3 lines in 2 files against at least 12 lines for the spike; walkthrough 0 against more than 30 for the mint item. 0514 and 0515 were left to another open branch that had claimed them; `.issue/.sequence` holds 0518."
+  - "2026-12-24, implementer: citations left at the old number as history, as the 0118 renumber did: § 12 review rows, the evidence in ADR-0028 and ADR-0033, items 0252, 0294 and 0296 on the pair itself, and item 0516's own acceptance line on `.issue/.sequence`."
+  - "2026-12-24, implementer: design: the sequence key stays in this repository's manifest, and `SpechtTreeGenerator` writes the file it names, holding 0000, so a generated tree still passes the check (`0109-F1` B-015). Rejected: embedding the shipped `src/tool/manifest/v0.5.1/manifest.json` as the engine's default instead; it carries no `tests.files`, so it would remove existing work from what the benchmark measures. The chosen design changes the measurement slightly too: both work-item rules now run, and the tree gains one small file. Consumers do not receive the keys: `init`, `manifest --defaults` and `upgrade` read `src/tool/manifest/`, which declares none."
+  - "2026-12-24, implementer: no new scenario or owner ruling is needed: what the check, `init`, `manifest` and `upgrade` give a consumer is unchanged. The generator change is under `0109-F1` B-015's existing claim and its scenario \"A generated tree passes the check\"; both rules' behaviour is under `0101-F8`'s existing scenarios."
+  - "2026-12-24, implementer: mirror, read from `.github/mirror/mirror_items.py` and the history of `main`, not run and no issue read. While two files share an id each marker carries the path; a unique id gets the plain marker. So both holders of each pair lose their current issue, and the next run on `main` labels those six `stale`. The five done items' issues end closed as completed; epic 0193's old open issue stays open, labelled `stale`, until someone closes it. New issues: one each for 0193, 0516, 0220, 0517 and 0518. For 0433 the run reuses an issue with the plain marker if one exists, else creates a sixth: the walkthrough item reached `main` alone (#859) 44 minutes before the mint item (#861), so a run between them would have left one."
+  - "2026-12-24, implementer: mirror, delivery lines: the script reads history with `--no-renames`, so a renumbered done item counts as set done by the commit that renames it. The issues of 0516, 0517 and 0518 will say they were delivered by this item's pull request, and that pull request gets a Delivers comment for each."
+  - "2026-12-24, spec-reviewer: approved with seven non-blocking findings, all addressed in this pull request."
+  - "2026-12-25, implementer: `SpechtTreeGenerator` writes the sequence file unconditionally. The engine embeds one manifest, this repository's own, which always names the file, so the branch for a manifest naming none could be neither reached nor tested, and is removed."
+  - "2026-12-25, implementer: the acceptance scenario \"Both discovery modes agree\" (`0001-F6` B-007) expected exactly two git listings; declaring `workItemFiles` adds a third. The scenario clones the repository at `HEAD`, so the full build run before the commit read the old manifest and passed, and CI failed on the committed one. The step now expects the third listing when the manifest declares work items, and compares the work-item files of both modes."
 
 out_of_scope:
   - "Any change to `SPEC5005` or `SPEC5006` themselves - `0101-F8`, everything in § 5."

@@ -1,4 +1,4 @@
-id: "0220"
+id: "0517"
 type: bug
 title: The cold-start baseline restore fails under the .NET 11 SDK
 
@@ -18,7 +18,7 @@ spec: .performance/benchmarks/Startup/.spec/README.md
 claims: [B-007]
 
 created: "2026-10-14"
-updated: "2026-10-14"
+updated: "2026-12-24"
 closed: "2026-10-14"
 
 summary: |
