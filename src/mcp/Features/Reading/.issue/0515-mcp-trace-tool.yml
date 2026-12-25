@@ -2,7 +2,7 @@ id: "0515"
 type: task
 title: Claim coverage through MCP
 
-status: in-progress
+status: done
 
 value: 3
 risk: 1
@@ -20,7 +20,7 @@ claims:
 
 created: "2026-12-24"
 updated: "2026-12-25"
-closed: null
+closed: "2026-12-25"
 
 summary: |
   As a coding agent in a consumer repository I want claim coverage through MCP, byte for byte what `specht trace --json` prints, so that I see which claims have no scenario or no resolving test without reading each traceability table beside the test tree.
@@ -50,6 +50,8 @@ decisions:
     2026-12-24, the repository owner, in session: "cut the facts and trace items, add them to 0.11.0". The slicing, value, risk, order and minimum are spec-author's.
   - |
     2026-12-24, spec-author: cut apart from 0514, whose decisions give the reasons for the slicing, the `claims:` list and the absent `depends_on`. B-022 is not listed: the tool takes no string argument of its own.
+  - |
+    2026-12-25, `0132-F4` OQ-10: built on its default (a), `SpechtTool.Minimum` `0.7.1` for every tool. The question is open: the owner was told of it and its cost and has not ruled.
 
 out_of_scope:
   - "The tree's facts — B-006; 0514."
