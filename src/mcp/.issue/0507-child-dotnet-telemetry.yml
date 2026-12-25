@@ -2,7 +2,7 @@ id: "0507"
 type: bug
 title: Keep the dotnet processes the host starts from sending telemetry
 
-status: ready
+status: done
 
 value: 3
 risk: 1
@@ -15,11 +15,11 @@ spikes: []
 
 spec: src/mcp/.spec/README.md
 
-claims: [B-004]
+claims: [B-004, B-056]
 
 created: "2026-12-20"
-updated: "2026-12-20"
-closed: null
+updated: "2026-12-25"
+closed: "2026-12-25"
 
 summary: |
   Found on an adversary review of the agents repository's grant of the MCP read tools, 2026-12-20; not fixed there.

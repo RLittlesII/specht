@@ -7,7 +7,7 @@ namespace Specht.Tests.Mcp;
 /// <summary>
 /// Holds the decisions the host makes before it runs a command, over a scripted set of programs and no process: which tool runs, what
 /// it refuses and says, the minimum version and the once-per-session check (0132-F3 B-009, B-017, B-018, B-020 to B-024, B-026 to
-/// B-030, B-034).
+/// B-030, B-034, B-056).
 /// </summary>
 [Trait("Tier", "Unit")]
 public sealed class SpechtToolUnitTests
@@ -26,6 +26,23 @@ public sealed class SpechtToolUnitTests
         // Then
         outcome.Should().BeOfType<ToolOutcome.Ran>().Which.UnpinnedReport.Should().BeNull();
         process.Requests.Should().NotBeEmpty().And.OnlyContain(static request => request.FileName == "dotnet" && request.WorkingDirectory == root);
+    }
+
+    [Fact]
+    public async Task ARestoredPin_WhenTheToolRuns_ShouldAskForEveryDotnetWithTelemetryOptedOut()
+    {
+        // Given
+        var process = ScriptedProcessRun.Tool(pinned: true, "0.6.1");
+        SpechtTool tool = new SpechtToolFixture().WithProcess(process);
+
+        // When
+        await tool.RunAsync(["--json"], CancellationToken.None);
+
+        // Then
+        var dotnet = process.Requests.Where(static request => request.FileName == "dotnet").ToList();
+        dotnet.Select(static request => string.Join(' ', request.Arguments))
+            .Should().Equal("tool list", "tool run specht -- --version", "tool run specht -- --json");
+        dotnet.Should().AllSatisfy(static request => request.Environment.Should().Contain("DOTNET_CLI_TELEMETRY_OPTOUT", "1"));
     }
 
     [Fact]

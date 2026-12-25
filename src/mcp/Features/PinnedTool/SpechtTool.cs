@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -25,6 +26,7 @@ namespace Specht.Mcp.Features.PinnedTool;
 /// <implements epic="0132" feature="F3" claim="B-026" />
 /// <implements epic="0132" feature="F3" claim="B-027" />
 /// <implements epic="0132" feature="F3" claim="B-030" />
+/// <implements epic="0132" feature="F3" claim="B-056" />
 public sealed class SpechtTool(IProcessRun process, SessionRoot root)
 {
     /// <summary>The package a repository pins.</summary>
@@ -44,7 +46,7 @@ public sealed class SpechtTool(IProcessRun process, SessionRoot root)
     /// <implements epic="0132" feature="F3" claim="B-017" />
     public async Task<ToolOutcome> RunAsync(IReadOnlyList<string> arguments, CancellationToken cancellationToken)
     {
-        var listing = await process.RunAsync(new ProcessRequest("dotnet", ["tool", "list"], root.Value), cancellationToken);
+        var listing = await Start(Dotnet, ["tool", "list"], cancellationToken);
         if (listing is { ExitCode: not 0 })
         {
             return new ToolOutcome.Refused(
@@ -54,7 +56,7 @@ public sealed class SpechtTool(IProcessRun process, SessionRoot root)
         var pinned = listing is null ? null : PinnedVersion(listing.StandardOutput);
         var target = pinned is null
             ? new Target("global", "specht", "specht", [])
-            : new Target($"pinned {pinned}", $"{PackageId} {pinned}", "dotnet", ["tool", "run", "specht", "--"]);
+            : new Target($"pinned {pinned}", $"{PackageId} {pinned}", Dotnet, ["tool", "run", "specht", "--"]);
 
         var refusal = await CheckVersionAsync(target, pinned is not null, cancellationToken);
         if (refusal is not null)
@@ -131,9 +133,22 @@ public sealed class SpechtTool(IProcessRun process, SessionRoot root)
     }
 
     private Task<ProcessResult?> Run(Target target, IReadOnlyList<string> arguments, CancellationToken cancellationToken) =>
-        process.RunAsync(new ProcessRequest(target.FileName, [.. target.Prefix, .. arguments], root.Value), cancellationToken);
+        Start(target.FileName, [.. target.Prefix, .. arguments], cancellationToken);
+
+    private Task<ProcessResult?> Start(string program, IReadOnlyList<string> arguments, CancellationToken cancellationToken) =>
+        process.RunAsync(
+            new ProcessRequest(program, arguments, root.Value)
+            {
+                Environment = program == Dotnet ? TelemetryOptedOut : ReadOnlyDictionary<string, string>.Empty,
+            },
+            cancellationToken);
 
     private sealed record Target(string Key, string Name, string FileName, IReadOnlyList<string> Prefix);
+
+    private const string Dotnet = "dotnet";
+
+    private static readonly IReadOnlyDictionary<string, string> TelemetryOptedOut =
+        new Dictionary<string, string>(StringComparer.Ordinal) { ["DOTNET_CLI_TELEMETRY_OPTOUT"] = "1" };
 
     private readonly ConcurrentDictionary<string, ToolVersion> _versions = new(StringComparer.Ordinal);
 

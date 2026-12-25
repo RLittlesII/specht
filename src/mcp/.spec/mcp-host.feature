@@ -34,6 +34,17 @@ Feature: The MCP host
     When a session runs from start to end
     Then the server has made no outbound network call
 
+  @B-056
+  Scenario Outline: Every .NET command the server starts has telemetry turned off
+    Given the client's environment <state>
+    When the client calls the check tool
+    Then every .NET command the server started was told to send no telemetry
+
+    Examples:
+      | state                                   |
+      | does not mention .NET command telemetry |
+      | leaves .NET command telemetry turned on |
+
   @B-005
   Scenario: The standard output carries only protocol messages
     When a session runs from start to end

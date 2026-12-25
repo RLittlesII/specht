@@ -53,6 +53,10 @@ From a global install:
 
 Where a client reads its configuration from is the client's own documentation.
 
+The server turns .NET CLI telemetry off in every `dotnet` it starts; the `dotnet`
+a client starts follows the client's own environment, where
+`DOTNET_CLI_TELEMETRY_OPTOUT=1` turns it off.
+
 The server speaks protocol revision 2026-07-28 and, for a client that opens with
 `initialize`, revisions 2025-11-25, 2025-06-18, 2025-03-26 and 2024-11-05. An
 `initialize` naming 2026-07-28, or a later revision, is refused with an error

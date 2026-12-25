@@ -8,6 +8,7 @@ namespace Specht.Tests.Mcp;
 /// <summary>
 /// Holds <see cref="SystemProcessRun"/> against real programs started with <c>sh</c>: what a program writes and how it ends comes
 /// back as it was, a program never reads the session's standard input, and a program that does not exist is none (0132-F3 B-017);
+/// a request's variables replace the ones the program inherits and leave the rest (0132-F3 B-056);
 /// a cancelled run ends cancelled and leaves neither the program nor the program it started alive (0132-F3 B-040, B-041). The
 /// cancelled run polls for the file of process ids every 10 ms, bounded at 10 seconds by a token linked to the test's.
 /// </summary>
@@ -40,6 +41,22 @@ public sealed class SystemProcessRunIntegrationTests
 
         // Then
         result.Should().Be(new ProcessResult(0, "ended", string.Empty));
+    }
+
+    [Fact(Skip = "The fixture program is a shell script.", SkipWhen = nameof(IsWindows), Timeout = 30_000)]
+    public async Task ARequestWithAVariableTheProgramInherits_WhenItRuns_ShouldReplaceThatOneAndLeaveTheRest()
+    {
+        // Given
+        var request = new ProcessRequest("sh", ["-c", "printf '%s|%s' \"$HOME\" \"$PATH\""], Directory.GetCurrentDirectory())
+        {
+            Environment = new Dictionary<string, string>(StringComparer.Ordinal) { ["HOME"] = "home-of-the-request" },
+        };
+
+        // When
+        var result = await new SystemProcessRun().RunAsync(request, TestContext.Current.CancellationToken);
+
+        // Then
+        result.Should().Be(new ProcessResult(0, "home-of-the-request|" + Environment.GetEnvironmentVariable("PATH"), string.Empty));
     }
 
     [Fact(Timeout = 30_000)]
