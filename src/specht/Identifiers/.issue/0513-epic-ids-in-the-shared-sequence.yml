@@ -62,6 +62,10 @@ decisions:
     work-item files is this item's to settle before its tests are
     written. B-130 refuses it for `item` alone; a repository with epics
     may have no work items (`0001-F19` § 10, 2026-12-25).
+  - |
+    2026-12-25, spec-author: so is what a work-item id's number is where
+    the manifest opts `epic` in and holds no `item` record, which gives
+    A-13 no head to read it after (`0001-F19` § 10, 2026-12-25).
 
 out_of_scope:
   - "The `epic` record and its Nano ID and Snowflake ids - item 0512."
