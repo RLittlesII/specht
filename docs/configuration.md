@@ -216,7 +216,8 @@ Under schema `0.4.0` these exit `3`, each message naming where the setting goes:
 From schema `0.5.1`, `ids` may also hold an `item` record, for work-item ids. It
 takes `plain`, `id` and `mint`, and no `form`. No shipped record fills it: one
 without its `plain` or `id` exits `3`. The check reads nothing from it and reads
-work-item ids by `workItemGrammar`. `specht mint item` is not built yet.
+work-item ids by `workItemGrammar`. `specht mint item` mints from it, by
+[numbers in sequence](#numbers-in-sequence) alone.
 
 To move a manifest to `0.4.0`, run `specht schema pin 0.4.0`, then
 `specht upgrade`, which moves those settings into `ids` once. An `identifiers`
@@ -287,8 +288,8 @@ and lower-case letters:
 ### Numbers in sequence
 
 From schema `0.5.1` a record's `mint` may name the strategy `sequence`, which
-counts up in decimal. It numbers `adr` and `lesson` for now; a request for a
-per-Feature type exits `3`:
+counts up in decimal. It numbers `adr`, `lesson` and `item` for now; a request
+for a per-Feature type exits `3`:
 
 ```json
 "ids": {
@@ -304,6 +305,28 @@ per-Feature type exits `3`:
 A request prints the number after the highest one in the tree or reserved in
 the clone, and reserves it before printing it. The record's `id` must accept
 the number: `[0-9]{4}` accepts none after 9999.
+
+`item` takes no other strategy, and is numbered above the highest work item and
+epic together. It needs `workItemFiles` and `workItemGrammar`, and takes no
+`--feature`:
+
+```json
+"workItemFiles": ["**/.issue/*.yml"],
+"workItemGrammar": "[0-9]{4}",
+"ids": {
+  "item": { "plain": "{id}", "id": "[0-9]{4}", "mint": { "strategy": "sequence" } }
+}
+```
+
+- **Both grammars must read the id.** Where `workItemGrammar` does not read the
+  whole id back from a file name, the request exits `3` and reserves nothing.
+  `[0-9]{4}` reads no id from `WI-0001`, and only `1000` from `10000`. After
+  9999, widen `workItemGrammar` and the record's `id`, to `[0-9]{4,}` for
+  example.
+- **The `workItemSequence` file is not used.** `specht mint` neither reads nor
+  writes it, so it falls behind, which `SPEC5006` reports, and a number reserved
+  only there can be minted. Name no such file, or raise it by hand and reserve
+  no number in it.
 
 - **Where.** The last number is kept in `specht/sequence/<type>` under the git
   directory that every worktree of a clone shares, the one
@@ -329,9 +352,10 @@ When the reserved number cannot be used the request exits `3` and prints no id:
 - **Not readable or writable.** Restore access to `specht/sequence` in that git
   directory, or free disk space, and request the id again.
 
-A request for `item` exits `4`, since the command does not mint work-item ids
-yet. A manifest that names `sequence` below `0.5.1`, or beside an `encoding` or
-`attempts`, exits `3` on every mint request, whatever type is asked for.
+A manifest that names `sequence` below `0.5.1`, or beside an `encoding` or
+`attempts`, exits `3` on every mint request, whatever type is asked for. So does
+an `item` record that names another strategy, or names `sequence` with no
+`workItemFiles` declared.
 
 A setting no id can be made from, such as an empty alphabet or a `width` of
 `0`, exits `3` and prints no id.

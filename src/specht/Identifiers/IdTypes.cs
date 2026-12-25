@@ -9,9 +9,11 @@ namespace Specht.Identifiers;
 /// <implements epic="0001" feature="F19" claim="B-021" />
 public static class IdTypes
 {
-    /// <summary>The work-item type, whose <c>ids</c> record schema 0.5.1 admits and no shipped record fills (C-26).</summary>
+    /// <summary>The work-item type, whose <c>ids</c> record schema 0.5.1 admits and no shipped record fills (C-26): repository-wide,
+    /// and numbered by the sequence strategy alone, in one sequence with the epics (<c>0001-F19</c> B-100, B-128).</summary>
     /// <implements epic="0001" feature="F5" claim="B-083" />
     /// <implements epic="0001" feature="F5" claim="B-124" />
+    /// <implements epic="0001" feature="F19" claim="B-100" />
     public const string Item = "item";
 
     /// <summary>Gets the repository-wide types, <c>adr</c> and <c>lesson</c>.</summary>

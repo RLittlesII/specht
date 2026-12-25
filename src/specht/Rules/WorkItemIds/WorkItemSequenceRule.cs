@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Numerics;
 using System.Text.Json.Nodes;
-using System.Text.RegularExpressions;
 using Specht.Manifest;
 using Specht.Model;
 
@@ -117,7 +116,7 @@ public sealed class WorkItemSequenceRule : ISpechtRule
             yield break;
         }
 
-        var grammar = new Regex($"^(?:{model.Schemas.Structure.Identifiers["epic"]})$", RegexOptions.CultureInvariant);
+        var grammar = model.Schemas.Structure.EpicIdExpression();
         foreach (var epic in model.Epics)
         {
             if (epic.Id is { } id && grammar.IsMatch(id) && Number(id) is { } number)

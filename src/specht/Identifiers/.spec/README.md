@@ -1301,17 +1301,17 @@ Rejected:
 
 ### The `item` type and the epics' ids (item `0501`)
 
-<!-- last written by: implementer, 2026-12-25 (item `0501`'s design pass, before its tests); implementer, 2026-12-25 (B-131 and B-132, OQ-35's ruling) -->
+<!-- last written by: implementer, 2026-12-25 (item `0501`'s design pass, before its tests); implementer, 2026-12-25 (B-131 and B-132, OQ-35's ruling); implementer, 2026-12-25 (built) -->
 
-Designed, not built. The strategy, its settings, the store and the state are item `0499`'s, unchanged.
+The strategy, its settings, the store and the state are item `0499`'s, unchanged.
 
-| Type                        | File                                                           | Change                                                                                                                                                                                                                                                       |
-| --------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `IdFeatureRefusedException` | `IdFeatureRefusedException.cs`                                 | New: `public sealed class IdFeatureRefusedException(string message) : IdRefusedException(message)`, a request that names a Feature for a type numbered for the whole repository (B-129).                                                                     |
-| `HeldIds`                   | [`HeldIds.cs`](../HeldIds.cs)                                  | Gains `public IReadOnlyList<string> SharedNumbersOf(string root, SpechtStructure structure, string head)`. The constructor stays.                                                                                                                            |
-| `SpechtStructure`           | [`SpechtStructure.cs`](../../Manifest/SpechtStructure.cs)      | Gains `public Regex EpicIdExpression()`: the manifest's epic grammar, matching an epic's id whole.                                                                                                                                                           |
-| `Minter`                    | [`Minter.cs`](../Minter.cs)                                    | `Mint` and the constructor keep their signatures. Private `CheckItem` and `RecordOf`; `FeatureOf` refuses a Feature for `item`; `MintInSequence` takes `item`'s numbers from `SharedNumbersOf` and refuses a candidate `workItemGrammar` does not read back. |
-| `MintCommand`               | [`MintCommand.cs`](../../../tool/Features/Mint/MintCommand.cs) | The clause that folds into `2` also catches `IdFeatureRefusedException`.                                                                                                                                                                                     |
+| Type                        | File                                                              | Change                                                                                                                                                                                                                                                       |
+| --------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `IdFeatureRefusedException` | [`IdFeatureRefusedException.cs`](../IdFeatureRefusedException.cs) | New: `public sealed class IdFeatureRefusedException(string message) : IdRefusedException(message)`, a request that names a Feature for a type numbered for the whole repository (B-129).                                                                     |
+| `HeldIds`                   | [`HeldIds.cs`](../HeldIds.cs)                                     | Gains `public IReadOnlyList<string> SharedNumbersOf(string root, SpechtStructure structure, string head)`. The constructor stays.                                                                                                                            |
+| `SpechtStructure`           | [`SpechtStructure.cs`](../../Manifest/SpechtStructure.cs)         | Gains `public Regex EpicIdExpression()`: the manifest's epic grammar, matching an epic's id whole.                                                                                                                                                           |
+| `Minter`                    | [`Minter.cs`](../Minter.cs)                                       | `Mint` and the constructor keep their signatures. Private `CheckItem` and `RecordOf`; `FeatureOf` refuses a Feature for `item`; `MintInSequence` takes `item`'s numbers from `SharedNumbersOf` and refuses a candidate `workItemGrammar` does not read back. |
+| `MintCommand`               | [`MintCommand.cs`](../../../tool/Features/Mint/MintCommand.cs)    | The clause that folds into `2` also catches `IdFeatureRefusedException`.                                                                                                                                                                                     |
 
 ```mermaid
 flowchart TD
@@ -1368,10 +1368,11 @@ Neither step tests the pin: the parser refuses an `item` record below `0.5.1` (`
 
 An id counts where the digits column is one or more ASCII digits and nothing else. So `0001-x`, which `SequenceStrategy` counts as 1 in a file name, counts for nothing as an id. `MintInSequence` hands the digits to `SequenceStrategy` with an empty head, in place of `HeldIds.Of`'s names and the record's head; the record's head still goes to formatting.
 
+- It is called only where `workItemFiles` is declared: `CheckItem` has refused an `item` opted in without it. Item `0513` calls it for `epic`, and must settle that case first.
 - The exclusions are applied as the check applies them (A-13), with the root `.spec/` skip that `HeldIds.Of` leaves out for `adr` and `lesson`.
 - A file whose name holds no id, or an epic whose frontmatter holds none the grammar matches, counts for nothing, as for the sequence rule (`0101-F8` C-15, B-035).
 - The file `workItemSequence` names is not read or written: it is no work item (A-13) and no reservation state (C-22).
-- `EpicIdExpression` is not a third copy. `WorkItemIdClaimedTwiceRule` and `WorkItemSequenceRule` each build that expression today; item `0501` moves both to the method, with their verdicts unchanged.
+- `EpicIdExpression` is not a third copy. `WorkItemIdClaimedTwiceRule` and `WorkItemSequenceRule` each built that expression; both now call the method, with their verdicts unchanged.
 
 **The read-back (B-131).** The candidate is finished once formatting has written the head and validation has matched the record's `id`. Then `MintInSequence` compares it, ordinally, with `SpechtStructure.WorkItems.IdOf(candidate)`, and refuses where they differ or `IdOf` gives nothing. The message names `ids.item` and `workItemGrammar`, the two settings that disagree, with the candidate and the grammar.
 
@@ -1389,11 +1390,11 @@ A sequence at 9999 under `[0-9]{4}` is therefore refused at 10000 on every reque
 
 **The state.** `item` reserves under the name `IdTypes.Item`, so the state is `specht/sequence/item` with `item.lock` and `item.tmp` beside it. Item `0513` passes the same name for an `epic` request, and nothing is migrated. A refusal of the state then names `specht/sequence/item` for either type, which is the file to repair.
 
-**`IdTypes`.** `Item` stays apart from `RepositoryWide` and `PerFeature`, whose readers, the parser, the pin editor, the id mover and Nano ID's default size, mean C-13's seven. `Minter` names the seven and `item` once, for `CheckSequence` and B-075's loop. Below `0.4.0` it reads the seven alone.
+**`IdTypes`.** `Item` stays apart from `RepositoryWide` and `PerFeature`, whose readers, the parser, the pin editor, the id mover and Nano ID's default size, mean C-13's seven. `CheckSequence` and B-075's loop each go over the seven and `item`. Below `0.4.0` it reads the seven alone.
 
 **Not changed.** A per-Feature type under `sequence` stays refused until item `0500`. `src/mcp` passes the type and the Feature through to the pinned tool.
 
-**Text that changes with the build:**
+**Text changed with the build:**
 
 - `docs/configuration.md`: the `item` record is minted from; § "Numbers in sequence" numbers `item`, above the highest work item and epic, in `specht/sequence/item`; `item` takes `sequence` alone and needs `workItemFiles`; an id `workItemGrammar` does not read back whole is refused, a sequence that outgrows it among them, 9999 to 10000 under `[0-9]{4}`, until the grammar is widened; and what § 5 row 39 says of the file `workItemSequence` names.
 - `docs/cli.md` and `docs/exit-codes.md`: `--feature` with `item` is `2`; B-128, B-130 and B-131 are `3`; `item` leaves the list of names that exit `4`.

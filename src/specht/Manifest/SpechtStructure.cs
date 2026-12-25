@@ -159,7 +159,7 @@ public sealed record SpechtStructure(
     /// <summary>The manifest's epic grammar, matching an epic's id whole.</summary>
     /// <returns>The expression.</returns>
     /// <implements epic="0001" feature="F19" claim="B-100" />
-    public Regex EpicIdExpression() => new("(?!)");
+    public Regex EpicIdExpression() => new($"^(?:{Identifiers["epic"]})$", RegexOptions.CultureInvariant);
 
     /// <summary>
     /// How a message cites the section a role names: <c>§ N</c> by the leading number of the role's title, or
