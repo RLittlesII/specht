@@ -27,7 +27,7 @@ summary: |
 
   One tool over a built command, named for it (`0132-F4` C-7, B-019): `trace`, running `specht trace --json` through the pinned `specht` and relaying its stdout (B-007). The command takes `--root`, `--json` and `--report` only, so the tool offers no argument of its own (B-010); `--report` writes a file and is not offered (C-3). The command gives exit codes `0`, `2` and `3`.
 
-  The minimum: no `specht.tool` before `0.7.1` has the command, and the host's minimum is `0.6.1`. This item proceeds on the default of `0132-F4` OQ-10, `0.7.1` for every tool. 0514 needs the same version: whichever lands first raises it, and the other finds it raised.
+  The minimum: no `specht.tool` before `0.7.1` has the command, and this item raises the host's minimum from `0.6.1` to `0.7.1` on the default of `0132-F4` OQ-10, which is open. 0514 needs the same version and finds it raised.
 
   The `root` argument (B-027, B-028) is item 0505's, for every tool the host offers when it lands. If 0505 lands first, this tool takes `root` too; if this item lands first, 0505 adds `root` to it. Neither waits on the other.
 
