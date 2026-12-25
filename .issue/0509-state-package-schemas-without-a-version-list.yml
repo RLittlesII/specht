@@ -1,7 +1,7 @@
 id: "0509"
 type: chore
 title: Correct the README's statement of which packages ship which schemas
-status: ready
+status: done
 value: 2
 risk: 1
 parent: null
@@ -11,8 +11,8 @@ spikes: []
 spec: null
 claims: []
 created: "2026-12-21"
-updated: "2026-12-21"
-closed: null
+updated: "2026-12-24"
+closed: "2026-12-24"
 summary: |
   README.md § Manifest says the `specht.tool` packages released so far,
   through `0.6.4-preview`, ship schemas up to `0.3.1`, and that schemas
@@ -27,6 +27,7 @@ acceptance_criteria:
   - "No .feature change needed: documentation correction; product behavior is unchanged. Constraints preserved: 0001-F7 C-1."
 decisions:
   - "2026-12-21, spec-author: cut while grooming 0.11.0 (item 0508). Value 2 and risk 1 are spec-author's."
+  - "2026-12-24, spec-author: item 0498 (commit 94fcf6b1) had already replaced the text the summary quotes, writing `0.10.1-preview`, `0.5.0` and `0.5.1` instead. That was true against the tags: v0.8.1-preview, v0.9.1-preview and v0.10.1-preview each carry schemas up to 0.5.0, and none carries 0.5.1. The next release would make it false, so this item replaces it. The sample keeps its pin, and the text tells the reader to keep the one `init` wrote."
 out_of_scope:
   - "A test or generated table that maps packages to schemas."
   - "The README's other sections."

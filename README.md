@@ -99,11 +99,13 @@ the epic schema and its manifest settings.
 ## Manifest
 
 `dotnet specht init` pins the newest schema the installed tool ships in a new
-`.specht/manifest.json`. The package and schema have independent versions: the
-`specht.tool` packages released so far, through `0.10.1-preview`, ship schemas
-up to `0.5.0`, and schema `0.5.1` ships in a later release. The sample below
-uses the `0.5.1` pin and shows how to change settings; under `0.5.0` the same
-keys apply. Specht ignores keys starting with `$`, so they can hold comments.
+`.specht/manifest.json`. The package and schema have independent versions: run
+`dotnet specht schema list` to see the versions your tool ships and which one is
+pinned. Specht ignores keys starting with `$`, so they can hold comments.
+
+The sample below shows how to change settings. Keep the `schemaVersion` that
+`init` wrote: a tool rejects a pin it does not ship. The sample's keys need
+schema `0.3.0` or later.
 
 After running `dotnet specht init --all` in a fresh repository, this example
 uses the frontmatter schemas written to disk and checks specifications under
