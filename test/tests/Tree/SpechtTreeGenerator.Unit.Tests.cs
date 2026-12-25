@@ -8,10 +8,11 @@ using TestTree = Specht.Tests.Shared.SpechtTree;
 namespace Specht.Tests.Tree;
 
 /// <summary>
-/// The engine's tree generator, in memory (<c>0109-F1</c> B-016; C-7, C-8, C-9; decisions 0004 and 0005): a tree generated
+/// The engine's tree generator, in memory (<c>0109-F1</c> B-015, B-016; C-7, C-8, C-9; decisions 0004 and 0005): a tree generated
 /// for a size holds the same files, in the same order, at the same root-relative paths with the same contents every time
 /// it is generated, names no file by anything but a path under its root, and holds the shipped manifest's bytes and the
-/// pinned version's frontmatter schemas under the names that manifest gives them.
+/// pinned version's frontmatter schemas under the names that manifest gives them, and one id of the manifest's grammar in
+/// the sequence file it names.
 /// </summary>
 [Trait("Tier", "Unit")]
 public sealed class SpechtTreeGeneratorUnitTests
@@ -56,7 +57,7 @@ public sealed class SpechtTreeGeneratorUnitTests
 
     [Theory]
     [ClassData(typeof(TreeSizes))]
-    public void ATreeOfAStatedSize_WhenGenerated_ShouldHoldFiveFixedFilesAndTwoFilesForEachSpecificationAtDistinctPaths(int specifications)
+    public void ATreeOfAStatedSize_WhenGenerated_ShouldHoldSixFixedFilesAndTwoFilesForEachSpecificationAtDistinctPaths(int specifications)
     {
         // Given
         var generator = EngineServices.Generator();
@@ -65,7 +66,7 @@ public sealed class SpechtTreeGeneratorUnitTests
         var tree = generator.Generate(specifications);
 
         // Then
-        tree.Files.Should().HaveCount(5 + (2 * specifications));
+        tree.Files.Should().HaveCount(6 + (2 * specifications));
         tree.Files.Select(static file => file.RelativePath).Should().OnlyHaveUniqueItems();
     }
 
@@ -92,5 +93,21 @@ public sealed class SpechtTreeGeneratorUnitTests
         Encoding.UTF8.GetString(files[TestTree.FrontmatterSchemaFolder + "/" + structure.FrontmatterSchemas["feature"]].Span).Should().Be(pinned.FeatureSchema);
         Encoding.UTF8.GetString(files[TestTree.FrontmatterSchemaFolder + "/" + structure.FrontmatterSchemas["task"]].Span).Should().Be(pinned.ItemSchema);
         Encoding.UTF8.GetString(files[TestTree.FrontmatterSchemaFolder + "/" + structure.FrontmatterSchemas["epic"]].Span).Should().Be(pinned.EpicSchema);
+    }
+
+    [Theory]
+    [ClassData(typeof(TreeSizes))]
+    public void ATreeOfAStatedSize_WhenGenerated_ShouldHoldOneIdOfTheManifestsGrammarInTheSequenceFileTheManifestNames(int specifications)
+    {
+        // Given
+        var workItems = EngineServices.Parser().Parse(new SpechtResources().DefaultManifest).WorkItems!;
+        var generator = EngineServices.Generator();
+
+        // When
+        var tree = generator.Generate(specifications);
+
+        // Then
+        var held = Encoding.UTF8.GetString(tree.Files.Single(file => file.RelativePath == workItems.Sequence).Content.Span).Trim();
+        workItems.IdOf(held).Should().Be(held);
     }
 }

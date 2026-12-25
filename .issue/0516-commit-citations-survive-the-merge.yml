@@ -1,4 +1,4 @@
-id: "0193"
+id: "0516"
 type: task
 title: Check a commit's citation on the merged commit
 
@@ -18,7 +18,7 @@ spec: null
 claims: []
 
 created: "2026-10-12"
-updated: "2026-10-12"
+updated: "2026-12-24"
 closed: "2026-10-12"
 
 summary: |

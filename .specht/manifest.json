@@ -45,6 +45,11 @@
     ".spec/lessons"
   ],
   "recordFile": "{id}-*.md",
+  "workItemFiles": [
+    "**/.issue/*.yml"
+  ],
+  "workItemGrammar": "[0-9]{4}",
+  "workItemSequence": ".issue/.sequence",
   "sections": [
     "1. Business Goal",
     "2. User Needs",

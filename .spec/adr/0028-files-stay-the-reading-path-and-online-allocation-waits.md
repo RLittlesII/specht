@@ -492,7 +492,10 @@ Each is owed before implementation, and none is made here:
 
 Untouched by every option: Markdown as this repository's authoring format,
 the check's verdict (`0132-F1` C-6), the rule vocabulary, and the two items
-numbered `0220`, which stay as they are.
+numbered `0220`, which stay as they are. Noted 2026-12-24: the cold-start item is
+now `0517`,
+`.performance/benchmarks/Startup/.issue/0517-cold-start-baseline-bundled-framework.yml`
+(item `0475`), and the rule page spike keeps `0220`.
 
 ## Appendix A: the questions and the answer key
 

@@ -1,4 +1,4 @@
-id: "0433"
+id: "0518"
 type: chore
 title: Show the three packages and an end-to-end walkthrough
 status: done
@@ -11,7 +11,7 @@ spikes: []
 spec: null
 claims: []
 created: "2026-11-11"
-updated: "2026-11-11"
+updated: "2026-12-24"
 closed: "2026-11-11"
 summary: |
   The front page describes only specht.tool. Specht.CodeAnalysis has one

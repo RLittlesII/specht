@@ -137,6 +137,10 @@ branch can see, and two branches cut from the same `main` take the same "next"
 number. Git does not report it: two records sharing a number under different
 file names merge cleanly
 ([lesson 0005](../../../../.spec/lessons/0005-an-id-is-not-reserved-until-it-merges.md)).
+The self-check does, once one tree holds both: `SPEC5005` reports a work-item id
+claimed by two items or by an item and an epic, and `SPEC5006` a sequence file
+that is missing, does not hold exactly one id, or is behind the highest id
+present. A clash between two unmerged branches stays unseen until then.
 
 This covers every number a branch takes: a work item, a claim, constraint or
 open question in an existing specification, and a `decisions/`, `adr/` or
@@ -382,7 +386,9 @@ publication remains pending. Specifications, scenarios and epic files stay in gi
 - An item id not claimed from `.issue/.sequence`, or a reused one.
 - An id claimed by reading `main` alone while a pull request is open.
 - A second branch amending a Feature's § 1-5 while another is open on them.
-- A renumber after the merge, or one made after merging `main` into the branch.
+- A renumber after the merge, except on the owner's ruling
+  ([AGENTS.md § Stable IDs](../../../../AGENTS.md#stable-ids)), or one made after
+  merging `main` into the branch.
 - A branch or an edit before the item is `in-progress`.
 - A second item in progress on the same Feature.
 - A `type: feature` item without `spec:` and the `claims:` it delivers.

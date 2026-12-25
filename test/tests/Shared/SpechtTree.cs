@@ -17,8 +17,8 @@ namespace Specht.Tests.Shared;
 /// <c>.specht/</c> at the paths it has there. They are the contract under
 /// enforcement, so a forked copy would test the wrong thing. The manifest's repository-owned rule settings are
 /// removed: a synthetic consumer keeps each rule's own severity unless its test sets a level (0001-F5 B-044).
-/// Tag, test-file, owner, key-role, form and id-record settings are omitted too: a test declares what it needs, and fixtures
-/// selecting an older pin do not accidentally declare newer keys (0001-F5 B-019, B-049, B-082). The constraints and
+/// Tag, test-file, owner, key-role, form, id-record and work-item settings are omitted too: a test declares what it needs,
+/// and fixtures selecting an older pin do not accidentally declare newer keys (0001-F5 B-019, B-049, B-082, B-107). The constraints and
 /// open-questions roles schema 0.5.0 adds are taken out of <c>roles</c> for the same reason, and a 0.5.0 pin fills them
 /// from its default (0001-F5 B-102, B-072).
 /// </remarks>
@@ -50,6 +50,9 @@ public sealed class SpechtTree : IDisposable
         manifest.Remove("recordFolders");
         manifest.Remove("rootRecordFolders");
         manifest.Remove("recordFile");
+        manifest.Remove("workItemFiles");
+        manifest.Remove("workItemGrammar");
+        manifest.Remove("workItemSequence");
         if (manifest["roles"] is JsonObject roles)
         {
             roles.Remove("constraints");
