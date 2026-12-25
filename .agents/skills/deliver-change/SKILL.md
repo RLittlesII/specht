@@ -36,7 +36,10 @@ report publication —
    then the full build. A green build proves only that the targets it declares
    ran — read what they actually cover.
 8. **Open the pull request, then watch it.** A failing check is yours to fix, not
-   the reviewer's to discover.
+   the reviewer's to discover. **The owner reviews and merges.** Whoever delivers
+   never merges a pull request, never enables auto-merge, and never offers or
+   asks to. Hand over its link, the state of its checks and any conflicts,
+   and leave the merge there.
 9. **Review feedback is a loop, not a conversation.** For each round: make the
    change, commit, push, then resolve every thread the commit addressed with a
    reply naming only that commit. Nothing else goes in the thread - the diff is
@@ -118,6 +121,10 @@ specification delta, and the claim that now proves it. A fix that reveals nothin
 writes no lesson. A **process** lesson also updates the skill that would have
 prevented it — the skill holds the rule, the lesson keeps the incident.
 
+An owner's correction to how work is done is a process lesson, with or without a
+bug fix. Record it in the repository, as a lesson and the skill rule, never in an
+agent's or a person's private memory: the next contributor cannot read it there.
+
 ## Never add
 
 - Vendor-specific AI names in any artifact, including attribution and sign-off.
@@ -128,6 +135,10 @@ prevented it — the skill holds the rule, the lesson keeps the incident.
 - A skipped phase because the change "is small". Small changes skip roles, not
   the ordering.
 - A green build read as proof of coverage.
+- A pull request merged, or auto-merge enabled, by whoever delivers it, or a
+  handover that offers or asks to do either.
+- An owner's correction kept in private memory instead of a lesson and a skill
+  rule.
 - A review thread resolved without a pushed commit, or with prose beyond the
   commit that addressed it.
 - A final handover without a delivery report, or a report that silently drops a

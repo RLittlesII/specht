@@ -1,0 +1,29 @@
+id: "0519"
+type: chore
+title: Record that the owner merges pull requests
+status: done
+value: 3
+risk: 1
+parent: null
+children: []
+depends_on: []
+spikes: []
+spec: null
+claims: []
+created: "2026-12-25"
+updated: "2026-12-25"
+closed: "2026-12-25"
+summary: |
+  Record lesson 0019 for a delivery hand-over that asked to merge pull
+  request #1080, and for the correction then saved outside the repository,
+  add both preventing rules to deliver-change, and say who merges in
+  AGENTS.md.
+acceptance_criteria:
+  - "Lesson 0019 exists under .spec/lessons/."
+  - "deliver-change says the owner reviews and merges, and that an owner's correction is recorded in the repository, with a Never add entry for each."
+  - "The merge bullets in specht-conventions § Delivery name the owner as the one who merges."
+  - "AGENTS.md § SDLC says the owner reviews and merges, and links deliver-change step 8."
+  - "No .feature change needed: process lesson; no tool behavior changes."
+decisions: []
+out_of_scope:
+  - "Enforcing who merges through repository settings."
