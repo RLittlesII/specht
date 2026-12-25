@@ -288,13 +288,7 @@ internal static class AcceptanceTool
         /// <returns>The running session.</returns>
         public static McpSession Start(string workingDirectory, IReadOnlyDictionary<string, string> environment, params string[] args)
         {
-            var start = new ProcessStartInfo("dotnet")
-            {
-                WorkingDirectory = workingDirectory,
-                RedirectStandardInput = true,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-            };
+            var start = new ProcessStartInfo("dotnet") { WorkingDirectory = workingDirectory };
             foreach (var (name, value) in environment)
             {
                 start.Environment[name] = value;
@@ -306,7 +300,19 @@ internal static class AcceptanceTool
                 start.ArgumentList.Add(arg);
             }
 
-            return new McpSession(Process.Start(start) ?? throw new InvalidOperationException("dotnet did not start."));
+            return Start(start);
+        }
+
+        /// <summary>Starts the MCP as <paramref name="start"/> states, its standard input open.</summary>
+        /// <param name="start">The program that runs the MCP; its streams are redirected here.</param>
+        /// <returns>The running session.</returns>
+        public static McpSession Start(ProcessStartInfo start)
+        {
+            start.RedirectStandardInput = true;
+            start.RedirectStandardOutput = true;
+            start.RedirectStandardError = true;
+
+            return new McpSession(Process.Start(start) ?? throw new InvalidOperationException($"{start.FileName} did not start."));
         }
 
         /// <summary>Writes one line to the process's standard input; a process that has already exited reads nothing.</summary>
@@ -503,17 +509,17 @@ internal static class AcceptanceTool
             _pathBin = Path.Combine(_directory, "pathbin");
             _dotnetBin = Path.Combine(_directory, "dotnetbin");
             _log = Path.Combine(_directory, "runs.log");
+            _dotnetLog = Path.Combine(_directory, "dotnet.log");
             foreach (var folder in new[] { _home, _packages, _feed, _globalBin, _pathBin, _dotnetBin })
             {
                 Directory.CreateDirectory(folder);
             }
 
             File.WriteAllText(_log, string.Empty);
+            File.WriteAllText(_dotnetLog, string.Empty);
             if (!OperatingSystem.IsWindows())
             {
-                File.CreateSymbolicLink(
-                    Path.Combine(_dotnetBin, "dotnet"),
-                    Path.GetFullPath(Path.Combine(RuntimeEnvironment.GetRuntimeDirectory(), "..", "..", "..", "dotnet")));
+                File.CreateSymbolicLink(Path.Combine(_dotnetBin, "dotnet"), _dotnet);
             }
         }
 
@@ -562,7 +568,10 @@ internal static class AcceptanceTool
         /// <summary>The label of the fake reachable from the path.</summary>
         public const string OnPath = "path";
 
-        /// <summary>Gets the environment a process runs in to see this world and nothing else of the machine's tools.</summary>
+        /// <summary>
+        /// Gets the environment a process runs in to see this world and nothing else of the machine's tools. It always turns the .NET
+        /// command's telemetry off, so what the host adds for that is not seen through it; <see cref="WatchDotnet"/> is for that.
+        /// </summary>
         public IReadOnlyDictionary<string, string> Environment =>
             new Dictionary<string, string>(StringComparer.Ordinal)
             {
@@ -573,8 +582,15 @@ internal static class AcceptanceTool
                 ["SPECHT_FAKE_LOG"] = _log,
                 ["DOTNET_NOLOGO"] = "1",
                 ["DOTNET_SKIP_FIRST_TIME_EXPERIENCE"] = "1",
-                ["DOTNET_CLI_TELEMETRY_OPTOUT"] = "1",
+                [TelemetryOptOut] = "1",
             };
+
+        /// <summary>Gets every run of the watched <c>dotnet</c> so far, in order; none before <see cref="WatchDotnet"/>.</summary>
+        public IReadOnlyList<DotnetRun> DotnetRuns =>
+            File.ReadAllLines(_dotnetLog)
+                .Select(static line => line.Split('|', 2))
+                .Select(static parts => new DotnetRun(parts[0], parts[1]))
+                .ToList();
 
         /// <summary>Gets every run of a fake so far, in order.</summary>
         public IReadOnlyList<FakeRun> Runs =>
@@ -749,6 +765,63 @@ internal static class AcceptanceTool
         /// <param name="version">The version it states.</param>
         public void InstallOnPath(string version) => WriteScript(_pathBin, OnPath, version);
 
+        /// <summary>
+        /// Puts in place of the world's <c>dotnet</c> a script that logs the telemetry opt-out and the arguments it was started with, then
+        /// turns telemetry off itself and runs the real one, so a session with no opt-out sends nothing whatever the host does.
+        /// </summary>
+        /// <param name="sessionOptOut">
+        /// The opt-out the environment of a session from <see cref="StartSession"/> carries; <see langword="null"/> when it carries none.
+        /// </param>
+        public void WatchDotnet(string? sessionOptOut)
+        {
+            var path = Path.Combine(_dotnetBin, "dotnet");
+            File.Delete(path);
+            File.WriteAllText(
+                path,
+                $"#!/bin/sh\nprintf '%s|%s\\n' \"${{{TelemetryOptOut}-{DotnetRun.Unset}}}\" \"$*\" >> '{_dotnetLog}'\n"
+                + $"{TelemetryOptOut}=1\nexport {TelemetryOptOut}\nexec '{_dotnet}' \"$@\"\n");
+            if (!OperatingSystem.IsWindows())
+            {
+                File.SetUnixFileMode(path, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+            }
+
+            _watched = true;
+            _sessionOptOut = sessionOptOut;
+        }
+
+        /// <summary>
+        /// Starts a session of the MCP in this world. Once <see cref="WatchDotnet"/> has been called, the session's environment carries the
+        /// opt-out that call named and no other, and the MCP runs as its own executable: a program started by a process is looked for
+        /// beside that process's executable before the path, so an MCP run by <c>dotnet</c> finds the real one and not the watched one.
+        /// A proxy that nothing listens on keeps a <c>dotnet</c> that is not the watched one from reaching the network.
+        /// </summary>
+        /// <param name="workingDirectory">The directory the process starts in.</param>
+        /// <param name="args">The arguments, each passed as one.</param>
+        /// <returns>The running session.</returns>
+        public McpSession StartSession(string workingDirectory, params string[] args)
+        {
+            if (!_watched)
+            {
+                return McpSession.Start(workingDirectory, Environment, args);
+            }
+
+            var start = new ProcessStartInfo(Path.ChangeExtension(McpAssemblyPath, null), args) { WorkingDirectory = workingDirectory };
+            foreach (var (name, value) in Environment)
+            {
+                start.Environment[name] = value;
+            }
+
+            start.Environment["DOTNET_ROOT"] = Path.GetDirectoryName(_dotnet);
+            start.Environment["https_proxy"] = "http://127.0.0.1:9";
+            start.Environment.Remove(TelemetryOptOut);
+            if (_sessionOptOut is not null)
+            {
+                start.Environment[TelemetryOptOut] = _sessionOptOut;
+            }
+
+            return McpSession.Start(start);
+        }
+
         /// <inheritdoc />
         /// <summary>Deletes the world.</summary>
         public void Dispose()
@@ -851,6 +924,9 @@ internal static class AcceptanceTool
             }
         }
 
+        private const string TelemetryOptOut = "DOTNET_CLI_TELEMETRY_OPTOUT";
+
+        private readonly string _dotnet = Path.GetFullPath(Path.Combine(RuntimeEnvironment.GetRuntimeDirectory(), "..", "..", "..", "dotnet"));
         private readonly string _directory;
         private readonly string _home;
         private readonly string _packages;
@@ -859,6 +935,18 @@ internal static class AcceptanceTool
         private readonly string _pathBin;
         private readonly string _dotnetBin;
         private readonly string _log;
+        private readonly string _dotnetLog;
+        private bool _watched;
+        private string? _sessionOptOut;
+    }
+
+    /// <summary>One run of the <c>dotnet</c> that <see cref="FakeTools.WatchDotnet"/> puts on the path.</summary>
+    /// <param name="OptOut">The telemetry opt-out it was started with; <see cref="Unset"/> when it had none.</param>
+    /// <param name="Arguments">The arguments it was run with, joined by a space.</param>
+    public sealed record DotnetRun(string OptOut, string Arguments)
+    {
+        /// <summary>What <see cref="OptOut"/> holds when the variable was absent.</summary>
+        public const string Unset = "unset";
     }
 
     /// <summary>One run of a fake <c>specht</c>.</summary>
