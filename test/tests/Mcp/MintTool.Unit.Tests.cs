@@ -114,6 +114,21 @@ public sealed class MintToolUnitTests
         mint.Annotations?.ReadOnlyHint.Should().NotBe(true);
     }
 
+    [Fact]
+    public void TheToolsTheHostRegisters_WhenTheyAreDeclared_ShouldDeclareMintNeitherDestructiveNorIdempotentNorOpenWorld()
+    {
+        // Given
+        using RegisteredTools tools = new RegisteredToolsFixture().WithProcess(ScriptedProcessRun.Tool(pinned: true, "0.6.1"));
+
+        // When
+        var hints = tools.Declared("mint").Annotations!;
+
+        // Then
+        hints.DestructiveHint.Should().Be(false);
+        hints.IdempotentHint.Should().NotBe(true);
+        hints.OpenWorldHint.Should().Be(false);
+    }
+
     private static List<List<string>> MintRuns(ScriptedProcessRun process) =>
         process.Requests
             .Where(static request => request.Arguments.Take(4).SequenceEqual(["tool", "run", "specht", "--"]))

@@ -301,7 +301,9 @@ public sealed class Minter(IRandomSource random, HeldIds held, IClock clock, Seq
         {
             var common = held.CommonDirectoryOf(root)
                 ?? throw new IdRepositoryNotFoundException($"'{key}' names the strategy 'sequence', and the root lies in no git repository.");
-            return sequences.Reserve(common, type, static _ => throw new NotSupportedException());
+            return location is null
+                ? MintInSequence(structure, record, entry, type, key, root, common)
+                : throw new IdRefusedException($"'{key}' names the strategy 'sequence', which numbers 'adr' and 'lesson' alone.");
         }
 
         var strategy = StrategyNamed(name, entry, type, key);
@@ -312,6 +314,29 @@ public sealed class Minter(IRandomSource random, HeldIds held, IClock clock, Seq
         var names = held.Of(type, root, structure.Discovery, location);
         IReadOnlyList<string> holding = type == "claim" && location is not null ? [.. names, .. held.NativeClaimsOf(root, structure, location)] : names;
         return new CollisionGuardDecorator(validated, entry["attempts"], type, holding, key).Next();
+    }
+
+    /// <summary>
+    /// Mints the next number of a repository-wide type, whose head and grammar its record gives: the names held are listed first,
+    /// and formatting and validation run while the state is held, so a refused candidate reserves nothing (C-4). No guard
+    /// follows, since the number is above every one held (C-24).
+    /// </summary>
+    /// <implements epic="0001" feature="F19" claim="B-010" />
+    /// <implements epic="0001" feature="F19" claim="B-082" />
+    /// <implements epic="0001" feature="F19" claim="B-083" />
+    /// <implements epic="0001" feature="F19" claim="B-089" />
+    private string MintInSequence(
+        SpechtStructure structure, SpechtIdRecord record, JsonObject entry, string type, string key, string root, string common)
+    {
+        var settings = new SequenceSettings(entry["sequence"], key);
+        var head = record.Head(null);
+        var names = held.Of(type, root, structure.Discovery, null);
+        return sequences.Reserve(common, type, state =>
+        {
+            var strategy = new SequenceStrategy(settings, state, head, names);
+            var formatted = new FormattingDecorator(strategy, JsonValue.Create(head), null, "sequence", type, key);
+            return new ValidationDecorator(formatted, record.Grammar(null), $"ids.{type}.id", type, null, structure.TagComparison).Next();
+        });
     }
 
     /// <summary>The Feature a per-Feature type is minted for, as the check lists it; nothing for a repository-wide type.</summary>
@@ -328,7 +353,7 @@ public sealed class Minter(IRandomSource random, HeldIds held, IClock clock, Seq
             ?? throw new IdFeatureNotFoundException($"The folder named for the '{type}' id holds no Feature's '.spec/'.");
 
     /// <summary>The strategy an entry names, built from that entry's settings alone.</summary>
-    /// <exception cref="IdRefusedException">The name is neither <c>nanoid</c> nor <c>snowflake</c>, or the strategy refuses its settings.</exception>
+    /// <exception cref="IdRefusedException">The name is no strategy the minter builds, or the strategy refuses its settings.</exception>
     /// <implements epic="0001" feature="F19" claim="B-005" />
     /// <implements epic="0001" feature="F19" claim="B-007" />
     /// <implements epic="0001" feature="F19" claim="B-010" />
@@ -336,7 +361,7 @@ public sealed class Minter(IRandomSource random, HeldIds held, IClock clock, Seq
     {
         "nanoid" => new NanoIdStrategy(entry["nanoid"], type, random, key),
         "snowflake" => new SnowflakeStrategy(entry["snowflake"], type, random, clock, key),
-        _ => throw new IdRefusedException($"'{key}' names the strategy '{name}', and this command mints with 'nanoid' and 'snowflake' alone."),
+        _ => throw new IdRefusedException($"'{key}' names the strategy '{name}', which is no strategy an id is minted with."),
     };
 
     /// <summary>The types of the first slice (C-13), the members of <c>mint</c> whose grammar B-043 requires once they opt in.</summary>

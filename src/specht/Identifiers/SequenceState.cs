@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Numerics;
 
 namespace Specht.Identifiers;
@@ -14,7 +15,19 @@ public sealed class SequenceState
     /// <exception cref="IdRefusedException">The text, less white space at either end, is not one or more ASCII digits.</exception>
     /// <implements epic="0001" feature="F19" claim="B-083" />
     /// <implements epic="0001" feature="F19" claim="B-123" />
-    public SequenceState(string? text, string type) => throw new NotSupportedException();
+    public SequenceState(string? text, string type)
+    {
+        if (text is null)
+        {
+            return;
+        }
+
+        var digits = text.Trim();
+        Reserved = digits.Length > 0 && digits.All(char.IsAsciiDigit)
+            ? BigInteger.Parse(digits, NumberStyles.None, CultureInfo.InvariantCulture)
+            : throw new IdRefusedException(
+                $"'specht/sequence/{type}' in the clone's git common directory holds no whole number, so the next '{type}' number is not known.");
+    }
 
     /// <summary>Gets the last number reserved, or nothing while none is.</summary>
     /// <implements epic="0001" feature="F19" claim="B-083" />
@@ -23,7 +36,7 @@ public sealed class SequenceState
 
     /// <summary>Gets the text its file holds once written: <see cref="Reserved"/> in decimal digits and a line end.</summary>
     /// <implements epic="0001" feature="F19" claim="B-084" />
-    public string Text => throw new NotSupportedException();
+    public string Text => Reserved?.ToString(CultureInfo.InvariantCulture) + "\n";
 
     /// <summary>Reserves the next number, which <see cref="Reserved"/> then holds.</summary>
     /// <param name="highest">The tree's highest id of the type, or nothing when it holds none.</param>
@@ -33,5 +46,10 @@ public sealed class SequenceState
     /// <implements epic="0001" feature="F19" claim="B-083" />
     /// <implements epic="0001" feature="F19" claim="B-084" />
     /// <implements epic="0001" feature="F19" claim="B-087" />
-    public BigInteger Reserve(BigInteger? highest, BigInteger start) => throw new NotSupportedException();
+    public BigInteger Reserve(BigInteger? highest, BigInteger start)
+    {
+        var number = (highest, Reserved) is (null, null) ? start : BigInteger.Max(highest ?? 0, Reserved ?? 0) + 1;
+        Reserved = number;
+        return number;
+    }
 }

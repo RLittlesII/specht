@@ -242,7 +242,7 @@ neither from the shipped record, so that manifest writes both.
 
 ## Minted ids
 
-[`specht mint <type>`](cli.md#specht-mint) draws a new id from the type's
+[`specht mint <type>`](cli.md#specht-mint) gives a new id from the type's
 settings: `ids.<type>.mint` from schema `0.4.0`, the top-level `mint` entry
 under `0.3.1`. A type with no settings keeps its own numbering. From `0.4.0`
 the id is the record's head, its `form` with the Feature's claim prefix or else
@@ -276,7 +276,7 @@ and lower-case letters:
 
 | Member            | Default                                                                         | Does                                                                                                                         |
 | ----------------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `strategy`        | None                                                                            | `nanoid` or `snowflake`. An entry without one mints nothing.                                                                 |
+| `strategy`        | None                                                                            | `nanoid`, `snowflake` or, from `0.5.1`, `sequence`. An entry without one mints nothing.                                      |
 | `nanoid.alphabet` | `0123456789abcdefghjkmnpqrstvwxyz`                                              | The characters each one is drawn from. A non-empty string.                                                                   |
 | `nanoid.size`     | `8` for `adr` and `lesson`, `6` for per-Feature types                           | How many characters are drawn. A positive whole number.                                                                      |
 | `snowflake`       | Epoch `2026-01-01`, `datacenterBits` `5`, `workerBits` `5`, `sequenceBits` `12` | `epoch` as `yyyy-MM-dd`, the three widths, and `datacenter`, `worker` and `sequenceStart`, each drawn at random when absent. |
@@ -284,22 +284,53 @@ and lower-case letters:
 | `encoding`        | `base32` for Snowflake, `none` otherwise                                        | `base32` is offered to Snowflake alone.                                                                                      |
 | `attempts`        | `8`                                                                             | Candidates drawn before the request is refused because the tree holds each one.                                              |
 
+### Numbers in sequence
+
 From schema `0.5.1` a record's `mint` may name the strategy `sequence`, which
-counts up in decimal:
+counts up in decimal. It numbers `adr` and `lesson` for now; a request for a
+per-Feature type exits `3`:
 
-| Member           | Default | Does                                                     |
-| ---------------- | ------- | -------------------------------------------------------- |
-| `sequence.start` | `1`     | The number a type the tree holds no id of begins at.     |
-| `sequence.width` | `4`     | The number of digits the number is padded to with zeros. |
+```json
+"ids": {
+  "adr": { "mint": { "strategy": "sequence" } }
+}
+```
 
-`specht mint` does not mint under `sequence` yet: the check accepts the
-settings, and a request for the type exits `3`. A request for `item` exits `4`
-instead, since the command does not mint work-item ids yet. A manifest that names
-`sequence` below `0.5.1`, or beside an `encoding` or `attempts`, exits `3` on
-every mint request, whatever type is asked for.
+| Member           | Default | Does                                                                                                 |
+| ---------------- | ------- | ---------------------------------------------------------------------------------------------------- |
+| `sequence.start` | `1`     | The first number, where none is in the tree or reserved. A whole number above zero, in digits alone. |
+| `sequence.width` | `4`     | The digits the number is padded to with zeros, from 1 to 255. A longer number is written whole.      |
 
-A setting no id can be drawn from, such as an empty alphabet, exits `3` and
-prints no id.
+A request prints the number after the highest one in the tree or reserved in
+the clone, and reserves it before printing it. The record's `id` must accept
+the number: `[0-9]{4}` accepts none after 9999.
+
+- **Where.** The last number is kept in `specht/sequence/<type>` under the git
+  directory that every worktree of a clone shares, the one
+  `git rev-parse --git-common-dir` prints. Git does not track it. A root in no
+  git repository exits `2`.
+- **Gaps are normal.** A number printed and never used is not given again.
+- **One clone only.** Separate clones, on one machine or several, do not see
+  each other's numbers, and can both print the same one until each has the
+  other's files.
+
+When the reserved number cannot be used the request exits `3` and prints no id:
+
+- **Held.** Other requests kept hold of it for 10 seconds or more. Request the
+  id again. A hold ends with the process that has it, so there is no lock to
+  remove; leave `<type>.lock` where it is.
+- **Not a number.** The file is empty or holds other text. Write the highest
+  number given so far in it, in digits. Deleting it instead counts on from the
+  tree alone, and can give again a number another worktree has.
+- **Not readable or writable.** Restore access to `specht/sequence` in that git
+  directory, or free disk space, and request the id again.
+
+A request for `item` exits `4`, since the command does not mint work-item ids
+yet. A manifest that names `sequence` below `0.5.1`, or beside an `encoding` or
+`attempts`, exits `3` on every mint request, whatever type is asked for.
+
+A setting no id can be made from, such as an empty alphabet or a `width` of
+`0`, exits `3` and prints no id.
 
 ## C# traceability
 

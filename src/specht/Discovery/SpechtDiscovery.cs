@@ -6,7 +6,8 @@ namespace Specht.Discovery;
 
 /// <summary>
 /// Lists the repository's specifications, items, epics, companion files and declared test files where the manifest says
-/// they are (<c>0001-F6</c> B-001, B-002, B-003, B-012), each by its root-relative path; it reads no file.
+/// they are (<c>0001-F6</c> B-001, B-002, B-003, B-012), each by its root-relative path, and finds the git
+/// common directory of the clone a root lies in (<c>0001-F19</c> A-10); it reads no file but the pointers git writes.
 /// </summary>
 /// <param name="fileSystem">The file system the tree is listed through.</param>
 /// <param name="childProcess">The child process git is run through (<c>0001-F6</c> B-005, decision 0002).</param>
@@ -229,7 +230,36 @@ public sealed class SpechtDiscovery(IFileSystem fileSystem, IChildProcess childP
     /// <implements epic="0001" feature="F19" claim="B-081" />
     /// <implements epic="0001" feature="F19" claim="B-086" />
     /// <implements epic="0001" feature="F19" claim="B-102" />
-    public string? CommonDirectoryOf(string root) => throw new NotSupportedException();
+    public string? CommonDirectoryOf(string root)
+    {
+        try
+        {
+            if (WorkTreeOf(fileSystem.Path.GetFullPath(root)) is not { } tree)
+            {
+                return null;
+            }
+
+            var git = fileSystem.Path.Combine(tree, ".git");
+            if (!fileSystem.Directory.Exists(git))
+            {
+                var pointer = PathIn(git);
+                if (pointer.Length <= GitPointer.Length || !pointer.StartsWith(GitPointer, StringComparison.Ordinal))
+                {
+                    return null;
+                }
+
+                git = fileSystem.Path.GetFullPath(fileSystem.Path.Combine(tree, pointer[GitPointer.Length..]));
+            }
+
+            var shared = fileSystem.Path.Combine(git, "commondir");
+            var common = fileSystem.File.Exists(shared) ? fileSystem.Path.GetFullPath(fileSystem.Path.Combine(git, PathIn(shared))) : git;
+            return fileSystem.Directory.Exists(fileSystem.Path.Combine(common, "objects")) ? common : null;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            return null;
+        }
+    }
 
     /// <summary>The anchored expression a glob is read as, <c>**</c> spanning directories and <c>*</c> matching within one.</summary>
     /// <param name="glob">The glob.</param>
@@ -355,19 +385,35 @@ public sealed class SpechtDiscovery(IFileSystem fileSystem, IChildProcess childP
     /// <implements epic="0001" feature="F6" claim="B-006" />
     private string? WorkTreePrefix(string origin)
     {
+        if (WorkTreeOf(origin) is not { } tree)
+        {
+            return null;
+        }
+
+        var below = fileSystem.Path.GetRelativePath(tree, origin).Replace(fileSystem.Path.DirectorySeparatorChar, '/');
+        return below == "." ? string.Empty : below + "/";
+    }
+
+    /// <summary>The nearest directory, from <paramref name="origin"/> upward, that holds a <c>.git</c> file or directory.</summary>
+    /// <implements epic="0001" feature="F6" claim="B-005" />
+    /// <implements epic="0001" feature="F19" claim="B-102" />
+    private string? WorkTreeOf(string origin)
+    {
         for (var directory = origin; directory is not null; directory = fileSystem.Path.GetDirectoryName(directory))
         {
             var git = fileSystem.Path.Combine(directory, ".git");
             if (fileSystem.Directory.Exists(git) || fileSystem.File.Exists(git))
             {
-                var below = fileSystem.Path.GetRelativePath(directory, origin).Replace(fileSystem.Path.DirectorySeparatorChar, '/');
-
-                return below == "." ? string.Empty : below + "/";
+                return directory;
             }
         }
 
         return null;
     }
+
+    /// <summary>The path a file git writes holds, less the line end after it.</summary>
+    /// <implements epic="0001" feature="F19" claim="B-086" />
+    private string PathIn(string file) => fileSystem.File.ReadAllText(file).TrimEnd('\r', '\n');
 
     /// <implements epic="0001" feature="F6" claim="B-001" />
     /// <implements epic="0001" feature="F6" claim="B-006" />
@@ -425,4 +471,6 @@ public sealed class SpechtDiscovery(IFileSystem fileSystem, IChildProcess childP
     private const string Wildcards = @"\*?[";
 
     private const string GlobLiterals = @"\?[";
+
+    private const string GitPointer = "gitdir: ";
 }
