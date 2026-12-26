@@ -82,10 +82,11 @@ Feature: Reading through MCP
     Then the answer is exactly what the command prints given that argument
 
     Examples:
-      | answer       | argument                                              |
-      | the manifest | the request for the tool's shipped defaults           |
-      | the verdict  | the request to read the frontmatter schemas from disk |
-      | the verdict  | the request to treat every violation as an error      |
+      | answer           | argument                                              |
+      | the manifest     | the request for the tool's shipped defaults           |
+      | the verdict      | the request to read the frontmatter schemas from disk |
+      | the verdict      | the request to treat every violation as an error      |
+      | the tree's facts | a specification's path                                |
 
   @B-011
   Scenario: A tree with violations is an answer, not an error
@@ -101,10 +102,11 @@ Feature: Reading through MCP
     And its text is the message the command writes on standard error
 
     Examples:
-      | situation                                    | answer                |
-      | the repository's manifest is removed         | the verdict           |
-      | the manifest is replaced by one the check rejects | the rule list    |
-      | a rule id the pinned version does not have   | that rule's text      |
+      | situation                                         | answer            |
+      | the repository's manifest is removed              | the verdict       |
+      | the manifest is replaced by one the check rejects | the rule list     |
+      | a rule id the pinned version does not have        | that rule's text  |
+      | a path that selects no specification              | that path's facts |
 
   @B-020
   Scenario: A check that ends with no report is an error that says where to restore
@@ -131,6 +133,7 @@ Feature: Reading through MCP
       | answer           | argument                                |
       | that rule's text | a rule id that starts with a dash       |
       | the verdict      | a schema source that starts with a dash |
+      | the tree's facts | a path that starts with a dash          |
 
   @B-013
   Scenario Outline: Every answer is for the version the repository pins
