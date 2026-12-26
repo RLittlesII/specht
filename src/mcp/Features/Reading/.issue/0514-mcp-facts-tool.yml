@@ -2,7 +2,7 @@ id: "0514"
 type: task
 title: The tree's facts through MCP
 
-status: ready
+status: in-progress
 
 value: 3
 risk: 2
@@ -19,7 +19,7 @@ claims:
   - B-006
 
 created: "2026-12-24"
-updated: "2026-12-25"
+updated: "2026-12-26"
 closed: null
 
 summary: |
