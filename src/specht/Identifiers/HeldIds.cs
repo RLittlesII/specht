@@ -13,7 +13,8 @@ namespace Specht.Identifiers;
 /// <c>claim</c> under a <c>gherkin</c> claim source also the claims the check builds from the claim file sets of the
 /// Feature's identity or whose <c>record</c> is the Feature's specification (B-078). Each is listed through the check's own
 /// discovery and its exclusions, and never written (C-1, C-11). The root <c>.spec/</c>, which the default exclusions skip as
-/// no specification, is read: it is where the repository-wide records live.
+/// no specification, is read: it is where the repository-wide records live. For an <c>item</c> it reads the ids of the
+/// manifest's work items and epics, which share one sequence, as the check lists them (B-100, B-101; A-13).
 /// </summary>
 /// <param name="discovery">The listing of the tree.</param>
 /// <param name="tree">The store a Feature's files are read through.</param>
@@ -25,6 +26,8 @@ namespace Specht.Identifiers;
 /// <implements epic="0001" feature="F19" claim="B-041" />
 /// <implements epic="0001" feature="F19" claim="B-042" />
 /// <implements epic="0001" feature="F19" claim="B-078" />
+/// <implements epic="0001" feature="F19" claim="B-100" />
+/// <implements epic="0001" feature="F19" claim="B-101" />
 public sealed class HeldIds(ISpecDiscovery discovery, SpechtTreeStore tree, SpechtDocumentParser documents, FeatureTagParser tags)
 {
     /// <summary>The specification of the Feature a folder, relative to the root, holds, as the check lists it (<c>0001-F19</c> A-7).</summary>
@@ -69,6 +72,28 @@ public sealed class HeldIds(ISpecDiscovery discovery, SpechtTreeStore tree, Spec
         ("scenario", { } spec) => [.. Texts(root, discovery.FindCompanions(root, spec, inputs)).SelectMany(tags.TagNames)],
         _ => [],
     };
+
+    /// <summary>
+    /// The numbers work items and epics hold in the one sequence they share, as digits alone: a work-item id's after
+    /// <paramref name="head"/>, in any letter case, and an epic id's whole (<c>0001-F19</c> A-13).
+    /// </summary>
+    /// <param name="root">The repository root.</param>
+    /// <param name="structure">The manifest, which declares work-item files, and whose files, epic files, id grammars and exclusions are read.</param>
+    /// <param name="head">The head a work-item id starts with.</param>
+    /// <returns>The digits of each id that holds a whole decimal number.</returns>
+    /// <implements epic="0001" feature="F19" claim="B-100" />
+    /// <implements epic="0001" feature="F19" claim="B-101" />
+    public IReadOnlyList<string> SharedNumbersOf(string root, SpechtStructure structure, string head)
+    {
+        var workItems = structure.WorkItems!;
+        var items = discovery.FindWorkItems(root, workItems.Files, structure.Discovery.Exclusions)
+            .Select(path => workItems.IdOf(path[(path.LastIndexOf('/') + 1)..]))
+            .OfType<string>()
+            .Where(id => id.StartsWith(head, StringComparison.OrdinalIgnoreCase))
+            .Select(id => id[head.Length..]);
+
+        return [.. items.Concat(EpicIds(root, structure)).Where(static digits => digits.Length > 0 && digits.All(char.IsAsciiDigit))];
+    }
 
     /// <summary>
     /// The ids of the claims the check builds (<c>0001-F16</c> B-001) from the claim file sets whose Feature identity is the
@@ -128,6 +153,23 @@ public sealed class HeldIds(ISpecDiscovery discovery, SpechtTreeStore tree, Spec
         discovery.FindTestFiles(root, places, exclusions.Where(static entry => entry != RootSpec).ToArray())
             .Select(static path => path[(path.LastIndexOf('/') + 1)..])
             .ToArray();
+
+    /// <summary>Each epic's id that the manifest's epic grammar matches whole; none where the manifest declares no epic grammar.</summary>
+    /// <implements epic="0001" feature="F19" claim="B-100" />
+    /// <implements epic="0001" feature="F19" claim="B-101" />
+    private IEnumerable<string> EpicIds(string root, SpechtStructure structure)
+    {
+        if (structure.EpicLess)
+        {
+            return [];
+        }
+
+        var grammar = structure.EpicIdExpression();
+        return tree.Load(root, discovery.FindEpics(root, structure.Discovery)).Files
+            .Select(file => new EpicFile(file.RelativePath, documents.Parse(file.Text(), file.RelativePath).Frontmatter).Id)
+            .OfType<string>()
+            .Where(id => grammar.IsMatch(id));
+    }
 
     /// <implements epic="0001" feature="F19" claim="B-041" />
     /// <implements epic="0001" feature="F19" claim="B-042" />

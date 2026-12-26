@@ -2,7 +2,7 @@ id: "0501"
 type: task
 title: Mint work-item ids in one sequence with the epics
 
-status: ready-for-architecture
+status: done
 
 value: 4
 risk: 3
@@ -18,10 +18,15 @@ spec: src/specht/Identifiers/.spec/README.md
 claims:
   - B-100
   - B-101
+  - B-128
+  - B-129
+  - B-130
+  - B-131
+  - B-132
 
 created: "2026-12-16"
-updated: "2026-12-22"
-closed: null
+updated: "2026-12-25"
+closed: "2026-12-25"
 
 summary: |
   As an agent session filing a work item, I want `specht mint item` to
@@ -32,8 +37,9 @@ summary: |
   The `item` type covers this repository's work-item grammar,
   `.issue/<id>-<slug>.yml`; its highest id is read over the work items
   and the epics (A-13) and its reservation state is the one sequence
-  both share (C-27). `task` stays refused (B-061). It proceeds on OQ-32's
-  default for the record's shape and places.
+  both share (C-27). `task` stays refused (B-061). The record's
+  shape and places are OQ-32's default, which the repository owner
+  accepted on 2026-12-25.
 
   This item only reads epic ids already in the tree. Item 0513, after it,
   mints `epic` ids from the same sequence (decision 0009).
@@ -44,6 +50,13 @@ summary: |
 acceptance_criteria:
   - "B-100 - a number above the highest epic"
   - "B-101 - a number above the highest work item"
+  - "B-128 - another strategy for work items is an invalid manifest"
+  - "B-129 - a work-item request that names a Feature is a usage failure"
+  - "B-130 - work items minted for but not declared are an invalid manifest"
+  - "B-131 - an id the work-item grammar does not read back whole is refused"
+  - "B-132 - a refused request reserves no number"
+  - "This item merges before a published package carries schema 0.5.1 (`0001-F7` C-1)."
+  - "`docs/configuration.md` and `docs/cli.md` state that `item` is minted, takes `sequence` alone, refuses `--feature` and needs work-item files declared, and the first states that mint refuses an `item` id `workItemGrammar` does not read back whole, that a sequence outgrowing its grammar (`9999` to `10000` under `[0-9]{4}`) is refused until the grammar is widened, and what § 5 row 39 says of the file `workItemSequence` names."
   - "§ 9 carries a row naming a test for each id above."
 
 decisions:
@@ -58,6 +71,28 @@ decisions:
     0006 to 0008 is open: an `item` record naming another strategy,
     `--feature` with `item`, and a manifest that declares no work-item
     files (`0001-F19` § 10, 2026-12-22, and § 12).
+  - |
+    2026-12-25, spec-author: OQ-32 is resolved; the repository owner
+    accepted its default. That decides part of finding 3: `item` takes
+    the `sequence` strategy alone, and `--feature` is refused. The exit
+    code of each refusal, a manifest that declares no work-item files,
+    and the claims for all three are still this item's to settle before
+    its tests are written (`0001-F19` § 10, 2026-12-25).
+  - |
+    2026-12-25, spec-author: finding 3 is settled in the agreement by
+    B-128 (another strategy, exit `3`), B-129 (`--feature`, exit `2`)
+    and B-130 (no work-item files declared, exit `3`). The exit codes,
+    and all of B-130, are spec-author's derivation from B-015, B-043,
+    B-113 to B-115 and C-24, not the owner's ruling (`0001-F19` § 10,
+    2026-12-25). OQ-35 is open: a minted id `workItemGrammar` does not
+    read back whole; this item proceeds on its default, which adds a
+    warning to `docs/configuration.md` and no behaviour.
+  - |
+    2026-12-25, spec-author: the repository owner ruled on OQ-35,
+    "Refuse to mint when they disagree", which replaces its default.
+    B-131 states the refusal and B-132 that it reserves no number. The
+    exit code `3` and B-132 are spec-author's, not the owner's ruling
+    (`0001-F19` § 10 and § 11, 2026-12-25).
 
 out_of_scope:
   - "A `task` id - § 5 row 30; and an `epic` id under any strategy - items 0512 and 0513."

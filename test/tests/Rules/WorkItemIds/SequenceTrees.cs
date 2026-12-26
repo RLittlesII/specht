@@ -8,8 +8,8 @@ namespace Specht.Tests.Rules.WorkItemIds;
 /// <c>severity rule path(line) [id] message</c>, with its <c>Expected</c> as JSON (<c>0101-F8</c> B-005, B-007, B-017 to
 /// B-026, B-028, B-030, B-033 to B-035; § 7, item <c>0473</c>): a missing sequence file on one line, indented, and named
 /// through <c>./</c>; content that is not one id; content with white space around one id; a sequence file behind one, two
-/// and differently written highest work items and behind an epic; an epic whose id is not a run of digits, left out; and
-/// the trees that report nothing.
+/// and differently written highest work items and behind an epic; an epic whose id is not a run of digits,
+/// and one whose id the epic grammar matches only in part, left out; and the trees that report nothing.
 /// </summary>
 public sealed class SequenceTrees : TheoryData<string, bool, string[], string[], string[], string[]>
 {
@@ -71,6 +71,7 @@ public sealed class SequenceTrees : TheoryData<string, bool, string[], string[],
             [Behind("0118", "'0132' (epics/0132-e/epic.md)")],
             [Highest(FourDigits, "0118", ("0132", "epics/0132-e/epic.md"))]);
         Add(Sequenced, false, withEpic, withEpicTexts, [], []);
+        Add(SequencedWithThreeDigitEpicGrammar, false, withEpic, withEpicTexts, [], []);
         Add(
             SequencedWithLetteredEpicGrammar,
             false,
@@ -144,6 +145,16 @@ public sealed class SequenceTrees : TheoryData<string, bool, string[], string[],
           "workItemFiles": ["**/.issue/*.yml"],
           "workItemGrammar": "\\d{4}",
           "identifiers": { "epic": "^[A-Z]?[0-9]{4}$" }
+        }
+        """;
+
+    private const string SequencedWithThreeDigitEpicGrammar =
+        """
+        {
+          "workItemSequence": ".issue/.sequence",
+          "workItemFiles": ["**/.issue/*.yml"],
+          "workItemGrammar": "\\d{4}",
+          "identifiers": { "epic": "[0-9]{3}" }
         }
         """;
 }

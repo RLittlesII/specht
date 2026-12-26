@@ -22,6 +22,12 @@ namespace Specht.Tests.Identifiers;
 /// the number follows the tree and the state, a refused one writes no state, and a root in no repository is refused after the
 /// manifest, the opt-in and the Feature.
 /// </para>
+/// <para>
+/// An <c>item</c> record that names another strategy (B-128) or opts in with no work-item files declared (B-130) refuses every
+/// request, as A-15 orders it, and after a <c>prefix</c> any record names (B-075); § 7 orders the three. An <c>item</c> id numbers
+/// the work items and epics together (B-100, B-101), and a candidate <c>workItemGrammar</c> does not read back whole is refused
+/// with nothing reserved (B-131, B-132; item <c>0501</c>).
+/// </para>
 /// </summary>
 [Trait("Tier", "Unit")]
 public sealed class MinterSequenceUnitTests
@@ -186,5 +192,129 @@ public sealed class MinterSequenceUnitTests
         refused.Should().BeOfType(refusal);
         refused.Message.Should().NotContain(root);
         fileSystem.AllFiles.Should().BeEquivalentTo(before);
+    }
+
+    [Theory]
+    [ClassData(typeof(ItemRecordsRefused))]
+    public void AnItemRecordTheManifestIsRefusedFor_WhenAnyTypeIsMinted_ShouldBeRefusedNamingItsFaultBeforeTheOptInTheFeatureAndTheRepository(
+        string text, string type, string? feature, string key)
+    {
+        // Given
+        var manifest = EngineServices.Parser().ParseDocument(text);
+        var fileSystem = new MockFileSystem();
+        fileSystem.AddDirectory("repo");
+        var random = new FixedRandomSource(0);
+        var minter = new Minter(
+            random,
+            new HeldIds(
+                new SpechtDiscovery(fileSystem, new UnexpectedChildProcess()),
+                new SpechtTreeStore(fileSystem),
+                new SpechtDocumentParser(new FrontmatterReader()),
+                new FeatureTagParser()),
+            new FixedClock(FixedClock.CheckTime),
+            new SequenceStateStore(fileSystem));
+
+        // When
+        var mint = () => minter.Mint(manifest, type, fileSystem.Path.GetFullPath("repo"), feature);
+
+        // Then
+        mint.Should().ThrowExactly<IdRefusedException>().WithMessage($"*{key}*");
+        random.Bounds.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void AnItemIdMintedAndNotFiled_WhenAnotherIsMinted_ShouldGiveTheNextNumberAndWriteNoFileInTheTree()
+    {
+        // Given
+        var manifest = EngineServices.Parser().ParseDocument(
+            """
+            {
+              "schemaVersion": "0.5.1",
+              "workItemFiles": ["**/.issue/*.yml"],
+              "workItemGrammar": "[0-9]{4}",
+              "workItemSequence": ".issue/.sequence",
+              "ids": { "item": { "plain": "{id}", "id": "[0-9]{4}", "mint": { "strategy": "sequence" } } }
+            }
+            """);
+        var fileSystem = new MockFileSystem(new Dictionary<string, MockFileData>
+        {
+            ["repo/.issue/0497-title.yml"] = new("title: Held\n"),
+            ["repo/.issue/.sequence"] = new("0497\n"),
+        });
+        fileSystem.AddDirectory("repo/.git/objects");
+        var root = fileSystem.Path.GetFullPath("repo");
+        var state = fileSystem.Path.GetFullPath("repo/.git/specht/sequence");
+        var before = fileSystem.AllFiles.ToDictionary(static path => path, fileSystem.File.ReadAllText);
+        var minter = new Minter(
+            new FixedRandomSource(0),
+            new HeldIds(
+                new SpechtDiscovery(fileSystem, new AbsentGit()),
+                new SpechtTreeStore(fileSystem),
+                new SpechtDocumentParser(new FrontmatterReader()),
+                new FeatureTagParser()),
+            new FixedClock(FixedClock.CheckTime),
+            new SequenceStateStore(fileSystem));
+
+        // When
+        string[] minted = [minter.Mint(manifest, "item", root, null), minter.Mint(manifest, "item", root, null)];
+
+        // Then
+        minted.Should().Equal("0498", "0499");
+        fileSystem.AllFiles.Where(path => !path.StartsWith(state, StringComparison.Ordinal))
+            .ToDictionary(static path => path, fileSystem.File.ReadAllText)
+            .Should().BeEquivalentTo(before);
+    }
+
+    [Theory]
+    [ClassData(typeof(UnreadItemCandidates))]
+    public void AnItemCandidateTheWorkItemGrammarDoesNotReadBackWhole_WhenMinted_ShouldBeRefusedNamingBothSettingsWithTheStateUnchanged(
+        string plain, string id, int width, string? highest, string? reserved, string candidate)
+    {
+        // Given
+        const string State = "repo/.git/specht/sequence/item";
+        var manifest = EngineServices.Parser().ParseDocument(
+            $$"""
+            {
+              "schemaVersion": "0.5.1",
+              "workItemFiles": ["**/.issue/*.yml"],
+              "workItemGrammar": "[0-9]{4}",
+              "ids": {
+                "item": {
+                  "plain": "{{plain}}",
+                  "id": "{{id}}",
+                  "mint": { "strategy": "sequence", "sequence": { "width": {{width}} } }
+                }
+              }
+            }
+            """);
+        var fileSystem = new MockFileSystem();
+        fileSystem.AddDirectory("repo/.git/objects");
+        if (highest is not null)
+        {
+            fileSystem.AddFile($"repo/.issue/{highest}-title.yml", new MockFileData("title: Held\n"));
+        }
+
+        if (reserved is not null)
+        {
+            fileSystem.AddFile(State, new MockFileData(reserved));
+        }
+
+        var minter = new Minter(
+            new FixedRandomSource(0),
+            new HeldIds(
+                new SpechtDiscovery(fileSystem, new AbsentGit()),
+                new SpechtTreeStore(fileSystem),
+                new SpechtDocumentParser(new FrontmatterReader()),
+                new FeatureTagParser()),
+            new FixedClock(FixedClock.CheckTime),
+            new SequenceStateStore(fileSystem));
+
+        // When
+        var mint = () => minter.Mint(manifest, "item", fileSystem.Path.GetFullPath("repo"), null);
+
+        // Then
+        mint.Should().ThrowExactly<IdRefusedException>().Which.Message
+            .Should().ContainAll("ids.item", "workItemGrammar", candidate, "[0-9]{4}");
+        (fileSystem.File.Exists(State) ? fileSystem.File.ReadAllText(State) : null).Should().Be(reserved);
     }
 }

@@ -46,16 +46,16 @@ public sealed partial class IdGenerationSteps
         check.Should().NotThrow("the check accepts the manifest the request is refused under");
     }
 
-    [Given("^it opts lesson numbers in to Nano ID$")]
-    public void GivenItOptsLessonNumbersInToNanoId()
+    [Given("^it opts (ADR numbers|lesson numbers) in to Nano ID$")]
+    public void GivenItOptsATypeInToNanoId(string type)
     {
         if (ReadsIds())
         {
-            GivenTheManifestOptsATypeInToNanoId("lesson numbers");
+            GivenTheManifestOptsATypeInToNanoId(type);
         }
         else
         {
-            GivenAManifestThatOptsATypeInToNanoId("lesson numbers");
+            GivenAManifestThatOptsATypeInToNanoId(type);
         }
     }
 

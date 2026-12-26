@@ -5,8 +5,8 @@ namespace Specht.Tests.Rules.WorkItemIds;
 /// claimed-twice finding the check should report, as <c>severity rule path(line) [id] message grammar=… value=… first=…</c>
 /// (<c>0101-F8</c> B-001 to B-009, B-027, B-033, § 5 row 13; § 7, item <c>0472</c>): an id two work items claim in one folder
 /// and in two; three claimants named in ordinal path order; ids each claimed once; a copy under an excluded folder; a work
-/// item and an epic sharing an id, with and without the epic grammar; two epics alone; ids that differ only by leading
-/// zeros; and a manifest that declares no work-item files.
+/// item and an epic sharing an id, with and without the epic grammar, and under one that matches only part of the epic's id;
+/// two epics alone; ids that differ only by leading zeros; and a manifest that declares no work-item files.
 /// </summary>
 public sealed class ClaimedTwiceTrees : TheoryData<string, string[], string[], string[]>
 {
@@ -37,6 +37,11 @@ public sealed class ClaimedTwiceTrees : TheoryData<string, string[], string[], s
             workItemAndEpicTexts,
             [Finding("0101", workItemAndEpic[0], 0, workItemAndEpic, FourDigits), Finding("0101", workItemAndEpic[1], 2, workItemAndEpic, FourDigits)]);
         Add(WorkItems, workItemAndEpic, workItemAndEpicTexts, []);
+        Add(
+            """{ "workItemFiles": ["**/.issue/*.yml"], "workItemGrammar": "\\d{4}", "identifiers": { "epic": "[0-9]{3}" } }""",
+            workItemAndEpic,
+            workItemAndEpicTexts,
+            []);
 
         Add(WithEpicGrammar, ["epics/0101-a/epic.md", "epics/0101-b/epic.md", ".issue/0102-x.yml"], [Epic("0101"), Epic("0101"), ""], []);
 

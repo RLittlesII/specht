@@ -12,7 +12,10 @@ namespace Specht.Tests.Mint;
 /// Feature's <c>.spec/</c>, exits <c>4</c> (B-060; item <c>0418</c>). A manifest opting in an <c>epic</c> type exits <c>3</c>
 /// for an <c>epic</c> request and for an <c>adr</c> request beside it (B-061), a <c>task</c> request of a manifest that does
 /// not opt it in exits <c>4</c> with nothing on standard output (B-018), and an <c>adr</c> request beside a <c>feature</c>
-/// entry naming no strategy mints its id (item <c>0421</c>).
+/// entry naming no strategy mints its id (item <c>0421</c>). From schema <c>0.5.1</c> an opted-in <c>item</c> requested for a
+/// folder exits <c>2</c> (B-129) and one not opted in exits <c>4</c>, <c>--feature</c> or none; an <c>item</c> record naming another
+/// strategy (B-128), or opted in with no work-item files (B-130), exits <c>3</c> for an <c>item</c> request, named a folder or not,
+/// and for a <c>lesson</c> request (item <c>0501</c>).
 /// </summary>
 public sealed class MintRequestFolds : TheoryData<string?, string, string?, bool, int>
 {
@@ -98,5 +101,28 @@ public sealed class MintRequestFolds : TheoryData<string?, string, string?, bool
             }
             """,
             "adr", null, true, 0);
+
+        const string Files = """
+            "workItemFiles": ["**/.issue/*.yml"], "workItemGrammar": "[0-9]{4}",
+            """;
+        Add(Item(Files, "sequence"), "item", "features/one", true, 2);
+        Add(Item(Files, "sequence"), "item", "absent", true, 2);
+        Add("""{ "schemaVersion": "0.5.1" }""", "item", "features/one", true, 4);
+        Add("""{ "schemaVersion": "0.5.1" }""", "item", null, true, 4);
+        foreach (var refused in new[] { Item(Files, "nanoid"), Item(string.Empty, "sequence") })
+        {
+            Add(refused, "item", null, true, 3);
+            Add(refused, "item", "features/one", true, 3);
+            Add(refused, "lesson", null, true, 3);
+        }
     }
+
+    private static string Item(string files, string strategy) =>
+        $$"""
+        {
+          "schemaVersion": "0.5.1",
+          {{files}}
+          "ids": { "item": { "plain": "{id}", "id": "[0-9]{4}", "mint": { "strategy": "{{strategy}}" } } }
+        }
+        """;
 }
