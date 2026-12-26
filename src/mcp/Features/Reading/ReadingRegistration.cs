@@ -19,6 +19,8 @@ public static class ReadingRegistration
             .AddSingleton(static provider => provider.GetRequiredService<RulesTool>().Declare())
             .AddSingleton<ManifestTool>()
             .AddSingleton(static provider => provider.GetRequiredService<ManifestTool>().Declare())
+            .AddSingleton<FactsTool>()
+            .AddSingleton(static provider => provider.GetRequiredService<FactsTool>().Declare())
             .AddSingleton<TraceTool>()
             .AddSingleton(static provider => provider.GetRequiredService<TraceTool>().Declare())
             .AddSingleton<MintTool>()
