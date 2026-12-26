@@ -2,7 +2,7 @@ id: "0514"
 type: task
 title: The tree's facts through MCP
 
-status: in-progress
+status: done
 
 value: 3
 risk: 2
@@ -20,7 +20,7 @@ claims:
 
 created: "2026-12-24"
 updated: "2026-12-26"
-closed: null
+closed: "2026-12-26"
 
 summary: |
   As a coding agent in a consumer repository I want the tree's facts through MCP, byte for byte what `specht facts --json` prints, so that I read claims, constraints and open questions as data and not by scraping specifications.
@@ -53,6 +53,8 @@ decisions:
     2026-12-24, spec-author: two items, one per tool, as each command stands alone. `claims:` holds B-006, the one claim this item delivers; the other ids above are `Covered` or `Partial` already and are extended to the new tool. Rejected: `depends_on` between 0514, 0515 and 0505, since each can be built and verified without the others.
   - |
     2026-12-24, spec-author: the argument is named `path`, for the command's `<path>`, as `type` and `feature` are named for the mint's.
+  - |
+    2026-12-26: built on two open defaults of `0132-F4`, neither ruled by the owner: OQ-10 (a), the minimum `0.7.1`, which 0515 raised, and OQ-11, the relay of the command's message, on which the owner has not been asked.
 
 out_of_scope:
   - "Claim coverage — B-007; 0515."

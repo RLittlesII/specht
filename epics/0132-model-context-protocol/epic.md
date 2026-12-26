@@ -8,7 +8,7 @@ priority: med
 milestone: null
 children: ["0132-F1", "0132-F2", "0132-F3", "0132-F4"]
 created: "2026-10-09"
-updated: "2026-12-25"
+updated: "2026-12-26"
 github_issue: null
 ---
 
@@ -451,9 +451,9 @@ until `0001-F18` is specified. Built, 2026-11-04: `src/mcp` is built with the
 host over standard input and output (`0329`), the pinned-tool resolution (`0361`)
 and the tool `check` (`0330`); the tools `explain`, `rules` and `manifest`
 (`0331`) are built too, as are `docs/mcp.md` (`0332`), the tool `mint` (`0433`)
-and, 2026-12-25, claim coverage as the tool `trace` (`0515`). The tools for the
-tree's facts (`0514`), the shipped schema versions (`schema_list`) and the
-schemas and templates are not built. `specht.mcp` is on nuget.org, from
+and, 2026-12-25, claim coverage as the tool `trace` (`0515`) and, 2026-12-26,
+the tree's facts as the tool `facts` (`0514`). The tools for the shipped schema
+versions (`schema_list`) and the schemas and templates are not built. `specht.mcp` is on nuget.org, from
 `0.5.12-preview` to `0.10.1-preview` on 2026-12-25.
 
 ## Out of this epic
