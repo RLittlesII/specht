@@ -8,9 +8,9 @@ namespace Specht.Acceptance.Mcp;
 /// <summary>
 /// The steps of Reading through MCP (0132-F4) that item 0330 delivers: the verdict, the tools the server lists and their names (B-001,
 /// B-002, B-011, B-013, B-015, B-016, B-019, and B-024, which supersedes B-017 and adds the mint). The verdict is asked for through the
-/// tool <c>check</c>. "Each answer" is the verdict, the rule list, the manifest and claim coverage: the rule the fake explains is one that
-/// not every shipped schema version has, a minted id differs on each run, and the later answers have no binding until their items register
-/// them.
+/// tool <c>check</c>. "Each answer" is the verdict, the rule list, the manifest, the tree's facts and claim coverage: the rule the fake
+/// explains is one that not every shipped schema version has, a minted id differs on each run, and the later answers have no binding
+/// until their items register them.
 /// </summary>
 public sealed partial class McpHostSteps
 {
@@ -43,6 +43,7 @@ public sealed partial class McpHostSteps
         WhenTheVerdictIsAskedFor();
         WhenTheRuleListIsAskedFor();
         WhenTheManifestIsAskedFor();
+        WhenTheTreesFactsAreAskedFor();
         WhenClaimCoverageIsAskedFor();
     }
 
@@ -90,6 +91,7 @@ public sealed partial class McpHostSteps
                 Report(AcceptanceTool.FakeTools.Pinned),
                 AcceptanceTool.FakeTools.RulesOutput(AcceptanceTool.FakeTools.Pinned, Tree.Root),
                 AcceptanceTool.FakeTools.ManifestOutput(AcceptanceTool.FakeTools.Pinned, Tree.Root),
+                AcceptanceTool.FakeTools.FactsOutput(AcceptanceTool.FakeTools.Pinned, Tree.Root),
                 AcceptanceTool.FakeTools.TraceOutput(AcceptanceTool.FakeTools.Pinned, Tree.Root));
 
     [Then("no file under the root or elsewhere has been created, modified or deleted")]

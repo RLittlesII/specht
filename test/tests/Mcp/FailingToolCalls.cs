@@ -3,20 +3,32 @@ using Specht.Acceptance;
 namespace Specht.Tests.Mcp;
 
 /// <summary>
-/// Each tool of rule text, the rule list, the manifest and claim coverage, the rule its call names if any, the state of the manifest
-/// ("removed", "rejected" or "valid") and what the fake writes on standard error for that call.
+/// Each tool of rule text, the rule list, the manifest, the tree's facts and claim coverage, the argument its call carries, if any, and
+/// that argument's value, the state of the manifest ("removed", "rejected" or "valid") and what the fake writes on standard error for that
+/// call.
 /// </summary>
-public sealed class FailingToolCalls : TheoryData<string, string?, string, string>
+public sealed class FailingToolCalls : TheoryData<string, string?, string?, string, string>
 {
     public FailingToolCalls()
     {
-        foreach (var tool in new[] { "explain", "rules", "manifest", "trace" })
+        foreach (var tool in new[] { "explain", "rules", "manifest", "facts", "trace" })
         {
-            var rule = tool == "explain" ? AcceptanceTool.FakeTools.KnownRule : null;
-            Add(tool, rule, "removed", AcceptanceTool.FakeTools.MissingManifestMessage);
-            Add(tool, rule, "rejected", AcceptanceTool.FakeTools.RejectedManifestMessage);
+            var (argument, value) = tool == "explain" ? ("rule", AcceptanceTool.FakeTools.KnownRule) : ((string?) null, (string?) null);
+            Add(tool, argument, value, "removed", AcceptanceTool.FakeTools.MissingManifestMessage);
+            Add(tool, argument, value, "rejected", AcceptanceTool.FakeTools.RejectedManifestMessage);
         }
 
-        Add("explain", AcceptanceTool.FakeTools.UnknownRule, "valid", AcceptanceTool.FakeTools.UnknownRuleMessage(AcceptanceTool.FakeTools.UnknownRule));
+        Add(
+            "explain",
+            "rule",
+            AcceptanceTool.FakeTools.UnknownRule,
+            "valid",
+            AcceptanceTool.FakeTools.UnknownRuleMessage(AcceptanceTool.FakeTools.UnknownRule));
+        Add(
+            "facts",
+            "path",
+            AcceptanceTool.FakeTools.UnknownPath,
+            "valid",
+            AcceptanceTool.FakeTools.NoSpecificationMessage(AcceptanceTool.FakeTools.UnknownPath));
     }
 }

@@ -541,6 +541,12 @@ internal static class AcceptanceTool
         /// <summary>The line in a specification that makes a fake exit <c>1</c>, as a check does on a violation.</summary>
         public const string Violation = "FAKE-VIOLATION";
 
+        /// <summary>The path of the specification <see cref="WriteSpecifications"/> writes with no violation.</summary>
+        public const string KnownSpecification = "features/clean/.spec/README.md";
+
+        /// <summary>A path that selects no specification <see cref="WriteSpecifications"/> writes; a fake ends <c>4</c> when asked for its facts.</summary>
+        public const string UnknownPath = "features/absent";
+
         /// <summary>The rule id a fake explains.</summary>
         public const string KnownRule = "SPEC4004";
 
@@ -668,6 +674,21 @@ internal static class AcceptanceTool
             + (defaults ? ShippedDefaults : File.ReadAllText(Path.Combine(root, ".specht", "manifest.json")));
 
         /// <summary>
+        /// Gets what a fake labelled <paramref name="label"/> writes on standard output for <c>facts --json</c> on <paramref name="root"/>:
+        /// its marker, with <paramref name="path"/> as typed when one is given, then the root's manifest and every specification that path
+        /// selects, in path order, or every one when there is none. A path selects as the command's does: the specification it names, or
+        /// every one under the directory it names, trailing slashes ignored.
+        /// </summary>
+        /// <param name="label">Which fake ran.</param>
+        /// <param name="root">The root it ran on.</param>
+        /// <param name="path">The path it was given; none when <see langword="null"/>.</param>
+        /// <returns>The text, byte for byte.</returns>
+        public static string FactsOutput(string label, string root, string? path = null) =>
+            $"{OutputMarker} {label} facts json{(path is null ? string.Empty : " path=" + path)}\n"
+            + File.ReadAllText(Path.Combine(root, ".specht", "manifest.json"))
+            + Specifications(root, path);
+
+        /// <summary>
         /// Gets what a fake labelled <paramref name="label"/> writes on standard output for <c>trace --json</c> on <paramref name="root"/>:
         /// its marker, then the root's manifest and every specification under it, in path order, since a trace is read from both.
         /// </summary>
@@ -695,6 +716,14 @@ internal static class AcceptanceTool
         /// <param name="ruleId">The rule id.</param>
         /// <returns>The text, byte for byte.</returns>
         public static string UnknownRuleMessage(string ruleId) => $"specht: no rule {ruleId} in the pinned schema version.\n";
+
+        /// <summary>
+        /// Gets what a fake writes on standard error, and ends <c>4</c> with, when asked for the facts of <paramref name="path"/>, a path
+        /// that selects no specification.
+        /// </summary>
+        /// <param name="path">The path, as typed.</param>
+        /// <returns>The text, byte for byte.</returns>
+        public static string NoSpecificationMessage(string path) => $"specht: '{path}' selects no specification.\n";
 
         /// <summary>
         /// Writes a local tool manifest in <paramref name="directory"/> listing <c>specht.tool</c> at <paramref name="version"/>, a feed
@@ -837,11 +866,12 @@ internal static class AcceptanceTool
             }
         }
 
-        private static string Specifications(string root) =>
+        private static string Specifications(string root, string? selection = null) =>
             string.Concat(
                 Directory.EnumerateFiles(root, "README.md", SearchOption.AllDirectories)
                     .Select(path => "./" + Path.GetRelativePath(root, path).Replace('\\', '/'))
                     .Where(static path => path.EndsWith("/.spec/README.md", StringComparison.Ordinal))
+                    .Where(path => selection is null || (path + "/").StartsWith("./" + selection.TrimEnd('/') + "/", StringComparison.Ordinal))
                     .OrderBy(static path => path, StringComparer.Ordinal)
                     .Select(path => File.ReadAllText(Path.Combine(root, path))));
 
@@ -854,23 +884,30 @@ internal static class AcceptanceTool
               --explain) command=explain;;
               rules) command=rules;;
               manifest) command=manifest;;
+              facts) command=facts;;
               trace) command=trace;;
               mint) command=mint;;
               *) case " $* " in *" --json "*) command=json;; *) echo @MARKER@ @LABEL@; exit 0;; esac;;
             esac
-            root="$PWD"; previous=""; source=""; defaults=""; strict=""
+            root="$PWD"; previous=""; source=""; defaults=""; strict=""; form="text"
+            unset selection
             for argument in "$@"; do
               if [ "$previous" = "--root" ]; then root="$argument"; fi
               if [ "$previous" = "--schema-source" ]; then source=" schema-source=$argument"; fi
               if [ "$argument" = "--defaults" ]; then defaults=" defaults"; fi
               if [ "$argument" = "--strict" ]; then strict=" strict"; fi
+              if [ "$argument" = "--json" ]; then form="json"; fi
+              case "$previous:$argument" in :*|--root:*|*:-*) ;; *) selection="$argument";; esac
               previous="$argument"
             done
             manifest="$root/.specht/manifest.json"
             if [ ! -f "$manifest" ]; then printf '%s\n' '@MISSING@' >&2; exit 2; fi
             if grep -qF '@REJECTED@' "$manifest"; then printf '%s\n' '@INVALID@' >&2; exit 3; fi
             specifications() {
-              (cd "$root" && find . -path '*/.spec/README.md' | LC_ALL=C sort | while read -r file; do cat "$file"; done)
+              (cd "$root" && find . -path '*/.spec/README.md' | LC_ALL=C sort | while read -r file; do
+                if [ $# -eq 0 ]; then cat "$file"; continue; fi
+                case "$file" in "./$1"|"./$1/"*) cat "$file";; esac
+              done)
             }
             case "$command" in
               explain)
@@ -882,6 +919,15 @@ internal static class AcceptanceTool
                 echo "@MARKER@ @LABEL@ manifest json$defaults"
                 if [ -n "$defaults" ]; then printf '%s\n' '@DEFAULTS@'; else cat "$manifest"; fi
                 exit 0;;
+              facts)
+                if [ -z "${selection+given}" ]; then
+                  echo "@MARKER@ @LABEL@ facts $form"; cat "$manifest"; specifications; exit 0
+                fi
+                trimmed="$selection"
+                while [ "${trimmed%/}" != "$trimmed" ]; do trimmed="${trimmed%/}"; done
+                if [ -z "$(specifications "$trimmed")" ]; then printf "specht: '%s' selects no specification.\n" "$selection" >&2; exit 4; fi
+                printf '%s\n' "@MARKER@ @LABEL@ facts $form path=$selection"
+                cat "$manifest"; specifications "$trimmed"; exit 0;;
               trace)
                 echo "@MARKER@ @LABEL@ trace json"; cat "$manifest"; specifications; exit 0;;
               mint)

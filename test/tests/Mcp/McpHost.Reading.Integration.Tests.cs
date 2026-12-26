@@ -7,11 +7,11 @@ namespace Specht.Tests.Mcp;
 
 /// <summary>
 /// Runs the built MCP as a process against a fake pinned <c>specht</c> and holds what the tools <c>explain</c>, <c>rules</c>,
-/// <c>manifest</c> and <c>trace</c> answer, the arguments they and <c>check</c> (its schema source and <c>strict</c>) pass on, the failures a command
-/// reports, a pin moved between two calls and a minted id with the command its call runs (0132-F4 B-003, B-004, B-005, B-007, B-010, B-012,
-/// B-014, B-022, B-023, B-025, B-026). A fake writes a stated stdout for
-/// each command derived from the root it runs on, so an answer is compared byte for byte with what the command wrote. Every test reads
-/// the tool list first and fails when the host offers none of the tool, so none passes on the error a missing tool is.
+/// <c>manifest</c>, <c>facts</c> and <c>trace</c> answer, the arguments they and <c>check</c> (its schema source and <c>strict</c>) pass
+/// on, the failures a command reports, a pin moved between two calls and a minted id with the command its call runs (0132-F4 B-003,
+/// B-004, B-005, B-006, B-007, B-010, B-012, B-014, B-022, B-023, B-025, B-026). A fake writes a stated stdout for each command derived
+/// from the root it runs on, so an answer is compared byte for byte with what the command wrote. Every test reads the tool list first and
+/// fails when the host offers none of the tool, so none passes on the error a missing tool is.
 /// </summary>
 [Trait("Tier", "Integration")]
 public sealed class McpHostReadingIntegrationTests
@@ -70,6 +70,26 @@ public sealed class McpHostReadingIntegrationTests
         // Then
         AcceptanceTool.McpFailure(answer).Should().BeNull();
         AcceptanceTool.McpTextBlocks(answer).Should().Equal(AcceptanceTool.FakeTools.ManifestOutput(AcceptanceTool.FakeTools.Pinned, tree.Root));
+    }
+
+    [Theory(Skip = "The fake tools are shell scripts, which Windows does not run.", SkipWhen = nameof(IsWindows))]
+    [ClassData(typeof(FactsPaths))]
+    public void ARepositoryWithAViolation_WhenFactsIsCalledWithOrWithoutAPath_ShouldAnswerWithExactlyWhatTheCommandPrintsForThatCall(string? path)
+    {
+        // Given
+        using var tree = new SpechtTree();
+        using AcceptanceTool.FakeTools tools = new FakeToolsFixture().WithPin(tree.Root);
+        AcceptanceTool.FakeTools.WriteSpecifications(tree.Root);
+        McpSessionStart start = new McpSessionFixture().WithRoot(tree.Root).WithTools(tools);
+
+        // When
+        using var session = AcceptanceTool.McpSession.Start(start.Root, start.Environment, start.Arguments);
+        var answer = session.CallTool(10, "facts", path is null ? null : new JsonObject { ["path"] = path });
+        session.Close();
+
+        // Then
+        AcceptanceTool.McpFailure(answer).Should().BeNull();
+        AcceptanceTool.McpTextBlocks(answer).Should().Equal(AcceptanceTool.FakeTools.FactsOutput(AcceptanceTool.FakeTools.Pinned, tree.Root, path));
     }
 
     [Fact(Skip = "The fake tools are shell scripts, which Windows does not run.", SkipWhen = nameof(IsWindows))]
@@ -157,7 +177,8 @@ public sealed class McpHostReadingIntegrationTests
     [ClassData(typeof(FailingToolCalls))]
     public void ACommandThatFails_WhenItsToolIsCalled_ShouldAnswerWithAnErrorWhoseTextIsStandardError(
         string tool,
-        string? rule,
+        string? argument,
+        string? value,
         string manifest,
         string message)
     {
@@ -178,7 +199,7 @@ public sealed class McpHostReadingIntegrationTests
 
         // When
         using var session = AcceptanceTool.McpSession.Start(start.Root, start.Environment, start.Arguments);
-        var answer = session.CallTool(10, tool, rule is null ? null : new JsonObject { ["rule"] = rule });
+        var answer = session.CallTool(10, tool, argument is null ? null : new JsonObject { [argument] = value });
         session.Close();
 
         // Then
