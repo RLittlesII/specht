@@ -2,7 +2,7 @@ id: "0501"
 type: task
 title: Mint work-item ids in one sequence with the epics
 
-status: in-progress
+status: done
 
 value: 4
 risk: 3
@@ -26,7 +26,7 @@ claims:
 
 created: "2026-12-16"
 updated: "2026-12-25"
-closed: null
+closed: "2026-12-25"
 
 summary: |
   As an agent session filing a work item, I want `specht mint item` to
