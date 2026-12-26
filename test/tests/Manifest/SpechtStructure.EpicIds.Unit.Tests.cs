@@ -16,7 +16,7 @@ public sealed class SpechtStructureEpicIdsUnitTests
     public void AnEpicGrammar_WhenItsExpressionIsTriedOnIds_ShouldMatchOnlyTheOnesItMatchesWhole(string grammar, string[] ids, string[] expected)
     {
         // Given
-        var structure = EngineServices.Parser().Parse($$"""{ "schemaVersion": "0.5.1", "identifiers": { "epic": "{{grammar}}" } }""");
+        var structure = EngineServices.Parser().Parse(new WorkItemManifestFixture().WithNoWorkItemFiles().WithEpicGrammar(grammar));
 
         // When
         var expression = structure.EpicIdExpression();

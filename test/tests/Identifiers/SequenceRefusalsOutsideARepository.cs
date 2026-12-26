@@ -1,4 +1,5 @@
 using Specht.Identifiers;
+using Specht.Tests.Shared;
 
 namespace Specht.Tests.Identifiers;
 
@@ -16,61 +17,69 @@ public sealed class SequenceRefusalsOutsideARepository : TheoryData<string, stri
     public SequenceRefusalsOutsideARepository()
     {
         const string Claim = """{ "schemaVersion": "0.5.1", "ids": { "claim": { "mint": { "strategy": "sequence" } } } }""";
+        string sequenced = new WorkItemManifestFixture().WithNoWorkItemFiles().WithAdr();
 
-        Add(Adr("""{ "strategy": "sequence", "encoding": "none" }"""), "adr", null, typeof(IdRefusedException));
-        Add(Adr("""{ "strategy": "sequence" }""", "0.5.0"), "adr", null, typeof(IdRefusedException));
-        Add(Adr("""{ "strategy": "sequence", "prefix": "ADR-" }"""), "adr", null, typeof(IdRefusedException));
+        Add(
+            new WorkItemManifestFixture().WithNoWorkItemFiles().WithAdr("""{ "strategy": "sequence", "encoding": "none" }"""),
+            "adr",
+            null,
+            typeof(IdRefusedException));
+        Add(new WorkItemManifestFixture().WithSchemaVersion("0.5.0").WithNoWorkItemFiles().WithAdr(), "adr", null, typeof(IdRefusedException));
+        Add(
+            new WorkItemManifestFixture().WithNoWorkItemFiles().WithAdr("""{ "strategy": "sequence", "prefix": "ADR-" }"""),
+            "adr",
+            null,
+            typeof(IdRefusedException));
         Add(Claim, "adr", null, typeof(IdNotOptedInException));
         Add(Claim, "claim", null, typeof(IdFeatureNotNamedException));
         Add(Claim, "claim", "features/two", typeof(IdFeatureNotFoundException));
         Add(Claim, "claim", "features/one", typeof(IdRepositoryNotFoundException));
-        Add(Adr("""{ "strategy": "sequence" }"""), "adr", null, typeof(IdRepositoryNotFoundException));
-        Add(Adr("""{ "strategy": "sequence", "sequence": { "start": 0 } }"""), "adr", null, typeof(IdRepositoryNotFoundException));
-        Add(Adr("""{ "strategy": "sequence", "sequence": { "width": 0 } }"""), "adr", null, typeof(IdRepositoryNotFoundException));
-        Add(Adr("""{ "strategy": "sequence", "sequence": 7 }"""), "adr", null, typeof(IdRepositoryNotFoundException));
+        Add(sequenced, "adr", null, typeof(IdRepositoryNotFoundException));
+        Add(
+            new WorkItemManifestFixture().WithNoWorkItemFiles().WithAdr("""{ "strategy": "sequence", "sequence": { "start": 0 } }"""),
+            "adr",
+            null,
+            typeof(IdRepositoryNotFoundException));
+        Add(
+            new WorkItemManifestFixture().WithNoWorkItemFiles().WithAdr("""{ "strategy": "sequence", "sequence": { "width": 0 } }"""),
+            "adr",
+            null,
+            typeof(IdRepositoryNotFoundException));
+        Add(
+            new WorkItemManifestFixture().WithNoWorkItemFiles().WithAdr("""{ "strategy": "sequence", "sequence": 7 }"""),
+            "adr",
+            null,
+            typeof(IdRepositoryNotFoundException));
 
-        Add(Item(Sequence), "item", null, typeof(IdRepositoryNotFoundException));
-        Add(Item("""{ "strategy": "sequence", "sequence": { "start": 0 } }"""), "item", null, typeof(IdRepositoryNotFoundException));
+        string item = new WorkItemManifestFixture().WithItem();
+        Add(item, "item", null, typeof(IdRepositoryNotFoundException));
+        Add(
+            new WorkItemManifestFixture().WithItem(mint: """{ "strategy": "sequence", "sequence": { "start": 0 } }"""),
+            "item",
+            null,
+            typeof(IdRepositoryNotFoundException));
         foreach (var folder in new[] { "features/one", "features/two", "absent" })
         {
-            Add(Item(Sequence), "item", folder, typeof(IdFeatureRefusedException));
+            Add(item, "item", folder, typeof(IdFeatureRefusedException));
         }
 
         foreach (var folder in new[] { null, "features/one", "absent" })
         {
-            Add(Adr(Sequence), "item", folder, typeof(IdNotOptedInException));
+            Add(sequenced, "item", folder, typeof(IdNotOptedInException));
             foreach (var mint in new[] { "{}", """{ "sequence": { "start": 1 } }""", """{ "strategy": 7 }""", "7" })
             {
-                Add(ItemWithNoFiles(mint), "item", folder, typeof(IdNotOptedInException));
+                Add(
+                    new WorkItemManifestFixture().WithNoWorkItemFiles().WithItem(mint: mint).WithAdr(),
+                    "item",
+                    folder,
+                    typeof(IdNotOptedInException));
             }
         }
 
-        Add(ItemWithNoFiles("""{ "sequence": { "start": 1 } }"""), "adr", null, typeof(IdRepositoryNotFoundException));
+        Add(
+            new WorkItemManifestFixture().WithNoWorkItemFiles().WithItem(mint: """{ "sequence": { "start": 1 } }""").WithAdr(),
+            "adr",
+            null,
+            typeof(IdRepositoryNotFoundException));
     }
-
-    private static string Item(string mint) =>
-        $$"""
-        {
-          "schemaVersion": "0.5.1",
-          "workItemFiles": ["**/.issue/*.yml"],
-          "workItemGrammar": "[0-9]{4}",
-          "ids": { "item": { "plain": "{id}", "id": "[0-9]{4}", "mint": {{mint}} } }
-        }
-        """;
-
-    private static string ItemWithNoFiles(string mint) =>
-        $$"""
-        {
-          "schemaVersion": "0.5.1",
-          "ids": {
-            "item": { "plain": "{id}", "id": "[0-9]{4}", "mint": {{mint}} },
-            "adr": { "mint": {{Sequence}} }
-          }
-        }
-        """;
-
-    private static string Adr(string mint, string pin = "0.5.1") =>
-        $$"""{ "schemaVersion": "{{pin}}", "ids": { "adr": { "mint": {{mint}} } } }""";
-
-    private const string Sequence = """{ "strategy": "sequence" }""";
 }

@@ -1,3 +1,5 @@
+using Specht.Tests.Shared;
+
 namespace Specht.Tests.Identifiers;
 
 /// <summary>
@@ -22,19 +24,16 @@ public sealed class RefusedSequenceMints : TheoryData<string, string, string?, s
         })
         {
             Add(
-                $$"""{ "schemaVersion": "0.5.1", "ids": { "adr": { "mint": { "strategy": "sequence", "sequence": {{settings}} } } } }""",
+                new WorkItemManifestFixture()
+                    .WithNoWorkItemFiles()
+                    .WithAdr($$"""{ "strategy": "sequence", "sequence": {{settings}} }"""),
                 "adr",
                 null,
                 null,
                 named);
         }
 
-        Add(
-            """{ "schemaVersion": "0.5.1", "ids": { "adr": { "mint": { "strategy": "sequence" } } } }""",
-            "adr",
-            null,
-            "9999-title.md",
-            "ids.adr.id");
+        Add(new WorkItemManifestFixture().WithNoWorkItemFiles().WithAdr(), "adr", null, "9999-title.md", "ids.adr.id");
         foreach (var type in new[] { "decision", "claim", "constraint", "openQuestion", "scenario" })
         {
             Add(
@@ -52,32 +51,15 @@ public sealed class RefusedSequenceMints : TheoryData<string, string, string?, s
         })
         {
             Add(
-                $$"""
-                {
-                  "schemaVersion": "0.5.1",
-                  "workItemFiles": ["**/.issue/*.yml"],
-                  "workItemGrammar": "[0-9]+",
-                  "ids": { "item": { "plain": "{id}", "id": "[0-9]{4}", "mint": { "strategy": "sequence", "sequence": {{settings}} } } }
-                }
-                """,
+                new WorkItemManifestFixture()
+                    .WithWorkItemGrammar("[0-9]+")
+                    .WithItem(mint: $$"""{ "strategy": "sequence", "sequence": {{settings}} }"""),
                 "item",
                 null,
                 null,
                 named);
         }
 
-        Add(
-            """
-            {
-              "schemaVersion": "0.5.1",
-              "workItemFiles": ["**/.issue/*.yml"],
-              "workItemGrammar": "[0-9]{4}",
-              "ids": { "item": { "plain": "WI-{id}", "id": "[0-9]{6}", "mint": { "strategy": "sequence" } } }
-            }
-            """,
-            "item",
-            null,
-            null,
-            "ids.item.id");
+        Add(new WorkItemManifestFixture().WithItem("WI-{id}", "[0-9]{6}"), "item", null, null, "ids.item.id");
     }
 }

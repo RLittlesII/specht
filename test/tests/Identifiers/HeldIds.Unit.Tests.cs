@@ -2,10 +2,8 @@ using System.IO.Abstractions.TestingHelpers;
 using AwesomeAssertions;
 using Specht.Discovery;
 using Specht.Identifiers;
-using Specht.Model;
 using Specht.Tests.Discovery;
 using Specht.Tests.Shared;
-using Specht.Tree;
 
 namespace Specht.Tests.Identifiers;
 
@@ -39,13 +37,10 @@ public sealed class HeldIdsUnitTests
         });
         var root = files.Path.GetFullPath("repo");
         var exclusions = EngineServices.Manifest(files, root).Discovery.Exclusions;
+        HeldIds heldIds = new HeldIdsFixture().WithFileSystem(files);
 
         // When
-        var held = new HeldIds(
-            new SpechtDiscovery(files, new UnexpectedChildProcess()),
-            new SpechtTreeStore(files),
-            new SpechtDocumentParser(new FrontmatterReader()),
-            new FeatureTagParser()).Of(type, root, new SpechtDiscoveryInputs([], exclusions, [], [], []), null);
+        var held = heldIds.Of(type, root, new SpechtDiscoveryInputs([], exclusions, [], [], []), null);
 
         // Then
         held.Should().Contain(expected);
@@ -63,15 +58,12 @@ public sealed class HeldIdsUnitTests
         });
         var root = files.Path.GetFullPath("repo");
         var inputs = EngineServices.Manifest(files, root).Discovery;
-        var discovery = new SpechtDiscovery(files, new UnexpectedChildProcess());
+        SpechtDiscovery discovery = new SpechtDiscoveryFixture().WithFileSystem(files);
         var listed = discovery.FindSpecifications(root, inputs).Single(static location => location.RelativePath == "features/two/.spec/README.md");
+        HeldIds heldIds = new HeldIdsFixture().WithFileSystem(files);
 
         // When
-        var feature = new HeldIds(
-            discovery,
-            new SpechtTreeStore(files),
-            new SpechtDocumentParser(new FrontmatterReader()),
-            new FeatureTagParser()).FeatureAt(root, inputs, "features/two");
+        var feature = heldIds.FeatureAt(root, inputs, "features/two");
 
         // Then
         feature.Should().Be(listed);
@@ -91,13 +83,10 @@ public sealed class HeldIdsUnitTests
         });
         var root = files.Path.GetFullPath("repo");
         var inputs = EngineServices.Manifest(files, root).Discovery;
+        HeldIds heldIds = new HeldIdsFixture().WithFileSystem(files);
 
         // When
-        var feature = new HeldIds(
-            new SpechtDiscovery(files, new UnexpectedChildProcess()),
-            new SpechtTreeStore(files),
-            new SpechtDocumentParser(new FrontmatterReader()),
-            new FeatureTagParser()).FeatureAt(root, inputs, folder);
+        var feature = heldIds.FeatureAt(root, inputs, folder);
 
         // Then
         feature.Should().BeNull();
@@ -121,15 +110,12 @@ public sealed class HeldIdsUnitTests
         });
         var root = files.Path.GetFullPath("repo");
         var inputs = EngineServices.Manifest(files, root).Discovery;
-        var discovery = new SpechtDiscovery(files, new UnexpectedChildProcess());
+        SpechtDiscovery discovery = new SpechtDiscoveryFixture().WithFileSystem(files);
         var feature = discovery.FindSpecifications(root, inputs).Single();
+        HeldIds heldIds = new HeldIdsFixture().WithFileSystem(files);
 
         // When
-        var held = new HeldIds(
-            discovery,
-            new SpechtTreeStore(files),
-            new SpechtDocumentParser(new FrontmatterReader()),
-            new FeatureTagParser()).Of(type, root, inputs, feature);
+        var held = heldIds.Of(type, root, inputs, feature);
 
         // Then
         held.Should().Contain(expected);
@@ -147,15 +133,12 @@ public sealed class HeldIdsUnitTests
         });
         var root = files.Path.GetFullPath("repo");
         var inputs = EngineServices.Manifest(files, root).Discovery;
-        var discovery = new SpechtDiscovery(files, new UnexpectedChildProcess());
+        SpechtDiscovery discovery = new SpechtDiscoveryFixture().WithFileSystem(files);
         var feature = discovery.FindSpecifications(root, inputs).Single();
+        HeldIds heldIds = new HeldIdsFixture().WithFileSystem(files);
 
         // When
-        var prefix = new HeldIds(
-            discovery,
-            new SpechtTreeStore(files),
-            new SpechtDocumentParser(new FrontmatterReader()),
-            new FeatureTagParser()).ClaimPrefixOf(root, feature, key);
+        var prefix = heldIds.ClaimPrefixOf(root, feature, key);
 
         // Then
         prefix.Should().Be(expected);
@@ -172,13 +155,10 @@ public sealed class HeldIdsUnitTests
         tree.AddFile("repo/.specht/manifest.json", new MockFileData(members));
         var root = tree.Path.GetFullPath("repo");
         var structure = EngineServices.Manifest(tree, root);
+        HeldIds heldIds = new HeldIdsFixture().WithFileSystem(tree);
 
         // When
-        var numbers = new HeldIds(
-            new SpechtDiscovery(tree, new UnexpectedChildProcess()),
-            new SpechtTreeStore(tree),
-            new SpechtDocumentParser(new FrontmatterReader()),
-            new FeatureTagParser()).SharedNumbersOf(root, structure, head);
+        var numbers = heldIds.SharedNumbersOf(root, structure, head);
 
         // Then
         numbers.Should().BeEquivalentTo(expected);

@@ -1,3 +1,5 @@
+using Specht.Tests.Shared;
+
 namespace Specht.Tests.Identifiers;
 
 /// <summary>
@@ -12,74 +14,64 @@ public sealed class SharedNumbers : TheoryData<string, string, string[], string[
     /// <summary>Initializes one row per kind of tree.</summary>
     public SharedNumbers()
     {
-        Add(
-            Manifest("[0-9]{4}"),
-            string.Empty,
-            [Item(".issue/0007-title.yml"), Item("src/area/.issue/0497-title.yml"), Epic("0500")],
-            ["0007", "0497", "0500"]);
-        Add(
-            Manifest("[A-Za-z]+-[0-9]{4}"),
-            "ITEM-",
-            [Item(".issue/ITEM-0497-title.yml"), Item(".issue/item-0498-title.yml"), Item(".issue/TASK-0600-title.yml"), Epic("0500")],
-            ["0497", "0498", "0500"]);
-        Add(
-            Manifest("[^.]+", "^.+$"),
-            string.Empty,
-            [
-                Item(".issue/0497.yml"),
-                Item(".issue/0001-x.yml"),
-                Item(".issue/0600a.yml"),
-                Item(".issue/\u0660\u0667\u0660\u0660.yml"),
-                Epic("0500"),
-                Epic("0800-x"),
-                Epic("E0900"),
-            ],
-            ["0497", "0500"]);
-        Add(Manifest("ITEM-[0-9]*"), "ITEM-", [Item(".issue/ITEM-0497-title.yml"), Item(".issue/ITEM-title.yml")], ["0497"]);
-        Add(
-            Manifest("[0-9]{4}"),
-            string.Empty,
-            [
-                Item(".issue/0497-title.yml"),
-                Item(".issue/notes.yml"),
-                Epic("0500"),
-                Epic("06000"),
-                "repo/epics/none/epic.md|---\ntype: epic\n---\n",
-                "repo/epics/bare/epic.md|# Epic 0700\n",
-            ],
-            ["0497", "0500"]);
-        Add(Manifest("[0-9]{4}", null), string.Empty, [Item(".issue/0497-title.yml"), Epic("0500")], ["0497"]);
-        Add(
-            Manifest("[0-9]{4}"),
-            string.Empty,
-            [
-                Item(".issue/0497-title.yml"),
-                Item("skipped/.issue/0600-title.yml"),
-                Item(".spec/.issue/0601-title.yml"),
-                Epic("0500"),
-                "repo/epics/skipped/epic.md|---\nid: \"0700\"\n---\n",
-            ],
-            ["0497", "0500"]);
-        Add(Manifest("[0-9]{4}"), string.Empty, [Epic("0500")], ["0500"]);
-        Add(Manifest("[0-9]{4}"), string.Empty, [Item(".issue/0497-title.yml")], ["0497"]);
-        Add(Manifest("[0-9]{4}"), string.Empty, [], []);
-    }
+        const string FourDigits = "[0-9]{4}";
+        const string EpicGrammar = "^[0-9]{4}$";
 
-    private static string Manifest(string grammar, string? epic = "^[0-9]{4}$") =>
-        $$"""
+        foreach (var (grammar, epicGrammar, head, items, epics, others, expected) in new (string, string?, string, string[], string[], string[], string[])[]
         {
-          "schemaVersion": "0.5.1",
-          {{(epic is null ? string.Empty : $$"""
-            "identifiers": { "epic": "{{epic}}" },
-            """)}}
-          "exclusions": ["skipped", "/.spec"],
-          "epicFiles": ["epics/**/epic.md"],
-          "workItemFiles": ["**/.issue/*.yml"],
-          "workItemGrammar": "{{grammar}}"
+            (FourDigits, EpicGrammar, string.Empty, [".issue/0007-title.yml", "src/area/.issue/0497-title.yml"], ["0500"], [], ["0007", "0497", "0500"]),
+            (
+                "[A-Za-z]+-[0-9]{4}",
+                EpicGrammar,
+                "ITEM-",
+                [".issue/ITEM-0497-title.yml", ".issue/item-0498-title.yml", ".issue/TASK-0600-title.yml"],
+                ["0500"],
+                [],
+                ["0497", "0498", "0500"]),
+            (
+                "[^.]+",
+                "^.+$",
+                string.Empty,
+                [".issue/0497.yml", ".issue/0001-x.yml", ".issue/0600a.yml", ".issue/\u0660\u0667\u0660\u0660.yml"],
+                ["0500", "0800-x", "E0900"],
+                [],
+                ["0497", "0500"]),
+            ("ITEM-[0-9]*", EpicGrammar, "ITEM-", [".issue/ITEM-0497-title.yml", ".issue/ITEM-title.yml"], [], [], ["0497"]),
+            (
+                FourDigits,
+                EpicGrammar,
+                string.Empty,
+                [".issue/0497-title.yml", ".issue/notes.yml"],
+                ["0500", "06000"],
+                ["repo/epics/none/epic.md|---\ntype: epic\n---\n", "repo/epics/bare/epic.md|# Epic 0700\n"],
+                ["0497", "0500"]),
+            (FourDigits, null, string.Empty, [".issue/0497-title.yml"], ["0500"], [], ["0497"]),
+            (
+                FourDigits,
+                EpicGrammar,
+                string.Empty,
+                [".issue/0497-title.yml", "skipped/.issue/0600-title.yml", ".spec/.issue/0601-title.yml"],
+                ["0500"],
+                ["repo/epics/skipped/epic.md|---\nid: \"0700\"\n---\n"],
+                ["0497", "0500"]),
+            (FourDigits, EpicGrammar, string.Empty, [], ["0500"], [], ["0500"]),
+            (FourDigits, EpicGrammar, string.Empty, [".issue/0497-title.yml"], [], [], ["0497"]),
+            (FourDigits, EpicGrammar, string.Empty, [], [], [], []),
+        })
+        {
+            Add(
+                new WorkItemManifestFixture()
+                    .WithWorkItemGrammar(grammar)
+                    .WithEpicGrammar(epicGrammar)
+                    .WithEpicFiles("epics/**/epic.md")
+                    .WithExclusions("skipped", "/.spec"),
+                head,
+                [
+                    .. items.Select(static path => $"repo/{path}|title: Held\n"),
+                    .. epics.Select(static id => $"repo/epics/{id}-epic/epic.md|---\nid: \"{id}\"\n---\n"),
+                    .. others,
+                ],
+                expected);
         }
-        """;
-
-    private static string Item(string path) => $"repo/{path}|title: Held\n";
-
-    private static string Epic(string id) => $"repo/epics/{id}-epic/epic.md|---\nid: \"{id}\"\n---\n";
+    }
 }

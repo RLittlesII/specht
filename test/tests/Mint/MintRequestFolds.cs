@@ -1,3 +1,5 @@
+using Specht.Tests.Shared;
+
 namespace Specht.Tests.Mint;
 
 /// <summary>
@@ -102,27 +104,21 @@ public sealed class MintRequestFolds : TheoryData<string?, string, string?, bool
             """,
             "adr", null, true, 0);
 
-        const string Files = """
-            "workItemFiles": ["**/.issue/*.yml"], "workItemGrammar": "[0-9]{4}",
-            """;
-        Add(Item(Files, "sequence"), "item", "features/one", true, 2);
-        Add(Item(Files, "sequence"), "item", "absent", true, 2);
-        Add("""{ "schemaVersion": "0.5.1" }""", "item", "features/one", true, 4);
-        Add("""{ "schemaVersion": "0.5.1" }""", "item", null, true, 4);
-        foreach (var refused in new[] { Item(Files, "nanoid"), Item(string.Empty, "sequence") })
+        string sequenced = new WorkItemManifestFixture().WithItem();
+        string notOptedIn = new WorkItemManifestFixture().WithNoWorkItemFiles();
+        Add(sequenced, "item", "features/one", true, 2);
+        Add(sequenced, "item", "absent", true, 2);
+        Add(notOptedIn, "item", "features/one", true, 4);
+        Add(notOptedIn, "item", null, true, 4);
+        foreach (string refused in new[]
+        {
+            new WorkItemManifestFixture().WithItem(mint: """{ "strategy": "nanoid" }"""),
+            new WorkItemManifestFixture().WithNoWorkItemFiles().WithItem(),
+        })
         {
             Add(refused, "item", null, true, 3);
             Add(refused, "item", "features/one", true, 3);
             Add(refused, "lesson", null, true, 3);
         }
     }
-
-    private static string Item(string files, string strategy) =>
-        $$"""
-        {
-          "schemaVersion": "0.5.1",
-          {{files}}
-          "ids": { "item": { "plain": "{id}", "id": "[0-9]{4}", "mint": { "strategy": "{{strategy}}" } } }
-        }
-        """;
 }

@@ -1,14 +1,10 @@
 using System.IO.Abstractions.TestingHelpers;
 using System.Text.Json.Nodes;
 using AwesomeAssertions;
-using Specht.Discovery;
 using Specht.Identifiers;
 using Specht.Manifest;
-using Specht.Model;
-using Specht.Tests.Discovery;
 using Specht.Tests.Mint;
 using Specht.Tests.Shared;
-using Specht.Tree;
 
 namespace Specht.Tests.Identifiers;
 
@@ -58,15 +54,7 @@ public sealed class MinterUnitTests
               }
             }
             """)!.AsObject();
-        var minter = new Minter(
-            new FixedRandomSource(1),
-            new HeldIds(
-                new SpechtDiscovery(new MockFileSystem(), new UnexpectedChildProcess()),
-                new SpechtTreeStore(new MockFileSystem()),
-                new SpechtDocumentParser(new FrontmatterReader()),
-                new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime),
-            new SequenceStateStore(new MockFileSystem()));
+        Minter minter = new MinterFixture().WithRandomSource(new FixedRandomSource(1));
 
         // When
         var adr = minter.Mint(new SpechtManifestDocument(EngineServices.Parser().Parse(ManifestBelowIds), manifest), "adr", ".", null);
@@ -112,15 +100,7 @@ public sealed class MinterUnitTests
             manifest["mint"]!["adr"]!["nanoid"] = JsonNode.Parse(nanoid);
         }
 
-        var minter = new Minter(
-            new FixedRandomSource(1, 0),
-            new HeldIds(
-                new SpechtDiscovery(new MockFileSystem(), new UnexpectedChildProcess()),
-                new SpechtTreeStore(new MockFileSystem()),
-                new SpechtDocumentParser(new FrontmatterReader()),
-                new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime),
-            new SequenceStateStore(new MockFileSystem()));
+        Minter minter = new MinterFixture().WithRandomSource(new FixedRandomSource(1, 0));
 
         // When
         var id = minter.Mint(new SpechtManifestDocument(EngineServices.Parser().Parse(ManifestBelowIds), manifest), "adr", ".", null);
@@ -147,15 +127,10 @@ public sealed class MinterUnitTests
         }
 
         var random = new FixedRandomSource(0);
+        Minter minter = new MinterFixture().WithRandomSource(random);
 
         // When
-        var mintAdr = () => new Minter(
-            random, new HeldIds(
-                new SpechtDiscovery(new MockFileSystem(), new UnexpectedChildProcess()),
-                new SpechtTreeStore(new MockFileSystem()),
-                new SpechtDocumentParser(new FrontmatterReader()),
-                new FeatureTagParser()), new FixedClock(FixedClock.CheckTime), new SequenceStateStore(new MockFileSystem()))
-            .Mint(new SpechtManifestDocument(EngineServices.Parser().Parse(ManifestBelowIds), manifest), "adr", ".", null);
+        var mintAdr = () => minter.Mint(new SpechtManifestDocument(EngineServices.Parser().Parse(ManifestBelowIds), manifest), "adr", ".", null);
 
         // Then
         mintAdr.Should().Throw<IdRefusedException>();
@@ -179,17 +154,10 @@ public sealed class MinterUnitTests
             manifest["mint"] = JsonNode.Parse(mint);
         }
 
+        Minter minter = new MinterFixture();
+
         // When
-        var mintAdr = () => new Minter(
-            new FixedRandomSource(0),
-            new HeldIds(
-                new SpechtDiscovery(new MockFileSystem(), new UnexpectedChildProcess()),
-                new SpechtTreeStore(new MockFileSystem()),
-                new SpechtDocumentParser(new FrontmatterReader()),
-                new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime),
-            new SequenceStateStore(new MockFileSystem()))
-            .Mint(new SpechtManifestDocument(EngineServices.Parser().Parse(ManifestBelowIds), manifest), "adr", ".", null);
+        var mintAdr = () => minter.Mint(new SpechtManifestDocument(EngineServices.Parser().Parse(ManifestBelowIds), manifest), "adr", ".", null);
 
         // Then
         mintAdr.Should().Throw<IdNotOptedInException>();
@@ -209,15 +177,10 @@ public sealed class MinterUnitTests
             """)!.AsObject();
         manifest["mint"] = new JsonObject { ["adr"] = JsonNode.Parse(entry) };
         var random = new FixedRandomSource(0);
+        Minter minter = new MinterFixture().WithRandomSource(random);
 
         // When
-        var mintAdr = () => new Minter(
-            random, new HeldIds(
-                new SpechtDiscovery(new MockFileSystem(), new UnexpectedChildProcess()),
-                new SpechtTreeStore(new MockFileSystem()),
-                new SpechtDocumentParser(new FrontmatterReader()),
-                new FeatureTagParser()), new FixedClock(FixedClock.CheckTime), new SequenceStateStore(new MockFileSystem()))
-            .Mint(new SpechtManifestDocument(EngineServices.Parser().Parse(ManifestBelowIds), manifest), "adr", ".", null);
+        var mintAdr = () => minter.Mint(new SpechtManifestDocument(EngineServices.Parser().Parse(ManifestBelowIds), manifest), "adr", ".", null);
 
         // Then
         mintAdr.Should().Throw<IdNotOptedInException>();
@@ -239,15 +202,10 @@ public sealed class MinterUnitTests
             """)!.AsObject();
         manifest["mint"]!["adr"]!["strategy"] = strategy;
         var random = new FixedRandomSource(0);
+        Minter minter = new MinterFixture().WithRandomSource(random);
 
         // When
-        var mintAdr = () => new Minter(
-            random, new HeldIds(
-                new SpechtDiscovery(new MockFileSystem(), new UnexpectedChildProcess()),
-                new SpechtTreeStore(new MockFileSystem()),
-                new SpechtDocumentParser(new FrontmatterReader()),
-                new FeatureTagParser()), new FixedClock(FixedClock.CheckTime), new SequenceStateStore(new MockFileSystem()))
-            .Mint(new SpechtManifestDocument(EngineServices.Parser().Parse(ManifestBelowIds), manifest), "adr", ".", null);
+        var mintAdr = () => minter.Mint(new SpechtManifestDocument(EngineServices.Parser().Parse(ManifestBelowIds), manifest), "adr", ".", null);
 
         // Then
         mintAdr.Should().Throw<IdRefusedException>();
@@ -261,18 +219,10 @@ public sealed class MinterUnitTests
         // Given
         var document = JsonNode.Parse(manifest)!.AsObject();
         var random = new FixedRandomSource(0);
+        Minter minter = new MinterFixture().WithRandomSource(random);
 
         // When
-        var mint = () => new Minter(
-            random,
-            new HeldIds(
-                new SpechtDiscovery(new MockFileSystem(), new UnexpectedChildProcess()),
-                new SpechtTreeStore(new MockFileSystem()),
-                new SpechtDocumentParser(new FrontmatterReader()),
-                new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime),
-            new SequenceStateStore(new MockFileSystem()))
-            .Mint(new SpechtManifestDocument(EngineServices.Parser().Parse(ManifestBelowIds), document), type, ".", null);
+        var mint = () => minter.Mint(new SpechtManifestDocument(EngineServices.Parser().Parse(ManifestBelowIds), document), type, ".", null);
 
         // Then
         mint.Should().Throw<IdRefusedException>().Which.Should().NotBeOfType<IdNotOptedInException>();
@@ -297,17 +247,10 @@ public sealed class MinterUnitTests
             manifest["mint"]![name] = entry?.DeepClone();
         }
 
+        Minter minter = new MinterFixture();
+
         // When
-        var id = new Minter(
-            new FixedRandomSource(0),
-            new HeldIds(
-                new SpechtDiscovery(new MockFileSystem(), new UnexpectedChildProcess()),
-                new SpechtTreeStore(new MockFileSystem()),
-                new SpechtDocumentParser(new FrontmatterReader()),
-                new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime),
-            new SequenceStateStore(new MockFileSystem()))
-            .Mint(new SpechtManifestDocument(EngineServices.Parser().Parse(ManifestBelowIds), manifest), "adr", ".", null);
+        var id = minter.Mint(new SpechtManifestDocument(EngineServices.Parser().Parse(ManifestBelowIds), manifest), "adr", ".", null);
 
         // Then
         id.Should().Be("zzz");
@@ -321,18 +264,10 @@ public sealed class MinterUnitTests
         // Given
         var document = JsonNode.Parse(manifest)!.AsObject();
         var random = new FixedRandomSource(0);
+        Minter minter = new MinterFixture().WithRandomSource(random);
 
         // When
-        var mint = () => new Minter(
-            random,
-            new HeldIds(
-                new SpechtDiscovery(new MockFileSystem(), new UnexpectedChildProcess()),
-                new SpechtTreeStore(new MockFileSystem()),
-                new SpechtDocumentParser(new FrontmatterReader()),
-                new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime),
-            new SequenceStateStore(new MockFileSystem()))
-            .Mint(new SpechtManifestDocument(EngineServices.Parser().Parse(ManifestBelowIds), document), type, ".", null);
+        var mint = () => minter.Mint(new SpechtManifestDocument(EngineServices.Parser().Parse(ManifestBelowIds), document), type, ".", null);
 
         // Then
         mint.Should().ThrowExactly<IdRefusedException>();
@@ -346,18 +281,10 @@ public sealed class MinterUnitTests
         // Given
         var document = JsonNode.Parse(manifest)!.AsObject();
         var random = new FixedRandomSource(0);
+        Minter minter = new MinterFixture().WithRandomSource(random);
 
         // When
-        var mint = () => new Minter(
-            random,
-            new HeldIds(
-                new SpechtDiscovery(new MockFileSystem(), new UnexpectedChildProcess()),
-                new SpechtTreeStore(new MockFileSystem()),
-                new SpechtDocumentParser(new FrontmatterReader()),
-                new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime),
-            new SequenceStateStore(new MockFileSystem()))
-            .Mint(new SpechtManifestDocument(EngineServices.Parser().Parse(ManifestBelowIds), document), type, ".", null);
+        var mint = () => minter.Mint(new SpechtManifestDocument(EngineServices.Parser().Parse(ManifestBelowIds), document), type, ".", null);
 
         // Then
         mint.Should().Throw<IdNotOptedInException>();
@@ -376,15 +303,7 @@ public sealed class MinterUnitTests
               "mint": { "adr": { "strategy": "nanoid", "nanoid": { "alphabet": "ab", "size": 2 }, "prefix": "ADR-" } }
             }
             """)!.AsObject();
-        var minter = new Minter(
-            new FixedRandomSource(1),
-            new HeldIds(
-                new SpechtDiscovery(new MockFileSystem(), new UnexpectedChildProcess()),
-                new SpechtTreeStore(new MockFileSystem()),
-                new SpechtDocumentParser(new FrontmatterReader()),
-                new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime),
-            new SequenceStateStore(new MockFileSystem()));
+        Minter minter = new MinterFixture().WithRandomSource(new FixedRandomSource(1));
 
         // When
         var id = minter.Mint(new SpechtManifestDocument(EngineServices.Parser().Parse(ManifestBelowIds), manifest), "adr", ".", null);
@@ -409,12 +328,7 @@ public sealed class MinterUnitTests
         {
             ["repo/.spec/adr/ADR-x-held.md"] = new("# Held\n"),
         });
-        var minter = new Minter(
-            new FixedRandomSource(0, 1), new HeldIds(
-                new SpechtDiscovery(files, new UnexpectedChildProcess()),
-                new SpechtTreeStore(files),
-                new SpechtDocumentParser(new FrontmatterReader()),
-                new FeatureTagParser()), new FixedClock(FixedClock.CheckTime), new SequenceStateStore(new MockFileSystem()));
+        Minter minter = new MinterFixture().WithRandomSource(new FixedRandomSource(0, 1)).WithFileSystem(files);
 
         // When
         var id = minter.Mint(
@@ -437,15 +351,10 @@ public sealed class MinterUnitTests
             }
             """)!.AsObject();
         var random = new FixedRandomSource(0);
+        Minter minter = new MinterFixture().WithRandomSource(random);
 
         // When
-        var mintAdr = () => new Minter(
-            random, new HeldIds(
-                new SpechtDiscovery(new MockFileSystem(), new UnexpectedChildProcess()),
-                new SpechtTreeStore(new MockFileSystem()),
-                new SpechtDocumentParser(new FrontmatterReader()),
-                new FeatureTagParser()), new FixedClock(FixedClock.CheckTime), new SequenceStateStore(new MockFileSystem()))
-            .Mint(new SpechtManifestDocument(EngineServices.Parser().Parse(ManifestBelowIds), manifest), "adr", ".", null);
+        var mintAdr = () => minter.Mint(new SpechtManifestDocument(EngineServices.Parser().Parse(ManifestBelowIds), manifest), "adr", ".", null);
 
         // Then
         mintAdr.Should().Throw<IdRefusedException>();
@@ -472,15 +381,7 @@ public sealed class MinterUnitTests
               }
             }
             """)!.AsObject();
-        var minter = new Minter(
-            new FixedRandomSource(1),
-            new HeldIds(
-                new SpechtDiscovery(new MockFileSystem(), new UnexpectedChildProcess()),
-                new SpechtTreeStore(new MockFileSystem()),
-                new SpechtDocumentParser(new FrontmatterReader()),
-                new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime),
-            new SequenceStateStore(new MockFileSystem()));
+        Minter minter = new MinterFixture().WithRandomSource(new FixedRandomSource(1));
 
         // When
         var id = minter.Mint(new SpechtManifestDocument(EngineServices.Parser().Parse(ManifestBelowIds), manifest), "adr", ".", null);
@@ -506,14 +407,7 @@ public sealed class MinterUnitTests
             ["repo/.spec/adr/033y1mp000000-held.md"] = new("# Held\n"),
         });
         var clock = new FixedClock(FixedClock.CheckTime, FixedClock.CheckTime.AddMilliseconds(-1));
-        var minter = new Minter(
-            new FixedRandomSource(0),
-            new HeldIds(
-                new SpechtDiscovery(files, new UnexpectedChildProcess()),
-                new SpechtTreeStore(files),
-                new SpechtDocumentParser(new FrontmatterReader()),
-                new FeatureTagParser()),
-            clock, new SequenceStateStore(new MockFileSystem()));
+        Minter minter = new MinterFixture().WithFileSystem(files).WithClock(clock);
 
         // When
         var mint = () => minter.Mint(
@@ -536,15 +430,10 @@ public sealed class MinterUnitTests
             }
             """)!.AsObject();
         var random = new FixedRandomSource(0);
+        Minter minter = new MinterFixture().WithRandomSource(random);
 
         // When
-        var mintAdr = () => new Minter(
-            random, new HeldIds(
-                new SpechtDiscovery(new MockFileSystem(), new UnexpectedChildProcess()),
-                new SpechtTreeStore(new MockFileSystem()),
-                new SpechtDocumentParser(new FrontmatterReader()),
-                new FeatureTagParser()), new FixedClock(FixedClock.CheckTime), new SequenceStateStore(new MockFileSystem()))
-            .Mint(new SpechtManifestDocument(EngineServices.Parser().Parse(ManifestBelowIds), manifest), "adr", ".", null);
+        var mintAdr = () => minter.Mint(new SpechtManifestDocument(EngineServices.Parser().Parse(ManifestBelowIds), manifest), "adr", ".", null);
 
         // Then
         mintAdr.Should().Throw<IdRefusedException>();
@@ -568,15 +457,7 @@ public sealed class MinterUnitTests
             ["repo/.spec/adr/a-held.md"] = new("# Held\n"),
         });
         var random = new FixedRandomSource(0, 1);
-        var minter = new Minter(
-            random,
-            new HeldIds(
-                new SpechtDiscovery(files, new UnexpectedChildProcess()),
-                new SpechtTreeStore(files),
-                new SpechtDocumentParser(new FrontmatterReader()),
-                new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime),
-            new SequenceStateStore(new MockFileSystem()));
+        Minter minter = new MinterFixture().WithRandomSource(random).WithFileSystem(files);
 
         // When
         var mintAdr = () => minter.Mint(
@@ -600,15 +481,7 @@ public sealed class MinterUnitTests
               "mint": { "@type@": { "strategy": "nanoid", "nanoid": { "alphabet": "ab", "size": 2 } } }
             }
             """.Replace("@type@", type, StringComparison.Ordinal))!.AsObject();
-        var minter = new Minter(
-            new FixedRandomSource(0),
-            new HeldIds(
-                new SpechtDiscovery(new MockFileSystem(), new UnexpectedChildProcess()),
-                new SpechtTreeStore(new MockFileSystem()),
-                new SpechtDocumentParser(new FrontmatterReader()),
-                new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime),
-            new SequenceStateStore(new MockFileSystem()));
+        Minter minter = new MinterFixture();
 
         // When
         var mint = () => minter.Mint(new SpechtManifestDocument(EngineServices.Parser().Parse(ManifestBelowIds), manifest), type, ".", null);
@@ -638,15 +511,7 @@ public sealed class MinterUnitTests
             ["repo/epics/0002-epic/F1-feature/spec.md"] = new("# Specification: F1\n"),
         });
         var root = files.Path.GetFullPath("repo");
-        var minter = new Minter(
-            new FixedRandomSource(0),
-            new HeldIds(
-                new SpechtDiscovery(files, new UnexpectedChildProcess()),
-                new SpechtTreeStore(files),
-                new SpechtDocumentParser(new FrontmatterReader()),
-                new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime),
-            new SequenceStateStore(new MockFileSystem()));
+        Minter minter = new MinterFixture().WithFileSystem(files);
 
         // When
         var mint = () => minter.Mint(new SpechtManifestDocument(EngineServices.Manifest(files, root), manifest), "claim", root, folder);
@@ -662,15 +527,7 @@ public sealed class MinterUnitTests
     {
         // Given
         var document = JsonNode.Parse(manifest)!.AsObject();
-        var minter = new Minter(
-            new FixedRandomSource(0),
-            new HeldIds(
-                new SpechtDiscovery(new MockFileSystem(), new UnexpectedChildProcess()),
-                new SpechtTreeStore(new MockFileSystem()),
-                new SpechtDocumentParser(new FrontmatterReader()),
-                new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime),
-            new SequenceStateStore(new MockFileSystem()));
+        Minter minter = new MinterFixture();
 
         // When
         var mint = () => minter.Mint(new SpechtManifestDocument(EngineServices.Parser().Parse(ManifestBelowIds), document), type, ".", feature);
@@ -705,15 +562,7 @@ public sealed class MinterUnitTests
             ["repo/features/one/.spec/one.feature"] = new("Feature: it\n\n  @S-x\n  Scenario: It is held\n    Given a thing\n"),
         });
         var root = files.Path.GetFullPath("repo");
-        var minter = new Minter(
-            new FixedRandomSource(0, 1),
-            new HeldIds(
-                new SpechtDiscovery(files, new UnexpectedChildProcess()),
-                new SpechtTreeStore(files),
-                new SpechtDocumentParser(new FrontmatterReader()),
-                new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime),
-            new SequenceStateStore(new MockFileSystem()));
+        Minter minter = new MinterFixture().WithRandomSource(new FixedRandomSource(0, 1)).WithFileSystem(files);
 
         // When
         var id = minter.Mint(new SpechtManifestDocument(EngineServices.Manifest(files, root), manifest), type, root, "features/one");
@@ -733,18 +582,10 @@ public sealed class MinterUnitTests
               "mint": { "widget": { "strategy": "nanoid", "nanoid": { "size": 6 } } }
             }
             """)!.AsObject();
+        Minter minter = new MinterFixture();
 
         // When
-        var mintWidget = () => new Minter(
-            new FixedRandomSource(0),
-            new HeldIds(
-                new SpechtDiscovery(new MockFileSystem(), new UnexpectedChildProcess()),
-                new SpechtTreeStore(new MockFileSystem()),
-                new SpechtDocumentParser(new FrontmatterReader()),
-                new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime),
-            new SequenceStateStore(new MockFileSystem()))
-            .Mint(new SpechtManifestDocument(EngineServices.Parser().Parse(ManifestBelowIds), manifest), "widget", ".", null);
+        var mintWidget = () => minter.Mint(new SpechtManifestDocument(EngineServices.Parser().Parse(ManifestBelowIds), manifest), "widget", ".", null);
 
         // Then
         mintWidget.Should().Throw<IdNotOptedInException>();

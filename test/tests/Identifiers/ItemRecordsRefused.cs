@@ -1,3 +1,5 @@
+using Specht.Tests.Shared;
+
 namespace Specht.Tests.Identifiers;
 
 /// <summary>
@@ -12,29 +14,21 @@ public sealed class ItemRecordsRefused : TheoryData<string, string, string?, str
     /// <summary>Initializes one row per manifest and request.</summary>
     public ItemRecordsRefused()
     {
-        foreach (var (files, mint, key) in new[]
+        foreach (var (declared, mint, key) in new[]
         {
-            (Files, """{ "strategy": "nanoid" }""", "ids.item.mint.strategy"),
-            (Files, """{ "strategy": "snowflake" }""", "ids.item.mint.strategy"),
-            (Files, """{ "strategy": "unknown" }""", "ids.item.mint.strategy"),
-            (string.Empty, """{ "strategy": "nanoid" }""", "ids.item.mint.strategy"),
-            (string.Empty, """{ "strategy": "sequence" }""", "workItemFiles"),
-            (Files, """{ "strategy": "sequence", "prefix": "ITEM-" }""", "ids.item.mint.prefix"),
-            (Files, """{ "strategy": "nanoid", "prefix": "ITEM-" }""", "ids.item.mint.prefix"),
-            (string.Empty, """{ "strategy": "sequence", "prefix": "ITEM-" }""", "ids.item.mint.prefix"),
+            (true, """{ "strategy": "nanoid" }""", "ids.item.mint.strategy"),
+            (true, """{ "strategy": "snowflake" }""", "ids.item.mint.strategy"),
+            (true, """{ "strategy": "unknown" }""", "ids.item.mint.strategy"),
+            (false, """{ "strategy": "nanoid" }""", "ids.item.mint.strategy"),
+            (false, """{ "strategy": "sequence" }""", "workItemFiles"),
+            (true, """{ "strategy": "sequence", "prefix": "ITEM-" }""", "ids.item.mint.prefix"),
+            (true, """{ "strategy": "nanoid", "prefix": "ITEM-" }""", "ids.item.mint.prefix"),
+            (false, """{ "strategy": "sequence", "prefix": "ITEM-" }""", "ids.item.mint.prefix"),
         })
         {
-            var manifest =
-                $$"""
-                {
-                  "schemaVersion": "0.5.1",
-                  {{files}}
-                  "ids": {
-                    "item": { "plain": "{id}", "id": "[0-9]{4}", "mint": {{mint}} },
-                    "adr": { "mint": { "strategy": "nanoid" } }
-                  }
-                }
-                """;
+            var files = declared ? new WorkItemManifestFixture() : new WorkItemManifestFixture().WithNoWorkItemFiles();
+            string manifest = files.WithItem(mint: mint).WithAdr("""{ "strategy": "nanoid" }""");
+
             Add(manifest, "item", null, key);
             Add(manifest, "item", "absent", key);
             Add(manifest, "adr", null, key);
@@ -42,8 +36,4 @@ public sealed class ItemRecordsRefused : TheoryData<string, string, string?, str
             Add(manifest, "claim", "absent", key);
         }
     }
-
-    private const string Files = """
-        "workItemFiles": ["**/.issue/*.yml"], "workItemGrammar": "[0-9]{4}",
-        """;
 }

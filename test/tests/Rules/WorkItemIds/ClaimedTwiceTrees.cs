@@ -1,3 +1,5 @@
+using Specht.Tests.Shared;
+
 namespace Specht.Tests.Rules.WorkItemIds;
 
 /// <summary>
@@ -38,7 +40,7 @@ public sealed class ClaimedTwiceTrees : TheoryData<string, string[], string[], s
             [Finding("0101", workItemAndEpic[0], 0, workItemAndEpic, FourDigits), Finding("0101", workItemAndEpic[1], 2, workItemAndEpic, FourDigits)]);
         Add(WorkItems, workItemAndEpic, workItemAndEpicTexts, []);
         Add(
-            """{ "workItemFiles": ["**/.issue/*.yml"], "workItemGrammar": "\\d{4}", "identifiers": { "epic": "[0-9]{3}" } }""",
+            new WorkItemManifestFixture().WithSchemaVersion(null).WithWorkItemGrammar(FourDigits).WithEpicGrammar("[0-9]{3}"),
             workItemAndEpic,
             workItemAndEpicTexts,
             []);

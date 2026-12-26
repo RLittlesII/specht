@@ -1,3 +1,5 @@
+using Specht.Tests.Shared;
+
 namespace Specht.Tests.Mint;
 
 /// <summary>
@@ -47,27 +49,8 @@ public sealed class RefusedRequests : TheoryData<string, string, string?>
               "mint": { "claim": { "strategy": "nanoid", "nanoid": { "alphabet": "z", "size": 3 } } }
             }
             """, "claim", "absent");
-        Add("""
-            {
-              "schemaVersion": "0.5.1",
-              "workItemFiles": ["**/.issue/*.yml"],
-              "workItemGrammar": "[0-9]{4}",
-              "ids": { "item": { "plain": "{id}", "id": "[0-9]{4}", "mint": { "strategy": "nanoid" } } }
-            }
-            """, "item", null);
-        Add("""
-            {
-              "schemaVersion": "0.5.1",
-              "workItemFiles": ["**/.issue/*.yml"],
-              "workItemGrammar": "[0-9]{4}",
-              "ids": { "item": { "plain": "{id}", "id": "[0-9]{4}", "mint": { "strategy": "sequence" } } }
-            }
-            """, "item", "features/one");
-        Add("""
-            {
-              "schemaVersion": "0.5.1",
-              "ids": { "item": { "plain": "{id}", "id": "[0-9]{4}", "mint": { "strategy": "sequence" } } }
-            }
-            """, "item", null);
+        Add(new WorkItemManifestFixture().WithItem(mint: """{ "strategy": "nanoid" }"""), "item", null);
+        Add(new WorkItemManifestFixture().WithItem(), "item", "features/one");
+        Add(new WorkItemManifestFixture().WithNoWorkItemFiles().WithItem(), "item", null);
     }
 }

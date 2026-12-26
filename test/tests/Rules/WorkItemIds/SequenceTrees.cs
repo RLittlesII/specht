@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using Specht.Tests.Shared;
 
 namespace Specht.Tests.Rules.WorkItemIds;
 
@@ -71,7 +72,17 @@ public sealed class SequenceTrees : TheoryData<string, bool, string[], string[],
             [Behind("0118", "'0132' (epics/0132-e/epic.md)")],
             [Highest(FourDigits, "0118", ("0132", "epics/0132-e/epic.md"))]);
         Add(Sequenced, false, withEpic, withEpicTexts, [], []);
-        Add(SequencedWithThreeDigitEpicGrammar, false, withEpic, withEpicTexts, [], []);
+        Add(
+            new WorkItemManifestFixture()
+                .WithSchemaVersion(null)
+                .WithWorkItemSequence(Sequence)
+                .WithWorkItemGrammar(FourDigits)
+                .WithEpicGrammar("[0-9]{3}"),
+            false,
+            withEpic,
+            withEpicTexts,
+            [],
+            []);
         Add(
             SequencedWithLetteredEpicGrammar,
             false,
@@ -145,16 +156,6 @@ public sealed class SequenceTrees : TheoryData<string, bool, string[], string[],
           "workItemFiles": ["**/.issue/*.yml"],
           "workItemGrammar": "\\d{4}",
           "identifiers": { "epic": "^[A-Z]?[0-9]{4}$" }
-        }
-        """;
-
-    private const string SequencedWithThreeDigitEpicGrammar =
-        """
-        {
-          "workItemSequence": ".issue/.sequence",
-          "workItemFiles": ["**/.issue/*.yml"],
-          "workItemGrammar": "\\d{4}",
-          "identifiers": { "epic": "[0-9]{3}" }
         }
         """;
 }
