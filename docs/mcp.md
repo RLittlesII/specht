@@ -90,6 +90,11 @@ schema version. It takes no argument.
 Serves [`specht manifest --json`](cli.md#specht-manifest): the manifest in
 effect. Optional `defaults` (true) is `--defaults`.
 
+### `trace`
+
+Serves [`specht trace --json`](cli.md#specht-trace): claim coverage, each claim
+with its scenarios and the tests its row names. It takes no argument.
+
 ### `mint`
 
 Serves [`specht mint <type> [--feature <dir>]`](cli.md#specht-mint): one new id
@@ -122,7 +127,7 @@ dotnet tool install specht.tool   # records the version in .config/dotnet-tools.
 
 ## Update the tool
 
-The server runs a `specht.tool` of `0.6.1` or later. An older one fails a call
+The server runs a `specht.tool` of `0.7.1` or later. An older one fails a call
 with an error naming that minimum, and is run for nothing but its version.
 Update it:
 

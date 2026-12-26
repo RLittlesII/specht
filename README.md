@@ -35,11 +35,11 @@ src/checkout/.spec/README.md(42): error SPEC4004: claim 'B-007' has no row in §
 
 Three NuGet packages, versioned together.
 
-| Package                                 | Runs as                           | Does                                                                                                     |
-| --------------------------------------- | --------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| [`specht.tool`](docs/setup.md)          | `dotnet specht`                   | Checks the `.spec/` tree. Locally, in CI, in a pre-commit hook.                                          |
-| [`Specht.CodeAnalysis`](#code-analysis) | Roslyn analyzer in `dotnet build` | Links C# code and tests to claims. Reports `SPCT` diagnostics in the build.                              |
-| [`specht.mcp`](docs/mcp.md)             | `dotnet specht-mcp`               | MCP server. Runs the repository's pinned `specht` for an agent: `check`, `explain`, `rules`, `manifest`. |
+| Package                                 | Runs as                           | Does                                                                                                                      |
+| --------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| [`specht.tool`](docs/setup.md)          | `dotnet specht`                   | Checks the `.spec/` tree. Locally, in CI, in a pre-commit hook.                                                           |
+| [`Specht.CodeAnalysis`](#code-analysis) | Roslyn analyzer in `dotnet build` | Links C# code and tests to claims. Reports `SPCT` diagnostics in the build.                                               |
+| [`specht.mcp`](docs/mcp.md)             | `dotnet specht-mcp`               | MCP server. Runs the repository's pinned `specht` for an agent: `check`, `explain`, `rules`, `manifest`, `trace`, `mint`. |
 
 The [walkthrough](docs/walkthrough.md) uses all three on one small repository.
 
