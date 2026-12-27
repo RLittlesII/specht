@@ -127,8 +127,6 @@ A skill is one of three kinds, and never a mixture:
 A skill holds **the rule, the trap, and the `Never add` list**. Facts live where
 they are authoritative and the skill links them. Restating a fact in a skill
 creates a second place for it to drift, and the skill is the copy that goes stale.
-An example in a skill or a role is invented and names no type of the codebase; a
-real path, command or type is named only where it is itself the rule's subject.
 
 **When two skills touch one subject, one owns it and the other links.** Decide
 which before writing the second copy, not after they disagree - the drift is
@@ -154,7 +152,6 @@ its companion skill names the file.
 - A suppression with no reason beside it.
 - A blocking wait on an asynchronous call.
 - A fact in a skill that is authoritative somewhere else.
-- A codebase type in a skill's or role's example, where an invented one would do.
 - A convention enforced only by asking.
 - A captured real payload as a fixture.
 - An interface, base class or helper with one caller and no substitution.
