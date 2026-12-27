@@ -125,13 +125,11 @@ public sealed class MintRequestFolds : TheoryData<string?, string, string?, bool
         }
 
         const string NanoId = """{ "strategy": "nanoid", "nanoid": { "alphabet": "z", "size": 3 } }""";
-        const string NanoIdInUpperCase = """{ "strategy": "nanoid", "encoding": "base32-upper" }""";
-        const string SnowflakeInUpperCase = """{ "strategy": "snowflake", "encoding": "base32-upper" }""";
         Add(
-            new IdSettingsManifestFixture().WithSchemaVersion("0.5.0").WithEntry("adr", SnowflakeInUpperCase).WithEntry("lesson", NanoId, "z{3}"),
+            new IdSettingsManifestFixture().WithSchemaVersion("0.5.0").WithUpperCaseEntry("adr", "snowflake").WithEntry("lesson", NanoId, "z{3}"),
             "lesson", null, true, 3);
-        Add(new IdSettingsManifestFixture().WithEntry("adr", NanoIdInUpperCase), "adr", null, true, 3);
-        Add(new IdSettingsManifestFixture().WithEntry("adr", NanoIdInUpperCase).WithEntry("lesson", NanoId, "z{3}"), "lesson", null, true, 0);
-        Add(new IdSettingsManifestFixture().WithEntry("adr", SnowflakeInUpperCase), "adr", null, true, 3);
+        Add(new IdSettingsManifestFixture().WithUpperCaseEntry("adr", "nanoid"), "adr", null, true, 3);
+        Add(new IdSettingsManifestFixture().WithUpperCaseEntry("adr", "nanoid").WithEntry("lesson", NanoId, "z{3}"), "lesson", null, true, 0);
+        Add(new IdSettingsManifestFixture().WithUpperCaseEntry("adr", "snowflake"), "adr", null, true, 3);
     }
 }

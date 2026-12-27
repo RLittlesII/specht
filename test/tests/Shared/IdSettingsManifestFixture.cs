@@ -20,11 +20,31 @@ internal sealed class IdSettingsManifestFixture : AutoFixtureBase<IdSettingsMani
     /// <summary>Adds a type's entry, in place of one the manifest already holds for it.</summary>
     /// <param name="type">The type.</param>
     /// <param name="mint">The entry, as JSON.</param>
-    /// <param name="id">The expression its ids match after the head, or <see langword="null"/> for the shipped record's, or any text below schema <c>0.4.0</c>.</param>
+    /// <param name="id">
+    /// The expression its ids match after the head, or <see langword="null"/> for the shipped record's, or any text below
+    /// schema <c>0.4.0</c>.
+    /// </param>
     /// <param name="plain">The record's <c>plain</c>, or <see langword="null"/> for the shipped record's.</param>
     /// <returns>The fixture.</returns>
     public IdSettingsManifestFixture WithEntry(string type, string mint, string? id = null, string? plain = null) =>
         With(ref _entries, [.. _entries, new Entry(type, mint, id, plain)]);
+
+    /// <summary>Adds an entry that names the encoding <c>base32-upper</c>, in place of one the manifest already holds for the type.</summary>
+    /// <param name="type">The type.</param>
+    /// <param name="strategy">The strategy the entry names, or <see langword="null"/> for none.</param>
+    /// <param name="id">The expression its ids match after the head, as <see cref="WithEntry"/> takes it.</param>
+    /// <param name="plain">The record's <c>plain</c>, or <see langword="null"/> for the shipped record's.</param>
+    /// <returns>The fixture.</returns>
+    public IdSettingsManifestFixture WithUpperCaseEntry(string type, string? strategy, string? id = null, string? plain = null)
+    {
+        var mint = new JsonObject { ["encoding"] = "base32-upper" };
+        if (strategy is not null)
+        {
+            mint["strategy"] = strategy;
+        }
+
+        return WithEntry(type, mint.ToJsonString(), id, plain);
+    }
 
     public static implicit operator string(IdSettingsManifestFixture fixture) => fixture.Build();
 

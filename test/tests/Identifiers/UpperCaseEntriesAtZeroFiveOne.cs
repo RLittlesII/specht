@@ -12,16 +12,10 @@ public sealed class UpperCaseEntriesAtZeroFiveOne : TheoryData<string>
     /// <summary>Initializes one row per strategy the ADR record names, and one for none.</summary>
     public UpperCaseEntriesAtZeroFiveOne()
     {
-        foreach (var entry in new[]
-        {
-            """{ "strategy": "snowflake", "encoding": "base32-upper" }""",
-            """{ "strategy": "nanoid", "encoding": "base32-upper" }""",
-            """{ "strategy": "ulid", "encoding": "base32-upper" }""",
-            """{ "encoding": "base32-upper" }""",
-        })
+        foreach (var strategy in new[] { "snowflake", "nanoid", "ulid", null })
         {
             Add(new IdSettingsManifestFixture()
-                .WithEntry("adr", entry)
+                .WithUpperCaseEntry("adr", strategy)
                 .WithEntry("lesson", """{ "strategy": "nanoid", "nanoid": { "alphabet": "ab", "size": 8 } }""", "[ab]{8}"));
         }
     }

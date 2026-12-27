@@ -16,7 +16,10 @@ public sealed class SpechtManifestParser(SchemaVersions versions)
     /// <summary>The first schema version that reads <c>ids</c> and rejects the old id settings (0001-F5 B-081, B-092).</summary>
     internal static readonly SemanticVersion IdsVersion = new(0, 4, 0);
 
-    /// <summary>The first schema version that admits an <c>item</c> record in <c>ids</c>, the sequence strategy and the encoding <c>base32-upper</c> (0001-F5 A-9; 0001-F19 C-26, C-28).</summary>
+    /// <summary>
+    /// The first schema version that admits an <c>item</c> record in <c>ids</c>, the sequence strategy and the encoding
+    /// <c>base32-upper</c> (0001-F5 A-9; 0001-F19 C-26, C-28).
+    /// </summary>
     internal static readonly SemanticVersion SequenceVersion = new(0, 5, 1);
 
     /// <summary>Returns the validated structure with omitted values supplied by the default manifest.</summary>

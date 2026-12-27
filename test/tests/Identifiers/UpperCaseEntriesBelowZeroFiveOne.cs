@@ -18,48 +18,38 @@ public sealed class UpperCaseEntriesBelowZeroFiveOne : TheoryData<string, string
     {
         foreach (var pin in new[] { "0.3.1", "0.4.0", "0.5.0" })
         {
-            foreach (var entry in new[]
+            foreach (var strategy in new[] { "snowflake", "nanoid", "ulid", null })
             {
-                Snowflake,
-                """{ "strategy": "nanoid", "encoding": "base32-upper" }""",
-                """{ "strategy": "ulid", "encoding": "base32-upper" }""",
-                NoStrategy,
-            })
-            {
-                AddEntry(pin, "adr", entry, "adr");
-                AddEntry(pin, "adr", entry, "lesson");
+                AddEntry(pin, "adr", strategy, "adr");
+                AddEntry(pin, "adr", strategy, "lesson");
             }
 
-            AddEntry(pin, "adr", Snowflake, "decision");
-            AddEntry(pin, "adr", Snowflake, "claim");
-            AddEntry(pin, "adr", Snowflake, "claim", "absent");
-            AddEntry(pin, "lesson", Snowflake, "adr");
+            AddEntry(pin, "adr", "snowflake", "decision");
+            AddEntry(pin, "adr", "snowflake", "claim");
+            AddEntry(pin, "adr", "snowflake", "claim", "absent");
+            AddEntry(pin, "lesson", "snowflake", "adr");
             foreach (var type in IdTypes.PerFeature)
             {
-                AddEntry(pin, type, Snowflake, "lesson");
+                AddEntry(pin, type, "snowflake", "lesson");
             }
         }
 
         foreach (var type in new[] { "epic", "feature", "task" })
         {
-            AddEntry("0.3.1", type, NoStrategy, "lesson");
+            AddEntry("0.3.1", type, null, "lesson");
         }
     }
 
-    private void AddEntry(string pin, string type, string entry, string requested, string? feature = null) =>
+    private void AddEntry(string pin, string type, string? strategy, string requested, string? feature = null) =>
         Add(
             new IdSettingsManifestFixture()
                 .WithSchemaVersion(pin)
                 .WithEntry("lesson", NanoId)
                 .WithEntry("claim", NanoId)
-                .WithEntry(type, entry),
+                .WithUpperCaseEntry(type, strategy),
             requested,
             feature,
             pin == "0.3.1" ? $"mint.{type}.encoding" : $"ids.{type}.mint.encoding");
-
-    private const string Snowflake = """{ "strategy": "snowflake", "encoding": "base32-upper" }""";
-
-    private const string NoStrategy = """{ "encoding": "base32-upper" }""";
 
     private const string NanoId = """{ "strategy": "nanoid", "nanoid": { "alphabet": "ab", "size": 8 } }""";
 }

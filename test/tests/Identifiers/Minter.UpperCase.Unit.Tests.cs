@@ -55,7 +55,7 @@ public sealed class MinterUpperCaseUnitTests
     {
         // Given
         var manifest = EngineServices.Parser().ParseDocument(
-            new IdSettingsManifestFixture().WithEntry("adr", SnowflakeInUpperCase, "[0-9A-HJKMNP-TV-Z]{13}", "adr-{id}"));
+            new IdSettingsManifestFixture().WithUpperCaseEntry("adr", "snowflake", "[0-9A-HJKMNP-TV-Z]{13}", "adr-{id}"));
         Minter minter = new MinterFixture();
 
         // When
@@ -74,7 +74,7 @@ public sealed class MinterUpperCaseUnitTests
         {
             ["repo/features/one/.spec/README.md"] = new("# Specification: F1\n"),
         });
-        var manifest = EngineServices.Parser().ParseDocument(new IdSettingsManifestFixture().WithEntry(type, SnowflakeInUpperCase));
+        var manifest = EngineServices.Parser().ParseDocument(new IdSettingsManifestFixture().WithUpperCaseEntry(type, "snowflake"));
         Minter minter = new MinterFixture().WithFileSystem(files);
 
         // When
@@ -99,6 +99,4 @@ public sealed class MinterUpperCaseUnitTests
         records.Where(static record => Regex.IsMatch("033Y1MP000000", $"^(?:{record.Value!["id"]!.GetValue<string>()})$"))
             .Should().BeEmpty();
     }
-
-    private const string SnowflakeInUpperCase = """{ "strategy": "snowflake", "encoding": "base32-upper" }""";
 }

@@ -26,7 +26,7 @@ public sealed class FormattingDecorator : IIdStrategy
     /// <param name="strategy">The strategy each candidate is drawn from.</param>
     /// <param name="prefix">The type's <c>prefix</c> member, or nothing when the entry names none.</param>
     /// <param name="encoding">The type's <c>encoding</c> member, or nothing when the entry names none.</param>
-    /// <param name="strategyName">The name of the strategy the entry names, which decides whether base32 is offered, in either letter case, and is the default.</param>
+    /// <param name="strategyName">The name of the strategy the entry names, which decides whether base32 is offered, and is the default.</param>
     /// <param name="type">The id type, which names the in-tree prefix.</param>
     /// <param name="key">The setting the entry is read from, which a refusal names: <c>mint.&lt;type&gt;</c> when nothing is named.</param>
     /// <exception cref="IdRefusedException">

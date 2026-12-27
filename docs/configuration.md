@@ -71,7 +71,7 @@ Schema `0.5.0` also accepts three record keys, each filled from the pinned defau
 - `rootRecordFolders`: the repository-wide record folders, root-relative, default `.spec/adr` and `.spec/lessons`. An absolute path or one leaving the root exits `3`.
 - `recordFile`: the record file shape, default `{id}-*.md`, `{id}` the record number and `*` any text.
 
-Schema `0.5.1` reads every key and reports every rule `0.5.0` does. It also accepts an `ids.item` record and the `sequence` strategy in a record's `mint`, both opt-in, and older pins refuse them; [Id records](#id-records) and [Minted ids](#minted-ids) describe them.
+Schema `0.5.1` reads every key and reports every rule `0.5.0` does. It also accepts an `ids.item` record, and the `sequence` strategy and `base32-upper` encoding in a record's `mint`, all opt-in, and older pins refuse them; [Id records](#id-records) and [Minted ids](#minted-ids) describe them.
 
 Under schema `0.3.0`, `markers` also names `done`, default `done`: the delivery `status` at which `SPEC7001` reports a `Missing` cell. An empty one exits `3`. From schema `0.3.0` any marker of white space alone exits `3` too.
 
@@ -308,8 +308,8 @@ and still accepts every number the shipped `adr` record does:
 
 In a tree with no ids of the type yet, `[0-9A-HJKMNP-TV-Z]{13}` is enough.
 
-A manifest that names `base32-upper` below `0.5.1` exits `3` on every mint
-request, whatever type is asked for.
+A manifest that names `base32-upper` below `0.5.1` exits `3` for a request of
+any type; `--feature` with `adr` or `lesson` still exits `2`.
 
 ### Numbers in sequence
 
