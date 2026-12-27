@@ -7,8 +7,10 @@ namespace Specht.Acceptance.Mcp;
 
 /// <summary>
 /// The steps of Reading through MCP (0132-F4) that item 0330 delivers: the verdict, the tools the server lists and their names (B-001,
-/// B-002, B-011, B-013, B-015, B-016, B-019, and B-024, which supersedes B-017 and adds the mint). Each answer is asked for through the
-/// tool <c>check</c>; the other answers have no binding until their items register them.
+/// B-002, B-011, B-013, B-015, B-016, B-019, and B-024, which supersedes B-017 and adds the mint). The verdict is asked for through the
+/// tool <c>check</c>. "Each answer" is the verdict, the rule list, the manifest and claim coverage: the rule the fake explains is one that
+/// not every shipped schema version has, a minted id differs on each run, and the later answers have no binding until their items register
+/// them.
 /// </summary>
 public sealed partial class McpHostSteps
 {
@@ -38,7 +40,10 @@ public sealed partial class McpHostSteps
     public void WhenEachAnswerIsAskedFor()
     {
         _before = AcceptanceTool.Snapshot(Tree.Root);
-        _answers = [Session().CallTool(_nextId += 10, "check")];
+        WhenTheVerdictIsAskedFor();
+        WhenTheRuleListIsAskedFor();
+        WhenTheManifestIsAskedFor();
+        WhenClaimCoverageIsAskedFor();
     }
 
     [When("the violation the check reports is fixed in its specification")]
@@ -78,12 +83,19 @@ public sealed partial class McpHostSteps
     public void ThenTheAnswerIsNotAnError() => AcceptanceTool.McpFailure(_answers.Single()).Should().BeNull();
 
     [Then("each is exactly what its command prints under that pin")]
-    public void ThenEachIsItsCommandsOutput() => ThenTheAnswerIsTheReport();
+    public void ThenEachIsItsCommandsOutput() =>
+        _answers.SelectMany(AcceptanceTool.McpTextBlocks)
+            .Should()
+            .Equal(
+                Report(AcceptanceTool.FakeTools.Pinned),
+                AcceptanceTool.FakeTools.RulesOutput(AcceptanceTool.FakeTools.Pinned, Tree.Root),
+                AcceptanceTool.FakeTools.ManifestOutput(AcceptanceTool.FakeTools.Pinned, Tree.Root),
+                AcceptanceTool.FakeTools.TraceOutput(AcceptanceTool.FakeTools.Pinned, Tree.Root));
 
     [Then("no file under the root or elsewhere has been created, modified or deleted")]
     public void ThenNothingWasWritten()
     {
-        _answers.Should().NotBeEmpty();
+        _answers.Should().NotBeEmpty().And.OnlyContain(static answer => AcceptanceTool.McpFailure(answer) == null);
         AcceptanceTool.Snapshot(Tree.Root).Should().BeEquivalentTo(_before);
     }
 

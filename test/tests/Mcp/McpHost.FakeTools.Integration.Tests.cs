@@ -211,6 +211,23 @@ public sealed class McpHostFakeToolsIntegrationTests
     }
 
     [Fact(Skip = "The fake tools are shell scripts, which Windows does not run.", SkipWhen = nameof(IsWindows))]
+    public void APinnedFakeOnATreeWithAViolation_WhenRunToTraceAsJson_ShouldWriteTheStatedOutputAndEndZero()
+    {
+        // Given
+        using var tree = new SpechtTree();
+        using AcceptanceTool.FakeTools tools = new FakeToolsFixture().WithPin(tree.Root);
+        AcceptanceTool.FakeTools.WriteSpecifications(tree.Root);
+        ProcessStartInfo start = new SpechtRunFixture().WithRoot(tree.Root).WithTools(tools).WithArguments("trace", "--json");
+
+        // When
+        var (stdout, stderr, exitCode) = AcceptanceTool.Run(start);
+
+        // Then
+        exitCode.Should().Be(0, stderr);
+        stdout.Should().Be(AcceptanceTool.FakeTools.TraceOutput(AcceptanceTool.FakeTools.Pinned, tree.Root));
+    }
+
+    [Fact(Skip = "The fake tools are shell scripts, which Windows does not run.", SkipWhen = nameof(IsWindows))]
     public void APinnedFake_WhenRunToMintAnIdTwice_ShouldWriteTheStatedOutputOfEachRunAndEndZero()
     {
         // Given

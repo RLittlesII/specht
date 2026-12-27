@@ -633,12 +633,7 @@ internal static class AcceptanceTool
         public static string JsonOutput(string label, string root, string? schemaSource = null, bool strict = false) =>
             $"{OutputMarker} {label} json{(schemaSource is null ? string.Empty : " schema-source=" + schemaSource)}{(strict ? " strict" : string.Empty)}\n"
             + File.ReadAllText(Path.Combine(root, ".specht", "manifest.json"))
-            + string.Concat(
-                Directory.EnumerateFiles(root, "README.md", SearchOption.AllDirectories)
-                    .Select(path => "./" + Path.GetRelativePath(root, path).Replace('\\', '/'))
-                    .Where(static path => path.EndsWith("/.spec/README.md", StringComparison.Ordinal))
-                    .OrderBy(static path => path, StringComparer.Ordinal)
-                    .Select(path => File.ReadAllText(Path.Combine(root, path))));
+            + Specifications(root);
 
         /// <summary>
         /// Gets what a fake labelled <paramref name="label"/> writes on standard output for <c>--explain</c> of <see cref="KnownRule"/> on
@@ -671,6 +666,16 @@ internal static class AcceptanceTool
         public static string ManifestOutput(string label, string root, bool defaults = false) =>
             $"{OutputMarker} {label} manifest json{(defaults ? " defaults" : string.Empty)}\n"
             + (defaults ? ShippedDefaults : File.ReadAllText(Path.Combine(root, ".specht", "manifest.json")));
+
+        /// <summary>
+        /// Gets what a fake labelled <paramref name="label"/> writes on standard output for <c>trace --json</c> on <paramref name="root"/>:
+        /// its marker, then the root's manifest and every specification under it, in path order, since a trace is read from both.
+        /// </summary>
+        /// <param name="label">Which fake ran.</param>
+        /// <param name="root">The root it ran on.</param>
+        /// <returns>The text, byte for byte.</returns>
+        public static string TraceOutput(string label, string root) =>
+            $"{OutputMarker} {label} trace json\n" + File.ReadAllText(Path.Combine(root, ".specht", "manifest.json")) + Specifications(root);
 
         /// <summary>
         /// Gets what a fake labelled <paramref name="label"/> writes on standard output for <c>mint</c> of <paramref name="type"/> in the
@@ -832,6 +837,14 @@ internal static class AcceptanceTool
             }
         }
 
+        private static string Specifications(string root) =>
+            string.Concat(
+                Directory.EnumerateFiles(root, "README.md", SearchOption.AllDirectories)
+                    .Select(path => "./" + Path.GetRelativePath(root, path).Replace('\\', '/'))
+                    .Where(static path => path.EndsWith("/.spec/README.md", StringComparison.Ordinal))
+                    .OrderBy(static path => path, StringComparer.Ordinal)
+                    .Select(path => File.ReadAllText(Path.Combine(root, path))));
+
         private static string Script(string label, string version) =>
             """
             #!/bin/sh
@@ -841,6 +854,7 @@ internal static class AcceptanceTool
               --explain) command=explain;;
               rules) command=rules;;
               manifest) command=manifest;;
+              trace) command=trace;;
               mint) command=mint;;
               *) case " $* " in *" --json "*) command=json;; *) echo @MARKER@ @LABEL@; exit 0;; esac;;
             esac
@@ -855,6 +869,9 @@ internal static class AcceptanceTool
             manifest="$root/.specht/manifest.json"
             if [ ! -f "$manifest" ]; then printf '%s\n' '@MISSING@' >&2; exit 2; fi
             if grep -qF '@REJECTED@' "$manifest"; then printf '%s\n' '@INVALID@' >&2; exit 3; fi
+            specifications() {
+              (cd "$root" && find . -path '*/.spec/README.md' | LC_ALL=C sort | while read -r file; do cat "$file"; done)
+            }
             case "$command" in
               explain)
                 if [ "$2" != "@KNOWN@" ]; then printf 'specht: no rule %s in the pinned schema version.\n' "$2" >&2; exit 4; fi
@@ -865,12 +882,14 @@ internal static class AcceptanceTool
                 echo "@MARKER@ @LABEL@ manifest json$defaults"
                 if [ -n "$defaults" ]; then printf '%s\n' '@DEFAULTS@'; else cat "$manifest"; fi
                 exit 0;;
+              trace)
+                echo "@MARKER@ @LABEL@ trace json"; cat "$manifest"; specifications; exit 0;;
               mint)
                 echo "@MARKER@ @LABEL@ mint $2 run $(wc -l < "$SPECHT_FAKE_LOG" | tr -d ' ')"; exit 0;;
             esac
             echo "@MARKER@ @LABEL@ json$source$strict"
             cat "$manifest"
-            (cd "$root" && find . -path '*/.spec/README.md' | LC_ALL=C sort | while read -r file; do cat "$file"; done)
+            specifications
             if grep -rqs --include=README.md @VIOLATION@ "$root"; then exit 1; fi
             exit 0
 

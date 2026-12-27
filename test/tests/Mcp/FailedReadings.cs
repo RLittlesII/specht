@@ -1,8 +1,8 @@
 namespace Specht.Tests.Mcp;
 
 /// <summary>
-/// Each tool of rule text, the rule list and the manifest, the argument its call carries, if any, and each exit code with which a
-/// command reports a failure.
+/// Each tool of rule text, the rule list, the manifest and claim coverage, the argument its call carries, if any, and each exit code
+/// with which a command reports a failure.
 /// </summary>
 public sealed class FailedReadings : TheoryData<string, string?, string?, int>
 {
@@ -13,6 +13,7 @@ public sealed class FailedReadings : TheoryData<string, string?, string?, int>
             Add("explain", "rule", "SPEC9999", exitCode);
             Add("rules", null, null, exitCode);
             Add("manifest", null, null, exitCode);
+            Add("trace", null, null, exitCode);
         }
     }
 }
