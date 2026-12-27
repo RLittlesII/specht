@@ -2,7 +2,7 @@ id: "0340"
 type: task
 title: Close a removed item's open issue as not planned
 
-status: ready
+status: in-progress
 
 value: 3
 risk: 2
@@ -19,7 +19,7 @@ claims:
   - B-064
 
 created: "2026-11-02"
-updated: "2026-11-02"
+updated: "2026-12-27"
 closed: null
 
 summary: |
