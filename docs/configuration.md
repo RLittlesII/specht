@@ -282,8 +282,34 @@ and lower-case letters:
 | `nanoid.size`     | `8` for `adr` and `lesson`, `6` for per-Feature types                           | How many characters are drawn. A positive whole number.                                                                      |
 | `snowflake`       | Epoch `2026-01-01`, `datacenterBits` `5`, `workerBits` `5`, `sequenceBits` `12` | `epoch` as `yyyy-MM-dd`, the three widths, and `datacenter`, `worker` and `sequenceStart`, each drawn at random when absent. |
 | `prefix`          | `B-`, `C-`, `OQ-`, `S-` for claims, constraints, open questions, scenarios      | Below `0.4.0`, text written before the draw; empty for any other type. From `0.4.0` it exits `3`: the record gives the head. |
-| `encoding`        | `base32` for Snowflake, `none` otherwise                                        | `base32` is offered to Snowflake alone.                                                                                      |
+| `encoding`        | `base32` for Snowflake, `none` otherwise                                        | `base32` and, from `0.5.1`, `base32-upper` are offered to Snowflake alone.                                                   |
 | `attempts`        | `8`                                                                             | Candidates drawn before the request is refused because the tree holds each one.                                              |
+
+### Upper-case Snowflake ids
+
+From schema `0.5.1` a Snowflake type may name the encoding `base32-upper`. It
+writes the number `base32` writes, in 13 characters, with upper-case letters.
+Without an `encoding` a Snowflake id stays lower case.
+
+No shipped `id` admits upper-case letters, so the record needs an `id` that
+does. Your `id` replaces the shipped one: where the tree already holds ids of
+the type, keep the shipped alternatives beside the new one, or the check stops
+accepting those ids. This record mints numbers such as `037JD1G2CKBM0`,
+and still accepts every number the shipped `adr` record does:
+
+```json
+"ids": {
+  "adr": {
+    "id": "[0-9]{4}|[0-9a-hjkmnp-tv-z]{8}|[0-9a-hjkmnp-tv-z]{13}|[0-9A-HJKMNP-TV-Z]{13}",
+    "mint": { "strategy": "snowflake", "encoding": "base32-upper" }
+  }
+}
+```
+
+In a tree with no ids of the type yet, `[0-9A-HJKMNP-TV-Z]{13}` is enough.
+
+A manifest that names `base32-upper` below `0.5.1` exits `3` on every mint
+request, whatever type is asked for.
 
 ### Numbers in sequence
 
