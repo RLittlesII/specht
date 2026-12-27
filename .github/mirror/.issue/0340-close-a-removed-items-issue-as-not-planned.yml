@@ -2,7 +2,7 @@ id: "0340"
 type: task
 title: Close a removed item's open issue as not planned
 
-status: in-progress
+status: done
 
 value: 3
 risk: 2
@@ -20,7 +20,7 @@ claims:
 
 created: "2026-11-02"
 updated: "2026-12-27"
-closed: null
+closed: "2026-12-27"
 
 summary: |
   As a reader of the public board, I want the issue of an item or epic
@@ -48,6 +48,11 @@ decisions:
     in item `0339`. Until it lands the mirror keeps labelling a removed
     item's open issue `stale` and leaves it open, and the Feature stays
     `in-progress`.
+  - |
+    2026-12-27, spec-author: proceeds on OQ-13's default, so a closed
+    orphan keeps `stale`. Two findings are recorded as open questions: an
+    empty or partial item discovery is not guarded (OQ-14), and a file
+    whose marker changes has its earlier issue closed (OQ-15).
 
 out_of_scope:
   - "Whether a closed orphan keeps `stale` - OQ-13, proceeding on its default (B-034 stands)."

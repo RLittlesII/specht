@@ -54,19 +54,15 @@ the only claimant: an open pull request holds ids too, and
 says how to count them. Ids are never reused, and a closed item stays as
 permanent history.
 
-## Removing an item leaves its issue on the board
+## Removing an item closes its issue on the board
 
 The mirror closes as not planned the open issue of an item or an epic whose
 file is gone, labels it `stale` and never deletes it (`0055-F9` B-033, B-064).
-Until B-064's row in that specification's § 9 is `Covered`, the script leaves it
-open in its milestone, and it counts as open work on the public board. A pull
-request that removes an item or an epic therefore names, in its report to the
-owner, the issues it leaves behind, found by the id in each issue's
+A pull request that removes an item or an epic names, in its report to the
+owner, the issues the removal will close, found by the id in each issue's
 `specht-item` marker. After the merge the author reads the `### Stale` lines of
-the mirror run on `main`; while B-064 is not `Covered` the author hands the
-owner those issue numbers to close as not planned, and once it is the author
-confirms each is closed. A mirrored issue is never closed or edited by hand to
-skip that step.
+the mirror run on `main` and confirms each issue is closed. A mirrored issue is
+never closed or edited by hand to skip that step.
 A status read compares the queue's open count for a milestone with the board's
 open issues for it before it calls them the same
 ([lesson 0002](../../../../.github/mirror/.spec/lessons/0002-a-removed-item-leaves-its-issue-on-the-board.md)).
@@ -402,7 +398,7 @@ publication remains pending. Specifications, scenarios and epic files stay in gi
 - A `priority`, `rank` or `blocks` field stored on an item.
 - A deleted item — a closed one stays as history.
 - A pull request that removes an item or an epic without naming the mirrored
-  issues it leaves open.
+  issues the removal will close.
 - A claim citation that exists only in the pull-request body.
 - A commit that is a subject and no body.
 - A merge that overrides the squash body, or one whose merged message was not

@@ -2,7 +2,7 @@ id: "0293"
 type: feature
 title: Work-item mirror
 
-status: ready
+status: done
 
 value: 3
 risk: 4
@@ -89,8 +89,8 @@ claims:
   - B-071
 
 created: "2026-10-24"
-updated: "2026-11-04"
-closed: null
+updated: "2026-12-27"
+closed: "2026-12-27"
 
 summary: |
   As a reader of this repository on GitHub, I want every work item and
@@ -192,6 +192,10 @@ decisions:
     B-065 join `claims`; item `0339` gave B-065 its test, and `0340` is
     cut for B-064. Until `0340` lands, the mirror keeps labelling orphans
     `stale` and leaves them open.
+  - |
+    2026-12-27, spec-author: closed. Every child is done, `0340` with
+    this change, and § 9 has 71 of 71 claims `Covered`. OQ-4, OQ-5,
+    OQ-10, OQ-11, OQ-13, OQ-14 and OQ-15 stay open on their defaults.
 
 out_of_scope:
   - "Everything in § 5 of the spec."
