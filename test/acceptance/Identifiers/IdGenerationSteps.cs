@@ -165,7 +165,6 @@ public sealed partial class IdGenerationSteps
     }
 
     [Given("^a manifest that opts (ADR numbers|lesson numbers|decision numbers|constraint ids|open question ids|scenario ids) in to Nano ID$")]
-    [Given("^it opts (ADR numbers) in to Nano ID$")]
     public void GivenAManifestThatOptsATypeInToNanoId(string type) =>
         OptIn(
             TypeOf(type),
@@ -552,11 +551,13 @@ public sealed partial class IdGenerationSteps
     [When("the tree is checked")]
     public void WhenTheTreeIsChecked() => _run = AcceptanceTool.Launch(Tree.Root, "--root", ".");
 
-    [When("^(an ADR number|a lesson number|an epic id|a Feature id|a task id) is requested$")]
+    [When("^(an ADR number|a lesson number|a work item number|an epic id|a Feature id|a task id) is requested$")]
     public async Task WhenATypeIdIsRequested(string id) =>
         _request = _fixed is null ? Request(TypeOf(id), forFeature: false) : await InProcess(TypeOf(id), _fixed, null);
 
-    [When("^(an ADR number|a lesson number|a decision number|a claim id|a constraint id|an open question id|a scenario id) is requested for a Feature$")]
+    [When(
+        "^(an ADR number|a lesson number|a work item number|a decision number|a claim id|a constraint id|an open question id|a scenario id)"
+        + " is requested for a Feature$")]
     public void WhenATypeIdIsRequestedForAFeature(string id) => _request = Request(TypeOf(id), forFeature: true);
 
     [When("^(a decision number|a claim id|a constraint id|an open question id|a scenario id) is requested without naming a Feature$")]
@@ -714,8 +715,14 @@ public sealed partial class IdGenerationSteps
     }
 
     [Then("^the request ends as it does for an invalid manifest$")]
-    public void ThenTheRequestEndsAsItDoesForAnInvalidManifest() =>
+    public void ThenTheRequestEndsAsItDoesForAnInvalidManifest()
+    {
         LastRequest.Run.ExitCode.Should().Be(ExitCodes.InvalidManifest, LastRequest.Run.Stderr);
+        if (_keyAtFault is { } key)
+        {
+            LastRequest.Run.Stderr.Should().Contain(key);
+        }
+    }
 
     [Then("^no file under the root or elsewhere has been created, modified or deleted$")]
     public void ThenNoFileUnderTheRootOrElsewhereHasBeenCreatedModifiedOrDeleted() =>
@@ -998,6 +1005,7 @@ public sealed partial class IdGenerationSteps
     [
         ("ADR", "adr"),
         ("lesson", "lesson"),
+        ("work item", "item"),
         ("decision", "decision"),
         ("claim", "claim"),
         ("constraint", "constraint"),

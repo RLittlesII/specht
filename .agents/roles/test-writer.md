@@ -62,7 +62,8 @@ Writes no production code and no claims.
    mechanism beneath it are two tiers, not the same behaviour twice. No test harness, base class, builder or
    shared helper until a second test actually needs it - a helper with one call
    site hides the test it was meant to clarify. Arrange inline where inline is
-   readable. Test data and theory rows come from where
+   readable. Test data, theory rows, and a subject more than one test builds,
+   its collaborators included, come from where
    [`specht-conventions` § Testing](../skills/specht-conventions/references/testing.md)
    says, checked against its `Never add` list before the tests are handed on; a
    private helper that builds data is not the exception this step allows,
@@ -85,7 +86,9 @@ Writes no production code and no claims.
 - A fixture copied from a real repository's `.spec/` tree, this one's included.
   A tree is built with `SpechtTree` in the test, with repository-relative paths
   throughout, never captured.
-- A test fixture, builder or base class with one call site.
+- A test fixture, builder or base class with one call site. The second test that
+  builds the same subject makes its fixture due
+  ([`specht-conventions` § Testing](../skills/specht-conventions/references/testing.md)).
 - Several tests asserting the same behaviour through different arrangements.
 - A test written for a claim that does not exist yet.
 - A § 8 verdict that a Feature has no unit tier without naming the code it read.

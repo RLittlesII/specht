@@ -37,6 +37,10 @@ public sealed class MintCommand(IAnsiConsole console, SpechtModelReader reader, 
     /// <implements epic="0001" feature="F19" claim="B-060" />
     /// <implements epic="0001" feature="F19" claim="B-061" />
     /// <implements epic="0001" feature="F19" claim="B-103" />
+    /// <implements epic="0001" feature="F19" claim="B-128" />
+    /// <implements epic="0001" feature="F19" claim="B-129" />
+    /// <implements epic="0001" feature="F19" claim="B-130" />
+    /// <implements epic="0001" feature="F19" claim="B-131" />
     public override async Task<int> ExecuteAsync(CommandContext context, Settings settings, CancellationToken cancellationToken)
     {
         if (settings.Feature is not null && IdTypes.RepositoryWide.Contains(settings.Type))
@@ -60,7 +64,7 @@ public sealed class MintCommand(IAnsiConsole console, SpechtModelReader reader, 
         {
             return await Fail(ExitCodes.MissingInput, $"specht: {exception.Message}");
         }
-        catch (Exception exception) when (exception is IdFeatureNotNamedException or IdRepositoryNotFoundException)
+        catch (Exception exception) when (exception is IdFeatureNotNamedException or IdFeatureRefusedException or IdRepositoryNotFoundException)
         {
             return await Fail(ExitCodes.MissingInput, $"specht: {exception.Message}");
         }
@@ -85,7 +89,7 @@ public sealed class MintCommand(IAnsiConsole console, SpechtModelReader reader, 
 
         /// <summary>Gets the folder, relative to the root and spelled with <c>/</c>, that holds the Feature's <c>.spec/</c>, or nothing.</summary>
         [CommandOption("--feature <DIR>")]
-        [Description("The folder, relative to the root, that holds the Feature's .spec/. Required for per-Feature types; refused for adr and lesson.")]
+        [Description("The folder, relative to the root, that holds the Feature's .spec/. Required for per-Feature types; refused for adr, lesson and item.")]
         public string? Feature { get; init; }
 
         /// <summary>Gets the repository root.</summary>

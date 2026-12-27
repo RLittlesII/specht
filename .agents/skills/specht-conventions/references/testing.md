@@ -116,6 +116,13 @@ implemented in Python (mirror decision 0013, review 5776968566).
   it asserts on. Version 10.0.6 emits its `AutoFixtureBase` without a `#nullable`
   directive, so `tests.csproj` carries `NoWarn` `CS8669`, the one
   diagnostic only generated code raises.
+- **The subject comes from a fixture too**, with its whole object graph, once
+  more than one test builds it: `Greeter greeter = new GreeterFixture().WithClock(clock);`.
+  So does a text the tests vary, such as a manifest. Write the fixture on
+  `AutoFixtureBase<TFixture>` where the generated form cannot serve: a parameter
+  is an interface, for which the generator emits a mocking library's default,
+  nested parts share one file system, or the result is text
+  ([lesson 0020](../../../../.spec/lessons/0020-the-subject-under-test-comes-from-a-fixture.md)).
 - `Microsoft.Testing.Extensions.CodeCoverage`; each test project writes one
   report per target framework,
   `.artifacts/coverage/<project>.<tfm>.coverage.cobertura.xml`, named by
@@ -298,6 +305,9 @@ wall clock.
 - A check passed into the factory, or a canned report handed to the check
   command.
 - A hand-rolled factory method for test data an AutoFixture can build.
+- A subject, or the object graph beneath it, constructed by hand in more than one
+  test, or a manifest literal repeated between them. That the neighbouring tests
+  do it is no exception.
 - Copied facts that differ only in their data, where a `[Theory]` would do.
 - A test class calling another test class's static helper.
 - `Thread.Sleep`, a retry loop, or an ambient clock read.

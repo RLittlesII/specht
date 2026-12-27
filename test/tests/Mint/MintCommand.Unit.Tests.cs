@@ -2,14 +2,8 @@ using System.Globalization;
 using System.IO.Abstractions.TestingHelpers;
 using System.Text.Json.Nodes;
 using AwesomeAssertions;
-using Specht.Discovery;
-using Specht.Identifiers;
-using Specht.Model;
-using Specht.Tests.Discovery;
 using Specht.Tests.Identifiers;
-using Specht.Tests.Shared;
 using Specht.Tool.Features.Mint;
-using Specht.Tree;
 using Spectre.Console.Testing;
 
 namespace Specht.Tests.Mint;
@@ -47,19 +41,7 @@ public sealed class MintCommandUnitTests
 
         var console = new TestConsole();
         using var errors = new StringWriter(CultureInfo.InvariantCulture);
-        var command = new MintCommand(
-            console,
-            EngineServices.Reader(files),
-            new Minter(
-                new FixedRandomSource(0),
-                new HeldIds(
-                    new SpechtDiscovery(files, new UnexpectedChildProcess()),
-                    new SpechtTreeStore(files),
-                    new SpechtDocumentParser(new FrontmatterReader()),
-                    new FeatureTagParser()),
-                new FixedClock(FixedClock.CheckTime),
-                new SequenceStateStore(new MockFileSystem())),
-            errors);
+        MintCommand command = new MintCommandFixture().WithConsole(console).WithErrors(errors).WithFileSystem(files);
         var root = files.Path.GetFullPath("consumer");
 
         // When
@@ -106,16 +88,11 @@ public sealed class MintCommandUnitTests
 
         var console = new TestConsole();
         using var errors = new StringWriter(CultureInfo.InvariantCulture);
-        var minter = new Minter(
-            new FixedRandomSource([.. Enumerable.Range(0, held + 1)]),
-            new HeldIds(
-                new SpechtDiscovery(files, new UnexpectedChildProcess()),
-                new SpechtTreeStore(files),
-                new SpechtDocumentParser(new FrontmatterReader()),
-                new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime),
-            new SequenceStateStore(new MockFileSystem()));
-        var command = new MintCommand(console, EngineServices.Reader(files), minter, errors);
+        MintCommand command = new MintCommandFixture()
+            .WithConsole(console)
+            .WithErrors(errors)
+            .WithFileSystem(files)
+            .WithRandomSource(new FixedRandomSource([.. Enumerable.Range(0, held + 1)]));
 
         // When
         var exit = await command.ExecuteAsync(
@@ -145,13 +122,7 @@ public sealed class MintCommandUnitTests
                 """));
         var console = new TestConsole();
         using var errors = new StringWriter(CultureInfo.InvariantCulture);
-        var minter = new Minter(
-            new FixedRandomSource(0), new HeldIds(
-                new SpechtDiscovery(files, new UnexpectedChildProcess()),
-                new SpechtTreeStore(files),
-                new SpechtDocumentParser(new FrontmatterReader()),
-                new FeatureTagParser()), new FixedClock(FixedClock.CheckTime), new SequenceStateStore(new MockFileSystem()));
-        var command = new MintCommand(console, EngineServices.Reader(files), minter, errors);
+        MintCommand command = new MintCommandFixture().WithConsole(console).WithErrors(errors).WithFileSystem(files);
 
         // When
         await command.ExecuteAsync(
@@ -179,13 +150,7 @@ public sealed class MintCommandUnitTests
                 }
                 """));
         using var errors = new StringWriter(CultureInfo.InvariantCulture);
-        var minter = new Minter(
-            new FixedRandomSource(0), new HeldIds(
-                new SpechtDiscovery(files, new UnexpectedChildProcess()),
-                new SpechtTreeStore(files),
-                new SpechtDocumentParser(new FrontmatterReader()),
-                new FeatureTagParser()), new FixedClock(FixedClock.CheckTime), new SequenceStateStore(new MockFileSystem()));
-        var command = new MintCommand(new TestConsole(), EngineServices.Reader(files), minter, errors);
+        MintCommand command = new MintCommandFixture().WithErrors(errors).WithFileSystem(files);
 
         // When
         var exit = await command.ExecuteAsync(
@@ -216,19 +181,7 @@ public sealed class MintCommandUnitTests
         });
         var before = Snapshot(files);
         using var errors = new StringWriter(CultureInfo.InvariantCulture);
-        var command = new MintCommand(
-            new TestConsole(),
-            EngineServices.Reader(files),
-            new Minter(
-                new FixedRandomSource(0),
-                new HeldIds(
-                    new SpechtDiscovery(files, new UnexpectedChildProcess()),
-                    new SpechtTreeStore(files),
-                    new SpechtDocumentParser(new FrontmatterReader()),
-                    new FeatureTagParser()),
-                new FixedClock(FixedClock.CheckTime),
-                new SequenceStateStore(new MockFileSystem())),
-            errors);
+        MintCommand command = new MintCommandFixture().WithErrors(errors).WithFileSystem(files);
 
         // When
         await command.ExecuteAsync(
