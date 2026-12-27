@@ -117,9 +117,8 @@ implemented in Python (mirror decision 0013, review 5776968566).
   directive, so `tests.csproj` carries `NoWarn` `CS8669`, the one
   diagnostic only generated code raises.
 - **The subject comes from a fixture too**, with its whole object graph, once
-  more than one test builds it: `Minter minter = new MinterFixture().WithClock(clock);`,
-  not the constructor and its collaborators repeated in each test. So does a
-  text the tests vary, such as a manifest. Write the fixture on
+  more than one test builds it: `Greeter greeter = new GreeterFixture().WithClock(clock);`.
+  So does a text the tests vary, such as a manifest. Write the fixture on
   `AutoFixtureBase<TFixture>` where the generated form cannot serve: a parameter
   is an interface, for which the generator emits a mocking library's default,
   nested parts share one file system, or the result is text
