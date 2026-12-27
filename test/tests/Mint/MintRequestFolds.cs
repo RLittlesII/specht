@@ -17,7 +17,10 @@ namespace Specht.Tests.Mint;
 /// entry naming no strategy mints its id (item <c>0421</c>). From schema <c>0.5.1</c> an opted-in <c>item</c> requested for a
 /// folder exits <c>2</c> (B-129) and one not opted in exits <c>4</c>, <c>--feature</c> or none; an <c>item</c> record naming another
 /// strategy (B-128), or opted in with no work-item files (B-130), exits <c>3</c> for an <c>item</c> request, named a folder or not,
-/// and for a <c>lesson</c> request (item <c>0501</c>).
+/// and for a <c>lesson</c> request (item <c>0501</c>). An <c>adr</c> entry naming the encoding <c>base32-upper</c> exits <c>3</c>
+/// for a <c>lesson</c> request below schema <c>0.5.1</c> (B-107), for its own request beside Nano ID (B-106) and for its own
+/// beside Snowflake under the shipped record (B-108), and leaves an opted-in <c>lesson</c> its id from <c>0.5.1</c>
+/// (item <c>0511</c>).
 /// </summary>
 public sealed class MintRequestFolds : TheoryData<string?, string, string?, bool, int>
 {
@@ -120,5 +123,15 @@ public sealed class MintRequestFolds : TheoryData<string?, string, string?, bool
             Add(refused, "item", "features/one", true, 3);
             Add(refused, "lesson", null, true, 3);
         }
+
+        const string NanoId = """{ "strategy": "nanoid", "nanoid": { "alphabet": "z", "size": 3 } }""";
+        const string NanoIdInUpperCase = """{ "strategy": "nanoid", "encoding": "base32-upper" }""";
+        const string SnowflakeInUpperCase = """{ "strategy": "snowflake", "encoding": "base32-upper" }""";
+        Add(
+            new IdSettingsManifestFixture().WithSchemaVersion("0.5.0").WithEntry("adr", SnowflakeInUpperCase).WithEntry("lesson", NanoId, "z{3}"),
+            "lesson", null, true, 3);
+        Add(new IdSettingsManifestFixture().WithEntry("adr", NanoIdInUpperCase), "adr", null, true, 3);
+        Add(new IdSettingsManifestFixture().WithEntry("adr", NanoIdInUpperCase).WithEntry("lesson", NanoId, "z{3}"), "lesson", null, true, 0);
+        Add(new IdSettingsManifestFixture().WithEntry("adr", SnowflakeInUpperCase), "adr", null, true, 3);
     }
 }
