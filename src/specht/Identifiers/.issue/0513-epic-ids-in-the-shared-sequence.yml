@@ -22,7 +22,7 @@ claims:
   - B-122
 
 created: "2026-12-22"
-updated: "2026-12-22"
+updated: "2026-12-25"
 closed: null
 
 summary: |
@@ -34,7 +34,8 @@ summary: |
   Item 0501 counts epic ids toward the next work-item number. This item
   mints the epic side from the same highest number and the same
   reservation state (C-27), each id at its own type's `width` (B-089).
-  Its `item` side stands on OQ-32's default.
+  Its `item` side stands on OQ-32's default, which the repository
+  owner accepted on 2026-12-25.
 
   Value 3 and risk 2 are spec-author's cut call, not an owner ruling: a
   second type over the state 0501 builds.
@@ -55,6 +56,16 @@ decisions:
     selection "Both random, epic sequence (Recommended)", among options
     an agent wrote (decision 0009). The slicing, value and risk are
     spec-author's.
+  - |
+    2026-12-25, spec-author: what a request does for an `epic` type
+    opted in to the sequence strategy where the manifest declares no
+    work-item files is this item's to settle before its tests are
+    written. B-130 refuses it for `item` alone; a repository with epics
+    may have no work items (`0001-F19` § 10, 2026-12-25).
+  - |
+    2026-12-25, spec-author: so is what a work-item id's number is where
+    the manifest opts `epic` in and holds no `item` record, which gives
+    A-13 no head to read it after (`0001-F19` § 10, 2026-12-25).
 
 out_of_scope:
   - "The `epic` record and its Nano ID and Snowflake ids - item 0512."

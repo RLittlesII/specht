@@ -18,7 +18,7 @@ spec: null
 claims: []
 
 created: "2026-12-16"
-updated: "2026-12-21"
+updated: "2026-12-25"
 closed: null
 
 summary: |
@@ -46,6 +46,7 @@ summary: |
 acceptance_criteria:
   - "`.specht/manifest.json` pins `0.5.1` and opts `item`, `adr`, `lesson`, `decision`, `claim`, `constraint` and `openQuestion` in to `sequence`, each with a `width` its shipped grammar admits (three for `claim`)."
   - "`.issue/.sequence` is deleted and no manifest key, skill, template, script or AGENTS.md line names it as the source of the next id."
+  - "Before `.issue/.sequence` is deleted, each number it holds above every filed id is filed or given up: `mint` does not know such a number once the file is gone, and `start` is no floor (`0001-F19` C-25)."
   - "The dotnet tool manifest pins a `specht.tool` package that carries schema `0.5.1`, so a session's `specht mint` and the MCP `mint` tool reach the strategy."
   - "The self-check (`./build.sh Specht`) passes."
   - "Constraints preserved: `0001-F19` C-11, C-22."

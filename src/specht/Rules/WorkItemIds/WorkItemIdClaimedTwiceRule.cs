@@ -1,5 +1,4 @@
 using System.Text.Json.Nodes;
-using System.Text.RegularExpressions;
 using Specht.Model;
 
 namespace Specht.Rules.WorkItemIds;
@@ -74,7 +73,7 @@ public sealed class WorkItemIdClaimedTwiceRule : ISpechtRule
             yield break;
         }
 
-        var grammar = new Regex($"^(?:{model.Schemas.Structure.Identifiers["epic"]})$", RegexOptions.CultureInvariant);
+        var grammar = model.Schemas.Structure.EpicIdExpression();
         foreach (var epic in model.Epics)
         {
             if (epic.Id is { } id && grammar.IsMatch(id))

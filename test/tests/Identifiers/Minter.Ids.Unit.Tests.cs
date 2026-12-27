@@ -1,11 +1,7 @@
 using System.IO.Abstractions.TestingHelpers;
 using AwesomeAssertions;
-using Specht.Discovery;
 using Specht.Identifiers;
-using Specht.Model;
-using Specht.Tests.Discovery;
 using Specht.Tests.Shared;
-using Specht.Tree;
 
 namespace Specht.Tests.Identifiers;
 
@@ -44,15 +40,7 @@ public sealed class MinterIdsUnitTests
         });
         var root = files.Path.GetFullPath("repo");
         var manifest = EngineServices.Parser().ParseDocument($$"""{ "schemaVersion": "0.4.0", "ids": { "{{type}}": {{record}} } }""");
-        var minter = new Minter(
-            new FixedRandomSource(0),
-            new HeldIds(
-                new SpechtDiscovery(files, new UnexpectedChildProcess()),
-                new SpechtTreeStore(files),
-                new SpechtDocumentParser(new FrontmatterReader()),
-                new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime),
-            new SequenceStateStore(new MockFileSystem()));
+        Minter minter = new MinterFixture().WithFileSystem(files);
 
         // When
         var id = minter.Mint(manifest, type, root, feature);
@@ -80,15 +68,7 @@ public sealed class MinterIdsUnitTests
             }
             """);
         var random = new FixedRandomSource(0);
-        var minter = new Minter(
-            random,
-            new HeldIds(
-                new SpechtDiscovery(files, new UnexpectedChildProcess()),
-                new SpechtTreeStore(files),
-                new SpechtDocumentParser(new FrontmatterReader()),
-                new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime),
-            new SequenceStateStore(new MockFileSystem()));
+        Minter minter = new MinterFixture().WithRandomSource(random).WithFileSystem(files);
 
         // When
         var mint = () => minter.Mint(manifest, "claim", root, "features/one");
@@ -109,15 +89,7 @@ public sealed class MinterIdsUnitTests
         });
         var root = files.Path.GetFullPath("repo");
         var random = new FixedRandomSource(0);
-        var minter = new Minter(
-            random,
-            new HeldIds(
-                new SpechtDiscovery(files, new UnexpectedChildProcess()),
-                new SpechtTreeStore(files),
-                new SpechtDocumentParser(new FrontmatterReader()),
-                new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime),
-            new SequenceStateStore(new MockFileSystem()));
+        Minter minter = new MinterFixture().WithRandomSource(random).WithFileSystem(files);
 
         // When
         var mint = () => minter.Mint(EngineServices.Parser().ParseDocument(text), type, root, "features/one");
@@ -137,15 +109,7 @@ public sealed class MinterIdsUnitTests
             ["repo/features/one/.spec/README.md"] = new("---\nclaim_prefix: \"ACTIVITY\"\n---\n# Specification: F1\n"),
         });
         var root = files.Path.GetFullPath("repo");
-        var minter = new Minter(
-            new FixedRandomSource(0),
-            new HeldIds(
-                new SpechtDiscovery(files, new UnexpectedChildProcess()),
-                new SpechtTreeStore(files),
-                new SpechtDocumentParser(new FrontmatterReader()),
-                new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime),
-            new SequenceStateStore(new MockFileSystem()));
+        Minter minter = new MinterFixture().WithFileSystem(files);
 
         // When
         var id = minter.Mint(EngineServices.Parser().ParseDocument(text), type, root, "features/one");
@@ -178,15 +142,7 @@ public sealed class MinterIdsUnitTests
               }
             }
             """);
-        var minter = new Minter(
-            new FixedRandomSource(0, 0, 1, 1),
-            new HeldIds(
-                new SpechtDiscovery(files, new UnexpectedChildProcess()),
-                new SpechtTreeStore(files),
-                new SpechtDocumentParser(new FrontmatterReader()),
-                new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime),
-            new SequenceStateStore(new MockFileSystem()));
+        Minter minter = new MinterFixture().WithRandomSource(new FixedRandomSource(0, 0, 1, 1)).WithFileSystem(files);
 
         // When
         var id = minter.Mint(manifest, type, root, "features/one");
@@ -219,15 +175,7 @@ public sealed class MinterIdsUnitTests
               }
             }
             """);
-        var minter = new Minter(
-            new FixedRandomSource(0),
-            new HeldIds(
-                new SpechtDiscovery(files, new UnexpectedChildProcess()),
-                new SpechtTreeStore(files),
-                new SpechtDocumentParser(new FrontmatterReader()),
-                new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime),
-            new SequenceStateStore(new MockFileSystem()));
+        Minter minter = new MinterFixture().WithFileSystem(files);
 
         // When
         var id = minter.Mint(manifest, "claim", root, "features/one");
@@ -250,15 +198,7 @@ public sealed class MinterIdsUnitTests
         var root = files.Path.GetFullPath("repo");
         var manifest = EngineServices.Parser().ParseDocument(
             $$"""{ "schemaVersion": "0.4.0", "ids": { "{{type}}": { "mint": { "strategy": "{{strategy}}" } } } }""");
-        var minter = new Minter(
-            new FixedRandomSource(0),
-            new HeldIds(
-                new SpechtDiscovery(files, new UnexpectedChildProcess()),
-                new SpechtTreeStore(files),
-                new SpechtDocumentParser(new FrontmatterReader()),
-                new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime),
-            new SequenceStateStore(new MockFileSystem()));
+        Minter minter = new MinterFixture().WithFileSystem(files);
 
         // When
         var mint = () => minter.Mint(manifest, type, root, feature);
@@ -275,15 +215,7 @@ public sealed class MinterIdsUnitTests
         // Given
         var manifest = EngineServices.Parser().ParseDocument(text);
         var random = new FixedRandomSource(0);
-        var minter = new Minter(
-            random,
-            new HeldIds(
-                new SpechtDiscovery(new MockFileSystem(), new UnexpectedChildProcess()),
-                new SpechtTreeStore(new MockFileSystem()),
-                new SpechtDocumentParser(new FrontmatterReader()),
-                new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime),
-            new SequenceStateStore(new MockFileSystem()));
+        Minter minter = new MinterFixture().WithRandomSource(random);
 
         // When
         var mint = () => minter.Mint(manifest, type, ".", feature);
@@ -299,15 +231,7 @@ public sealed class MinterIdsUnitTests
     {
         // Given
         var manifest = EngineServices.Parser().ParseDocument($$"""{ "schemaVersion": "0.4.0", "ids": { "adr": { "mint": {{mint}} } } }""");
-        var minter = new Minter(
-            new FixedRandomSource(0),
-            new HeldIds(
-                new SpechtDiscovery(new MockFileSystem(), new UnexpectedChildProcess()),
-                new SpechtTreeStore(new MockFileSystem()),
-                new SpechtDocumentParser(new FrontmatterReader()),
-                new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime),
-            new SequenceStateStore(new MockFileSystem()));
+        Minter minter = new MinterFixture();
 
         // When
         var minting = () => minter.Mint(manifest, "adr", ".", null);
@@ -323,15 +247,7 @@ public sealed class MinterIdsUnitTests
         // Given
         var manifest = EngineServices.Parser().ParseDocument(text);
         var random = new FixedRandomSource(0);
-        var minter = new Minter(
-            random,
-            new HeldIds(
-                new SpechtDiscovery(new MockFileSystem(), new UnexpectedChildProcess()),
-                new SpechtTreeStore(new MockFileSystem()),
-                new SpechtDocumentParser(new FrontmatterReader()),
-                new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime),
-            new SequenceStateStore(new MockFileSystem()));
+        Minter minter = new MinterFixture().WithRandomSource(random);
 
         // When
         var mint = () => minter.Mint(manifest, type, ".", null);
@@ -356,15 +272,7 @@ public sealed class MinterIdsUnitTests
               "ids": { "adr": { "id": "a+", "mint": { "strategy": "nanoid", "nanoid": { "alphabet": "a", "size": 2 }, "attempts": 1 } } }
             }
             """);
-        var minter = new Minter(
-            new FixedRandomSource(0),
-            new HeldIds(
-                new SpechtDiscovery(files, new UnexpectedChildProcess()),
-                new SpechtTreeStore(files),
-                new SpechtDocumentParser(new FrontmatterReader()),
-                new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime),
-            new SequenceStateStore(new MockFileSystem()));
+        Minter minter = new MinterFixture().WithFileSystem(files);
 
         // When
         var mint = () => minter.Mint(manifest, "adr", files.Path.GetFullPath("repo"), null);
@@ -395,15 +303,7 @@ public sealed class MinterIdsUnitTests
             ["repo/features/one/.spec/one.feature"] = new(claimFile),
         });
         var root = files.Path.GetFullPath("repo");
-        var minter = new Minter(
-            new FixedRandomSource(0, 0, 1, 1),
-            new HeldIds(
-                new SpechtDiscovery(files, new UnexpectedChildProcess()),
-                new SpechtTreeStore(files),
-                new SpechtDocumentParser(new FrontmatterReader()),
-                new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime),
-            new SequenceStateStore(new MockFileSystem()));
+        Minter minter = new MinterFixture().WithRandomSource(new FixedRandomSource(0, 0, 1, 1)).WithFileSystem(files);
 
         // When
         var id = minter.Mint(EngineServices.Parser().ParseDocument(Manifest), "claim", root, "features/one");
@@ -434,15 +334,7 @@ public sealed class MinterIdsUnitTests
             ["repo/features/one/.spec/one.feature"] = new("Feature: it\n\n  @B-bb\n  Scenario: It is held\n    Given a thing\n"),
         });
         var root = files.Path.GetFullPath("repo");
-        var minter = new Minter(
-            new FixedRandomSource(0, 0, 1, 1, 0, 1),
-            new HeldIds(
-                new SpechtDiscovery(files, new UnexpectedChildProcess()),
-                new SpechtTreeStore(files),
-                new SpechtDocumentParser(new FrontmatterReader()),
-                new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime),
-            new SequenceStateStore(new MockFileSystem()));
+        Minter minter = new MinterFixture().WithRandomSource(new FixedRandomSource(0, 0, 1, 1, 0, 1)).WithFileSystem(files);
 
         // When
         var id = minter.Mint(EngineServices.Parser().ParseDocument(Manifest), "claim", root, "features/one");
@@ -477,15 +369,7 @@ public sealed class MinterIdsUnitTests
             ["repo/features/two/two.feature"] = new("Feature: another\n\n  @B-bb\n  Scenario: It is another epic's\n    Given a thing\n"),
         });
         var root = files.Path.GetFullPath("repo");
-        var minter = new Minter(
-            new FixedRandomSource(0, 0, 1, 1, 0, 1),
-            new HeldIds(
-                new SpechtDiscovery(files, new UnexpectedChildProcess()),
-                new SpechtTreeStore(files),
-                new SpechtDocumentParser(new FrontmatterReader()),
-                new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime),
-            new SequenceStateStore(new MockFileSystem()));
+        Minter minter = new MinterFixture().WithRandomSource(new FixedRandomSource(0, 0, 1, 1, 0, 1)).WithFileSystem(files);
 
         // When
         var id = minter.Mint(EngineServices.Parser().ParseDocument(Manifest), "claim", root, "features/one");
@@ -514,15 +398,7 @@ public sealed class MinterIdsUnitTests
             ["repo/claims/held.feature"] = new("Feature: it\n\n  @B-aa\n  Scenario: It is held\n    Given a thing\n"),
         });
         var root = files.Path.GetFullPath("repo");
-        var minter = new Minter(
-            new FixedRandomSource(0, 0, 1, 1),
-            new HeldIds(
-                new SpechtDiscovery(files, new UnexpectedChildProcess()),
-                new SpechtTreeStore(files),
-                new SpechtDocumentParser(new FrontmatterReader()),
-                new FeatureTagParser()),
-            new FixedClock(FixedClock.CheckTime),
-            new SequenceStateStore(new MockFileSystem()));
+        Minter minter = new MinterFixture().WithRandomSource(new FixedRandomSource(0, 0, 1, 1)).WithFileSystem(files);
 
         // When
         var id = minter.Mint(EngineServices.Parser().ParseDocument(manifest), "claim", root, "features/one");
