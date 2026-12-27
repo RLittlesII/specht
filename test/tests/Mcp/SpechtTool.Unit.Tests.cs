@@ -21,7 +21,7 @@ public sealed class SpechtToolUnitTests
         SpechtTool tool = new SpechtToolFixture().WithProcess(process).WithRoot(root);
 
         // When
-        var outcome = await tool.RunAsync(["--json"], CancellationToken.None);
+        var outcome = await tool.RunAsync(["--json"], root: null, CancellationToken.None);
 
         // Then
         outcome.Should().BeOfType<ToolOutcome.Ran>().Which.UnpinnedReport.Should().BeNull();
@@ -36,7 +36,7 @@ public sealed class SpechtToolUnitTests
         SpechtTool tool = new SpechtToolFixture().WithProcess(process);
 
         // When
-        await tool.RunAsync(["--json"], CancellationToken.None);
+        await tool.RunAsync(["--json"], root: null, CancellationToken.None);
 
         // Then
         var dotnet = process.Requests.Where(static request => request.FileName == "dotnet").ToList();
@@ -53,7 +53,7 @@ public sealed class SpechtToolUnitTests
         SpechtTool tool = new SpechtToolFixture().WithProcess(process);
 
         // When
-        var outcome = await tool.RunAsync(["--json"], CancellationToken.None);
+        var outcome = await tool.RunAsync(["--json"], root: null, CancellationToken.None);
 
         // Then
         var message = outcome.Should().BeOfType<ToolOutcome.Refused>().Which.Message;
@@ -70,7 +70,7 @@ public sealed class SpechtToolUnitTests
         SpechtTool tool = new SpechtToolFixture().WithProcess(process);
 
         // When
-        var outcome = await tool.RunAsync(["--json"], CancellationToken.None);
+        var outcome = await tool.RunAsync(["--json"], root: null, CancellationToken.None);
 
         // Then
         var ran = outcome.Should().BeOfType<ToolOutcome.Ran>().Subject;
@@ -87,7 +87,7 @@ public sealed class SpechtToolUnitTests
         SpechtTool tool = new SpechtToolFixture().WithProcess(process);
 
         // When
-        var outcome = await tool.RunAsync(["--json"], CancellationToken.None);
+        var outcome = await tool.RunAsync(["--json"], root: null, CancellationToken.None);
 
         // Then
         outcome.Should().BeOfType<ToolOutcome.Refused>().Which.Message
@@ -103,7 +103,7 @@ public sealed class SpechtToolUnitTests
         SpechtTool tool = new SpechtToolFixture().WithProcess(process);
 
         // When
-        var outcome = await tool.RunAsync(["--json"], CancellationToken.None);
+        var outcome = await tool.RunAsync(["--json"], root: null, CancellationToken.None);
 
         // Then
         outcome.Should().BeOfType<ToolOutcome.Ran>();
@@ -118,7 +118,7 @@ public sealed class SpechtToolUnitTests
         SpechtTool tool = new SpechtToolFixture().WithProcess(process);
 
         // When
-        var outcome = await tool.RunAsync(["--json"], CancellationToken.None);
+        var outcome = await tool.RunAsync(["--json"], root: null, CancellationToken.None);
 
         // Then
         outcome.Should().BeOfType<ToolOutcome.Refused>().Which.Message.Should().Contain("0.7.1").And.Contain("docs/mcp.md#update-the-tool");
@@ -134,7 +134,7 @@ public sealed class SpechtToolUnitTests
         SpechtTool tool = new SpechtToolFixture().WithProcess(process);
 
         // When
-        var outcome = await tool.RunAsync(["--json"], CancellationToken.None);
+        var outcome = await tool.RunAsync(["--json"], root: null, CancellationToken.None);
 
         // Then
         outcome.Should().BeOfType<ToolOutcome.Refused>().Which.Message.Should().Contain("docs/mcp.md#update-the-tool");
@@ -150,8 +150,8 @@ public sealed class SpechtToolUnitTests
         SpechtTool tool = new SpechtToolFixture().WithProcess(process);
 
         // When
-        await tool.RunAsync(["--json"], CancellationToken.None);
-        await tool.RunAsync(["--json"], CancellationToken.None);
+        await tool.RunAsync(["--json"], root: null, CancellationToken.None);
+        await tool.RunAsync(["--json"], root: null, CancellationToken.None);
 
         // Then
         process.VersionChecks.Should().ContainSingle();
@@ -164,11 +164,11 @@ public sealed class SpechtToolUnitTests
         // Given
         var process = new ScriptedProcessRun { ListedPin = ScriptedProcessRun.Pin };
         SpechtTool tool = new SpechtToolFixture().WithProcess(process);
-        var first = await tool.RunAsync(["--json"], CancellationToken.None);
+        var first = await tool.RunAsync(["--json"], root: null, CancellationToken.None);
         process.PinnedReports = ScriptedProcessRun.Pin;
 
         // When
-        var second = await tool.RunAsync(["--json"], CancellationToken.None);
+        var second = await tool.RunAsync(["--json"], root: null, CancellationToken.None);
 
         // Then
         first.Should().BeOfType<ToolOutcome.Refused>();
@@ -184,7 +184,7 @@ public sealed class SpechtToolUnitTests
         SpechtTool tool = new SpechtToolFixture().WithProcess(process);
 
         // When
-        var outcome = await tool.RunAsync(["--json"], CancellationToken.None);
+        var outcome = await tool.RunAsync(["--json"], root: null, CancellationToken.None);
 
         // Then
         outcome.Should().BeOfType<ToolOutcome.Refused>().Which.Message.Should().NotBeNullOrWhiteSpace();
@@ -202,7 +202,7 @@ public sealed class SpechtToolUnitTests
         SpechtTool tool = new SpechtToolFixture().WithProcess(process);
 
         // When
-        var outcome = await tool.RunAsync(["--json"], CancellationToken.None);
+        var outcome = await tool.RunAsync(["--json"], root: null, CancellationToken.None);
 
         // Then
         outcome.Should().BeOfType<ToolOutcome.Refused>().Which.Message
@@ -218,7 +218,7 @@ public sealed class SpechtToolUnitTests
         SpechtTool tool = new SpechtToolFixture().WithProcess(process);
 
         // When
-        var outcome = await tool.RunAsync(["--json"], CancellationToken.None);
+        var outcome = await tool.RunAsync(["--json"], root: null, CancellationToken.None);
 
         // Then
         outcome.Should().BeOfType<ToolOutcome.Ran>().Which.UnpinnedReport.Should().Contain("docs/mcp.md#pin-the-tool");
@@ -233,7 +233,7 @@ public sealed class SpechtToolUnitTests
         SpechtTool tool = new SpechtToolFixture().WithProcess(process);
 
         // When
-        var outcome = await tool.RunAsync(["--json"], CancellationToken.None);
+        var outcome = await tool.RunAsync(["--json"], root: null, CancellationToken.None);
 
         // Then
         outcome.Should().BeOfType<ToolOutcome.Refused>().Which.Message
@@ -250,8 +250,8 @@ public sealed class SpechtToolUnitTests
         SpechtTool tool = new SpechtToolFixture().WithProcess(process);
 
         // When
-        var first = tool.RunAsync(["--json"], TestContext.Current.CancellationToken);
-        var second = tool.RunAsync(["--json"], TestContext.Current.CancellationToken);
+        var first = tool.RunAsync(["--json"], root: null, TestContext.Current.CancellationToken);
+        var second = tool.RunAsync(["--json"], root: null, TestContext.Current.CancellationToken);
         process.VersionChecks.Should().ContainSingle();
         process.VersionGate.SetResult();
         var outcomes = await Task.WhenAll(first, second);
@@ -270,8 +270,8 @@ public sealed class SpechtToolUnitTests
         SpechtTool tool = new SpechtToolFixture().WithProcess(process);
 
         // When
-        var first = tool.RunAsync(["--json"], TestContext.Current.CancellationToken);
-        var second = tool.RunAsync(["--json"], TestContext.Current.CancellationToken);
+        var first = tool.RunAsync(["--json"], root: null, TestContext.Current.CancellationToken);
+        var second = tool.RunAsync(["--json"], root: null, TestContext.Current.CancellationToken);
         process.VersionGate.SetResult();
         var outcomes = await Task.WhenAll(first, second);
 
@@ -288,8 +288,8 @@ public sealed class SpechtToolUnitTests
         process.VersionGate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         SpechtTool tool = new SpechtToolFixture().WithProcess(process);
         using var cancel = new CancellationTokenSource();
-        var first = tool.RunAsync(["--json"], cancel.Token);
-        var second = tool.RunAsync(["--json"], TestContext.Current.CancellationToken);
+        var first = tool.RunAsync(["--json"], root: null, cancel.Token);
+        var second = tool.RunAsync(["--json"], root: null, TestContext.Current.CancellationToken);
 
         // When
         await cancel.CancelAsync();

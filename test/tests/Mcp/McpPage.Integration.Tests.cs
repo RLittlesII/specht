@@ -31,7 +31,7 @@ public sealed partial class McpPageIntegrationTests
         {
             SpechtTool tool = new SpechtToolFixture().WithProcess(process);
             messages.Add(
-                await tool.RunAsync(["--json"], CancellationToken.None) switch
+                await tool.RunAsync(["--json"], root: null, CancellationToken.None) switch
                 {
                     ToolOutcome.Refused refused => refused.Message,
                     ToolOutcome.Ran { UnpinnedReport: { } report } => report,

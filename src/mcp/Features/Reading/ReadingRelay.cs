@@ -17,20 +17,35 @@ namespace Specht.Mcp.Features.Reading;
 /// <implements epic="0132" feature="F4" claim="B-020" />
 /// <implements epic="0132" feature="F4" claim="B-021" />
 /// <implements epic="0132" feature="F4" claim="B-022" />
+/// <implements epic="0132" feature="F4" claim="B-028" />
 internal static class ReadingRelay
 {
+    /// <summary>What every tool says of its <c>root</c> argument.</summary>
+    /// <implements epic="0132" feature="F4" claim="B-027" />
+    public const string RootDescription =
+        "The folder to answer for: the session root or one beneath it, relative to the session root or as a full path. Omit it for the session root.";
+
     /// <summary>Runs <paramref name="arguments"/> with the pinned <c>specht</c> and answers with what it wrote.</summary>
     /// <param name="tool">Finds the <c>specht</c> to run and runs it.</param>
     /// <param name="arguments">The command's arguments.</param>
+    /// <param name="root">The root the call names; <see langword="null"/> for the session's.</param>
     /// <param name="cancellationToken">Ends the call when the session ends.</param>
     /// <returns>The command's answer; an error when it reported a failure, wrote no answer or no tool ran.</returns>
     /// <implements epic="0132" feature="F4" claim="B-012" />
+    /// <implements epic="0132" feature="F4" claim="B-022" />
+    /// <implements epic="0132" feature="F4" claim="B-028" />
     public static async Task<CallToolResult> RunAsync(
         SpechtTool tool,
         IReadOnlyList<string> arguments,
+        string? root,
         CancellationToken cancellationToken)
     {
-        var outcome = await tool.RunAsync(arguments, cancellationToken);
+        if (root is not null && RefuseOption("root", root) is { } refusal)
+        {
+            return refusal;
+        }
+
+        var outcome = await tool.RunAsync(arguments, root, cancellationToken);
 
         return outcome switch
         {

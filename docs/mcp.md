@@ -20,7 +20,8 @@ dotnet tool install --global specht.mcp --prerelease  # on PATH, runs as specht-
 ```
 
 `specht-mcp --help` lists its options. The one option, `--root <DIR>`, names
-the repository root to answer for; it defaults to the working directory, and a
+the repository root to answer for, which also bounds the
+[`root` of a call](#tools); it defaults to the working directory, and a
 client may start the server in another directory, so name the root; `.` is
 relative to where the client starts it.
 
@@ -70,6 +71,17 @@ Each tool runs one `specht` command on the root and returns its output
 unchanged; the shape of the answer is that command's, in
 [Command line](cli.md).
 
+Every tool takes an optional `root`, the folder to answer for. Without it the
+server's own root answers. A relative `root` is read from the server's root; a full
+path is allowed. The folder must exist and, once links are followed, be the
+server's root or a folder beneath it. Otherwise the call fails and nothing runs.
+The `specht` pinned for that folder is the one that runs. The arguments of an
+`explain` call for a folder `packages/api`:
+
+```json
+{ "rule": "SPEC4004", "root": "packages/api" }
+```
+
 ### `check`
 
 Serves `specht --json`: the verdict for the whole tree. Optional `schemaSource`
@@ -83,7 +95,7 @@ version. `rule` is required, such as `SPEC4004`.
 ### `rules`
 
 Serves [`specht rules --json`](cli.md#specht-rules): the rules of the pinned
-schema version. It takes no argument.
+schema version. It takes only `root`.
 
 ### `manifest`
 
@@ -99,7 +111,7 @@ Optional `path` is `<path>`, a specification or a directory relative to the root
 ### `trace`
 
 Serves [`specht trace --json`](cli.md#specht-trace): claim coverage, each claim
-with its scenarios and the tests its row names. It takes no argument.
+with its scenarios and the tests its row names. It takes only `root`.
 
 ### `mint`
 
