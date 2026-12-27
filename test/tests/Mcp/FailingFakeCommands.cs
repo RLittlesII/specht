@@ -15,6 +15,7 @@ public sealed class FailingFakeCommands : TheoryData<string[], string, int, stri
                      new[] { "--json" },
                      ["rules", "--json"],
                      ["manifest", "--json"],
+                     ["facts", "--json"],
                      ["trace", "--json"],
                      ["--explain", AcceptanceTool.FakeTools.KnownRule],
                  })
@@ -28,5 +29,10 @@ public sealed class FailingFakeCommands : TheoryData<string[], string, int, stri
             "valid",
             4,
             AcceptanceTool.FakeTools.UnknownRuleMessage(AcceptanceTool.FakeTools.UnknownRule));
+        Add(
+            ["facts", AcceptanceTool.FakeTools.UnknownPath, "--json"],
+            "valid",
+            4,
+            AcceptanceTool.FakeTools.NoSpecificationMessage(AcceptanceTool.FakeTools.UnknownPath));
     }
 }

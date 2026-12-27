@@ -1,6 +1,5 @@
 using AwesomeAssertions;
 using ModelContextProtocol.Protocol;
-using Specht.Mcp.Features.PinnedTool;
 
 namespace Specht.Tests.Mcp;
 
@@ -17,8 +16,8 @@ public sealed class MintToolUnitTests
     public async Task ACallForANewId_WhenMintIsCalled_ShouldAnswerWithWhatItsOneRunWroteOnStandardOutputUnchangedAsOnePart()
     {
         // Given
-        var process = ScriptedProcessRun.Tool(pinned: true, "0.7.1");
-        process.Verdict = new ProcessResult(0, "0434\n", "ignored");
+        ScriptedProcessRun process = new ScriptedProcessRunFixture()
+            .WithVerdict(new ProcessResultFixture().WithStandardOutput("0434\n").WithStandardError("ignored"));
         using RegisteredTools tools = new RegisteredToolsFixture().WithProcess(process);
 
         // When
@@ -34,11 +33,10 @@ public sealed class MintToolUnitTests
     public async Task TwoCallsForANewId_WhenMintIsCalledTwice_ShouldAnswerEachWithWhatTheRunThatCallMadeWrote()
     {
         // Given
-        var process = ScriptedProcessRun.Tool(pinned: true, "0.7.1");
-        process.Verdict = new ProcessResult(0, "0434\n", string.Empty);
+        ScriptedProcessRun process = new ScriptedProcessRunFixture().WithVerdict(new ProcessResultFixture().WithStandardOutput("0434\n"));
         using RegisteredTools tools = new RegisteredToolsFixture().WithProcess(process);
         var first = await tools.CallAsync("mint", "type", "adr");
-        process.Verdict = new ProcessResult(0, "0435\n", string.Empty);
+        process.Verdict = new ProcessResultFixture().WithStandardOutput("0435\n");
 
         // When
         var second = await tools.CallAsync("mint", "type", "adr");
@@ -53,8 +51,8 @@ public sealed class MintToolUnitTests
     public async Task ACallNamingAFeature_WhenMintIsCalled_ShouldRunTheMintCommandWithFeatureFollowedByThatValue()
     {
         // Given
-        var process = ScriptedProcessRun.Tool(pinned: true, "0.7.1");
-        process.Verdict = new ProcessResult(0, "B-k3m9xq\n", string.Empty);
+        ScriptedProcessRun process = new ScriptedProcessRunFixture()
+            .WithVerdict(new ProcessResultFixture().WithStandardOutput("B-k3m9xq\n"));
         using RegisteredTools tools = new RegisteredToolsFixture().WithProcess(process);
 
         // When
@@ -69,8 +67,7 @@ public sealed class MintToolUnitTests
     public async Task ACallNamingNoFeature_WhenMintIsCalled_ShouldRunTheMintCommandForTheTypeAloneWithNoFeature()
     {
         // Given
-        var process = ScriptedProcessRun.Tool(pinned: true, "0.7.1");
-        process.Verdict = new ProcessResult(0, "0434\n", string.Empty);
+        ScriptedProcessRun process = new ScriptedProcessRunFixture().WithVerdict(new ProcessResultFixture().WithStandardOutput("0434\n"));
         using RegisteredTools tools = new RegisteredToolsFixture().WithProcess(process);
 
         // When
@@ -85,7 +82,7 @@ public sealed class MintToolUnitTests
     public async Task AMintArgumentWhoseValueStartsWithADash_WhenMintIsCalled_ShouldRunNoCommandAndBeAnError(string type, string? feature)
     {
         // Given
-        var process = ScriptedProcessRun.Tool(pinned: true, "0.7.1");
+        ScriptedProcessRun process = new ScriptedProcessRunFixture();
         using RegisteredTools tools = new RegisteredToolsFixture().WithProcess(process);
         var arguments = new Dictionary<string, object?> { ["type"] = type };
         if (feature is not null)
@@ -105,7 +102,7 @@ public sealed class MintToolUnitTests
     public void TheToolsTheHostRegisters_WhenTheyAreDeclared_ShouldNotDeclareMintReadOnly()
     {
         // Given
-        using RegisteredTools tools = new RegisteredToolsFixture().WithProcess(ScriptedProcessRun.Tool(pinned: true, "0.7.1"));
+        using RegisteredTools tools = new RegisteredToolsFixture().WithProcess(new ScriptedProcessRunFixture());
 
         // When
         var mint = tools.Declared("mint");
@@ -118,7 +115,7 @@ public sealed class MintToolUnitTests
     public void TheToolsTheHostRegisters_WhenTheyAreDeclared_ShouldDeclareMintNeitherDestructiveNorIdempotentNorOpenWorld()
     {
         // Given
-        using RegisteredTools tools = new RegisteredToolsFixture().WithProcess(ScriptedProcessRun.Tool(pinned: true, "0.7.1"));
+        using RegisteredTools tools = new RegisteredToolsFixture().WithProcess(new ScriptedProcessRunFixture());
 
         // When
         var hints = tools.Declared("mint").Annotations!;

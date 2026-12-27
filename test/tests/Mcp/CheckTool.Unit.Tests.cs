@@ -1,6 +1,5 @@
 using AwesomeAssertions;
 using ModelContextProtocol.Protocol;
-using Specht.Mcp.Features.PinnedTool;
 
 namespace Specht.Tests.Mcp;
 
@@ -17,8 +16,12 @@ public sealed class CheckToolUnitTests
     public async Task AVerdictWithNoTrailingNewline_WhenTheCommandEndsWithACleanOrViolatingCode_ShouldBeRelayedUnchangedAndNotMarkedAnError(int exitCode)
     {
         // Given
-        var process = ScriptedProcessRun.Tool(pinned: true, "0.7.1");
-        process.Verdict = new ProcessResult(exitCode, "{\"violations\":1,\"dash\":\"— café\"}", "ignored");
+        ScriptedProcessRun process = new ScriptedProcessRunFixture()
+            .WithVerdict(
+                new ProcessResultFixture()
+                    .WithExitCode(exitCode)
+                    .WithStandardOutput("{\"violations\":1,\"dash\":\"— café\"}")
+                    .WithStandardError("ignored"));
         using RegisteredTools tools = new RegisteredToolsFixture().WithProcess(process);
 
         // When
@@ -35,8 +38,8 @@ public sealed class CheckToolUnitTests
     public async Task ACommandThatFails_WhenTheCommandEndsWithAFailureCode_ShouldBeAnErrorWhoseTextIsStandardError(int exitCode)
     {
         // Given
-        var process = ScriptedProcessRun.Tool(pinned: true, "0.7.1");
-        process.Verdict = new ProcessResult(exitCode, "{}", "the manifest is invalid");
+        ScriptedProcessRun process = new ScriptedProcessRunFixture()
+            .WithVerdict(new ProcessResultFixture().WithExitCode(exitCode).WithStandardOutput("{}").WithStandardError("the manifest is invalid"));
         using RegisteredTools tools = new RegisteredToolsFixture().WithProcess(process);
 
         // When
@@ -55,8 +58,13 @@ public sealed class CheckToolUnitTests
         bool pinned)
     {
         // Given
-        var process = ScriptedProcessRun.Tool(pinned, "0.7.1");
-        process.Verdict = new ProcessResult(exitCode, string.Empty, "dotnet standard error marker");
+        ScriptedProcessRun process = new ScriptedProcessRunFixture()
+            .WithPinned(pinned)
+            .WithVerdict(
+                new ProcessResultFixture()
+                    .WithExitCode(exitCode)
+                    .WithStandardOutput(string.Empty)
+                    .WithStandardError("dotnet standard error marker"));
         using RegisteredTools tools = new RegisteredToolsFixture().WithProcess(process);
 
         // When
@@ -73,8 +81,13 @@ public sealed class CheckToolUnitTests
     public async Task AnEmptyVerdict_WhenTheCommandEndsWithACleanOrViolatingCode_ShouldCarryNoTextTheCommandWrote(int exitCode, bool pinned)
     {
         // Given
-        var process = ScriptedProcessRun.Tool(pinned, "0.7.1");
-        process.Verdict = new ProcessResult(exitCode, string.Empty, "dotnet standard error marker");
+        ScriptedProcessRun process = new ScriptedProcessRunFixture()
+            .WithPinned(pinned)
+            .WithVerdict(
+                new ProcessResultFixture()
+                    .WithExitCode(exitCode)
+                    .WithStandardOutput(string.Empty)
+                    .WithStandardError("dotnet standard error marker"));
         using RegisteredTools tools = new RegisteredToolsFixture().WithProcess(process);
 
         // When
@@ -89,8 +102,7 @@ public sealed class CheckToolUnitTests
     public async Task ACommandThatCannotBeStarted_WhenCheckIsCalled_ShouldBeAnError()
     {
         // Given
-        var process = ScriptedProcessRun.Tool(pinned: false, "0.7.1");
-        process.Verdict = null;
+        ScriptedProcessRun process = new ScriptedProcessRunFixture().WithPinned(false).WithVerdict(null);
         using RegisteredTools tools = new RegisteredToolsFixture().WithProcess(process);
 
         // When
@@ -106,7 +118,7 @@ public sealed class CheckToolUnitTests
     public async Task APinnedTool_WhenCheckIsCalled_ShouldRunTheCommandWithJsonAndAnswerWithOnePart()
     {
         // Given
-        var process = ScriptedProcessRun.Tool(pinned: true, "0.7.1");
+        ScriptedProcessRun process = new ScriptedProcessRunFixture();
         using RegisteredTools tools = new RegisteredToolsFixture().WithProcess(process);
 
         // When
@@ -124,7 +136,7 @@ public sealed class CheckToolUnitTests
     public async Task AGlobalTool_WhenCheckIsCalled_ShouldAnswerWithTheVerdictAndTheUnpinnedReportAsSeparateParts()
     {
         // Given
-        var process = ScriptedProcessRun.Tool(pinned: false, "0.7.1");
+        ScriptedProcessRun process = new ScriptedProcessRunFixture().WithPinned(false);
         using RegisteredTools tools = new RegisteredToolsFixture().WithProcess(process);
 
         // When
@@ -141,10 +153,10 @@ public sealed class CheckToolUnitTests
     public async Task ATreeEditedBetweenTwoCalls_WhenCheckIsCalledAgain_ShouldAnswerWithWhatTheCommandWritesThen()
     {
         // Given
-        var process = ScriptedProcessRun.Tool(pinned: true, "0.7.1");
+        ScriptedProcessRun process = new ScriptedProcessRunFixture();
         using RegisteredTools tools = new RegisteredToolsFixture().WithProcess(process);
         var first = await tools.CallAsync("check");
-        process.Verdict = new ProcessResult(0, "{\"violations\":0}\n", string.Empty);
+        process.Verdict = new ProcessResultFixture().WithStandardOutput("{\"violations\":0}\n");
 
         // When
         var second = await tools.CallAsync("check");

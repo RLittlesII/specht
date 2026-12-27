@@ -90,6 +90,12 @@ schema version. It takes no argument.
 Serves [`specht manifest --json`](cli.md#specht-manifest): the manifest in
 effect. Optional `defaults` (true) is `--defaults`.
 
+### `facts`
+
+Serves [`specht facts [<path>] --json`](cli.md#specht-facts): what each
+specification holds, its claims, constraints and open questions among them.
+Optional `path` is `<path>`, a specification or a directory relative to the root.
+
 ### `trace`
 
 Serves [`specht trace --json`](cli.md#specht-trace): claim coverage, each claim

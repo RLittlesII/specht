@@ -7,5 +7,6 @@ public sealed class DashedArguments : TheoryData<string, string, string>
     {
         Add("explain", "rule", "--dashed-rule-value");
         Add("check", "schemaSource", "--dashed-source-value");
+        Add("facts", "path", "--dashed-path-value");
     }
 }

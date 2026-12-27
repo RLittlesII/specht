@@ -59,16 +59,20 @@ public sealed partial class McpHostSteps
         _expected = () => Report(AcceptanceTool.FakeTools.Pinned, strict: true);
     }
 
-    [When(@"^(?:that rule's text|the verdict) is asked for with (a rule id|a schema source) that starts with a dash$")]
+    [When(@"^(?:that rule's text|the verdict|the tree's facts) is asked for with (a rule id|a schema source|a path) that starts with a dash$")]
     public void WhenAskedForWithAValueThatStartsWithADash(string argument)
     {
-        if (argument == "a rule id")
+        switch (argument)
         {
-            Ask("explain", new JsonObject { ["rule"] = DashedValue }, "--explain", DashedValue);
-        }
-        else
-        {
-            Ask("check", new JsonObject { ["schemaSource"] = DashedValue }, "--json", "--schema-source", DashedValue);
+            case "a rule id":
+                Explain(DashedValue);
+                break;
+            case "a path":
+                FactsOf(DashedValue);
+                break;
+            default:
+                Ask("check", new JsonObject { ["schemaSource"] = DashedValue }, "--json", "--schema-source", DashedValue);
+                break;
         }
     }
 
