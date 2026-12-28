@@ -1317,6 +1317,20 @@ Feature: Id generation
     When an epic id is requested
     Then the minted id is one no work item has
 
+  @B-133
+  Scenario Outline: A longer id refuses no Feature or epic id
+    Given a manifest pinned to schema 0.5.1
+    And it opts <type> in to Nano ID
+    And <a holder> already has a longer id that begins with <the id> that would be minted first
+    When <an id> is requested
+    Then the minted id is the first that would be minted
+
+    Examples:
+      | type        | a holder    | the id         | an id        |
+      | Feature ids | a Feature   | the Feature id | a Feature id |
+      | epic ids    | an epic     | the epic id    | an epic id   |
+      | epic ids    | a work item | the epic id    | an epic id   |
+
   @B-119
   Scenario: An epic number follows the highest work item
     Given a manifest pinned to schema 0.5.1

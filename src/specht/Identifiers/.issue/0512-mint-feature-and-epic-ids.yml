@@ -29,6 +29,7 @@ claims:
   - B-116
   - B-117
   - B-118
+  - B-133
   - 0001-F5 B-022 # cross-Feature: B-122's rejection exits 3
   - 0001-F5 B-023 # cross-Feature: B-122's rejection is the run's only output
   - 0001-F5 B-083 # cross-Feature: the ids key admits feature and epic from 0.5.1
@@ -73,6 +74,7 @@ acceptance_criteria:
   - "B-116 - a Feature id held under any epic, or by a claim file set, is not printed"
   - "B-117 - an epic id an epic file, a specification or a claim file set names is not printed"
   - "B-118 - a work item's id is not printed as an epic id"
+  - "B-133 - a held id that only begins with the first candidate does not refuse it"
   - "A-14 - the guard compares a `feature` or `epic` candidate with each held id as a whole, in any letter case; `CollisionGuardDecorator` today refuses one a held name starts with, so `F12` would refuse `F1`."
   - "`0001-F5` B-022, B-023, B-083 and B-120 to B-123 - the two records in the manifest"
   - "C-30 - the shipped `0.5.1` `identifiers` grammars and frontmatter schemas are those of `0.5.0`, and no shipped record holds a `mint`."
