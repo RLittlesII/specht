@@ -521,6 +521,24 @@ public sealed class CheckCommandIntegrationTests
                 3
             },
             {
+                "a manifest pinning schema 0.5.1 whose Feature ids record holds an id (0001-F5 B-122, B-022, B-023)",
+                static tree =>
+                {
+                    tree.WriteRaw(SpechtTree.ManifestPath, """{ "schemaVersion": "0.5.1", "ids": { "feature": { "id": "[0-9]+" } } }""");
+                    return tree.Root;
+                },
+                3
+            },
+            {
+                "a manifest pinning schema 0.5.1 whose epic ids record holds a form (0001-F5 B-122, B-022, B-023)",
+                static tree =>
+                {
+                    tree.WriteRaw(SpechtTree.ManifestPath, """{ "schemaVersion": "0.5.1", "ids": { "epic": { "form": "{prefix}-{id}" } } }""");
+                    return tree.Root;
+                },
+                3
+            },
+            {
                 "a manifest pinning a schema version the tool does not ship (0001-F7 B-003)",
                 static tree =>
                 {

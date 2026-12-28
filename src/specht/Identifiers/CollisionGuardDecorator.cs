@@ -4,13 +4,18 @@ namespace Specht.Identifiers;
 
 /// <summary>
 /// The collision guard (ADR-0033; <c>0001-F19</c> C-4): draws again from the strategy it wraps while a name the tree holds
-/// starts with the candidate in any letter case, up to the type's <c>attempts</c>, and refuses once every candidate is held.
+/// starts with the candidate, or for a <c>feature</c> or an <c>epic</c> is the whole of it (B-133), in any letter case, up to
+/// the type's <c>attempts</c>, and refuses once every candidate is held.
 /// </summary>
 /// <implements epic="0001" feature="F19" claim="B-034" />
 /// <implements epic="0001" feature="F19" claim="B-035" />
 /// <implements epic="0001" feature="F19" claim="B-036" />
 /// <implements epic="0001" feature="F19" claim="B-037" />
 /// <implements epic="0001" feature="F19" claim="B-052" />
+/// <implements epic="0001" feature="F19" claim="B-116" />
+/// <implements epic="0001" feature="F19" claim="B-117" />
+/// <implements epic="0001" feature="F19" claim="B-118" />
+/// <implements epic="0001" feature="F19" claim="B-133" />
 public sealed class CollisionGuardDecorator : IIdStrategy
 {
     /// <summary>Initializes a new instance of the <see cref="CollisionGuardDecorator"/> class, filling an absent number of attempts.</summary>
@@ -37,6 +42,7 @@ public sealed class CollisionGuardDecorator : IIdStrategy
         _type = type;
         _key = key;
         _held = held;
+        _whole = type is IdTypes.Feature or IdTypes.Epic;
     }
 
     /// <summary>The number of candidates a type that names no <c>attempts</c> tries (ADR-0033).</summary>
@@ -51,12 +57,18 @@ public sealed class CollisionGuardDecorator : IIdStrategy
     /// <implements epic="0001" feature="F19" claim="B-035" />
     /// <implements epic="0001" feature="F19" claim="B-036" />
     /// <implements epic="0001" feature="F19" claim="B-037" />
+    /// <implements epic="0001" feature="F19" claim="B-116" />
+    /// <implements epic="0001" feature="F19" claim="B-117" />
+    /// <implements epic="0001" feature="F19" claim="B-118" />
+    /// <implements epic="0001" feature="F19" claim="B-133" />
     public string Next()
     {
         for (var attempt = 0; attempt < _attempts; attempt++)
         {
             var candidate = _strategy.Next();
-            if (!_held.Any(name => name.StartsWith(candidate, StringComparison.OrdinalIgnoreCase)))
+            if (!_held.Any(name => _whole
+                ? name.Equals(candidate, StringComparison.OrdinalIgnoreCase)
+                : name.StartsWith(candidate, StringComparison.OrdinalIgnoreCase)))
             {
                 return candidate;
             }
@@ -70,4 +82,5 @@ public sealed class CollisionGuardDecorator : IIdStrategy
     private readonly string _type;
     private readonly string _key;
     private readonly IReadOnlyList<string> _held;
+    private readonly bool _whole;
 }

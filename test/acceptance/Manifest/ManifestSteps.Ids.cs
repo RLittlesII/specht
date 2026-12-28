@@ -250,11 +250,14 @@ public sealed partial class ManifestSteps
     {
         _rejection.Should().BeNull();
         var withRecords = _report!.Violations;
+        _malformed.Except(withRecords.Select(static violation => violation.File)).Should().BeEmpty("the check reports each malformed id");
         foreach (var (type, _) in UnreadRecords)
         {
             Ids().Remove(type);
         }
 
+        Ids().Remove("feature");
+        Ids().Remove("epic");
         IdsRecord("claim").Remove("mint");
         if (IdsRecord("claim").Count == 0)
         {
@@ -324,6 +327,7 @@ public sealed partial class ManifestSteps
             {
                 "open question" => "openQuestion",
                 "ADR" => "adr",
+                "Feature" => "feature",
                 "work-item" => "item",
                 _ => name,
             });
