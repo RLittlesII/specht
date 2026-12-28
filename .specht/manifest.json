@@ -294,6 +294,12 @@
     "lesson": {
       "plain": "{id}",
       "id": "[0-9]{4}|[0-9a-hjkmnp-tv-z]{8}|[0-9a-hjkmnp-tv-z]{13}"
+    },
+    "feature": {
+      "plain": "F{id}"
+    },
+    "epic": {
+      "plain": "{id}"
     }
   }
 }

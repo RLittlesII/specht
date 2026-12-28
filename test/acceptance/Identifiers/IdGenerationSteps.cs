@@ -45,7 +45,8 @@ namespace Specht.Acceptance.Identifiers;
 /// number is minted" is nothing on standard output and then an exit
 /// of <c>2</c>, <c>3</c> or <c>4</c> (A-8, B-017; OQ-11's default). The part of an id after its prefix is the line less the
 /// entry's <c>prefix</c>, or its in-tree prefix when it names none (B-055). "The drawn characters" with a prefix ahead of
-/// them is the line starting with that prefix, the rest the entry's size of characters from its alphabet.
+/// them is the line starting with that prefix, the rest the entry's size of characters from its alphabet, or a Snowflake
+/// number's thirteen base32 characters.
 /// <para>
 /// A Snowflake entry (item <c>0419</c>) is written for <c>adr</c>. A launched tool reads the machine's clock and draws at
 /// random, and no option fixes either (§ 7), so a scenario that names the time, a draw, or the candidate that would be minted
@@ -70,7 +71,7 @@ namespace Specht.Acceptance.Identifiers;
 /// strategy's missing default size nor the type's shipped grammar refuses the request; the <c>task</c> grammar names the
 /// <c>epic</c> and <c>sequence</c> groups the check requires of it (<c>0001-F5</c> B-050). Where the manifest is pinned to schema
 /// <c>0.3.1</c> and "it opts" one of the three in (B-062), the <c>mint</c> entry is the only difference, and no grammar is
-/// written.
+/// written; from <c>0.4.0</c> the type is opted in by its <c>ids</c> record (item <c>0512</c>).
 /// </para>
 /// </remarks>
 [Binding]
@@ -181,6 +182,17 @@ public sealed partial class IdGenerationSteps
     [Given("^it opts (epic ids|Feature ids|task ids) in to Nano ID$")]
     public void GivenItOptsATypeNotMintedInToNanoId(string type)
     {
+        if (ReadsIds())
+        {
+            OptInByRecord(TypeOf(type), NanoIdEntry());
+            if (type == "epic ids" && ReadManifest()["identifiers"]?["epic"] is null)
+            {
+                RefusedFor("identifiers.epic");
+            }
+
+            return;
+        }
+
         var manifest = ReadManifest();
         manifest["mint"] = new JsonObject
         {
@@ -556,8 +568,8 @@ public sealed partial class IdGenerationSteps
         _request = _fixed is null ? Request(TypeOf(id), forFeature: false) : await InProcess(TypeOf(id), _fixed, null);
 
     [When(
-        "^(an ADR number|a lesson number|a work item number|a decision number|a claim id|a constraint id|an open question id|a scenario id)"
-        + " is requested for a Feature$")]
+        "^(an ADR number|a lesson number|a work item number|an epic id|a Feature id|a decision number|a claim id|a constraint id"
+        + "|an open question id|a scenario id) is requested for a Feature$")]
     public void WhenATypeIdIsRequestedForAFeature(string id) => _request = Request(TypeOf(id), forFeature: true);
 
     [When("^(a decision number|a claim id|a constraint id|an open question id|a scenario id) is requested without naming a Feature$")]
@@ -655,13 +667,13 @@ public sealed partial class IdGenerationSteps
     public void ThenTheMintedIdIsTheDrawnCharactersWithAPrefixAheadOfThem(string ahead)
     {
         var prefix = ahead == "nothing" ? string.Empty : ahead.Trim('"');
-        var nanoid = Entry(LastRequest.Type)["nanoid"]!;
+        var (alphabet, size) = Entry(LastRequest.Type)["nanoid"] is { } nanoid
+            ? (nanoid["alphabet"]!.GetValue<string>(), nanoid["size"]!.GetValue<int>())
+            : (Base32, 13);
         var line = LastRequest.Run.Stdout.TrimEnd('\n').TrimEnd('\r');
 
         line.Should().StartWith(prefix, LastRequest.Run.Stderr);
-        line[prefix.Length..].Should().MatchRegex(
-            $"^[{Regex.Escape(nanoid["alphabet"]!.GetValue<string>())}]{{{nanoid["size"]!.GetValue<int>()}}}$",
-            LastRequest.Run.Stderr);
+        line[prefix.Length..].Should().MatchRegex($"^[{Regex.Escape(alphabet)}]{{{size}}}$", LastRequest.Run.Stderr);
     }
 
     [Then("^no ADR number is minted$")]
@@ -803,6 +815,7 @@ public sealed partial class IdGenerationSteps
         "constraint" => "C-",
         "openQuestion" => "OQ-",
         "scenario" => "S-",
+        "feature" => "F",
         _ => string.Empty,
     };
 

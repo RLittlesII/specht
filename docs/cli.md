@@ -705,18 +705,20 @@ From schema `0.4.0` a type is opted in by `ids.<type>.mint`, and the id takes
 the record's head: its `form` with the Feature's claim prefix, else its
 `plain`. Below `0.4.0` the manifest's `mint` key opts a type in, and every
 record type it names, such as `adr` or `lesson`, needs a grammar in
-`identifiers`; [Configuration](configuration.md) describes both. `epic`,
-`feature` and `task` ids are not minted, and below `0.4.0` an entry that opts
-one in refuses every request. An entry for a name that is no id type opts
+`identifiers`; [Configuration](configuration.md) describes both. From schema
+`0.5.1` `feature` and `epic` are types too, whose whole id must match
+[the type's `identifiers` grammar](configuration.md#feature-and-epic-ids). `task`
+ids are not minted, and below `0.4.0` an entry that opts in `epic`, `feature` or
+`task` refuses every request. An entry for a name that is no id type opts
 nothing in. A `claim` id is also none that a claim of the Feature's claim file
 sets declares where `claim.source` is `gherkin`: the sets of its identity and
 those whose `record` is its `.spec/README.md`.
 
-| Option            | Value   | Default               | Does                                                                                                                                                                                                                   |
-| ----------------- | ------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--feature <DIR>` | `<DIR>` | None                  | Names the folder, relative to the root and spelled with `/`, that holds the Feature's `.spec/`; required for `decision`, `claim`, `constraint`, `openQuestion` and `scenario`, refused for `adr`, `lesson` and `item`. |
-| `--root <DIR>`    | `<DIR>` | The working directory | Names the repository whose manifest supplies the settings.                                                                                                                                                             |
-| `-h, --help`      | none    | none                  | Prints the command's help.                                                                                                                                                                                             |
+| Option            | Value   | Default               | Does                                                                                                                                                                                                                                      |
+| ----------------- | ------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--feature <DIR>` | `<DIR>` | None                  | Names the folder, relative to the root and spelled with `/`, that holds the Feature's `.spec/`; required for `decision`, `claim`, `constraint`, `openQuestion` and `scenario`, refused for `adr`, `lesson`, `item`, `feature` and `epic`. |
+| `--root <DIR>`    | `<DIR>` | The working directory | Names the repository whose manifest supplies the settings.                                                                                                                                                                                |
+| `-h, --help`      | none    | none                  | Prints the command's help.                                                                                                                                                                                                                |
 
 **Stdout.** One line holding the id and nothing else. A refused request writes
 nothing on stdout and says why on stderr. The command makes no network request
@@ -727,20 +729,22 @@ says where and how to recover. Under any other strategy it writes no file and
 reserves nothing.
 
 **Exit codes.** `0` when an id is printed; `2` for a missing root or manifest,
-`--feature` with `adr`, `lesson` or an opted-in `item`, a per-Feature type
+`--feature` with `adr`, `lesson` or an opted-in `item`, `feature` or `epic`, a per-Feature type
 requested without `--feature`, or a type opted in to `sequence` under a root in no git
 repository; `3` for an invalid manifest, a `mint`
-key the pin does not accept, a `mint` key that opts in `epic`, `feature` or
+key the pin does not accept, a top-level `mint` that opts in `epic`, `feature` or
 `task`, a `prefix` in any record's `mint` from `0.4.0`, any entry that names
 `sequence` below `0.5.1` or beside an `encoding` or `attempts`, any entry that
 names `base32-upper` below `0.5.1`, an `item` record
-that names another strategy or opts in with no `workItemFiles`, or an entry that
+that names another strategy or opts in with no `workItemFiles`, a `feature`
+record that names `sequence`, an `epic` record that opts in with no
+`identifiers.epic`, or an entry that
 names a strategy and gives no id: a record type with no grammar, a strategy
 other than `nanoid`, `snowflake` or `sequence`, `sequence` for a per-Feature
-type, which the command does not number yet, settings it cannot use, reserved
+type or an `epic`, which the command does not number yet, settings it cannot use, reserved
 numbers that stay held or cannot be read or written, a Snowflake clock
-that reads earlier than at the draw before it, a candidate its type's grammar
-or record's `id` rejects, an `item` id that `workItemGrammar` does not read back
+that reads earlier than at the draw before it, a candidate its type's
+`identifiers` grammar or record's `id` rejects, an `item` id that `workItemGrammar` does not read back
 whole, or one that begins with the other type's longer
 claim or scenario head; `4` for a type with no entry or record `mint`, or
 whose entry names no strategy, a name that is no id type, or a

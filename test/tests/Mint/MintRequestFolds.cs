@@ -20,7 +20,9 @@ namespace Specht.Tests.Mint;
 /// and for a <c>lesson</c> request (item <c>0501</c>). An <c>adr</c> entry naming the encoding <c>base32-upper</c> exits <c>3</c>
 /// for a <c>lesson</c> request below schema <c>0.5.1</c> (B-107), for its own request beside Nano ID (B-106) and for its own
 /// beside Snowflake under the shipped record (B-108), and leaves an opted-in <c>lesson</c> its id from <c>0.5.1</c>
-/// (item <c>0511</c>).
+/// (item <c>0511</c>). From <c>0.5.1</c> an opted-in <c>feature</c> or <c>epic</c> prints its id (B-109), exits <c>2</c> for a
+/// folder (B-115), <c>4</c> where it is not opted in, and <c>3</c> under a grammar that does not match the id (B-110), and an
+/// <c>epic</c> opt-in with no grammar exits <c>3</c> for a <c>lesson</c> request (B-114; item <c>0512</c>).
 /// </summary>
 public sealed class MintRequestFolds : TheoryData<string?, string, string?, bool, int>
 {
@@ -131,5 +133,17 @@ public sealed class MintRequestFolds : TheoryData<string?, string, string?, bool
         Add(new IdSettingsManifestFixture().WithUpperCaseEntry("adr", "nanoid"), "adr", null, true, 3);
         Add(new IdSettingsManifestFixture().WithUpperCaseEntry("adr", "nanoid").WithEntry("lesson", NanoId, "z{3}"), "lesson", null, true, 0);
         Add(new IdSettingsManifestFixture().WithUpperCaseEntry("adr", "snowflake"), "adr", null, true, 3);
+
+        foreach (var type in new[] { "feature", "epic" })
+        {
+            string optedIn = new IdSettingsManifestFixture().WithEntry(type, NanoId, plain: "{id}").WithGrammar(type, "^z{3}$");
+            Add(optedIn, type, null, true, 0);
+            Add(optedIn, type, "features/one", true, 2);
+            Add(optedIn, type, "absent", true, 2);
+            Add("""{ "schemaVersion": "0.5.1" }""", type, null, true, 4);
+            Add(new IdSettingsManifestFixture().WithEntry(type, NanoId, plain: "{id}").WithGrammar(type, "^y{3}$"), type, null, true, 3);
+        }
+
+        Add(new IdSettingsManifestFixture().WithEntry("epic", NanoId).WithEntry("lesson", NanoId, "z{3}"), "lesson", null, true, 3);
     }
 }

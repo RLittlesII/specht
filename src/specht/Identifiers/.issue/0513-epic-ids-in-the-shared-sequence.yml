@@ -22,7 +22,7 @@ claims:
   - B-122
 
 created: "2026-12-22"
-updated: "2026-12-25"
+updated: "2026-12-28"
 closed: null
 
 summary: |
@@ -66,6 +66,11 @@ decisions:
     2026-12-25, spec-author: so is what a work-item id's number is where
     the manifest opts `epic` in and holds no `item` record, which gives
     A-13 no head to read it after (`0001-F19` § 10, 2026-12-25).
+  - |
+    2026-12-28, spec-author: so is whether the sequence also counts an
+    epic only a Feature names. The guard counts it (A-14); A-13 counts
+    only an epic file's id the epic grammar matches (`0001-F19` § 10,
+    2026-12-28).
 
 out_of_scope:
   - "The `epic` record and its Nano ID and Snowflake ids - item 0512."

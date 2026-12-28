@@ -9,7 +9,8 @@ namespace Specht.Tests.Identifiers;
 /// Feature are refused as they are inside one, and only then the missing repository, before the settings are read. An
 /// <c>item</c> request is refused any Feature once <c>item</c> is opted in, whether or not the folder holds one, and is not opted
 /// in by a record that names no strategy, Feature or none and with no work-item files declared (B-002, B-129, B-130; A-13); such a
-/// record refuses no other type's request.
+/// record refuses no other type's request. A <c>feature</c> under <c>sequence</c> is refused for the manifest (B-113), and an
+/// <c>epic</c> is refused a Feature (B-115) and then the missing repository; item <c>0512</c>.
 /// </summary>
 public sealed class SequenceRefusalsOutsideARepository : TheoryData<string, string, string?, Type>
 {
@@ -50,6 +51,11 @@ public sealed class SequenceRefusalsOutsideARepository : TheoryData<string, stri
             "adr",
             null,
             typeof(IdRepositoryNotFoundException));
+
+        string epic = new IdSettingsManifestFixture().WithEntry("epic", WorkItemManifestFixture.Sequence).WithGrammar("epic", "^[0-9]{4}$");
+        Add(new IdSettingsManifestFixture().WithEntry("feature", WorkItemManifestFixture.Sequence), "feature", null, typeof(IdRefusedException));
+        Add(epic, "epic", "features/one", typeof(IdFeatureRefusedException));
+        Add(epic, "epic", null, typeof(IdRepositoryNotFoundException));
 
         string item = new WorkItemManifestFixture().WithItem();
         Add(item, "item", null, typeof(IdRepositoryNotFoundException));

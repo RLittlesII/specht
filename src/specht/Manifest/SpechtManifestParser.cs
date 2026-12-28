@@ -113,6 +113,10 @@ public sealed class SpechtManifestParser(SchemaVersions versions)
     /// <implements epic="0001" feature="F5" claim="B-085" />
     /// <implements epic="0001" feature="F5" claim="B-094" />
     /// <implements epic="0001" feature="F5" claim="B-097" />
+    /// <implements epic="0001" feature="F5" claim="B-120" />
+    /// <implements epic="0001" feature="F5" claim="B-121" />
+    /// <implements epic="0001" feature="F5" claim="B-122" />
+    /// <implements epic="0001" feature="F5" claim="B-123" />
     /// <implements epic="0001" feature="F5" claim="B-124" />
     /// <implements epic="0001" feature="F5" claim="B-126" />
     private static Dictionary<string, SpechtIdRecord> Ids(
@@ -141,10 +145,10 @@ public sealed class SpechtManifestParser(SchemaVersions versions)
                     continue;
                 }
 
-                var item = items && type == IdTypes.Item;
-                if (!records.TryGetValue(type, out var filled) && !item)
+                var added = items && type is IdTypes.Feature or IdTypes.Epic or IdTypes.Item;
+                if (!records.TryGetValue(type, out var filled) && !added)
                 {
-                    var types = items ? records.Keys.Append(IdTypes.Item) : records.Keys;
+                    IEnumerable<string> types = items ? [.. records.Keys, IdTypes.Feature, IdTypes.Epic, IdTypes.Item] : records.Keys;
                     faults.Add($"ids.{type} is not an id type; ids names {string.Join(", ", types.Select(static name => $"'{name}'"))}");
                     continue;
                 }
@@ -155,21 +159,26 @@ public sealed class SpechtManifestParser(SchemaVersions versions)
                     continue;
                 }
 
+                var whole = type is IdTypes.Feature or IdTypes.Epic;
                 faults.AddRange(record
                     .Select(static member => member.Key)
-                    .Where(static member => !member.StartsWith('$') && member is not ("plain" or "form" or "id" or "mint"))
-                    .Select(member => $"ids.{type}.{member} is not 'plain', 'form', 'id' or 'mint'"));
+                    .Where(member => !member.StartsWith('$') && member is not ("plain" or "mint") && (whole || member is not ("form" or "id")))
+                    .Select(member => $"ids.{type}.{member} is not {(whole ? "'plain'" : "'plain', 'form', 'id'")} or 'mint'"));
 
-                if (filled is null)
+                if (type == IdTypes.Item)
                 {
                     CheckItem(record, faults);
                     continue;
                 }
 
-                records[type] = new SpechtIdRecord(
-                    record.TryGetPropertyValue("plain", out var plain) ? Plain(type, plain, faults) ?? filled.Plain : filled.Plain,
-                    record.TryGetPropertyValue("form", out var form) ? Form(type, form, faults) : filled.Form,
-                    record.TryGetPropertyValue("id", out var id) ? Id(type, id, faults) ?? filled.Id : filled.Id);
+                var checkedPlain = record.TryGetPropertyValue("plain", out var plain) ? Plain(type, plain, faults) : null;
+                if (filled is not null)
+                {
+                    records[type] = new SpechtIdRecord(
+                        checkedPlain ?? filled.Plain,
+                        record.TryGetPropertyValue("form", out var form) ? Form(type, form, faults) : filled.Form,
+                        record.TryGetPropertyValue("id", out var id) ? Id(type, id, faults) ?? filled.Id : filled.Id);
+                }
 
                 if (document?["ids"]?[type] is JsonObject projected)
                 {

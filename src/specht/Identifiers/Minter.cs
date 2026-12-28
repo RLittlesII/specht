@@ -32,8 +32,8 @@ public sealed class Minter(IRandomSource random, HeldIds held, IClock clock, Seq
     /// <exception cref="IdRefusedException">
     /// The settings mint no id (an <see cref="IdNotOptedInException"/> where the type is not opted in), the request names no
     /// Feature (an <see cref="IdFeatureNotNamedException"/>), a folder that holds none (an
-    /// <see cref="IdFeatureNotFoundException"/>) or a Feature for an <c>item</c> (an <see cref="IdFeatureRefusedException"/>), a
-    /// candidate is refused, or the tree holds every candidate the guard draws.
+    /// <see cref="IdFeatureNotFoundException"/>) or a Feature for an <c>item</c>, a <c>feature</c> or an <c>epic</c> (an
+    /// <see cref="IdFeatureRefusedException"/>), a candidate is refused, or the tree holds every candidate the guard draws.
     /// </exception>
     /// <implements epic="0001" feature="F19" claim="B-001" />
     /// <implements epic="0001" feature="F19" claim="B-002" />
@@ -92,11 +92,22 @@ public sealed class Minter(IRandomSource random, HeldIds held, IClock clock, Seq
     /// <implements epic="0001" feature="F19" claim="B-106" />
     /// <implements epic="0001" feature="F19" claim="B-107" />
     /// <implements epic="0001" feature="F19" claim="B-108" />
+    /// <implements epic="0001" feature="F19" claim="B-109" />
+    /// <implements epic="0001" feature="F19" claim="B-110" />
+    /// <implements epic="0001" feature="F19" claim="B-111" />
+    /// <implements epic="0001" feature="F19" claim="B-112" />
+    /// <implements epic="0001" feature="F19" claim="B-113" />
+    /// <implements epic="0001" feature="F19" claim="B-114" />
+    /// <implements epic="0001" feature="F19" claim="B-115" />
+    /// <implements epic="0001" feature="F19" claim="B-116" />
+    /// <implements epic="0001" feature="F19" claim="B-117" />
+    /// <implements epic="0001" feature="F19" claim="B-118" />
     /// <implements epic="0001" feature="F19" claim="B-128" />
     /// <implements epic="0001" feature="F19" claim="B-129" />
     /// <implements epic="0001" feature="F19" claim="B-130" />
     /// <implements epic="0001" feature="F19" claim="B-131" />
     /// <implements epic="0001" feature="F19" claim="B-132" />
+    /// <implements epic="0001" feature="F19" claim="B-133" />
     public string Mint(SpechtManifestDocument manifest, string type, string root, string? feature)
     {
         CheckSequence(manifest);
@@ -108,18 +119,20 @@ public sealed class Minter(IRandomSource random, HeldIds held, IClock clock, Seq
 
     /// <summary>
     /// Refuses a manifest any of whose entries names the sequence strategy under a pin below schema 0.5.1 (B-094, C-26), or
-    /// beside an <c>encoding</c> or an <c>attempts</c> from it (B-093, C-21), whatever type is requested (A-15).
+    /// beside an <c>encoding</c> or an <c>attempts</c> from it (B-093, C-21), or in a <c>feature</c> record (B-113), whatever type
+    /// is requested (A-15).
     /// </summary>
     /// <param name="manifest">The manifest whose pin and entries are read.</param>
     /// <exception cref="IdRefusedException">An entry is refused; the message names it.</exception>
     /// <implements epic="0001" feature="F19" claim="B-093" />
     /// <implements epic="0001" feature="F19" claim="B-094" />
+    /// <implements epic="0001" feature="F19" claim="B-113" />
     private static void CheckSequence(SpechtManifestDocument manifest)
     {
         var records = manifest.Structure.Ids is not null;
         var accepted = manifest.Structure.SchemaVersion.CompareTo(SpechtManifestParser.SequenceVersion) >= 0;
         var settings = manifest.Document[records ? "ids" : "mint"] as JsonObject;
-        foreach (var type in records ? Types.Append(IdTypes.Item) : Types)
+        foreach (var type in records ? RecordTypes : Types)
         {
             var entry = records ? MintOf(settings, type) : settings?[type] as JsonObject;
             if (StrategyOf(entry) != "sequence")
@@ -137,6 +150,11 @@ public sealed class Minter(IRandomSource random, HeldIds held, IClock clock, Seq
             if (new[] { "encoding", "attempts" }.FirstOrDefault(entry!.ContainsKey) is { } member)
             {
                 throw new IdRefusedException($"'{key}.{member}' is set, and the strategy 'sequence' takes no '{member}'.");
+            }
+
+            if (type == IdTypes.Feature)
+            {
+                throw new IdRefusedException($"'{key}' names the strategy 'sequence', and no 'feature' id is minted with it.");
             }
         }
     }
@@ -197,14 +215,36 @@ public sealed class Minter(IRandomSource random, HeldIds held, IClock clock, Seq
     }
 
     /// <summary>
-    /// The record a type's ids are written by: one of the seven effective records, or for <c>item</c>, which has no shipped
-    /// record, the one the document holds; nothing for any other type.
+    /// Refuses a manifest whose <c>epic</c> record names a strategy with no epic grammar declared (B-114), whatever type is
+    /// requested (A-15). A record that names no strategy opts nothing in.
+    /// </summary>
+    /// <param name="structure">The manifest's structure, which holds whether it declares an epic grammar.</param>
+    /// <param name="ids">The document's <c>ids</c> member.</param>
+    /// <exception cref="IdRefusedException">The record is refused; the message names the grammar.</exception>
+    /// <implements epic="0001" feature="F19" claim="B-114" />
+    private static void CheckEpic(SpechtStructure structure, JsonObject ids)
+    {
+        if (StrategyOf(MintOf(ids, IdTypes.Epic)) is not null && !structure.DeclaresEpicGrammar)
+        {
+            throw new IdRefusedException("'ids.epic.mint' opts 'epic' in, and the manifest declares no 'identifiers.epic' for its ids to match.");
+        }
+    }
+
+    /// <summary>
+    /// The record an opted-in type's ids are written by: one of the seven effective records, or for <c>item</c>, which has no
+    /// shipped record, the one the document holds. A <c>feature</c> or an <c>epic</c> takes the document's <c>plain</c> and, as
+    /// its record holds no <c>id</c>, its <c>identifiers</c> member, which matches the whole id (<c>0001-F19</c> C-29).
     /// </summary>
     /// <implements epic="0001" feature="F19" claim="B-100" />
-    private static SpechtIdRecord? RecordOf(IReadOnlyDictionary<string, SpechtIdRecord> records, JsonObject ids, string type) =>
-        type == IdTypes.Item && ids[type] is JsonObject item
-            ? new SpechtIdRecord(item["plain"]!.GetValue<string>(), null, item["id"]!.GetValue<string>())
-            : records.GetValueOrDefault(type);
+    /// <implements epic="0001" feature="F19" claim="B-109" />
+    /// <implements epic="0001" feature="F19" claim="B-110" />
+    private static SpechtIdRecord RecordOf(
+        SpechtStructure structure, IReadOnlyDictionary<string, SpechtIdRecord> records, JsonObject ids, string type) => type switch
+        {
+            IdTypes.Item => new SpechtIdRecord(ids[type]!["plain"]!.GetValue<string>(), null, ids[type]!["id"]!.GetValue<string>()),
+            IdTypes.Feature or IdTypes.Epic => new SpechtIdRecord(ids[type]!["plain"]!.GetValue<string>(), null, structure.Identifiers[type]),
+            _ => records[type],
+        };
 
     /// <summary>The strategy a <c>mint</c> member names: its <c>strategy</c> when the member is an object and that is a string.</summary>
     /// <param name="member">The member's value.</param>
@@ -329,7 +369,9 @@ public sealed class Minter(IRandomSource random, HeldIds held, IClock clock, Seq
     /// Mints from the type's <c>ids</c> record once no record's <c>mint</c> names a <c>prefix</c> (B-075): the strategy its
     /// <c>mint</c> names, its head for the Feature's claim prefix ahead of each draw, its grammar and the other type's longer
     /// head as validation, and the guard over the headed candidate (B-063, B-065 to B-068, B-070 to B-077), which for a
-    /// <c>claim</c> also holds the claims the check builds from the Feature's claim file sets (B-078).
+    /// <c>claim</c> also holds the claims the check builds from the Feature's claim file sets (B-078). A <c>feature</c> or an
+    /// <c>epic</c> is matched whole, its head included, by its <c>identifiers</c> grammar (B-110), and an <c>epic</c> under the
+    /// sequence strategy is refused.
     /// </summary>
     /// <param name="structure">The manifest's structure, which holds the records, the Feature keys and the claim tag case setting.</param>
     /// <param name="records">The seven effective records.</param>
@@ -355,14 +397,23 @@ public sealed class Minter(IRandomSource random, HeldIds held, IClock clock, Seq
     /// <implements epic="0001" feature="F19" claim="B-078" />
     /// <implements epic="0001" feature="F19" claim="B-102" />
     /// <implements epic="0001" feature="F19" claim="B-103" />
+    /// <implements epic="0001" feature="F19" claim="B-109" />
+    /// <implements epic="0001" feature="F19" claim="B-110" />
+    /// <implements epic="0001" feature="F19" claim="B-112" />
+    /// <implements epic="0001" feature="F19" claim="B-114" />
+    /// <implements epic="0001" feature="F19" claim="B-115" />
+    /// <implements epic="0001" feature="F19" claim="B-116" />
+    /// <implements epic="0001" feature="F19" claim="B-117" />
+    /// <implements epic="0001" feature="F19" claim="B-118" />
     /// <implements epic="0001" feature="F19" claim="B-128" />
     /// <implements epic="0001" feature="F19" claim="B-129" />
     /// <implements epic="0001" feature="F19" claim="B-130" />
+    /// <implements epic="0001" feature="F19" claim="B-133" />
     private string MintFromRecord(
         SpechtStructure structure, IReadOnlyDictionary<string, SpechtIdRecord> records, JsonObject manifest, string type, string root, string? feature)
     {
         var ids = manifest["ids"]!.AsObject();
-        foreach (var recorded in Types.Append(IdTypes.Item))
+        foreach (var recorded in RecordTypes)
         {
             if (MintOf(ids, recorded) is { } optIn && optIn.ContainsKey("prefix"))
             {
@@ -372,19 +423,21 @@ public sealed class Minter(IRandomSource random, HeldIds held, IClock clock, Seq
         }
 
         CheckItem(structure, ids);
+        CheckEpic(structure, ids);
         var key = $"ids.{type}.mint";
-        if (RecordOf(records, ids, type) is not { } record || MintOf(ids, type) is not { } entry)
+        if (!RecordTypes.Contains(type) || MintOf(ids, type) is not { } entry)
         {
             throw new IdNotOptedInException($"No '{type}' id is minted under '{key}': the type is not opted in, or is none this command mints.");
         }
 
         var name = StrategyOf(entry) ?? throw new IdNotOptedInException($"'{key}' names no strategy, so '{type}' is not opted in.");
+        var record = RecordOf(structure, records, ids, type);
         var location = FeatureOf(type, root, structure.Discovery, feature);
         if (name == "sequence")
         {
             var common = held.CommonDirectoryOf(root)
                 ?? throw new IdRepositoryNotFoundException($"'{key}' names the strategy 'sequence', and the root lies in no git repository.");
-            return location is null
+            return location is null && type != IdTypes.Epic
                 ? MintInSequence(structure, record, entry, type, key, root, common)
                 : throw new IdRefusedException($"'{key}' names the strategy 'sequence', which numbers 'adr', 'lesson' and 'item' alone.");
         }
@@ -392,9 +445,10 @@ public sealed class Minter(IRandomSource random, HeldIds held, IClock clock, Seq
         var strategy = StrategyNamed(name, entry, type, key);
         var heads = structure.ClaimGrammar(location is null ? null : held.ClaimPrefixOf(root, location, structure.FeatureKeys.ClaimPrefix));
         var formatted = new FormattingDecorator(strategy, JsonValue.Create(record.Head(heads.Prefix)), entry["encoding"], name, type, key);
-        var validated = new ValidationDecorator(
-            formatted, record.Grammar(heads.Prefix), $"ids.{type}.id", type, Reserved(type, heads), structure.TagComparison);
-        var names = held.Of(type, root, structure.Discovery, location);
+        var whole = type is IdTypes.Feature or IdTypes.Epic;
+        var (grammar, source) = whole ? ($"^(?:{record.Id})$", $"identifiers.{type}") : (record.Grammar(heads.Prefix), $"ids.{type}.id");
+        var validated = new ValidationDecorator(formatted, grammar, source, type, Reserved(type, heads), structure.TagComparison);
+        var names = whole ? held.IdentitiesOf(type, root, structure) : held.Of(type, root, structure.Discovery, location);
         IReadOnlyList<string> holding = type == "claim" && location is not null ? [.. names, .. held.NativeClaimsOf(root, structure, location)] : names;
         return new CollisionGuardDecorator(validated, entry["attempts"], type, holding, key).Next();
     }
@@ -438,16 +492,18 @@ public sealed class Minter(IRandomSource random, HeldIds held, IClock clock, Seq
     }
 
     /// <summary>The Feature a per-Feature type is minted for, as the check lists it; nothing for a repository-wide type.</summary>
-    /// <exception cref="IdFeatureRefusedException">The type is <c>item</c> and the request names a Feature.</exception>
+    /// <exception cref="IdFeatureRefusedException">The type is <c>item</c>, <c>feature</c> or <c>epic</c> and the request names a Feature.</exception>
     /// <exception cref="IdFeatureNotNamedException">The type is per-Feature and the request names no Feature.</exception>
     /// <exception cref="IdFeatureNotFoundException">The folder named holds no Feature.</exception>
     /// <implements epic="0001" feature="F19" claim="B-057" />
     /// <implements epic="0001" feature="F19" claim="B-058" />
     /// <implements epic="0001" feature="F19" claim="B-059" />
     /// <implements epic="0001" feature="F19" claim="B-060" />
+    /// <implements epic="0001" feature="F19" claim="B-115" />
     /// <implements epic="0001" feature="F19" claim="B-129" />
     private SpechtLocation? FeatureOf(string type, string root, SpechtDiscoveryInputs discovery, string? feature) =>
-        type == IdTypes.Item && feature is not null ? throw new IdFeatureRefusedException("'item' ids are repository-wide; mint one without --feature.")
+        type is IdTypes.Item or IdTypes.Feature or IdTypes.Epic && feature is not null
+            ? throw new IdFeatureRefusedException($"'{type}' ids are repository-wide; mint one without --feature.")
         : !IdTypes.PerFeature.Contains(type) ? null
         : feature is null ? throw new IdFeatureNotNamedException($"A '{type}' id is minted for a Feature, and the request names none.")
         : held.FeatureAt(root, discovery, feature)
@@ -469,7 +525,14 @@ public sealed class Minter(IRandomSource random, HeldIds held, IClock clock, Seq
     /// <implements epic="0001" feature="F19" claim="B-043" />
     private static readonly string[] Types = [.. IdTypes.RepositoryWide, .. IdTypes.PerFeature];
 
-    /// <summary>The types C-13 leaves out, the members of <c>mint</c> that refuse every request once they opt in (B-061).</summary>
+    /// <summary>The types an <c>ids</c> record is minted for from schema 0.5.1: the seven, <c>item</c>, <c>feature</c> and <c>epic</c>.</summary>
+    /// <implements epic="0001" feature="F19" claim="B-075" />
+    /// <implements epic="0001" feature="F19" claim="B-093" />
+    /// <implements epic="0001" feature="F19" claim="B-100" />
+    /// <implements epic="0001" feature="F19" claim="B-109" />
+    private static readonly string[] RecordTypes = [.. Types, IdTypes.Item, IdTypes.Feature, IdTypes.Epic];
+
+    /// <summary>The types C-13 leaves out, the members of the top-level <c>mint</c> that refuse every request once they opt in (B-061).</summary>
     /// <implements epic="0001" feature="F19" claim="B-018" />
     /// <implements epic="0001" feature="F19" claim="B-061" />
     private static readonly string[] NotMinted = ["epic", "feature", "task"];
