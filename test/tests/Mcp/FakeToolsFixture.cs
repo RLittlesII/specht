@@ -5,7 +5,7 @@ namespace Specht.Tests.Mcp;
 
 /// <summary>
 /// Builds the fake <c>specht</c> tools over nothing installed until a test states what is: a local tool manifest pinning a restored or
-/// an unrestored tool, manifests that list the entries a test names, a manifest without the pin or removed, a global tool, a tool on the path and a watched <c>dotnet</c>. They are
+/// an unrestored tool, manifests that list the entries a test names, one that cannot be read, a manifest without the pin or removed, a global tool, a tool on the path and a watched <c>dotnet</c>. They are
 /// applied in that order.
 /// </summary>
 internal sealed class FakeToolsFixture : AutoFixtureBase<FakeToolsFixture>
@@ -37,6 +37,8 @@ internal sealed class FakeToolsFixture : AutoFixtureBase<FakeToolsFixture>
         };
     }
 
+    public FakeToolsFixture WithBrokenManifest(string directory) => With(ref _broken, directory);
+
     public FakeToolsFixture WithUnpinned(string directory, bool manifestRemoved = false) =>
         With(ref _unpinned, new UnpinState(directory, manifestRemoved));
 
@@ -64,6 +66,11 @@ internal sealed class FakeToolsFixture : AutoFixtureBase<FakeToolsFixture>
         foreach (var listed in fixture._listed)
         {
             tools.ListTools(listed.Directory, listed.Restored, listed.Tools);
+        }
+
+        if (fixture._broken is { } broken)
+        {
+            tools.BreakManifest(broken);
         }
 
         if (fixture._unpinned is { } unpinned)
@@ -105,6 +112,8 @@ internal sealed class FakeToolsFixture : AutoFixtureBase<FakeToolsFixture>
     private PinState? _pin;
 
     private ListState[] _listed = [];
+
+    private string? _broken;
 
     private UnpinState? _unpinned;
 

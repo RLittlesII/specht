@@ -4,37 +4,37 @@ using Specht.Mcp.Features.PinnedTool;
 namespace Specht.Tests.Mcp;
 
 /// <summary>
-/// Holds which package the command <c>specht</c> resolves to, over manifests in memory and no process (0132-F3 A-2, B-017, B-057): the
-/// first entry, from the folder up, that is the pinned package or declares the command must be both.
+/// Holds which package the command <c>specht</c> resolves to, over manifests in memory and no process (0132-F3 A-2, B-017, B-057) and the version
+/// it pins (B-060): the first entry, from the folder up, that is the pinned package or declares the command must be both.
 /// </summary>
 [Trait("Tier", "Unit")]
 public sealed class ToolManifestsUnitTests
 {
     [Theory]
     [ClassData(typeof(ManifestsWhereSpechtIsThePins))]
-    public void ManifestsWhereThePinSuppliesTheCommand_WhenRead_ShouldSayTheCommandIsThePins(string shown, string[] files)
+    public void ManifestsWhereThePinSuppliesTheCommand_WhenRead_ShouldGiveThePinsVersion(string shown, string[] files)
     {
         // Given
         ToolManifests manifests = new ToolManifestsFixture().WithFiles(new ScriptedManifestFilesFixture().WithFiles(files));
 
         // When
-        var isThePins = manifests.SpechtIsThePins(Path.GetFullPath("outer/middle/inner"));
+        var version = manifests.PinnedVersion(Path.GetFullPath("outer/middle/inner"));
 
         // Then
-        isThePins.Should().BeTrue(shown);
+        version.Should().Be(ScriptedProcessRun.Pin, shown);
     }
 
     [Theory]
     [ClassData(typeof(ManifestsWhereSpechtIsNotThePins))]
-    public void ManifestsWhereThePinDoesNotSupplyTheCommand_WhenRead_ShouldNotSayTheCommandIsThePins(string shown, string[] files)
+    public void ManifestsWhereThePinDoesNotSupplyTheCommand_WhenRead_ShouldGiveNoVersion(string shown, string[] files)
     {
         // Given
         ToolManifests manifests = new ToolManifestsFixture().WithFiles(new ScriptedManifestFilesFixture().WithFiles(files));
 
         // When
-        var isThePins = manifests.SpechtIsThePins(Path.GetFullPath("outer/middle/inner"));
+        var version = manifests.PinnedVersion(Path.GetFullPath("outer/middle/inner"));
 
         // Then
-        isThePins.Should().BeFalse(shown);
+        version.Should().BeNull(shown);
     }
 }

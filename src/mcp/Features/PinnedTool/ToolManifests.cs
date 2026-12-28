@@ -7,20 +7,22 @@ using System.Text.Json;
 namespace Specht.Mcp.Features.PinnedTool;
 
 /// <summary>
-/// Decides whether the command <c>specht</c> resolves to the pinned package, by the local tool manifests of a folder and the folders
-/// above it (<c>0132-F3</c> A-2).
+/// Reads the version of the pinned package when the command <c>specht</c> resolves to it, by the local tool manifests of a folder and
+/// the folders above it (<c>0132-F3</c> A-2).
 /// </summary>
 /// <param name="files">Reads the manifests.</param>
 /// <implements epic="0132" feature="F3" claim="B-017" />
 /// <implements epic="0132" feature="F3" claim="B-057" />
+/// <implements epic="0132" feature="F3" claim="B-060" />
 public sealed class ToolManifests(IManifestFiles files)
 {
-    /// <summary>Reads whether the first entry that is the pinned package or declares the command <c>specht</c> is both.</summary>
+    /// <summary>Reads the version of the first entry that is the pinned package or declares the command <c>specht</c>, when it is both.</summary>
     /// <param name="directory">The folder the lookup starts in, with every link resolved.</param>
-    /// <returns>Whether <c>specht</c> is the pinned package's; <see langword="false"/> when no entry says so or a manifest cannot be read.</returns>
+    /// <returns>The version's text; <see langword="null"/> when no entry is both, when it states no version or when a manifest cannot be read.</returns>
     /// <implements epic="0132" feature="F3" claim="B-017" />
     /// <implements epic="0132" feature="F3" claim="B-057" />
-    public bool SpechtIsThePins(string directory)
+    /// <implements epic="0132" feature="F3" claim="B-060" />
+    public string? PinnedVersion(string directory)
     {
         try
         {
@@ -45,24 +47,24 @@ public sealed class ToolManifests(IManifestFiles files)
                                 .Contains("specht", StringComparer.OrdinalIgnoreCase);
                             if (isPin || declaresSpecht)
                             {
-                                return isPin && declaresSpecht;
+                                return isPin && declaresSpecht ? entry.Value.GetProperty("version").GetString() : null;
                             }
                         }
                     }
 
                     if (manifest.TryGetProperty("isRoot", out var isRoot) && isRoot.GetBoolean())
                     {
-                        return false;
+                        return null;
                     }
                 }
             }
 
-            return false;
+            return null;
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException
             or InvalidOperationException or KeyNotFoundException)
         {
-            return false;
+            return null;
         }
     }
 

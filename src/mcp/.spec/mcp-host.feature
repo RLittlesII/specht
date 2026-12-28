@@ -452,19 +452,21 @@ Feature: The MCP host
       | list another package that supplies the same command, in a manifest nearer than the pinned tool's |
       | list another package that supplies the same command, before the pinned tool in the same manifest |
       | list the pinned tool without its command                                                         |
+      | hold one nearer than the pinned tool's that cannot be read                                       |
 
   @B-058
   Scenario Outline: A command the pinned package does not supply fails the call
     Given the repository's local tool manifests <state>
     When a client calls the check tool
     Then the call fails with an error
-    And the error says the command is not the pinned package's
+    And the error says <reason>
 
     Examples:
-      | state                                                                                            |
-      | list another package that supplies the same command, in a manifest nearer than the pinned tool's |
-      | list another package that supplies the same command, before the pinned tool in the same manifest |
-      | list the pinned tool without its command                                                         |
+      | state                                                                                            | reason                                  |
+      | list another package that supplies the same command, in a manifest nearer than the pinned tool's | the command is not the pinned package's |
+      | list another package that supplies the same command, before the pinned tool in the same manifest | the command is not the pinned package's |
+      | list the pinned tool without its command                                                         | the command is not the pinned package's |
+      | hold one nearer than the pinned tool's that cannot be read                                       | the manifests cannot be read            |
 
   @B-059
   Scenario Outline: The error for a command the pinned package does not supply says where to read how to pin
@@ -477,6 +479,7 @@ Feature: The MCP host
       | list another package that supplies the same command, in a manifest nearer than the pinned tool's |
       | list another package that supplies the same command, before the pinned tool in the same manifest |
       | list the pinned tool without its command                                                         |
+      | hold one nearer than the pinned tool's that cannot be read                                       |
 
   @B-060
   Scenario: A pin that meets the minimum is answered whatever its program states
@@ -497,3 +500,16 @@ Feature: The MCP host
     Given the repository pins a version older than the minimum the server requires
     When a client calls the check tool
     Then no tool ran
+
+  @B-062 @boundary
+  Scenario: A program is found where the path lists it by full path
+    Given a program in a folder the path lists only relative to where the server started
+    And a program of the same name in a folder the path lists later by full path
+    When the server looks for that program
+    Then it finds the one in the folder listed by full path
+
+  @B-062 @boundary
+  Scenario: A program the path lists only by a relative folder is not found
+    Given a program in a folder the path lists only relative to where the server started
+    When the server looks for that program
+    Then it finds none

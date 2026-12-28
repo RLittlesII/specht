@@ -9,7 +9,9 @@ type: reference
 `specht-mcp` is a local MCP server that speaks over standard input and output
 and runs the repository's pinned `specht`, relaying what it prints. It opens no
 port, makes no outbound call, writes nothing itself and never restores or
-installs a tool; the .NET SDK is needed to run it. The one command it runs that
+installs a tool; the .NET SDK is needed to run it. It finds `dotnet` and a global
+`specht` in its own folder and in the folders `PATH` lists by full path, not by a
+relative one. The one command it runs that
 writes is `mint`, for a type that [counts in sequence](configuration.md#numbers-in-sequence).
 
 ## Install

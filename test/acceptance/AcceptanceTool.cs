@@ -776,6 +776,10 @@ internal static class AcceptanceTool
             }
         }
 
+        /// <summary>Writes a local tool manifest in <paramref name="directory"/> that ends early, so the .NET command cannot read it.</summary>
+        /// <param name="directory">The directory that holds the manifest.</param>
+        public void BreakManifest(string directory) => WriteFile(Path.Combine(directory, ".config", "dotnet-tools.json"), "{\"version\":1,");
+
         /// <summary>Removes the pin: deletes the manifest in <paramref name="directory"/>, or leaves one that lists no tool.</summary>
         /// <param name="directory">The directory that holds the manifest.</param>
         /// <param name="removed">Whether the manifest is deleted rather than emptied.</param>

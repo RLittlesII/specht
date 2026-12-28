@@ -36,6 +36,24 @@ public sealed class McpHostPinnedPackageIntegrationTests
     }
 
     [Fact(Skip = "The fake tools are shell scripts, which Windows does not run.", SkipWhen = nameof(IsWindows))]
+    public void AManifestThatCannotBeReadNearerThanThePins_WhenCheckIsCalled_ShouldRunNoPackageAndFailPointingToHowToPin()
+    {
+        // Given
+        using var tree = new SpechtTree(["outer", "inner"]);
+        using AcceptanceTool.FakeTools tools = new FakeToolsFixture().WithPin(Path.GetDirectoryName(tree.Root)!).WithBrokenManifest(tree.Root);
+        McpSessionStart start = new McpSessionFixture().WithRoot(tree.Root).WithTools(tools);
+
+        // When
+        using var session = AcceptanceTool.McpSession.Start(start.Root, start.Environment, start.Arguments);
+        var answer = session.CallTool(10, "check");
+        session.Close();
+
+        // Then
+        tools.Runs.Should().BeEmpty();
+        AcceptanceTool.McpFailure(answer).Should().Contain("cannot be read").And.Contain("docs/mcp.md#pin-the-tool");
+    }
+
+    [Fact(Skip = "The fake tools are shell scripts, which Windows does not run.", SkipWhen = nameof(IsWindows))]
     public void AnotherPackageListedAfterThePin_WhenCheckIsCalled_ShouldRunThePinnedPackage()
     {
         // Given

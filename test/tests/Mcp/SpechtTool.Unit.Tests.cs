@@ -249,6 +249,27 @@ public sealed class SpechtToolUnitTests
             .Should().Contain("0.7.0").And.Contain("0.7.1").And.Contain("docs/mcp.md#update-the-tool").And.NotContain(ScriptedProcessRun.Pin);
     }
 
+    [Fact]
+    public async Task APinOneBelowTheMinimum_WhenTheListingShowsANewerVersion_ShouldStartNoSpechtAndRefuseNamingTheManifestsVersion()
+    {
+        // Given
+        var process = ScriptedProcessRun.Tool(pinned: true, ScriptedProcessRun.Pin);
+        SpechtTool tool = new SpechtToolFixture()
+            .WithProcess(process)
+            .WithManifests(
+                new ScriptedManifestFilesFixture().WithFiles(
+                    ".config/dotnet-tools.json",
+                    new ToolManifestFixture().WithTool("specht.tool", "0.7.0", "specht")));
+
+        // When
+        var outcome = await tool.RunAsync(["--json"], root: null, CancellationToken.None);
+
+        // Then
+        process.Requests.Should().ContainSingle().Which.Arguments.Should().Equal("tool", "list");
+        outcome.Should().BeOfType<ToolOutcome.Refused>().Which.Message
+            .Should().Contain("0.7.0").And.Contain("docs/mcp.md#update-the-tool").And.NotContain(ScriptedProcessRun.Pin);
+    }
+
     [Theory]
     [InlineData("0.0.1")]
     [InlineData("not a version")]
@@ -288,14 +309,20 @@ public sealed class SpechtToolUnitTests
             GlobalReports = "96.54.32",
             FailedListing = new ProcessResult(145, "listing stdout marker", "listing stderr marker"),
         };
-        SpechtTool tool = new SpechtToolFixture().WithProcess(process);
+        SpechtTool tool = new SpechtToolFixture()
+            .WithProcess(process)
+            .WithManifests(
+                new ScriptedManifestFilesFixture().WithFiles(
+                    ".config/dotnet-tools.json",
+                    "{\"version\":1,"));
 
         // When
         var outcome = await tool.RunAsync(["--json"], root: null, CancellationToken.None);
 
         // Then
         outcome.Should().BeOfType<ToolOutcome.Refused>().Which.Message
-            .Should().Contain("145").And.NotContain("listing stderr marker").And.NotContain("listing stdout marker");
+            .Should().Contain("145").And.Contain("cannot be read").And.Contain("docs/mcp.md#pin-the-tool")
+            .And.NotContain("listing stderr marker").And.NotContain("listing stdout marker");
         process.Requests.Should().ContainSingle().Which.Arguments.Should().Equal("tool", "list");
     }
 

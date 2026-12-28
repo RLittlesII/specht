@@ -76,26 +76,28 @@ public sealed class SpechtTool(IProcessRun process, SessionRoot session, ToolMan
         if (listing is { ExitCode: not 0 })
         {
             return new ToolOutcome.Refused(
-                $"The local tool manifest for this root could not be read: dotnet tool list ended with code {listing.ExitCode}. Nothing was run.");
+                $"The local tool manifests for this root cannot be read: dotnet tool list ended with code {listing.ExitCode}. Nothing was run. "
+                + "Repair the manifest, then call again (docs/mcp.md#pin-the-tool).");
         }
 
-        var pinned = listing is null ? null : PinnedVersion(listing.StandardOutput);
+        string? pinned = null;
         ToolVersion pin = default;
-        if (pinned is not null)
+        if (listing is not null && ListsThePin(listing.StandardOutput))
         {
-            if (!manifests.SpechtIsThePins(directory))
+            pinned = manifests.PinnedVersion(directory);
+            if (pinned is null)
             {
                 return new ToolOutcome.Refused(
-                    $"The command specht is not the pinned package's, or whose it is cannot be read. The local tool manifests for this root pin {PackageId} "
-                    + $"{pinned}, but another package supplies specht before it, its own entry does not list specht, or a manifest cannot be read. "
+                    $"The command specht is not the pinned package's, or whose it is cannot be read. The local tool manifests for this root list {PackageId}, "
+                    + "but another package supplies specht before it, its own entry does not list specht, or a manifest cannot be read. "
                     + "Nothing was run. Make specht the pinned package's, then call again (docs/mcp.md#pin-the-tool).");
             }
 
             if (!ToolVersion.TryParse(pinned, out pin) || pin.CompareTo(Minimum) < 0)
             {
                 return new ToolOutcome.Refused(
-                    $"{PackageId} {pinned} is pinned in the local tool manifest, and this host requires version {Minimum} or later. Nothing was run. "
-                    + $"Update {PackageId} to {Minimum} or later (docs/mcp.md#update-the-tool).");
+                    $"{PackageId} {pinned} is pinned in the local tool manifest, and this host requires a major.minor.patch version of {Minimum} or later. "
+                    + $"Nothing was run. Update {PackageId} to {Minimum} or later (docs/mcp.md#update-the-tool).");
             }
         }
 
@@ -118,13 +120,11 @@ public sealed class SpechtTool(IProcessRun process, SessionRoot session, ToolMan
         return new ToolOutcome.Ran(ran, pinned is null ? UnpinnedReport(_versions[target.Key]) : null);
     }
 
-    private static string? PinnedVersion(string listing) =>
+    private static bool ListsThePin(string listing) =>
         listing
             .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .Select(static line => line.Split(' ', StringSplitOptions.RemoveEmptyEntries))
-            .Where(static columns => columns.Length >= 2 && string.Equals(columns[0], PackageId, StringComparison.OrdinalIgnoreCase))
-            .Select(static columns => columns[1])
-            .FirstOrDefault();
+            .Any(static columns => string.Equals(columns[0], PackageId, StringComparison.OrdinalIgnoreCase));
 
     private static string UnpinnedReport(ToolVersion version) =>
         $"unpinned: no local tool manifest for this root pins {PackageId}, so the global specht tool {version} answered. "

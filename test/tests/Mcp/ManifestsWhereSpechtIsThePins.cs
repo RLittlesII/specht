@@ -14,6 +14,28 @@ public sealed class ManifestsWhereSpechtIsThePins : TheoryData<string, string[]>
         Add("the pin in capital letters", ["inner/.config/dotnet-tools.json", new ToolManifestFixture().WithPin("Specht.Tool", "SPECHT")]);
         Add("the pin with several commands", ["inner/.config/dotnet-tools.json", new ToolManifestFixture().WithPin("specht.tool", "foo", "specht")]);
         Add(
+            "the pin of a nearer manifest before one of another version",
+            [
+                "inner/.config/dotnet-tools.json", new ToolManifestFixture().WithPin(),
+                "outer/.config/dotnet-tools.json", new ToolManifestFixture().WithTool("specht.tool", "0.0.1", "specht"),
+            ]);
+        Add(
+            "a nearer manifest that names no tools",
+            ["inner/.config/dotnet-tools.json", "{\"version\":1}", "outer/.config/dotnet-tools.json", new ToolManifestFixture().WithPin()]);
+        Add(
+            "the pin's version and commands twice, the last ones its own",
+            [
+                "inner/.config/dotnet-tools.json",
+                "{\"tools\":{\"specht.tool\":{\"version\":\"0.0.1\",\"version\":\"98.76.54\",\"commands\":[\"foo\"],\"commands\":[\"specht\"]}}}",
+            ]);
+        Add(
+            "the tools twice, the last ones with the pin",
+            [
+                "inner/.config/dotnet-tools.json",
+                "{\"tools\":{\"other.tool\":{\"version\":\"9.9.9\",\"commands\":[\"specht\"]}},"
+                + "\"tools\":{\"specht.tool\":{\"version\":\"98.76.54\",\"commands\":[\"specht\"]}}}",
+            ]);
+        Add(
             "another package with another command in a nearer manifest",
             [
                 "inner/.config/dotnet-tools.json", new ToolManifestFixture().WithOther("foo"),

@@ -10,23 +10,32 @@ using System.Threading.Tasks;
 namespace Specht.Mcp.Features.PinnedTool;
 
 /// <summary>
-/// Runs a program as a process of the system. Its standard input is closed at once, so the program never reads the session's, and
-/// what it writes is read as UTF-8 without a byte order mark and handed back unchanged.
+/// Runs a program as a process of the system, by the full path <see cref="ProgramLookup"/> gives for it. Its standard input is closed
+/// at once, so the program never reads the session's, and what it writes is read as UTF-8 without a byte order mark and handed back
+/// unchanged.
 /// </summary>
+/// <param name="programs">Finds the program a request names.</param>
 /// <implements epic="0132" feature="F3" claim="B-017" />
 /// <implements epic="0132" feature="F3" claim="B-040" />
 /// <implements epic="0132" feature="F3" claim="B-041" />
 /// <implements epic="0132" feature="F3" claim="B-056" />
-public sealed class SystemProcessRun : IProcessRun
+/// <implements epic="0132" feature="F3" claim="B-062" />
+public sealed class SystemProcessRun(ProgramLookup programs) : IProcessRun
 {
     /// <inheritdoc />
     /// <implements epic="0132" feature="F3" claim="B-017" />
     /// <implements epic="0132" feature="F3" claim="B-040" />
     /// <implements epic="0132" feature="F3" claim="B-056" />
+    /// <implements epic="0132" feature="F3" claim="B-062" />
     public async Task<ProcessResult?> RunAsync(ProcessRequest request, CancellationToken cancellationToken)
     {
+        if (programs.Find(request.FileName) is not { } program)
+        {
+            return null;
+        }
+
         var utf8 = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
-        var start = new ProcessStartInfo(request.FileName)
+        var start = new ProcessStartInfo(program)
         {
             WorkingDirectory = request.WorkingDirectory,
             UseShellExecute = false,
