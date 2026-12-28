@@ -204,7 +204,7 @@ violation has no identifier), then the summary lines. Rule ids here are
 schema `0.3.0`'s; under a pin below it the same rule reports its three-digit
 id, `SPEC031` for `SPEC4004` (brief § 4, [ADR-0029](.spec/adr/0029-rule-ids-take-four-digits-in-schema-0-3-0-and-published-versions-keep-theirs.md)). `--json` replaces the stream with the report document;
 `--report` writes the same JSON to a path. Exit `0` clean, `1` violations (any
-violation under `--strict`), `2` missing root or manifest, `3` invalid manifest,
+violation under `--strict`), `2` missing root or manifest, or a rejected command line, `3` invalid manifest,
 `4` a thing named on the command line not found (such as an `--explain` rule id
 or a schema version to pin).
 

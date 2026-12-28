@@ -391,3 +391,53 @@ Feature: The check command
   Scenario: Help names the version option
     When the tool is asked for help
     Then the output names the version option
+
+  @B-060
+  Scenario Outline: A command line the tool cannot read is a missing-input failure
+    When the tool is given <command line>
+    Then the exit code is 2
+
+    Examples:
+      | command line                            |
+      | a command it does not have              |
+      | an option typed without its value       |
+      | a command typed without its argument    |
+      | an option with a value it does not take |
+
+  @B-060
+  Scenario: A mistyped option is a missing-input failure
+    Given the root holds specifications with no violation
+    When the check runs with an option the tool does not have
+    Then the exit code is 2
+
+  @B-061
+  Scenario Outline: A rejected command line says why on the standard output
+    When the tool is given <command line>
+    Then the standard output says what the tool rejected
+    And the standard error is empty
+
+    Examples:
+      | command line                      |
+      | a command it does not have        |
+      | an option it does not have        |
+      | an option typed without its value |
+
+  @B-062 @boundary
+  Scenario: A rejected command line checks nothing
+    Given the root holds a specification with one violation
+    When the check runs with an option the tool does not have
+    Then the standard output carries no violation line and no summary
+
+  @B-062 @boundary
+  Scenario: A rejected command line writes nothing
+    Given a root directory with no manifest at the manifest path
+    And a snapshot of every file under the root
+    When the tool is asked to initialize the root with an option it does not have
+    Then no file under the root was created, modified or deleted
+
+  @B-063 @boundary
+  Scenario: An unexpected failure is not reported as missing input
+    Given the root holds specifications with no violation
+    And a directory stands where the report file is to be written
+    When the check runs with that report path
+    Then the exit code is not 2

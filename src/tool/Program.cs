@@ -34,6 +34,7 @@ app.Configure(static config =>
 {
     config.SetApplicationVersion(ThisAssembly.AssemblyInformationalVersion)
         .SetHelpProvider(new SpechtHelpProvider(config.Settings));
+    new RejectedCommandLine().Configure(config);
     config.AddInit().AddUpgrade().AddSchema().AddFrontmatter().AddRules().AddManifest().AddMint().AddFacts().AddTrace().AddOnboarding();
     config.AddCommand<EvidenceCommand>("evidence");
 });

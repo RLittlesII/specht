@@ -101,9 +101,9 @@ public sealed class DeployCommand : AsyncCommand<DeployCommand.Settings>
   routing by inspecting `args` directly.
 - **PREFER** `SetExceptionHandler` for centralized exception-to-exit-code mapping; reach for
   `PropagateExceptions()` only when the host app needs its own `try`/`catch` around `app.Run()`.
-  In this repository the command catches the engine's typed input failures and returns the
-  `ExitCodes` constant instead, because `CommandAppTester` composes its own app and never reaches a
-  handler set in `Program.cs` — `0001-F2` C-2 and § 7 of the
+  In this repository the handler maps only a line refused before a command runs, and
+  `RejectedCommandLine` sets it for both the host and `CommandAppTester`. The command catches the
+  engine's typed input failures and returns the `ExitCodes` constant — `0001-F2` C-2 and § 7 of the
   [Check specification](../../../src/tool/Features/Check/.spec/README.md).
 - **RETURN** semantic exit codes (`0` success, a distinct non-zero value per error category) — never
   let an exception cross the command boundary unhandled.

@@ -82,9 +82,11 @@ app.Configure(config =>
 `resolver` (`ITypeResolver`) is `null` when the exception occurred during parsing, before DI is
 available.
 
-**In this repository** no handler is set: the command catches the engine's typed input failures
-around the check call and returns the `ExitCodes` constant, because `CommandAppTester` composes its
-own app and never reaches a handler set in `Program.cs` — `0001-F2` C-2 and § 7 of the
+**In this repository** the handler maps only a line refused before a command runs, to exit `2`.
+`RejectedCommandLine` sets it, and both `Program.cs` and the command tester configure their app with
+that class, because `CommandAppTester` composes its own app and never reaches a handler set in
+`Program.cs` alone. The command still catches the engine's typed input failures around the check
+call and returns the `ExitCodes` constant — `0001-F2` C-2 and § 7 of the
 [Check specification](../../../../src/tool/Features/Check/.spec/README.md).
 
 **`PropagateExceptions()`** — re-throws instead, for apps that need their own `try`/`catch` around

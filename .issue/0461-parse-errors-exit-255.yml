@@ -1,7 +1,7 @@
 id: "0461"
 type: bug
 title: "A command line the host rejects exits 255"
-status: ready-for-architecture
+status: done
 value: 2
 risk: 2
 parent: null
@@ -9,10 +9,10 @@ children: []
 depends_on: []
 spikes: []
 spec: src/tool/Features/Check/.spec/README.md
-claims: []
+claims: [B-060, B-061, B-062, B-063]
 created: "2026-11-28"
-updated: "2026-12-21"
-closed: null
+updated: "2026-12-28"
+closed: "2026-12-28"
 summary: |
   Observed 2026-11-28 on the built tool (`dotnet run -f net10.0 --
   frontmatter --stdin --kind`): Spectre.Console.Cli rejects the line before
@@ -45,6 +45,12 @@ summary: |
   exit code sees an undocumented code. Risk 2: the change is one host
   composition point and its tests. `claims` stays empty until `0001-F2` states
   them.
+
+  Note, 2026-12-28, by spec-author: an unknown option is not rejected today.
+  The library sets it aside and the command runs, so `specht --bogus` exits
+  with the check's own code (`.spec/adr/0006-*.md` fact 6). `0001-F2` B-060
+  has it exit `2`, so a command line with a mistyped option that runs today
+  stops running.
 
   Filed by spec-author.
 acceptance_criteria:

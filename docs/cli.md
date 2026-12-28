@@ -16,6 +16,10 @@ type: reference
 `onboard` explains every finding of one check, grouped by rule.
 Installed as a local tool, each runs as `dotnet specht`.
 
+A command line the tool rejects, such as one with an unknown command, an unknown
+option or an option without its value, runs nothing, says why on stdout and exits `2`.
+An unknown option beside `--help` is not rejected: the help is printed.
+
 ## `specht`
 
 ```text
