@@ -779,6 +779,19 @@ Feature: Id generation
       | a claim grammar under identifiers          |
       | a claim record whose opt-in names a prefix |
 
+  @B-075 @boundary
+  Scenario Outline: A prefix in a Feature or epic opt-in is an invalid manifest for minting
+    Given a manifest pinned to schema 0.5.1
+    And it holds <a record>
+    And it opts ADR numbers in to Nano ID
+    When an ADR number is requested
+    Then the request ends as it does for an invalid manifest
+
+    Examples:
+      | a record                                     |
+      | a Feature record whose opt-in names a prefix |
+      | an epic record whose opt-in names a prefix   |
+
   @B-076 @boundary
   Scenario: A scenario id the check would read as a claim tag is not printed
     Given a manifest pinned to schema 0.4.0
@@ -964,6 +977,21 @@ Feature: Id generation
       | a number of attempts of 8 | an ADR number   |
       | the encoding "none"       | a lesson number |
       | a number of attempts of 8 | a lesson number |
+
+  @B-093 @boundary
+  Scenario Outline: An epic sequence takes no encoding or number of attempts
+    Given a manifest pinned to schema 0.5.1
+    And it opts epic ids in to the sequence strategy with <a setting>
+    And it opts ADR numbers in to Nano ID
+    When <an id> is requested
+    Then the request ends as it does for an invalid manifest
+
+    Examples:
+      | a setting                 | an id         |
+      | the encoding "none"       | an epic id    |
+      | a number of attempts of 8 | an epic id    |
+      | the encoding "none"       | an ADR number |
+      | a number of attempts of 8 | an ADR number |
 
   @B-094 @boundary
   Scenario Outline: A schema before 0.5.1 refuses the sequence strategy

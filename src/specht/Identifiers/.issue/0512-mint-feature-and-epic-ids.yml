@@ -19,6 +19,8 @@ claims:
   - B-018
   - B-061
   - B-068
+  - B-075
+  - B-093
   - B-109
   - B-110
   - B-111
@@ -64,6 +66,9 @@ acceptance_criteria:
   - "B-018 - a `task` request, or `epic` or `feature` below 0.5.1, nothing printed"
   - "B-061 - opting in `task`, or `epic` or `feature` below 0.5.1, is an invalid manifest for minting"
   - "B-068 - `feature` and `epic` excepted from the record's `id`, every other type held to it as before"
+  - "B-075 - a `prefix` in a `feature` or `epic` record's `mint` at 0.5.1 is an invalid manifest for minting, whatever type is requested"
+  - "B-093 - an `encoding` or `attempts` beside `sequence` in an `epic` record is an invalid manifest for minting, whatever type is requested"
+  - "Until item 0513, an `epic` request under `sequence` prints no id, exits 3 and writes no reservation state, except where a claim gives another exit (`0001-F19` § 10, 2026-12-28)"
   - "B-109 - the record's plain text, then the draw"
   - "B-110 - the whole id held against the `identifiers` grammar"
   - "B-111 - 8 characters when no size is named"
