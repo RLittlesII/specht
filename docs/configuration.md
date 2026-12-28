@@ -71,7 +71,7 @@ Schema `0.5.0` also accepts three record keys, each filled from the pinned defau
 - `rootRecordFolders`: the repository-wide record folders, root-relative, default `.spec/adr` and `.spec/lessons`. An absolute path or one leaving the root exits `3`.
 - `recordFile`: the record file shape, default `{id}-*.md`, `{id}` the record number and `*` any text.
 
-Schema `0.5.1` reads every key and reports every rule `0.5.0` does. It also accepts an `ids.item` record and the `sequence` strategy in a record's `mint`, both opt-in, and older pins refuse them; [Id records](#id-records) and [Minted ids](#minted-ids) describe them.
+Schema `0.5.1` reads every key and reports every rule `0.5.0` does. It also accepts an `ids.item` record, and the `sequence` strategy and `base32-upper` encoding in a record's `mint`, all opt-in, and older pins refuse them; [Id records](#id-records) and [Minted ids](#minted-ids) describe them.
 
 Under schema `0.3.0`, `markers` also names `done`, default `done`: the delivery `status` at which `SPEC7001` reports a `Missing` cell. An empty one exits `3`. From schema `0.3.0` any marker of white space alone exits `3` too.
 
@@ -282,8 +282,34 @@ and lower-case letters:
 | `nanoid.size`     | `8` for `adr` and `lesson`, `6` for per-Feature types                           | How many characters are drawn. A positive whole number.                                                                      |
 | `snowflake`       | Epoch `2026-01-01`, `datacenterBits` `5`, `workerBits` `5`, `sequenceBits` `12` | `epoch` as `yyyy-MM-dd`, the three widths, and `datacenter`, `worker` and `sequenceStart`, each drawn at random when absent. |
 | `prefix`          | `B-`, `C-`, `OQ-`, `S-` for claims, constraints, open questions, scenarios      | Below `0.4.0`, text written before the draw; empty for any other type. From `0.4.0` it exits `3`: the record gives the head. |
-| `encoding`        | `base32` for Snowflake, `none` otherwise                                        | `base32` is offered to Snowflake alone.                                                                                      |
+| `encoding`        | `base32` for Snowflake, `none` otherwise                                        | `base32` and, from `0.5.1`, `base32-upper` are offered to Snowflake alone.                                                   |
 | `attempts`        | `8`                                                                             | Candidates drawn before the request is refused because the tree holds each one.                                              |
+
+### Upper-case Snowflake ids
+
+From schema `0.5.1` a Snowflake type may name the encoding `base32-upper`. It
+writes the number `base32` writes, in 13 characters, with upper-case letters.
+Without an `encoding` a Snowflake id stays lower case.
+
+No shipped `id` admits upper-case letters, so the record needs an `id` that
+does. Your `id` replaces the shipped one: where the tree already holds ids of
+the type, keep the shipped alternatives beside the new one, or the check stops
+accepting those ids. This record mints numbers such as `037JD1G2CKBM0`,
+and still accepts every number the shipped `adr` record does:
+
+```json
+"ids": {
+  "adr": {
+    "id": "[0-9]{4}|[0-9a-hjkmnp-tv-z]{8}|[0-9a-hjkmnp-tv-z]{13}|[0-9A-HJKMNP-TV-Z]{13}",
+    "mint": { "strategy": "snowflake", "encoding": "base32-upper" }
+  }
+}
+```
+
+In a tree with no ids of the type yet, `[0-9A-HJKMNP-TV-Z]{13}` is enough.
+
+A manifest that names `base32-upper` below `0.5.1` exits `3` for a request of
+any type; `--feature` with `adr` or `lesson` still exits `2`.
 
 ### Numbers in sequence
 

@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 using AwesomeAssertions;
 using Reqnroll;
 using Specht.Tests.Shared;
@@ -130,10 +131,17 @@ public sealed partial class IdGenerationSteps
     [When(
         "^(a decision number|a claim id|a constraint id|an open question id|a scenario id)"
         + " for a Feature that declares (no claim prefix|no prefix|a prefix) is requested$")]
-    public void WhenATypeIdForAFeatureThatDeclaresAPrefixOrNoneIsRequested(string id, string prefix)
+    public async Task WhenATypeIdForAFeatureThatDeclaresAPrefixOrNoneIsRequested(string id, string prefix)
     {
         _frontmatter = prefix == "a prefix" ? new Dictionary<string, string>(StringComparer.Ordinal) { [ClaimPrefixKey] = "\"ACTIVITY\"" } : null;
-        _request = Request(TypeOf(id), forFeature: true);
+        if (_fixed is null)
+        {
+            _request = Request(TypeOf(id), forFeature: true);
+            return;
+        }
+
+        Tree.WriteCoLocatedFeature(Feature, "0001", "F1", _frontmatter);
+        _request = await InProcess(TypeOf(id), _fixed, Feature);
     }
 
     [When("^a claim id is requested for a Feature that declares no prefix$")]
