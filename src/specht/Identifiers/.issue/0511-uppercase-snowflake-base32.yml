@@ -2,7 +2,7 @@ id: "0511"
 type: task
 title: Mint Snowflake ids in upper-case base32 under schema 0.5.1
 
-status: ready-for-architecture
+status: done
 
 value: 3
 risk: 2
@@ -24,8 +24,8 @@ claims:
   - B-108
 
 created: "2026-12-21"
-updated: "2026-12-21"
-closed: null
+updated: "2026-12-27"
+closed: "2026-12-27"
 
 summary: |
   As a consumer whose ids are written in upper case, I want a Snowflake

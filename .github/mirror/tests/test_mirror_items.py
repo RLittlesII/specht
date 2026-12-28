@@ -1012,27 +1012,43 @@ class Untouched(unittest.TestCase):
 class RemovedFiles(unittest.TestCase):
     ORPHAN = {"number": 9, "title": "0099: Removed item", "body": "<!-- specht-item: 0099 -->", "labels": ["mirrored", "status:ready"]}
 
+    def setUp(self):
+        self.root = write_tree(self, {ITEM_0045_PATH: ITEM_0045})
+
+    def removed(self, **changes):
+        return FakeGh(issues=[dict(self.ORPHAN, **changes)], labels=["mirrored", "status:ready"])
+
     def test_B033_MarkedIssueWhoseFileIsGone_WhenMirrored_ShouldNotBeDeleted(self):
         # Given
-        root = write_tree(self, {ITEM_0045_PATH: ITEM_0045})
-        gh = FakeGh(issues=[self.ORPHAN], labels=["mirrored", "status:ready"])
+        gh = self.removed()
 
         # When
-        mirror(self, root, gh)
+        mirror(self, self.root, gh)
 
         # Then
         issue_for(self, gh, "0045")
         self.assertIn(9, gh.store)
         self.assertEqual([op for op, args in gh.writes if "delete" in op], [])
 
+    def test_B064_OpenMarkedIssueWhoseFileIsGone_WhenMirrored_ShouldBeClosedAsNotPlanned(self):
+        for labels in (["mirrored", "status:ready"], ["mirrored", "stale"]):
+            with self.subTest(labels=labels):
+                # Given
+                gh = self.removed(labels=labels)
+
+                # When
+                mirror(self, self.root, gh)
+
+                # Then
+                self.assertEqual((gh.store[9]["state"], gh.store[9]["state_reason"]), ("closed", "not_planned"))
+                self.assertEqual(issue_for(self, gh, "0045")["state"], "open")
+
     def test_B065_ClosedMarkedIssueWhoseFileIsGone_WhenMirrored_ShouldKeepItsStateAndReason(self):
         # Given
-        root = write_tree(self, {ITEM_0045_PATH: ITEM_0045})
-        closed = dict(self.ORPHAN, state="closed", state_reason="completed")
-        gh = FakeGh(issues=[closed], labels=["mirrored", "status:ready"])
+        gh = self.removed(state="closed", state_reason="completed")
 
         # When
-        mirror(self, root, gh)
+        mirror(self, self.root, gh)
 
         # Then
         self.assertEqual((gh.store[9]["state"], gh.store[9]["state_reason"]), ("closed", "completed"))
@@ -1040,11 +1056,10 @@ class RemovedFiles(unittest.TestCase):
 
     def test_B034_MarkedIssueWhoseFileIsGone_WhenMirrored_ShouldBeLabelledStale(self):
         # Given
-        root = write_tree(self, {ITEM_0045_PATH: ITEM_0045})
-        gh = FakeGh(issues=[self.ORPHAN], labels=["mirrored", "status:ready"])
+        gh = self.removed()
 
         # When
-        mirror(self, root, gh)
+        mirror(self, self.root, gh)
 
         # Then
         self.assertIn("stale", gh.store[9]["labels"])
@@ -1052,11 +1067,10 @@ class RemovedFiles(unittest.TestCase):
 
     def test_B035_MarkedIssueWhoseFileIsGone_WhenMirrored_ShouldBeNamedAsAWarningInTheStepSummary(self):
         # Given
-        root = write_tree(self, {ITEM_0045_PATH: ITEM_0045})
-        gh = FakeGh(issues=[self.ORPHAN], labels=["mirrored", "status:ready"])
+        gh = self.removed()
 
         # When
-        text = seam(self).step_summary(mirror(self, root, gh))
+        text = seam(self).step_summary(mirror(self, self.root, gh))
 
         # Then
         warnings = [line for line in text.split("\n") if "warn" in line.lower() and re.search(r"(#|issues/)9\b", line)]
@@ -1261,7 +1275,7 @@ class StepSummary(unittest.TestCase):
         self.assertGreaterEqual(counts.pop("edited"), 1)
         self.assertEqual(
             counts,
-            {"created": 2, "closed": 1, "reopened": 1, "linked": 1, "commented": 1, "stale": 1, "skipped": 1, "milestones": 1},
+            {"created": 2, "closed": 2, "reopened": 1, "linked": 1, "commented": 1, "stale": 1, "skipped": 1, "milestones": 1},
         )
         lines = text.lower().split("\n")
         for kind, count in summary.counts.items():

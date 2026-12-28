@@ -87,6 +87,11 @@ public sealed class Minter(IRandomSource random, HeldIds held, IClock clock, Seq
     /// <implements epic="0001" feature="F19" claim="B-094" />
     /// <implements epic="0001" feature="F19" claim="B-100" />
     /// <implements epic="0001" feature="F19" claim="B-101" />
+    /// <implements epic="0001" feature="F19" claim="B-104" />
+    /// <implements epic="0001" feature="F19" claim="B-105" />
+    /// <implements epic="0001" feature="F19" claim="B-106" />
+    /// <implements epic="0001" feature="F19" claim="B-107" />
+    /// <implements epic="0001" feature="F19" claim="B-108" />
     /// <implements epic="0001" feature="F19" claim="B-128" />
     /// <implements epic="0001" feature="F19" claim="B-129" />
     /// <implements epic="0001" feature="F19" claim="B-130" />
@@ -95,6 +100,7 @@ public sealed class Minter(IRandomSource random, HeldIds held, IClock clock, Seq
     public string Mint(SpechtManifestDocument manifest, string type, string root, string? feature)
     {
         CheckSequence(manifest);
+        CheckEncoding(manifest);
         return manifest.Structure.Ids is { } records
             ? MintFromRecord(manifest.Structure, records, manifest.Document, type, root, feature)
             : MintBelowIds(manifest.Document, type, root, manifest.Structure.Discovery, feature);
@@ -131,6 +137,34 @@ public sealed class Minter(IRandomSource random, HeldIds held, IClock clock, Seq
             if (new[] { "encoding", "attempts" }.FirstOrDefault(entry!.ContainsKey) is { } member)
             {
                 throw new IdRefusedException($"'{key}.{member}' is set, and the strategy 'sequence' takes no '{member}'.");
+            }
+        }
+    }
+
+    /// <summary>
+    /// Refuses a manifest pinned below schema 0.5.1 any of whose entries names the encoding <c>base32-upper</c> (B-107, C-28),
+    /// whatever strategy the entry names, or none, and whatever type is requested (A-15).
+    /// </summary>
+    /// <param name="manifest">The manifest whose pin and entries are read.</param>
+    /// <exception cref="IdRefusedException">An entry is refused; the message names its encoding.</exception>
+    /// <implements epic="0001" feature="F19" claim="B-107" />
+    private static void CheckEncoding(SpechtManifestDocument manifest)
+    {
+        if (manifest.Structure.SchemaVersion.CompareTo(SpechtManifestParser.SequenceVersion) >= 0)
+        {
+            return;
+        }
+
+        var records = manifest.Structure.Ids is not null;
+        var settings = manifest.Document[records ? "ids" : "mint"] as JsonObject;
+        foreach (var type in Types.Concat(NotMinted))
+        {
+            var entry = records ? MintOf(settings, type) : settings?[type] as JsonObject;
+            if (entry?["encoding"] is JsonValue value && value.TryGetValue<string>(out var encoding) && encoding == "base32-upper")
+            {
+                throw new IdRefusedException(
+                    $"'{(records ? $"ids.{type}.mint" : $"mint.{type}")}.encoding' is 'base32-upper', "
+                    + $"which schema {SpechtManifestParser.SequenceVersion} is the first to accept.");
             }
         }
     }

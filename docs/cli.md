@@ -728,7 +728,8 @@ requested without `--feature`, or a type opted in to `sequence` under a root in 
 repository; `3` for an invalid manifest, a `mint`
 key the pin does not accept, a `mint` key that opts in `epic`, `feature` or
 `task`, a `prefix` in any record's `mint` from `0.4.0`, any entry that names
-`sequence` below `0.5.1` or beside an `encoding` or `attempts`, an `item` record
+`sequence` below `0.5.1` or beside an `encoding` or `attempts`, any entry that
+names `base32-upper` below `0.5.1`, an `item` record
 that names another strategy or opts in with no `workItemFiles`, or an entry that
 names a strategy and gives no id: a record type with no grammar, a strategy
 other than `nanoid`, `snowflake` or `sequence`, `sequence` for a per-Feature

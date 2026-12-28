@@ -340,6 +340,9 @@ def mirror(root, gh, history, *, pushed=(), backfill=False):
         if "stale" not in issue["labels"]:
             gh.edit_issue(issue["number"], add_labels=["stale"])
             counts["stale"] += 1
+        if issue["state"] != "closed":
+            gh.close_issue(issue["number"], "not_planned")
+            counts["closed"] += 1
 
     deliveries = []
     files = {entry.path: entry for entry in entries}
