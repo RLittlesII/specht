@@ -101,6 +101,7 @@ public sealed class SpechtManifestParserFeatureAndEpicRecordsUnitTests
 
         // Then
         document.Document["identifiers"]!.AsObject().Should().NotContainKey("epic");
+        document.Structure.DeclaresEpicGrammar.Should().BeFalse();
     }
 
     [Fact]

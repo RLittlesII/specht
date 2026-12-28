@@ -46,6 +46,13 @@ internal sealed class IdSettingsManifestFixture : AutoFixtureBase<IdSettingsMani
         return WithEntry(type, mint.ToJsonString(), id, plain);
     }
 
+    /// <summary>Adds a Nano ID entry whose alphabet is the lower-case letters, in place of one the manifest already holds for the type.</summary>
+    /// <param name="type">The type.</param>
+    /// <param name="plain">The record's <c>plain</c>, or <see langword="null"/> for the shipped record's.</param>
+    /// <returns>The fixture.</returns>
+    public IdSettingsManifestFixture WithLetterEntry(string type, string? plain = null) =>
+        WithEntry(type, """{ "strategy": "nanoid", "nanoid": { "alphabet": "abcdefghijklmnopqrstuvwxyz" } }""", plain: plain);
+
     /// <summary>Sets a type's grammar in <c>identifiers</c>, which the manifest declares none of until a test adds one.</summary>
     /// <param name="type">The type.</param>
     /// <param name="grammar">The expression its whole id matches.</param>

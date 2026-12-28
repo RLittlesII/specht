@@ -14,17 +14,16 @@ public sealed class FeatureAndEpicFirstCandidatesHeld : TheoryData<string, strin
     /// <summary>Initializes one row per holder and letter case.</summary>
     public FeatureAndEpicFirstCandidatesHeld()
     {
-        const string NanoId = """{ "strategy": "nanoid", "nanoid": { "alphabet": "abcdefghijklmnopqrstuvwxyz" } }""";
         const string Claims = "Feature: it\n\n  Scenario: It is held\n    Given a thing\n";
         foreach (var held in new[] { "Faaaaaaaa", "FAAAAAAAA", "faaaaaaaa" })
         {
-            string manifest = new IdSettingsManifestFixture().WithEntry("feature", NanoId)
+            string manifest = new IdSettingsManifestFixture().WithLetterEntry("feature")
                 .WithGrammar("feature", "^F[a-z]{8}$").WithGrammar("epic", "^[0-9]{4}$");
             Add(manifest, "feature", "features/two/.spec/README.md", $"---\nid: \"{held}\"\nepic: \"0002\"\n---\n# Specification: It\n", "Fbbbbbbbb");
             Add(manifest, "feature", "features/two/.spec/README.md", $"---\nid: \"{held}\"\n---\n# Specification: It\n", "Fbbbbbbbb");
             Add(manifest, "feature", "epics/0002-two/f1-it/spec.md", $"---\nid: \"{held}\"\nepic: \"0002\"\n---\n# Specification: It\n", "Fbbbbbbbb");
             Add(
-                new IdSettingsManifestFixture().WithEntry("feature", NanoId).WithGrammar("feature", "^[fF][a-zA-Z]{8}$").WithClaimFiles(held, null),
+                new IdSettingsManifestFixture().WithLetterEntry("feature").WithGrammar("feature", "^[fF][a-zA-Z]{8}$").WithClaimFiles(held, null),
                 "feature",
                 "claims/it.feature",
                 Claims,
@@ -33,12 +32,12 @@ public sealed class FeatureAndEpicFirstCandidatesHeld : TheoryData<string, strin
 
         foreach (var held in new[] { "aaaaaaaa", "AAAAAAAA" })
         {
-            var fixture = new IdSettingsManifestFixture().WithEntry("epic", NanoId).WithGrammar("epic", "^[a-z]{8}$");
+            var fixture = new IdSettingsManifestFixture().WithLetterEntry("epic").WithGrammar("epic", "^[a-z]{8}$");
             Add(fixture, "epic", "epics/it/epic.md", $"---\nid: \"{held}\"\n---\n# Epic: It\n", "bbbbbbbb");
             Add(fixture, "epic", "features/one/.spec/README.md", $"---\nid: \"F1\"\nepic: \"{held}\"\n---\n# Specification: It\n", "bbbbbbbb");
             Add(fixture.WithWorkItemFiles("[a-zA-Z]{8}"), "epic", $"src/one/.issue/{held}-it.yml", "title: It\n", "bbbbbbbb");
             Add(
-                new IdSettingsManifestFixture().WithEntry("epic", NanoId).WithGrammar("epic", "^[a-zA-Z]{8}$").WithClaimFiles("F1", held),
+                new IdSettingsManifestFixture().WithLetterEntry("epic").WithGrammar("epic", "^[a-zA-Z]{8}$").WithClaimFiles("F1", held),
                 "epic",
                 "claims/it.feature",
                 Claims,

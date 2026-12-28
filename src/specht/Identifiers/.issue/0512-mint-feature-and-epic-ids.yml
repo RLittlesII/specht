@@ -2,7 +2,7 @@ id: "0512"
 type: task
 title: Mint Feature and epic ids under schema 0.5.1
 
-status: in-progress
+status: done
 
 value: 3
 risk: 3
@@ -42,7 +42,7 @@ claims:
 
 created: "2026-12-22"
 updated: "2026-12-28"
-closed: null
+closed: "2026-12-28"
 
 summary: |
   As a consumer whose Features and epics are cut on parallel branches, I

@@ -255,7 +255,8 @@ neither from the shipped record, so that manifest writes both.
 settings: `ids.<type>.mint` from schema `0.4.0`, the top-level `mint` entry
 under `0.3.1`. A type with no settings keeps its own numbering. From `0.4.0`
 the id is the record's head, its `form` with the Feature's claim prefix or else
-its `plain`, then the draw, and the record's `id` must accept the draw; a
+its `plain`, then the draw, and the record's `id` must accept the draw, or
+for a `feature` or an `epic` `identifiers.<type>` must match the whole id; a
 claim or scenario id that would begin with the other type's longer head is
 refused. Where `claim.source` is `gherkin`, a claim id is also none that a
 claim of the Feature's claim file sets declares, the sets whose `epic` and
@@ -300,7 +301,8 @@ writes the number `base32` writes, in 13 characters, with upper-case letters.
 Without an `encoding` a Snowflake id stays lower case.
 
 No shipped `id` admits upper-case letters, so the record needs an `id` that
-does. Your `id` replaces the shipped one: where the tree already holds ids of
+does, or for a `feature` or an `epic`, whose record takes no `id`,
+`identifiers.<type>` must admit the whole upper-case id. Your `id` replaces the shipped one: where the tree already holds ids of
 the type, keep the shipped alternatives beside the new one, or the check stops
 accepting those ids. This record mints numbers such as `037JD1G2CKBM0`,
 and still accepts every number the shipped `adr` record does:

@@ -12,19 +12,18 @@ public sealed class FeatureAndEpicFirstCandidatesNotHeld : TheoryData<string, st
     /// <summary>Initializes one row per place a longer id is held, and the undeclared work-item row.</summary>
     public FeatureAndEpicFirstCandidatesNotHeld()
     {
-        const string NanoId = """{ "strategy": "nanoid", "nanoid": { "alphabet": "abcdefghijklmnopqrstuvwxyz" } }""";
         const string Claims = "Feature: it\n\n  Scenario: It is held\n    Given a thing\n";
-        var features = new IdSettingsManifestFixture().WithEntry("feature", NanoId).WithGrammar("feature", "^F[a-z]+$");
+        var features = new IdSettingsManifestFixture().WithLetterEntry("feature").WithGrammar("feature", "^F[a-z]+$");
         Add(features, "feature", "features/one/.spec/README.md", "---\nid: \"Faaaaaaaab\"\n---\n# Specification: It\n", "Faaaaaaaa");
         Add(features.WithClaimFiles("Faaaaaaaab", null), "feature", "claims/it.feature", Claims, "Faaaaaaaa");
 
-        var epics = new IdSettingsManifestFixture().WithEntry("epic", NanoId).WithGrammar("epic", "^[a-z]+$");
+        var epics = new IdSettingsManifestFixture().WithLetterEntry("epic").WithGrammar("epic", "^[a-z]+$");
         Add(epics, "epic", "epics/it/epic.md", "---\nid: \"aaaaaaaab\"\n---\n# Epic: It\n", "aaaaaaaa");
         Add(epics, "epic", "features/one/.spec/README.md", "---\nid: \"F1\"\nepic: \"aaaaaaaab\"\n---\n# Specification: It\n", "aaaaaaaa");
         Add(epics, "epic", ".issue/aaaaaaaa-it.yml", "title: It\n", "aaaaaaaa");
         Add(epics.WithWorkItemFiles("[a-z]+"), "epic", ".issue/aaaaaaaab-it.yml", "title: It\n", "aaaaaaaa");
         Add(
-            new IdSettingsManifestFixture().WithEntry("epic", NanoId).WithGrammar("epic", "^[a-z]+$").WithClaimFiles("F1", "aaaaaaaab"),
+            new IdSettingsManifestFixture().WithLetterEntry("epic").WithGrammar("epic", "^[a-z]+$").WithClaimFiles("F1", "aaaaaaaab"),
             "epic",
             "claims/it.feature",
             Claims,

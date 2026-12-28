@@ -112,7 +112,7 @@ public sealed class MinterFeatureAndEpicIdsUnitTests
     {
         // Given
         var manifest = EngineServices.Parser().ParseDocument(
-            new IdSettingsManifestFixture().WithEntry(type, Letters, plain: plain).WithGrammar(type, grammar));
+            new IdSettingsManifestFixture().WithLetterEntry(type, plain).WithGrammar(type, grammar));
         Minter minter = new MinterFixture();
 
         // When
@@ -128,7 +128,7 @@ public sealed class MinterFeatureAndEpicIdsUnitTests
     {
         // Given
         var manifest = EngineServices.Parser().ParseDocument(
-            new IdSettingsManifestFixture().WithEntry(type, Letters).WithGrammar(type, grammar));
+            new IdSettingsManifestFixture().WithLetterEntry(type).WithGrammar(type, grammar));
         Minter minter = new MinterFixture();
 
         // When
@@ -160,6 +160,4 @@ public sealed class MinterFeatureAndEpicIdsUnitTests
         // Then
         id.Should().Be(expected);
     }
-
-    private const string Letters = """{ "strategy": "nanoid", "nanoid": { "alphabet": "abcdefghijklmnopqrstuvwxyz" } }""";
 }
