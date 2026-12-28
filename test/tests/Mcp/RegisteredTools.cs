@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using Specht.Mcp;
+using Specht.Mcp.Features.Host;
 
 namespace Specht.Tests.Mcp;
 
@@ -13,9 +14,10 @@ namespace Specht.Tests.Mcp;
 /// </summary>
 internal sealed class RegisteredTools : IDisposable
 {
-    public RegisteredTools(ScriptedProcessRun process)
+    public RegisteredTools(ScriptedProcessRun process, string root)
     {
         _provider = HostFactory.Compose(process).BuildServiceProvider();
+        _provider.GetRequiredService<SessionRoot>().Value = root;
         _server = McpServer.Create(new StreamServerTransport(Stream.Null, Stream.Null), new McpServerOptions());
     }
 

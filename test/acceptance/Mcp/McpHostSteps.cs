@@ -21,7 +21,7 @@ public sealed partial class McpHostSteps
     [Given("a repository whose local tool manifest lists the tool")]
     public void GivenAToolManifest()
     {
-        _tree = new SpechtTree();
+        _tree = new SpechtTree(["holder", "repository"]);
         _tools = new AcceptanceTool.FakeTools();
         _tools.Pin(Tree.Root, AcceptanceTool.FakeTools.PinnedVersion, restored: false);
     }

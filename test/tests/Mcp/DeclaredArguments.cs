@@ -5,12 +5,12 @@ public sealed class DeclaredArguments : TheoryData<string, string[], string[]>
 {
     public DeclaredArguments()
     {
-        Add("check", ["schemaSource", "strict"], []);
-        Add("explain", ["rule"], ["rule"]);
-        Add("rules", [], []);
-        Add("manifest", ["defaults"], []);
-        Add("facts", ["path"], []);
-        Add("trace", [], []);
-        Add("mint", ["type", "feature"], ["type"]);
+        Add("check", ["schemaSource", "strict", "root"], []);
+        Add("explain", ["rule", "root"], ["rule"]);
+        Add("rules", ["root"], []);
+        Add("manifest", ["defaults", "root"], []);
+        Add("facts", ["path", "root"], []);
+        Add("trace", ["root"], []);
+        Add("mint", ["type", "feature", "root"], ["type"]);
     }
 }

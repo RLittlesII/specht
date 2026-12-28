@@ -18,6 +18,7 @@ namespace Specht.Mcp.Features.Reading;
 /// <implements epic="0132" feature="F4" claim="B-010" />
 /// <implements epic="0132" feature="F4" claim="B-012" />
 /// <implements epic="0132" feature="F4" claim="B-019" />
+/// <implements epic="0132" feature="F4" claim="B-027" />
 public sealed class ExplainTool(SpechtTool tool)
 {
     /// <summary>The tool's name, the command it serves.</summary>
@@ -26,9 +27,10 @@ public sealed class ExplainTool(SpechtTool tool)
     /// <summary>Declares the tool to the protocol.</summary>
     /// <returns>The tool, ready to be listed and called.</returns>
     /// <implements epic="0132" feature="F4" claim="B-019" />
+    /// <implements epic="0132" feature="F4" claim="B-027" />
     public McpServerTool Declare() =>
         McpServerTool.Create(
-            (Func<string, CancellationToken, Task<CallToolResult>>) ExplainAsync,
+            (Func<string, string?, CancellationToken, Task<CallToolResult>>) ExplainAsync,
             new McpServerToolCreateOptions
             {
                 Name = Name,
@@ -39,6 +41,7 @@ public sealed class ExplainTool(SpechtTool tool)
 
     /// <summary>Asks the tool for the page of a rule.</summary>
     /// <param name="rule">The rule id, such as <c>SPEC4004</c>; passed to the command as given.</param>
+    /// <param name="root">The directory the call is answered for, the session root or a folder beneath it; the session root when omitted.</param>
     /// <param name="cancellationToken">Ends the call when the session ends.</param>
     /// <returns>The page, with the unpinned report beside it when no pin chose the tool; an error when the pinned
     /// version has no such rule or no tool answered.</returns>
@@ -46,6 +49,7 @@ public sealed class ExplainTool(SpechtTool tool)
     /// <implements epic="0132" feature="F4" claim="B-012" />
     public async Task<CallToolResult> ExplainAsync(
         [Description("The id of the rule to explain, such as `SPEC4004`.")] string rule,
-        CancellationToken cancellationToken) =>
-        ReadingRelay.RefuseOption("rule", rule) ?? await ReadingRelay.RunAsync(tool, ["--explain", rule], cancellationToken);
+        [Description(ReadingRelay.RootDescription)] string? root = null,
+        CancellationToken cancellationToken = default) =>
+        ReadingRelay.RefuseOption("rule", rule) ?? await ReadingRelay.RunAsync(tool, ["--explain", rule], root, cancellationToken);
 }

@@ -2,7 +2,7 @@ id: "0505"
 type: feature
 title: Build the per-call root argument, bounded to the session root
 
-status: ready
+status: done
 
 value: 4
 risk: 3
@@ -16,6 +16,7 @@ spikes: []
 spec: src/mcp/.spec/README.md
 
 claims:
+  - B-026
   - B-042
   - B-043
   - B-044
@@ -32,8 +33,8 @@ claims:
   - B-055
 
 created: "2026-12-20"
-updated: "2026-12-20"
-closed: null
+updated: "2026-12-27"
+closed: "2026-12-27"
 
 summary: |
   As an agent in a repository served by one MCP entry I want to name, per call, the folder of the session root a tool answers for, so that a tree nested in the repository is checked by its own pin, and so that no call can make the host start a program a directory outside the session root chose.

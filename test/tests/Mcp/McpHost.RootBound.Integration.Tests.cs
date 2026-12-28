@@ -9,13 +9,14 @@ namespace Specht.Tests.Mcp;
 /// Runs the built MCP as a process against fake pinned <c>specht</c> tools and holds the bound on a call's <c>root</c> argument
 /// (0132-F3 C-15, B-042, B-052 to B-055): a root the bound admits is answered for, and one it refuses fails the call, starts no tool, names
 /// the argument and its bound and does not repeat its value. Each refused directory holds a manifest and inherits a restored pin, so a host
-/// without the bound answers it, and a test fails for that and not for a missing tool. Every test skips until item 0505 builds the
-/// argument (0132-F4 B-027); 0505 removes the skips.
+/// without the bound answers it, and a test fails for that and not for a missing tool.
 /// </summary>
 [Trait("Tier", "Integration")]
 public sealed class McpHostRootBoundIntegrationTests
 {
-    [Theory(Skip = Unbuilt)]
+    public static bool IsWindows => OperatingSystem.IsWindows();
+
+    [Theory(Skip = "The fake tools are shell scripts, which Windows does not run.", SkipWhen = nameof(IsWindows))]
     [ClassData(typeof(RootsWithinTheSessionRoot))]
     public void ARootArgumentWithinTheSessionRoot_WhenCheckIsCalled_ShouldAnswerForThatDirectory(string kind)
     {
@@ -39,7 +40,7 @@ public sealed class McpHostRootBoundIntegrationTests
             .Equal(AcceptanceTool.FakeTools.JsonOutput(AcceptanceTool.FakeTools.Pinned, tree.Root));
     }
 
-    [Theory(Skip = Unbuilt)]
+    [Theory(Skip = "The fake tools are shell scripts, which Windows does not run.", SkipWhen = nameof(IsWindows))]
     [ClassData(typeof(RootsOutsideTheSessionRoot))]
     public void ARootArgumentOutsideTheSessionRoot_WhenCheckIsCalled_ShouldFailTheCall(string kind)
     {
@@ -58,7 +59,7 @@ public sealed class McpHostRootBoundIntegrationTests
         AcceptanceTool.McpFailure(answer).Should().NotBeNull();
     }
 
-    [Theory(Skip = Unbuilt)]
+    [Theory(Skip = "The fake tools are shell scripts, which Windows does not run.", SkipWhen = nameof(IsWindows))]
     [ClassData(typeof(RootsOutsideTheSessionRoot))]
     public void ARootArgumentOutsideTheSessionRoot_WhenCheckIsCalled_ShouldStartNoTool(string kind)
     {
@@ -77,7 +78,7 @@ public sealed class McpHostRootBoundIntegrationTests
         tools.Runs.Should().BeEmpty();
     }
 
-    [Theory(Skip = Unbuilt)]
+    [Theory(Skip = "The fake tools are shell scripts, which Windows does not run.", SkipWhen = nameof(IsWindows))]
     [ClassData(typeof(RootsOutsideTheSessionRoot))]
     public void ARootArgumentOutsideTheSessionRoot_WhenCheckIsCalled_ShouldNameTheArgumentAndItsBound(string kind)
     {
@@ -101,7 +102,7 @@ public sealed class McpHostRootBoundIntegrationTests
             .And.Contain("beneath");
     }
 
-    [Theory(Skip = Unbuilt)]
+    [Theory(Skip = "The fake tools are shell scripts, which Windows does not run.", SkipWhen = nameof(IsWindows))]
     [ClassData(typeof(RootsOutsideTheSessionRoot))]
     public void ARootArgumentOutsideTheSessionRoot_WhenCheckIsCalled_ShouldNotRepeatTheValueItWasGiven(string kind)
     {
@@ -178,8 +179,6 @@ public sealed class McpHostRootBoundIntegrationTests
                 throw new ArgumentOutOfRangeException(nameof(kind), kind, "Not a refused root.");
         }
     }
-
-    private const string Unbuilt = "Red until item 0505 builds the root argument (0132-F4 B-027); 0505 removes this skip.";
 
     private const string Holder = "holder";
 

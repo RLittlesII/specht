@@ -13,10 +13,11 @@ namespace Specht.Mcp.Features.PinnedTool;
 /// Finds the <c>specht</c> the session runs and runs a command with it (<c>0132-F3</c> § 7, ADR-0031). The root's local tool
 /// manifest decides: a pin runs through <c>dotnet tool run</c> in the root, and no other <c>specht</c> is looked for while a pin
 /// exists. With no pin the global <c>specht</c> runs and the answer is reported as unpinned. Nothing is restored or installed. The
-/// tool's version is read once per session for each tool run and must reach <see cref="Minimum"/>.
+/// tool's version is read once per session for each root and tool run and must reach <see cref="Minimum"/>. A call may name its own
+/// root, which <see cref="SessionRoot.Admit"/> bounds before any program starts.
 /// </summary>
 /// <param name="process">Starts the programs.</param>
-/// <param name="root">The root every program runs in.</param>
+/// <param name="session">The session's root, and the bound on the root a call names.</param>
 /// <implements epic="0132" feature="F3" claim="B-017" />
 /// <implements epic="0132" feature="F3" claim="B-018" />
 /// <implements epic="0132" feature="F3" claim="B-020" />
@@ -26,8 +27,16 @@ namespace Specht.Mcp.Features.PinnedTool;
 /// <implements epic="0132" feature="F3" claim="B-026" />
 /// <implements epic="0132" feature="F3" claim="B-027" />
 /// <implements epic="0132" feature="F3" claim="B-030" />
+/// <implements epic="0132" feature="F3" claim="B-045" />
+/// <implements epic="0132" feature="F3" claim="B-046" />
+/// <implements epic="0132" feature="F3" claim="B-047" />
+/// <implements epic="0132" feature="F3" claim="B-050" />
+/// <implements epic="0132" feature="F3" claim="B-051" />
+/// <implements epic="0132" feature="F3" claim="B-053" />
+/// <implements epic="0132" feature="F3" claim="B-054" />
+/// <implements epic="0132" feature="F3" claim="B-055" />
 /// <implements epic="0132" feature="F3" claim="B-056" />
-public sealed class SpechtTool(IProcessRun process, SessionRoot root)
+public sealed class SpechtTool(IProcessRun process, SessionRoot session)
 {
     /// <summary>The package a repository pins.</summary>
     public const string PackageId = "specht.tool";
@@ -39,14 +48,23 @@ public sealed class SpechtTool(IProcessRun process, SessionRoot root)
     /// </summary>
     public ToolVersion Minimum { get; } = new(0, 7, 1);
 
-    /// <summary>Runs <c>specht</c> with <paramref name="arguments"/> in the root.</summary>
+    /// <summary>Runs <c>specht</c> with <paramref name="arguments"/> in the root the call is answered for.</summary>
     /// <param name="arguments">The command's arguments.</param>
+    /// <param name="root">The root the call names; <see langword="null"/> for the session's.</param>
     /// <param name="cancellationToken">Ends the call when the session ends.</param>
     /// <returns>What the tool wrote, or why none ran.</returns>
     /// <implements epic="0132" feature="F3" claim="B-017" />
-    public async Task<ToolOutcome> RunAsync(IReadOnlyList<string> arguments, CancellationToken cancellationToken)
+    /// <implements epic="0132" feature="F3" claim="B-047" />
+    /// <implements epic="0132" feature="F3" claim="B-053" />
+    public async Task<ToolOutcome> RunAsync(IReadOnlyList<string> arguments, string? root, CancellationToken cancellationToken)
     {
-        var listing = await Start(Dotnet, ["tool", "list"], cancellationToken);
+        if (session.Admit(root) is not { } directory)
+        {
+            return new ToolOutcome.Refused(
+                "The root argument must name the session root or a folder beneath it, and the folder must exist. No command was run.");
+        }
+
+        var listing = await Start(directory, Dotnet, ["tool", "list"], cancellationToken);
         if (listing is { ExitCode: not 0 })
         {
             return new ToolOutcome.Refused(
@@ -55,8 +73,8 @@ public sealed class SpechtTool(IProcessRun process, SessionRoot root)
 
         var pinned = listing is null ? null : PinnedVersion(listing.StandardOutput);
         var target = pinned is null
-            ? new Target("global", "specht", "specht", [])
-            : new Target($"pinned {pinned}", $"{PackageId} {pinned}", Dotnet, ["tool", "run", "specht", "--"]);
+            ? new Target(directory, "global", "specht", "specht", [])
+            : new Target(directory, $"pinned {pinned}", $"{PackageId} {pinned}", Dotnet, ["tool", "run", "specht", "--"]);
 
         var refusal = await CheckVersionAsync(target, pinned is not null, cancellationToken);
         if (refusal is not null)
@@ -133,24 +151,31 @@ public sealed class SpechtTool(IProcessRun process, SessionRoot root)
     }
 
     private Task<ProcessResult?> Run(Target target, IReadOnlyList<string> arguments, CancellationToken cancellationToken) =>
-        Start(target.FileName, [.. target.Prefix, .. arguments], cancellationToken);
+        Start(target.Directory, target.FileName, [.. target.Prefix, .. arguments], cancellationToken);
 
-    private Task<ProcessResult?> Start(string program, IReadOnlyList<string> arguments, CancellationToken cancellationToken) =>
+    private Task<ProcessResult?> Start(
+        string directory,
+        string program,
+        IReadOnlyList<string> arguments,
+        CancellationToken cancellationToken) =>
         process.RunAsync(
-            new ProcessRequest(program, arguments, root.Value)
+            new ProcessRequest(program, arguments, directory)
             {
                 Environment = program == Dotnet ? TelemetryOptedOut : ReadOnlyDictionary<string, string>.Empty,
             },
             cancellationToken);
 
-    private sealed record Target(string Key, string Name, string FileName, IReadOnlyList<string> Prefix);
+    private sealed record Target(string Directory, string Tool, string Name, string FileName, IReadOnlyList<string> Prefix)
+    {
+        public (string Directory, string Tool) Key => (Directory, Tool);
+    }
 
     private const string Dotnet = "dotnet";
 
     private static readonly IReadOnlyDictionary<string, string> TelemetryOptedOut =
         new Dictionary<string, string>(StringComparer.Ordinal) { ["DOTNET_CLI_TELEMETRY_OPTOUT"] = "1" };
 
-    private readonly ConcurrentDictionary<string, ToolVersion> _versions = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<(string Directory, string Tool), ToolVersion> _versions = new();
 
     private readonly SemaphoreSlim _gate = new(1, 1);
 }
