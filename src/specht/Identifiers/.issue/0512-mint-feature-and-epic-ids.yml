@@ -2,7 +2,7 @@ id: "0512"
 type: task
 title: Mint Feature and epic ids under schema 0.5.1
 
-status: ready-for-architecture
+status: in-progress
 
 value: 3
 risk: 3
@@ -38,7 +38,7 @@ claims:
   - 0001-F5 B-123 # cross-Feature: the check's verdicts unchanged by the two records
 
 created: "2026-12-22"
-updated: "2026-12-22"
+updated: "2026-12-28"
 closed: null
 
 summary: |
