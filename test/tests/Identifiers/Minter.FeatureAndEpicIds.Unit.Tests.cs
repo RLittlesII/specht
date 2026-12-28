@@ -9,8 +9,8 @@ namespace Specht.Tests.Identifiers;
 /// How <see cref="Minter"/> mints Feature and epic ids at schema <c>0.5.1</c>, over an in-memory tree (<c>0001-F19</c> B-018,
 /// B-075, B-093, B-109 to B-118, B-133; A-13 to A-15; item <c>0512</c>): the head of the record's <c>plain</c> and the draw,
 /// matched whole, head included, by the type's <c>identifiers</c> grammar, and compared whole, in any letter case, with the ids
-/// the tree holds. A manifest that names a setting neither type takes refuses every type's request before anything is drawn. An
-/// <c>epic</c> under the sequence strategy is refused and reserves nothing until item <c>0513</c> mints it (§ 10).
+/// the tree holds. A manifest that names a setting neither type takes refuses every type's request before anything is drawn.
+/// <see cref="MinterSequenceUnitTests"/> holds an <c>epic</c> under the sequence strategy.
 /// </summary>
 [Trait("Tier", "Unit")]
 public sealed class MinterFeatureAndEpicIdsUnitTests
@@ -61,25 +61,6 @@ public sealed class MinterFeatureAndEpicIdsUnitTests
         // Then
         mint.Should().ThrowExactly<IdRefusedException>().WithMessage($"*{key}*");
         random.Bounds.Should().BeEmpty();
-    }
-
-    [Fact]
-    public void AnEpicTypeOptedInToTheSequenceStrategy_WhenMintedInAClone_ShouldBeRefusedAndReserveNothing()
-    {
-        // Given
-        var files = new MockFileSystem();
-        files.AddDirectory("repo/.git/objects");
-        var before = files.AllNodes.ToList();
-        var manifest = EngineServices.Parser().ParseDocument(
-            new IdSettingsManifestFixture().WithEntry("epic", """{ "strategy": "sequence" }""").WithGrammar("epic", "^[0-9]{4}$"));
-        Minter minter = new MinterFixture().WithFileSystem(files).WithStateFileSystem(files);
-
-        // When
-        var mint = () => minter.Mint(manifest, "epic", files.Path.GetFullPath("repo"), null);
-
-        // Then
-        mint.Should().ThrowExactly<IdRefusedException>().WithMessage("*ids.epic.mint*");
-        files.AllNodes.Should().BeEquivalentTo(before);
     }
 
     [Theory]

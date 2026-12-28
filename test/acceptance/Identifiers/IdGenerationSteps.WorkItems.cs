@@ -12,6 +12,11 @@ namespace Specht.Acceptance.Identifiers;
 /// and <c>id</c>, which <c>0001-F5</c> B-125 needs. The sequence strategy puts the tree in a git repository, so a root outside one
 /// (B-103) refuses nothing here. Work items are <c>.issue/&lt;id&gt;-&lt;slug&gt;.yml</c> and epics <c>epics/&lt;id&gt;-epic/epic.md</c>
 /// under the synthetic manifest's own epic grammar.
+/// <para>
+/// So do the steps for the epic ids that share the sequence (B-119 to B-122, B-134, B-135; item <c>0513</c>). A step that opts
+/// epic ids in alone declares the work-item files too and writes no <c>item</c> record; the step that says no work-item files are
+/// named takes them away. Both types keep one record of reserved numbers.
+/// </para>
 /// </summary>
 /// <remarks>
 /// Where the manifest is one the request is refused under, the step checks that the parser accepts it, so an invalid-manifest exit
@@ -62,6 +67,24 @@ public sealed partial class IdGenerationSteps
         }
     }
 
+    [Given("^it opts epic ids in to the sequence strategy$")]
+    public void GivenItOptsEpicIdsInToTheSequenceStrategy()
+    {
+        var manifest = ReadManifest();
+        manifest["workItemFiles"] = new JsonArray("**/.issue/*.yml");
+        manifest["workItemGrammar"] = "[0-9]{4}";
+        WriteManifest(manifest);
+        Record("epic", static record => record["mint"] = new JsonObject { ["strategy"] = "sequence" });
+        Git(Tree.Root, "init", "--quiet");
+    }
+
+    [Given("^it opts work item numbers and epic ids in to the sequence strategy$")]
+    public void GivenItOptsWorkItemNumbersAndEpicIdsInToTheSequenceStrategy()
+    {
+        GivenItOptsWorkItemNumbersInTo("the sequence strategy");
+        GivenItOptsEpicIdsInToTheSequenceStrategy();
+    }
+
     [Given("^it does not say which files are work items$")]
     public void GivenItDoesNotSayWhichFilesAreWorkItems()
     {
@@ -89,8 +112,21 @@ public sealed partial class IdGenerationSteps
         Tree.WriteEpic(FourDigits(highest));
     }
 
-    [Given("^no work item number has been reserved in the clone$")]
-    public void GivenNoWorkItemNumberHasBeenReservedInTheClone() =>
+    [Given("^(a Feature|the manifest's list of a Feature's Gherkin files) names an epic numbered (\\d+) that has no file of its own$")]
+    public void GivenAHolderNamesAnEpicThatHasNoFileOfItsOwn(string holder, int number)
+    {
+        if (holder == "a Feature")
+        {
+            Tree.WriteCoLocatedFeature(Feature, FourDigits(number), "F1");
+        }
+        else
+        {
+            ListGherkinFilesOf(FourDigits(number), "F1");
+        }
+    }
+
+    [Given("^no (?:work item|epic) number has been reserved in the clone$")]
+    public void GivenNoWorkItemOrEpicNumberHasBeenReservedInTheClone() =>
         File.Exists(ItemReservations).Should().BeFalse();
 
     [Given(
@@ -130,6 +166,10 @@ public sealed partial class IdGenerationSteps
         NumberOf(AcceptanceTool.Launch(Tree.Root, "mint", "item", "--root", ".")).Should().Be(number);
         _reserved = File.ReadAllText(ItemReservations);
     }
+
+    [Given("^epic number (\\d+) has been given and no epic has taken it$")]
+    public void GivenAnEpicNumberHasBeenGivenAndNoEpicHasTakenIt(int number) =>
+        NumberOf(AcceptanceTool.Launch(Tree.Root, "mint", "epic", "--root", ".")).Should().Be(number);
 
     [When("^the manifest is changed to read its work item files for an id of four or more digits$")]
     public void WhenTheManifestIsChangedToReadItsWorkItemFilesForAnIdOfFourOrMoreDigits() => ReadWorkItemsBy("[0-9]{4,}");
