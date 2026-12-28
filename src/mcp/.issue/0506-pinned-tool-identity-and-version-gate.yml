@@ -2,7 +2,7 @@ id: "0506"
 type: bug
 title: Run the pinned tool by the package the manifest pins, and stop trusting its own --version as the gate
 
-status: in-progress
+status: done
 
 value: 3
 risk: 3
@@ -19,7 +19,7 @@ claims: [B-017, B-020, B-021, B-022, B-023, B-026, B-027, B-031, B-047, B-057, B
 
 created: "2026-12-20"
 updated: "2026-12-28"
-closed: null
+closed: "2026-12-28"
 
 summary: |
   Found on an adversary review of the agents repository's grant of the MCP read tools, 2026-12-20; not fixed there.
