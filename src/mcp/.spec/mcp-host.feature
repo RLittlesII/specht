@@ -313,10 +313,10 @@ Feature: The MCP host
     Then the report names where to read how to pin the tool
 
   @B-026
-  Scenario: The tool's version is checked once per session
+  Scenario: The pinned tool is asked for its version once per session
     Given a session in which a client calls the check tool twice
     When the session ends
-    Then the server has checked the tool's version once
+    Then the server has asked the pinned tool for its version once
 
   @B-026
   Scenario: The global tool's version is checked once per session
@@ -440,3 +440,60 @@ Feature: The MCP host
     And the tool has started a program of its own
     When the client cancels the call
     Then neither the tool nor the program it started is still running
+
+  @B-057 @boundary
+  Scenario Outline: A command the pinned package does not supply runs nothing
+    Given the repository's local tool manifests <state>
+    When a client calls the check tool
+    Then no tool ran
+
+    Examples:
+      | state                                                                                            |
+      | list another package that supplies the same command, in a manifest nearer than the pinned tool's |
+      | list another package that supplies the same command, before the pinned tool in the same manifest |
+      | list the pinned tool without its command                                                         |
+
+  @B-058
+  Scenario Outline: A command the pinned package does not supply fails the call
+    Given the repository's local tool manifests <state>
+    When a client calls the check tool
+    Then the call fails with an error
+    And the error says the command is not the pinned package's
+
+    Examples:
+      | state                                                                                            |
+      | list another package that supplies the same command, in a manifest nearer than the pinned tool's |
+      | list another package that supplies the same command, before the pinned tool in the same manifest |
+      | list the pinned tool without its command                                                         |
+
+  @B-059
+  Scenario Outline: The error for a command the pinned package does not supply says where to read how to pin
+    Given the repository's local tool manifests <state>
+    When a client calls the check tool
+    Then the error names where to read how to pin the tool
+
+    Examples:
+      | state                                                                                            |
+      | list another package that supplies the same command, in a manifest nearer than the pinned tool's |
+      | list another package that supplies the same command, before the pinned tool in the same manifest |
+      | list the pinned tool without its command                                                         |
+
+  @B-060
+  Scenario: A pin that meets the minimum is answered whatever its program states
+    Given the repository pins a version that meets the minimum the server requires
+    And the pinned program states a version older than that minimum
+    When a client calls the check tool
+    Then the tool that ran is the pinned version
+
+  @B-060
+  Scenario: A pin older than the minimum fails whatever its program states
+    Given the repository pins a version older than the minimum the server requires
+    And the pinned program states a version that meets that minimum
+    When a client calls the check tool
+    Then the call fails with an error
+
+  @B-061 @boundary
+  Scenario: A pin older than the minimum starts no tool
+    Given the repository pins a version older than the minimum the server requires
+    When a client calls the check tool
+    Then no tool ran
