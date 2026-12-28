@@ -1397,6 +1397,35 @@ Feature: Id generation
     When a work item number is requested
     Then the number of the minted id is 499
 
+  @B-134
+  Scenario: An epic number needs no declared work items
+    Given a manifest pinned to schema 0.5.1
+    And it opts epic ids in to the sequence strategy
+    And it does not say which files are work items
+    And epics numbered up to 324
+    And no epic number has been reserved in the clone
+    When an epic id is requested
+    Then the number of the minted id is 325
+
+  @B-135
+  Scenario Outline: A number follows an epic that has no file of its own
+    Given a manifest pinned to schema 0.5.1
+    And it opts work item numbers and epic ids in to the sequence strategy
+    And work items numbered up to 497
+    And epics numbered up to 324
+    And <a holder> names an epic numbered 500 that has no file of its own
+    And no work item number has been reserved in the clone
+    And no epic number has been reserved in the clone
+    When <an id> is requested
+    Then the number of the minted id is 501
+
+    Examples:
+      | a holder                                         | an id              |
+      | a Feature                                        | an epic id         |
+      | the manifest's list of a Feature's Gherkin files | an epic id         |
+      | a Feature                                        | a work item number |
+      | the manifest's list of a Feature's Gherkin files | a work item number |
+
   @B-123 @boundary
   Scenario Outline: No number is given when the reserved numbers cannot be read
     Given a manifest that opts ADR numbers in to the sequence strategy
