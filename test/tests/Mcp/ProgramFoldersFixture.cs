@@ -5,7 +5,7 @@ namespace Specht.Tests.Mcp;
 
 /// <summary>
 /// Builds a tree with the folders <see cref="Own"/>, <see cref="First"/> and <see cref="Second"/>, all empty until a test puts something
-/// under the name <see cref="Name"/> in one. Nothing in it is ever started.
+/// under the name <see cref="Name"/> in one. The programs are empty files, and none is meant to be started, until a test gives them a body.
 /// </summary>
 internal sealed class ProgramFoldersFixture : AutoFixtureBase<ProgramFoldersFixture>
 {
@@ -19,6 +19,8 @@ internal sealed class ProgramFoldersFixture : AutoFixtureBase<ProgramFoldersFixt
 
     public ProgramFoldersFixture WithPlace(string folder, ProgramPlace place = ProgramPlace.Program) =>
         With(ref _places, [.. _places, (folder, place)]);
+
+    public ProgramFoldersFixture WithBody(string body) => With(ref _body, body);
 
     public static implicit operator SpechtTree(ProgramFoldersFixture fixture)
     {
@@ -60,7 +62,7 @@ internal sealed class ProgramFoldersFixture : AutoFixtureBase<ProgramFoldersFixt
 
         void Write(string path, bool executable)
         {
-            File.WriteAllText(path, string.Empty);
+            File.WriteAllText(path, fixture._body);
             if (!OperatingSystem.IsWindows())
             {
                 File.SetUnixFileMode(path, UnixFileMode.UserRead | UnixFileMode.UserWrite | (executable ? UnixFileMode.UserExecute : UnixFileMode.None));
@@ -69,4 +71,6 @@ internal sealed class ProgramFoldersFixture : AutoFixtureBase<ProgramFoldersFixt
     }
 
     private (string Folder, ProgramPlace Place)[] _places = [];
+
+    private string _body = string.Empty;
 }
