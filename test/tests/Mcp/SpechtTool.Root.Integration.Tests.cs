@@ -80,30 +80,6 @@ public sealed class SpechtToolRootIntegrationTests
             .Equal("nested", BoundedTreeFixture.Repository);
     }
 
-    [Theory]
-    [ClassData(typeof(PinnedOrGlobalTools))]
-    public async Task TwoRootsWhoseToolsDifferUnderOneListedVersion_WhenTheToolRunsInEach_ShouldCheckEachAndRunOnlyTheOneThatPasses(bool pinned)
-    {
-        // Given
-        using SpechtTree tree = new BoundedTreeFixture();
-        ScriptedProcessRun process = new ScriptedProcessRunFixture().WithPinned(pinned);
-        process.ReportsIn[BoundedTreeFixture.Repository] = pinned ? null : "0.7.0";
-        SpechtTool tool = new SpechtToolFixture().WithProcess(process).WithRoot(tree.Root);
-
-        // When
-        var nested = await tool.RunAsync(["--json"], "nested", CancellationToken.None);
-        var session = await tool.RunAsync(["--json"], root: null, CancellationToken.None);
-
-        // Then
-        nested.Should().BeOfType<ToolOutcome.Ran>();
-        session.Should().BeOfType<ToolOutcome.Refused>();
-        process.Requests.Where(static request => request.Arguments[^1] == "--json")
-            .Should()
-            .ContainSingle()
-            .Which.WorkingDirectory.Should()
-            .EndWith("nested");
-    }
-
     [Fact]
     public async Task TheSessionRootNamedAndNotNamed_WhenTheToolRuns_ShouldCheckTheVersionOnce()
     {

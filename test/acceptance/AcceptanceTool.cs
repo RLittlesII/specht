@@ -574,15 +574,6 @@ internal static class AcceptanceTool
         /// <summary>The label of the fake reachable from the path.</summary>
         public const string OnPath = "path";
 
-        /// <summary>The label of every fake restored from a package other than the pinned one.</summary>
-        public const string Other = "other";
-
-        /// <summary>The package the repository pins.</summary>
-        public const string PinnedPackage = "specht.tool";
-
-        /// <summary>A package that is not the pinned one.</summary>
-        public const string OtherPackage = "other.tool";
-
         /// <summary>
         /// Gets the environment a process runs in to see this world and nothing else of the machine's tools. It always turns the .NET
         /// command's telemetry off, so what the host adds for that is not seen through it; <see cref="WatchDotnet"/> is for that.
@@ -740,34 +731,30 @@ internal static class AcceptanceTool
         /// succeed. Restores the fake when <paramref name="restored"/>.
         /// </summary>
         /// <param name="directory">The directory that holds the manifest, the root or a directory above it.</param>
-        /// <param name="version">The pinned version.</param>
+        /// <param name="version">The pinned version, which the fake states.</param>
         /// <param name="restored">Whether to run the restore the repository's own build would.</param>
-        /// <param name="states">The version the fake states for <c>--version</c>; the pinned one when <see langword="null"/>.</param>
-        public void Pin(string directory, string version, bool restored, string? states = null) =>
-            ListTools(directory, restored, new ListedTool(PinnedPackage, version, "specht", states));
-
-        /// <summary>
-        /// Writes a local tool manifest in <paramref name="directory"/> listing <paramref name="tools"/> in their order, a feed that holds
-        /// a fake package for each, supplying the command it lists, and a NuGet configuration that reads only that feed. Restores what
-        /// the .NET command finds from <paramref name="directory"/> up when <paramref name="restored"/>. A manifest that lists the pinned
-        /// package ends the .NET command's lookup, and any other lets it go on to the folder above.
-        /// </summary>
-        /// <param name="directory">The directory that holds the manifest, the root or a directory above it.</param>
-        /// <param name="restored">Whether to run the restore the repository's own build would.</param>
-        /// <param name="tools">The entries, first to last.</param>
-        public void ListTools(string directory, bool restored, params ListedTool[] tools)
+        public void Pin(string directory, string version, bool restored)
         {
-            var isRoot = tools.Any(static tool => tool.PackageId == PinnedPackage) ? "true" : "false";
-            var entries = tools.Select(static tool => $"\"{tool.PackageId}\":{{\"version\":\"{tool.Version}\",\"commands\":[\"{tool.Command}\"]}}");
             WriteFile(
                 Path.Combine(directory, ".config", "dotnet-tools.json"),
-                $"{{\"version\":1,\"isRoot\":{isRoot},\"tools\":{{{string.Join(',', entries)}}}}}");
+                "{\"version\":1,\"isRoot\":true,\"tools\":{\"specht.tool\":{\"version\":\"" + version + "\",\"commands\":[\"specht\"]}}}");
             WriteFile(
                 Path.Combine(directory, "nuget.config"),
                 "<configuration><packageSources><clear /><add key=\"fake\" value=\"" + _feed + "\" /></packageSources></configuration>");
-            foreach (var tool in tools)
+            using (var package = new ZipArchive(File.Create(Path.Combine(_feed, $"specht.tool.{version}.nupkg")), ZipArchiveMode.Create))
             {
-                AddPackage(tool);
+                AddEntry(
+                    package,
+                    "specht.tool.nuspec",
+                    "<?xml version=\"1.0\" encoding=\"utf-8\"?><package xmlns=\"http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd\"><metadata>"
+                    + $"<id>specht.tool</id><version>{version}</version><authors>fake</authors><description>fake</description>"
+                    + "<packageTypes><packageType name=\"DotnetTool\" /></packageTypes></metadata></package>");
+                AddEntry(
+                    package,
+                    "tools/any/any/DotnetToolSettings.xml",
+                    "<?xml version=\"1.0\" encoding=\"utf-8\"?><DotNetCliTool Version=\"1\"><Commands>"
+                    + "<Command Name=\"specht\" EntryPoint=\"specht.sh\" Runner=\"executable\" /></Commands></DotNetCliTool>");
+                AddEntry(package, "tools/any/any/specht.sh", Script(Pinned, version));
             }
 
             if (restored)
@@ -775,10 +762,6 @@ internal static class AcceptanceTool
                 Restore(directory);
             }
         }
-
-        /// <summary>Writes a local tool manifest in <paramref name="directory"/> that ends early, so the .NET command cannot read it.</summary>
-        /// <param name="directory">The directory that holds the manifest.</param>
-        public void BreakManifest(string directory) => WriteFile(Path.Combine(directory, ".config", "dotnet-tools.json"), "{\"version\":1,");
 
         /// <summary>Removes the pin: deletes the manifest in <paramref name="directory"/>, or leaves one that lists no tool.</summary>
         /// <param name="directory">The directory that holds the manifest.</param>
@@ -892,11 +875,11 @@ internal static class AcceptanceTool
                     .OrderBy(static path => path, StringComparer.Ordinal)
                     .Select(path => File.ReadAllText(Path.Combine(root, path))));
 
-        private static string Script(string label, string version, string? states = null) =>
+        private static string Script(string label, string version) =>
             """
             #!/bin/sh
             echo "@LABEL@ @VERSION@ $*" >> "$SPECHT_FAKE_LOG"
-            if [ "$1" = "--version" ]; then echo '@STATES@'; exit 0; fi
+            if [ "$1" = "--version" ]; then echo @VERSION@; exit 0; fi
             case "$1" in
               --explain) command=explain;;
               rules) command=rules;;
@@ -959,7 +942,6 @@ internal static class AcceptanceTool
             """
                 .Replace("@LABEL@", label, StringComparison.Ordinal)
                 .Replace("@VERSION@", version, StringComparison.Ordinal)
-                .Replace("@STATES@", states ?? version, StringComparison.Ordinal)
                 .Replace("@MARKER@", OutputMarker, StringComparison.Ordinal)
                 .Replace("@MISSING@", MissingManifestMessage.TrimEnd('\n'), StringComparison.Ordinal)
                 .Replace("@INVALID@", RejectedManifestMessage.TrimEnd('\n'), StringComparison.Ordinal)
@@ -988,23 +970,6 @@ internal static class AcceptanceTool
             {
                 File.SetUnixFileMode(path, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
             }
-        }
-
-        private void AddPackage(ListedTool tool)
-        {
-            using var package = new ZipArchive(File.Create(Path.Combine(_feed, $"{tool.PackageId}.{tool.Version}.nupkg")), ZipArchiveMode.Create);
-            AddEntry(
-                package,
-                $"{tool.PackageId}.nuspec",
-                "<?xml version=\"1.0\" encoding=\"utf-8\"?><package xmlns=\"http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd\"><metadata>"
-                + $"<id>{tool.PackageId}</id><version>{tool.Version}</version><authors>fake</authors><description>fake</description>"
-                + "<packageTypes><packageType name=\"DotnetTool\" /></packageTypes></metadata></package>");
-            AddEntry(
-                package,
-                "tools/any/any/DotnetToolSettings.xml",
-                "<?xml version=\"1.0\" encoding=\"utf-8\"?><DotNetCliTool Version=\"1\"><Commands>"
-                + $"<Command Name=\"{tool.Command}\" EntryPoint=\"specht.sh\" Runner=\"executable\" /></Commands></DotNetCliTool>");
-            AddEntry(package, "tools/any/any/specht.sh", Script(tool.PackageId == PinnedPackage ? Pinned : Other, tool.Version, tool.States));
         }
 
         private void Restore(string directory)
@@ -1049,16 +1014,9 @@ internal static class AcceptanceTool
         public const string Unset = "unset";
     }
 
-    /// <summary>One entry of a local tool manifest, and the fake package it names.</summary>
-    /// <param name="PackageId">The package.</param>
-    /// <param name="Version">The version listed.</param>
-    /// <param name="Command">The command listed, which the fake package supplies.</param>
-    /// <param name="States">The version the fake states for <c>--version</c>; the listed one when <see langword="null"/>.</param>
-    public sealed record ListedTool(string PackageId, string Version, string Command, string? States = null);
-
     /// <summary>One run of a fake <c>specht</c>.</summary>
-    /// <param name="Label">Which fake ran: pinned, global, path or other.</param>
-    /// <param name="Version">The version that fake was installed as, which it states unless a test says otherwise.</param>
+    /// <param name="Label">Which fake ran: pinned, global or path.</param>
+    /// <param name="Version">The version that fake states.</param>
     /// <param name="Arguments">The arguments it was run with, joined by a space.</param>
     public sealed record FakeRun(string Label, string Version, string Arguments)
     {

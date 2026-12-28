@@ -351,10 +351,17 @@ public sealed partial class McpHostSteps
     [Then("the report names where to read how to pin the tool")]
     public void ThenPinIsPointedTo() => UnpinnedReports().Should().ContainSingle().Which.Should().Contain("docs/mcp.md#pin-the-tool");
 
+    [Then("the server has checked the tool's version once")]
+    public void ThenCheckedOnce()
+    {
+        _answers.Select(AcceptanceTool.McpFailure).Should().AllSatisfy(static failure => failure.Should().BeNull());
+        Fakes().Runs.Count(static run => run.IsVersionCheck).Should().Be(1);
+    }
+
     [Then("the server has checked the global tool's version once")]
     public void ThenGlobalCheckedOnce()
     {
-        RequireOneVersionCheck();
+        ThenCheckedOnce();
         Fakes().Runs.Where(static run => run.IsVersionCheck).Should().ContainSingle().Which.Label.Should().Be(AcceptanceTool.FakeTools.Global);
     }
 
@@ -401,12 +408,6 @@ public sealed partial class McpHostSteps
         using var session = tools.StartSession(_elsewhere?.Root ?? Tree.Root, _arguments);
         _answers = Enumerable.Range(0, _calls).Select(index => session.CallTool(10 + (index * 10), "check")).ToList();
         _result = session.Close();
-    }
-
-    private void RequireOneVersionCheck()
-    {
-        _answers.Select(AcceptanceTool.McpFailure).Should().AllSatisfy(static failure => failure.Should().BeNull());
-        Fakes().Runs.Count(static run => run.IsVersionCheck).Should().Be(1);
     }
 
     private IReadOnlyList<AcceptanceTool.FakeRun> Work() => Fakes().Runs.Where(static run => !run.IsVersionCheck).ToList();

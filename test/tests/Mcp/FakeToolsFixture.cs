@@ -5,37 +5,13 @@ namespace Specht.Tests.Mcp;
 
 /// <summary>
 /// Builds the fake <c>specht</c> tools over nothing installed until a test states what is: a local tool manifest pinning a restored or
-/// an unrestored tool, manifests that list the entries a test names, one that cannot be read, a manifest without the pin or removed, a global tool, a tool on the path and a watched <c>dotnet</c>. They are
+/// an unrestored tool, a manifest without the pin or removed, a global tool, a tool on the path and a watched <c>dotnet</c>. They are
 /// applied in that order.
 /// </summary>
 internal sealed class FakeToolsFixture : AutoFixtureBase<FakeToolsFixture>
 {
     public FakeToolsFixture WithPin(string directory, string version = AcceptanceTool.FakeTools.PinnedVersion, bool restored = true) =>
         With(ref _pin, new PinState(directory, version, restored));
-
-    public FakeToolsFixture WithPinThatStates(string directory, string version, string states) =>
-        With(ref _pin, new PinState(directory, version, Restored: true, states));
-
-    public FakeToolsFixture WithListed(string directory, bool restored, params AcceptanceTool.ListedTool[] tools) =>
-        With(ref _listed, [.. _listed, new ListState(directory, restored, tools)]);
-
-    public FakeToolsFixture WithOtherBesideThePin(string inner, string way)
-    {
-        var middle = Path.GetDirectoryName(inner)!;
-        var outer = Path.GetDirectoryName(middle)!;
-        var pin = new AcceptanceTool.ListedTool(AcceptanceTool.FakeTools.PinnedPackage, AcceptanceTool.FakeTools.PinnedVersion, "specht");
-        var other = new AcceptanceTool.ListedTool(AcceptanceTool.FakeTools.OtherPackage, "9.9.9", "specht");
-
-        return way switch
-        {
-            OtherPackagesBesideThePin.NearerManifest => WithPin(outer).WithListed(middle, restored: true, other),
-            OtherPackagesBesideThePin.SameManifest => WithPin(outer).WithListed(outer, restored: true, other, pin),
-            OtherPackagesBesideThePin.AfterThePin => WithPin(outer).WithListed(outer, restored: true, pin, other),
-            _ => throw new ArgumentOutOfRangeException(nameof(way), way, "No arrangement is known by that name."),
-        };
-    }
-
-    public FakeToolsFixture WithBrokenManifest(string directory) => With(ref _broken, directory);
 
     public FakeToolsFixture WithUnpinned(string directory, bool manifestRemoved = false) =>
         With(ref _unpinned, new UnpinState(directory, manifestRemoved));
@@ -58,17 +34,7 @@ internal sealed class FakeToolsFixture : AutoFixtureBase<FakeToolsFixture>
         var tools = new AcceptanceTool.FakeTools();
         if (fixture._pin is { } pin)
         {
-            tools.Pin(pin.Directory, pin.Version, pin.Restored, pin.States);
-        }
-
-        foreach (var listed in fixture._listed)
-        {
-            tools.ListTools(listed.Directory, listed.Restored, listed.Tools);
-        }
-
-        if (fixture._broken is { } broken)
-        {
-            tools.BreakManifest(broken);
+            tools.Pin(pin.Directory, pin.Version, pin.Restored);
         }
 
         if (fixture._unpinned is { } unpinned)
@@ -99,19 +65,13 @@ internal sealed class FakeToolsFixture : AutoFixtureBase<FakeToolsFixture>
         return tools;
     }
 
-    private sealed record PinState(string Directory, string Version, bool Restored, string? States = null);
-
-    private sealed record ListState(string Directory, bool Restored, AcceptanceTool.ListedTool[] Tools);
+    private sealed record PinState(string Directory, string Version, bool Restored);
 
     private sealed record UnpinState(string Directory, bool ManifestRemoved);
 
     private sealed record WatchState(string? SessionOptOut);
 
     private PinState? _pin;
-
-    private ListState[] _listed = [];
-
-    private string? _broken;
 
     private UnpinState? _unpinned;
 

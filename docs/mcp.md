@@ -9,9 +9,7 @@ type: reference
 `specht-mcp` is a local MCP server that speaks over standard input and output
 and runs the repository's pinned `specht`, relaying what it prints. It opens no
 port, makes no outbound call, writes nothing itself and never restores or
-installs a tool; the .NET SDK is needed to run it. It finds `dotnet` and a global
-`specht` in its own folder and in the folders `PATH` lists by full path, not by a
-relative one. The one command it runs that
+installs a tool; the .NET SDK is needed to run it. The one command it runs that
 writes is `mint`, for a type that [counts in sequence](configuration.md#numbers-in-sequence).
 
 ## Install
@@ -145,22 +143,12 @@ dotnet new tool-manifest          # once, if the repository has none
 dotnet tool install specht.tool   # records the version in .config/dotnet-tools.json
 ```
 
-The command `specht` must be the pinned package's alone. A call fails, and no
-`specht` runs, in each of these cases:
-
-- Another listed package also supplies `specht`, before or after `specht.tool`.
-  Remove that package or its `specht` command.
-- `specht.tool` does not list the command `specht`. List it.
-- A manifest cannot be read. Repair it.
-
 ## Update the tool
 
 The server runs a `specht.tool` of `0.7.1` or later. An older one fails a call
-with an error naming that minimum. A pinned tool is judged by the version the pin
-names, and an older one is not run. A global tool is judged by the version it
-states, and an older one is run for nothing but that. Update it:
+with an error naming that minimum, and is run for nothing but its version.
+Update it:
 
 ```sh
-dotnet tool update specht.tool            # the pinned tool
-dotnet tool update --global specht.tool   # the global tool
+dotnet tool update specht.tool
 ```

@@ -15,10 +15,6 @@ and nothing else in it: decisions 1 and 2 of ADR-0015 stand. The owner's words
 on the premise this record replaces: "An MCP wraps a command line tool, doesn't
 live inside one."
 
-Amended 2026-12-28 (item `0506`): a pinned tool is held to the minimum by the
-version its pin names, and the global one by its `--version` (`0132-F3` B-026,
-B-060).
-
 ## Context
 
 Read from the specifications of epic `0132` on 2026-11-04.

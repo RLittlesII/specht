@@ -12,11 +12,9 @@ namespace Specht.Mcp.Features.PinnedTool;
 /// <summary>
 /// Finds the <c>specht</c> the session runs and runs a command with it (<c>0132-F3</c> § 7, ADR-0031). The root's local tool
 /// manifest decides: a pin runs through <c>dotnet tool run</c> in the root, and no other <c>specht</c> is looked for while a pin
-/// exists. A pin runs only when the listed tools give the command <c>specht</c> to the pinned package alone and the version listed reaches
-/// <see cref="Minimum"/>; both are decided before any <c>specht</c> starts. With no pin the global <c>specht</c> runs, held to the
-/// minimum by the version it states, and the answer is reported as unpinned. Nothing is restored or installed. Each tool is asked for
-/// its version once per session for each root; a pinned one only shows that it is restored. A call may name its own root, which
-/// <see cref="SessionRoot.Admit"/> bounds before any program starts.
+/// exists. With no pin the global <c>specht</c> runs and the answer is reported as unpinned. Nothing is restored or installed. The
+/// tool's version is read once per session for each root and tool run and must reach <see cref="Minimum"/>. A call may name its own
+/// root, which <see cref="SessionRoot.Admit"/> bounds before any program starts.
 /// </summary>
 /// <param name="process">Starts the programs.</param>
 /// <param name="session">The session's root, and the bound on the root a call names.</param>
@@ -38,11 +36,6 @@ namespace Specht.Mcp.Features.PinnedTool;
 /// <implements epic="0132" feature="F3" claim="B-054" />
 /// <implements epic="0132" feature="F3" claim="B-055" />
 /// <implements epic="0132" feature="F3" claim="B-056" />
-/// <implements epic="0132" feature="F3" claim="B-057" />
-/// <implements epic="0132" feature="F3" claim="B-058" />
-/// <implements epic="0132" feature="F3" claim="B-059" />
-/// <implements epic="0132" feature="F3" claim="B-060" />
-/// <implements epic="0132" feature="F3" claim="B-061" />
 public sealed class SpechtTool(IProcessRun process, SessionRoot session)
 {
     /// <summary>The package a repository pins.</summary>
@@ -75,37 +68,15 @@ public sealed class SpechtTool(IProcessRun process, SessionRoot session)
         if (listing is { ExitCode: not 0 })
         {
             return new ToolOutcome.Refused(
-                $"The local tool manifests for this root cannot be read: dotnet tool list ended with code {listing.ExitCode}. Nothing was run. "
-                + "Repair the manifest, then call again (docs/mcp.md#pin-the-tool).");
+                $"The local tool manifest for this root could not be read: dotnet tool list ended with code {listing.ExitCode}. Nothing was run.");
         }
 
-        string? pinned = null;
-        ToolVersion pin = default;
-        var tools = listing is null ? [] : Listed(listing.StandardOutput);
-        if (tools.Any(static tool => tool.IsPin))
-        {
-            if (tools.Where(static tool => tool.SuppliesSpecht).ToList() is not [{ IsPin: true } supplier])
-            {
-                return new ToolOutcome.Refused(
-                    $"The command specht is not the pinned package's alone. The local tool manifests for this root list {PackageId}, but another "
-                    + "package also supplies specht, or its own entry does not list specht. Nothing was run. Make specht the pinned "
-                    + "package's alone, then call again (docs/mcp.md#pin-the-tool).");
-            }
-
-            pinned = supplier.Version;
-            if (!ToolVersion.TryParse(pinned, out pin) || pin.CompareTo(Minimum) < 0)
-            {
-                return new ToolOutcome.Refused(
-                    $"{PackageId} {pinned} is pinned in the local tool manifest, and this host requires a major.minor.patch version of {Minimum} or later. "
-                    + $"Nothing was run. Update {PackageId} to {Minimum} or later (docs/mcp.md#update-the-tool).");
-            }
-        }
-
+        var pinned = listing is null ? null : PinnedVersion(listing.StandardOutput);
         var target = pinned is null
-            ? new Target(directory, "global", "specht", null, "specht", [])
-            : new Target(directory, $"pinned {pinned}", $"{PackageId} {pinned}", pin, Dotnet, ["tool", "run", "specht", "--"]);
+            ? new Target(directory, "global", "specht", "specht", [])
+            : new Target(directory, $"pinned {pinned}", $"{PackageId} {pinned}", Dotnet, ["tool", "run", "specht", "--"]);
 
-        var refusal = await CheckVersionAsync(target, cancellationToken);
+        var refusal = await CheckVersionAsync(target, pinned is not null, cancellationToken);
         if (refusal is not null)
         {
             return refusal;
@@ -120,22 +91,19 @@ public sealed class SpechtTool(IProcessRun process, SessionRoot session)
         return new ToolOutcome.Ran(ran, pinned is null ? UnpinnedReport(_versions[target.Key]) : null);
     }
 
-    private static List<ListedTool> Listed(string listing) =>
+    private static string? PinnedVersion(string listing) =>
         listing
-            .Split('\n')
-            .Select(static line => line.Split("  ", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-            .Where(static columns => columns.Length > 2)
-            .Select(static columns => new ListedTool(
-                columns[0],
-                columns[1],
-                columns.Skip(2).SelectMany(static column => column.Split(',', StringSplitOptions.TrimEntries)).ToList()))
-            .ToList();
+            .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(static line => line.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+            .Where(static columns => columns.Length >= 2 && string.Equals(columns[0], PackageId, StringComparison.OrdinalIgnoreCase))
+            .Select(static columns => columns[1])
+            .FirstOrDefault();
 
     private static string UnpinnedReport(ToolVersion version) =>
         $"unpinned: no local tool manifest for this root pins {PackageId}, so the global specht tool {version} answered. "
         + "A pinned tool is the version the repository chose; pin it to get that (docs/mcp.md#pin-the-tool).";
 
-    private async Task<ToolOutcome.Refused?> CheckVersionAsync(Target target, CancellationToken cancellationToken)
+    private async Task<ToolOutcome.Refused?> CheckVersionAsync(Target target, bool pinned, CancellationToken cancellationToken)
     {
         if (!_versions.TryGetValue(target.Key, out var version))
         {
@@ -145,24 +113,21 @@ public sealed class SpechtTool(IProcessRun process, SessionRoot session)
                 if (!_versions.TryGetValue(target.Key, out version))
                 {
                     var answer = await Run(target, ["--version"], cancellationToken);
-                    if (target.Pin is { } pin)
-                    {
-                        if (answer is not { ExitCode: 0 })
-                        {
-                            return new ToolOutcome.Refused(
-                                $"{target.Name} is pinned in the local tool manifest and cannot run, as it is not restored. The host never restores "
-                                + "it: restore it, then call again (docs/mcp.md#restore-the-tool).");
-                        }
-
-                        version = pin;
-                    }
-                    else if (answer is null)
+                    if (answer is null && !pinned)
                     {
                         return new ToolOutcome.Refused(
                             "No pin and no global tool: the pin in a local tool manifest for this root is not found, and the global specht tool "
                             + $"is not found. Pin {PackageId} (docs/mcp.md#pin-the-tool) or install it as a global tool.");
                     }
-                    else if (answer.ExitCode != 0 || !ToolVersion.TryParse(answer.StandardOutput, out version))
+
+                    if (pinned && answer is not { ExitCode: 0 })
+                    {
+                        return new ToolOutcome.Refused(
+                            $"{target.Name} is pinned in the local tool manifest and cannot run, as it is not restored. The host never restores "
+                            + "it: restore it, then call again (docs/mcp.md#restore-the-tool).");
+                    }
+
+                    if (answer is not { ExitCode: 0 } || !ToolVersion.TryParse(answer.StandardOutput, out version))
                     {
                         return new ToolOutcome.Refused(
                             $"{target.Name} did not state a version for --version, so it cannot be checked against the minimum {Minimum}. "
@@ -200,20 +165,7 @@ public sealed class SpechtTool(IProcessRun process, SessionRoot session)
             },
             cancellationToken);
 
-    private sealed record ListedTool(string Id, string Version, IReadOnlyList<string> Commands)
-    {
-        public bool IsPin => string.Equals(Id, PackageId, StringComparison.OrdinalIgnoreCase);
-
-        public bool SuppliesSpecht => Commands.Contains("specht", StringComparer.OrdinalIgnoreCase);
-    }
-
-    private sealed record Target(
-        string Directory,
-        string Tool,
-        string Name,
-        ToolVersion? Pin,
-        string FileName,
-        IReadOnlyList<string> Prefix)
+    private sealed record Target(string Directory, string Tool, string Name, string FileName, IReadOnlyList<string> Prefix)
     {
         public (string Directory, string Tool) Key => (Directory, Tool);
     }
