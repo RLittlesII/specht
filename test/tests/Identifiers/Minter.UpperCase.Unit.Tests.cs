@@ -96,7 +96,7 @@ public sealed class MinterUpperCaseUnitTests
 
         // Then
         text.Should().NotContain("base32-upper");
-        records.Where(static record => Regex.IsMatch("033Y1MP000000", $"^(?:{record.Value!["id"]!.GetValue<string>()})$"))
+        records.Where(static record => record.Value!["id"] is { } id && Regex.IsMatch("033Y1MP000000", $"^(?:{id.GetValue<string>()})$"))
             .Should().BeEmpty();
     }
 }

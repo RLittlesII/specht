@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using AwesomeAssertions;
 using Specht.Acceptance;
 using Specht.Tests.Identifiers;
@@ -17,7 +18,8 @@ namespace Specht.Tests.Mint;
 /// nothing on standard output. A manifest opting in an <c>epic</c>, <c>feature</c> or <c>task</c> type exits <c>3</c> on any
 /// request (B-061), and a request for one of the three writes nothing on standard output, opted in or not (B-018; item
 /// <c>0421</c>). Under schema <c>0.3.1</c>, a request naming a <c>mint</c> member that is none of the ten types writes nothing on
-/// standard output and exits <c>4</c> (B-079, B-080; item <c>0440</c>).
+/// standard output and exits <c>4</c> (B-079, B-080; item <c>0440</c>). The command's help names, for <c>--feature</c>, every
+/// type a request is refused it for (B-016, B-115, B-129; item <c>0512</c>).
 /// </summary>
 [Trait("Tier", "Integration")]
 public sealed class MintCommandIntegrationTests
@@ -357,5 +359,20 @@ public sealed class MintCommandIntegrationTests
 
         // Then
         ExitCode.Should().Be(4, Stderr);
+    }
+
+    [Fact]
+    public void TheMintHelp_WhenRequested_ShouldNameEveryTypeThatIsRefusedAFeature()
+    {
+        // Given
+        using var tree = new SpechtTree();
+
+        // When
+        var (Stdout, Stderr, ExitCode) = AcceptanceTool.Launch(tree.Root, "mint", "--help");
+
+        // Then
+        ExitCode.Should().Be(0, Stderr);
+        Regex.Replace(Stdout, @"\s+", " ")
+            .Should().MatchRegex(@"[Rr]efused for (?=[^.]*\badr\b)(?=[^.]*\blesson\b)(?=[^.]*\bitem\b)(?=[^.]*\bfeature\b)(?=[^.]*\bepic\b)");
     }
 }

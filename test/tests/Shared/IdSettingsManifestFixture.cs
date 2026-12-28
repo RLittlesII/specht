@@ -46,6 +46,23 @@ internal sealed class IdSettingsManifestFixture : AutoFixtureBase<IdSettingsMani
         return WithEntry(type, mint.ToJsonString(), id, plain);
     }
 
+    /// <summary>Sets a type's grammar in <c>identifiers</c>, which the manifest declares none of until a test adds one.</summary>
+    /// <param name="type">The type.</param>
+    /// <param name="grammar">The expression its whole id matches.</param>
+    /// <returns>The fixture.</returns>
+    public IdSettingsManifestFixture WithGrammar(string type, string grammar) => With(ref _grammars, [.. _grammars, (type, grammar)]);
+
+    /// <summary>Declares the work-item files, and the grammar their ids are read by.</summary>
+    /// <param name="grammar">The expression.</param>
+    /// <returns>The fixture.</returns>
+    public IdSettingsManifestFixture WithWorkItemFiles(string grammar) => With(ref _workItemGrammar, grammar);
+
+    /// <summary>Reads claims from the Gherkin files under <c>claims/</c>, listed for one Feature.</summary>
+    /// <param name="feature">The id of the Feature the files are listed for.</param>
+    /// <param name="epic">The id of its epic, or <see langword="null"/> for a Feature that names none.</param>
+    /// <returns>The fixture.</returns>
+    public IdSettingsManifestFixture WithClaimFiles(string feature, string? epic) => With(ref _claimFiles, (feature, epic));
+
     public static implicit operator string(IdSettingsManifestFixture fixture) => fixture.Build();
 
     private string Build()
@@ -82,9 +99,31 @@ internal sealed class IdSettingsManifestFixture : AutoFixtureBase<IdSettingsMani
         }
 
         var manifest = new JsonObject { ["schemaVersion"] = _schemaVersion, [records ? "ids" : "mint"] = settings };
-        if (!records)
+        foreach (var (type, grammar) in _grammars)
+        {
+            identifiers[type] = grammar;
+        }
+
+        if (!records || identifiers.Count > 0)
         {
             manifest["identifiers"] = identifiers;
+        }
+
+        if (_workItemGrammar is not null)
+        {
+            manifest["workItemFiles"] = new JsonArray("**/.issue/*.yml");
+            manifest["workItemGrammar"] = _workItemGrammar;
+        }
+
+        if (_claimFiles is var (feature, epic))
+        {
+            var files = new JsonObject { ["glob"] = "claims/*.feature", ["feature"] = feature };
+            if (epic is not null)
+            {
+                files["epic"] = epic;
+            }
+
+            manifest["claim"] = new JsonObject { ["source"] = "gherkin", ["files"] = new JsonArray(files) };
         }
 
         return manifest.ToJsonString();
@@ -95,4 +134,10 @@ internal sealed class IdSettingsManifestFixture : AutoFixtureBase<IdSettingsMani
     private string _schemaVersion = "0.5.1";
 
     private IReadOnlyList<Entry> _entries = [];
+
+    private IReadOnlyList<(string Type, string Grammar)> _grammars = [];
+
+    private string? _workItemGrammar;
+
+    private (string Feature, string? Epic)? _claimFiles;
 }
