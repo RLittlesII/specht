@@ -14,10 +14,10 @@ public static class ExitCodes
     public const int Violations = 1;
 
     /// <summary>
-    /// The root or manifest is missing, a version is required without an interactive terminal, or <c>mint</c> is given
-    /// <c>--feature</c> for a repository-wide type, <c>item</c> among them once the manifest opts it in, or none for a
-    /// per-Feature type the manifest opts in, or requests a type opted in to the <c>sequence</c> strategy under a root in no
-    /// git repository.
+    /// The command line is rejected before a command runs, the root or manifest is missing, a version is required without an
+    /// interactive terminal, or <c>mint</c> is given <c>--feature</c> for a repository-wide type, <c>item</c> among them once
+    /// the manifest opts it in, or none for a per-Feature type the manifest opts in, or requests a type opted in to the
+    /// <c>sequence</c> strategy under a root in no git repository.
     /// </summary>
     public const int MissingInput = 2;
 
