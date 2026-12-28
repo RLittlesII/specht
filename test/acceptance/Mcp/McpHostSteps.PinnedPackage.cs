@@ -23,6 +23,9 @@ public sealed partial class McpHostSteps
             case "list another package that supplies the same command, before the pinned tool in the same manifest":
                 Fakes().ListTools(Tree.Root, restored: true, other, pin);
                 break;
+            case "list another package that supplies the same command, after the pinned tool in the same manifest":
+                Fakes().ListTools(Tree.Root, restored: true, pin, other);
+                break;
             case "list the pinned tool without its command":
                 Fakes().ListTools(Tree.Root, restored: false, pin with { Command = "unrelated" });
                 break;

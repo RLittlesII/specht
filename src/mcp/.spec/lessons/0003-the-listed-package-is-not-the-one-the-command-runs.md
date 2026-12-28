@@ -25,9 +25,11 @@ and B-026 let the program state its own version.
 
 ## Spec delta
 
-`0132-F3`: A-2 states both lookups. B-017 is narrowed to the case where they
-agree; B-057 to B-059 refuse the rest. B-060 and B-061 take a pinned tool's
-version from the pin. § 5 rows 24 and 25 say what is not built.
+`0132-F3`: A-2 reads the pin, its version and whose command `specht` is from the
+rows of `dotnet tool list`. B-017 is narrowed to a pin that alone supplies
+`specht`; B-057 to B-059 refuse the rest. B-060 and B-061 take a pinned tool's
+version from its row. § 5 rows 24 and 25 say what is not built, and rows 26 to 28
+the known limits: an entry the listing hides can still run another package.
 
 ## Claim
 

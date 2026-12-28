@@ -30,18 +30,17 @@ public sealed class SessionRootIntegrationTests
 
     [Theory]
     [ClassData(typeof(RootsThatResolveToTheSessionRoot))]
-    public void AnArgumentThatResolvesToTheSessionRoot_WhenAdmitted_ShouldGiveTheSessionRoot(string argument)
+    public void AnArgumentThatResolvesToTheSessionRoot_WhenAdmitted_ShouldGiveTheSessionRootAsTheSessionNamesIt(string argument)
     {
         // Given
         using SpechtTree tree = new BoundedTreeFixture();
         SessionRoot session = new SessionRootFixture().WithValue(tree.Root);
-        var resolved = Path.GetDirectoryName(session.Admit("nested"));
 
         // When
         var admitted = session.Admit(argument);
 
         // Then
-        admitted.Should().NotBeNull().And.Be(resolved);
+        admitted.Should().Be(tree.Root);
     }
 
     [Theory]
@@ -95,12 +94,12 @@ public sealed class SessionRootIntegrationTests
         // Given
         using SpechtTree tree = new BoundedTreeFixture();
         SessionRoot session = new SessionRootFixture().WithValue(tree.Root);
-        var resolved = Path.GetDirectoryName(session.Admit("nested"));
+        session.Admit("nested").Should().NotBeNull();
 
         // When
         var admitted = session.Admit(null);
 
         // Then
-        admitted.Should().NotBeNull().And.Be(resolved);
+        admitted.Should().Be(tree.Root);
     }
 }

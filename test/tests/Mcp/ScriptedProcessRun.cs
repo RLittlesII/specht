@@ -15,6 +15,8 @@ internal sealed class ScriptedProcessRun : IProcessRun
 
     public string? ListedPin { get; set; }
 
+    public string? Listing { get; set; }
+
     public string? PinnedReports { get; set; }
 
     public string? GlobalReports { get; set; }
@@ -63,8 +65,7 @@ internal sealed class ScriptedProcessRun : IProcessRun
         {
             return FailedListing ?? new ProcessResult(
                 0,
-                "Package Id      Version      Commands\n---------------------------------------\n"
-                + (ListedPin is null ? string.Empty : $"specht.tool     {ListedPin}      specht\n"),
+                Listing ?? (ListedPin is null ? new ToolListingFixture() : new ToolListingFixture().WithPin(ListedPin)),
                 string.Empty);
         }
 

@@ -5,7 +5,7 @@ using Specht.Mcp.Features.PinnedTool;
 namespace Specht.Tests.Mcp;
 
 /// <summary>
-/// Holds the decisions the host makes before it runs a command, over a scripted set of programs and manifests and no process: which tool runs, what
+/// Holds the decisions the host makes before it runs a command, over a scripted set of programs and no process: which tool runs, what
 /// it refuses and says, the minimum version and the once-per-session check (0132-F3 B-009, B-017, B-018, B-020 to B-024, B-026 to
 /// B-030, B-034, B-056 to B-061).
 /// </summary>
@@ -67,7 +67,7 @@ public sealed class SpechtToolUnitTests
     {
         // Given
         var process = new ScriptedProcessRun { GlobalReports = "96.54.32", PinnedReports = ScriptedProcessRun.Pin };
-        SpechtTool tool = new SpechtToolFixture().WithProcess(process).WithManifests(new ScriptedManifestFilesFixture().WithFiles());
+        SpechtTool tool = new SpechtToolFixture().WithProcess(process);
 
         // When
         var outcome = await tool.RunAsync(["--json"], root: null, CancellationToken.None);
@@ -176,14 +176,12 @@ public sealed class SpechtToolUnitTests
     }
 
     [Theory]
-    [ClassData(typeof(ManifestsThatDoNotRunThePin))]
-    public async Task APinThatDoesNotSupplyTheCommand_WhenTheToolRuns_ShouldStartNoSpechtAndRefusePointingToHowToPin(string shown, string manifest)
+    [ClassData(typeof(ListingsThatDoNotRunThePin))]
+    public async Task AListingWhereSpechtIsNotThePinsAlone_WhenTheToolRuns_ShouldStartNoSpechtAndRefusePointingToHowToPin(string shown, string listing)
     {
         // Given
-        var process = new ScriptedProcessRun { ListedPin = ScriptedProcessRun.Pin, PinnedReports = ScriptedProcessRun.Pin, GlobalReports = "96.54.32" };
-        SpechtTool tool = new SpechtToolFixture()
-            .WithProcess(process)
-            .WithManifests(new ScriptedManifestFilesFixture().WithFiles(".config/dotnet-tools.json", manifest));
+        var process = new ScriptedProcessRun { Listing = listing, PinnedReports = ScriptedProcessRun.Pin, GlobalReports = "96.54.32" };
+        SpechtTool tool = new SpechtToolFixture().WithProcess(process);
 
         // When
         var outcome = await tool.RunAsync(["--json"], root: null, CancellationToken.None);
@@ -191,7 +189,23 @@ public sealed class SpechtToolUnitTests
         // Then
         process.Requests.Should().ContainSingle(shown).Which.Arguments.Should().Equal("tool", "list");
         outcome.Should().BeOfType<ToolOutcome.Refused>().Which.Message
-            .Should().Contain("not the pinned package's").And.Contain("cannot be read").And.Contain("docs/mcp.md#pin-the-tool");
+            .Should().Contain("not the pinned package's").And.Contain("docs/mcp.md#pin-the-tool");
+    }
+
+    [Theory]
+    [ClassData(typeof(ListingsThatRunThePin))]
+    public async Task AListingWhereSpechtIsThePinsAlone_WhenTheToolRuns_ShouldRunThePinnedTool(string shown, string listing)
+    {
+        // Given
+        var process = new ScriptedProcessRun { Listing = listing, PinnedReports = ScriptedProcessRun.Pin, GlobalReports = "96.54.32" };
+        SpechtTool tool = new SpechtToolFixture().WithProcess(process);
+
+        // When
+        var outcome = await tool.RunAsync(["--json"], root: null, CancellationToken.None);
+
+        // Then
+        outcome.Should().BeOfType<ToolOutcome.Ran>(shown).Which.UnpinnedReport.Should().BeNull();
+        process.Requests.Should().OnlyContain(static request => request.FileName == "dotnet");
     }
 
     [Fact]
@@ -199,12 +213,8 @@ public sealed class SpechtToolUnitTests
     {
         // Given
         var process = ScriptedProcessRun.Tool(pinned: true, ScriptedProcessRun.Pin);
-        SpechtTool tool = new SpechtToolFixture()
-            .WithProcess(process)
-            .WithManifests(
-                new ScriptedManifestFilesFixture().WithFiles(
-                    ".config/dotnet-tools.json",
-                    new ToolManifestFixture().WithTool("foreign.package", "55.44.33", "specht", "foreign-command").WithPin()));
+        process.Listing = new ToolListingFixture().WithTool("foreign.package", "55.44.33", "specht, foreign-command").WithPin();
+        SpechtTool tool = new SpechtToolFixture().WithProcess(process);
 
         // When
         var outcome = await tool.RunAsync(["--json"], root: null, CancellationToken.None);
@@ -219,10 +229,9 @@ public sealed class SpechtToolUnitTests
     {
         // Given
         var process = ScriptedProcessRun.Tool(pinned: true, ScriptedProcessRun.Pin);
-        ScriptedManifestFiles manifests = new ScriptedManifestFilesFixture();
-        SpechtTool tool = new SpechtToolFixture().WithProcess(process).WithManifests(manifests);
+        SpechtTool tool = new SpechtToolFixture().WithProcess(process);
         var first = await tool.RunAsync(["--json"], root: null, CancellationToken.None);
-        manifests.Files[".config/dotnet-tools.json"] = new ToolManifestFixture().WithOther("specht").WithPin();
+        process.Listing = new ToolListingFixture().WithTool("other.tool", "9.9.9", "specht").WithPin();
 
         // When
         var second = await tool.RunAsync(["--json"], root: null, CancellationToken.None);
@@ -247,27 +256,6 @@ public sealed class SpechtToolUnitTests
         process.Requests.Should().ContainSingle().Which.Arguments.Should().Equal("tool", "list");
         outcome.Should().BeOfType<ToolOutcome.Refused>().Which.Message
             .Should().Contain("0.7.0").And.Contain("0.7.1").And.Contain("docs/mcp.md#update-the-tool").And.NotContain(ScriptedProcessRun.Pin);
-    }
-
-    [Fact]
-    public async Task APinOneBelowTheMinimum_WhenTheListingShowsANewerVersion_ShouldStartNoSpechtAndRefuseNamingTheManifestsVersion()
-    {
-        // Given
-        var process = ScriptedProcessRun.Tool(pinned: true, ScriptedProcessRun.Pin);
-        SpechtTool tool = new SpechtToolFixture()
-            .WithProcess(process)
-            .WithManifests(
-                new ScriptedManifestFilesFixture().WithFiles(
-                    ".config/dotnet-tools.json",
-                    new ToolManifestFixture().WithTool("specht.tool", "0.7.0", "specht")));
-
-        // When
-        var outcome = await tool.RunAsync(["--json"], root: null, CancellationToken.None);
-
-        // Then
-        process.Requests.Should().ContainSingle().Which.Arguments.Should().Equal("tool", "list");
-        outcome.Should().BeOfType<ToolOutcome.Refused>().Which.Message
-            .Should().Contain("0.7.0").And.Contain("docs/mcp.md#update-the-tool").And.NotContain(ScriptedProcessRun.Pin);
     }
 
     [Theory]
@@ -309,12 +297,7 @@ public sealed class SpechtToolUnitTests
             GlobalReports = "96.54.32",
             FailedListing = new ProcessResult(145, "listing stdout marker", "listing stderr marker"),
         };
-        SpechtTool tool = new SpechtToolFixture()
-            .WithProcess(process)
-            .WithManifests(
-                new ScriptedManifestFilesFixture().WithFiles(
-                    ".config/dotnet-tools.json",
-                    "{\"version\":1,"));
+        SpechtTool tool = new SpechtToolFixture().WithProcess(process);
 
         // When
         var outcome = await tool.RunAsync(["--json"], root: null, CancellationToken.None);

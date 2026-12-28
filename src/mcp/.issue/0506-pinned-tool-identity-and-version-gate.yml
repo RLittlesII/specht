@@ -30,6 +30,8 @@ summary: |
 
   Expected: the program that runs is the one the pinned package installs, identified from the restored package rather than from what the program says of itself, and a checked version is never reused across directories.
 
+  Built: the rows of `dotnet tool list` decide. A pin runs only when `specht.tool` is the one listed package that supplies `specht`, and its row's version is held to the minimum. The restored package itself is not inspected. Known limits, specification § 5 rows 26 to 28: an entry the listing hides can still run another package, a line break in a command name could forge a row, so an older pin passes, or hide one, so another package's `specht` runs, and a package listed after the pin that supplies `specht` is refused.
+
 acceptance_criteria:
   - "A manifest where another package supplies the `specht` command beside a `specht.tool` pin does not run the other package; a test holds it."
   - "The version gate does not rest on the program's own `--version` output alone, or the specification records, with the owner, why it may."

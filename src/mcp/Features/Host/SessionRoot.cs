@@ -22,9 +22,8 @@ public sealed class SessionRoot
     /// <summary>Decides the directory a call is answered for, before any program starts in it.</summary>
     /// <param name="argument">The root the call names, relative to the session root or a full path; <see langword="null"/> when it names none.</param>
     /// <returns>
-    /// The directory with every link resolved: the session root when the call names none or names it, or the named one beneath it. A
-    /// session root that does not resolve, such as a missing one, is given as <see cref="Value"/> to a call that names none.
-    /// <see langword="null"/> when the argument names no existing directory or one outside the bound.
+    /// The session root when the call names none or names it; the named directory with every link resolved when it is beneath the session
+    /// root; <see langword="null"/> when the argument names no existing directory or one outside the bound.
     /// </returns>
     /// <implements epic="0132" feature="F3" claim="B-042" />
     /// <implements epic="0132" feature="F3" claim="B-043" />
@@ -32,7 +31,12 @@ public sealed class SessionRoot
     /// <implements epic="0132" feature="F3" claim="B-052" />
     public string? Admit(string? argument)
     {
-        if (argument is not null && (argument.Length == 0 || argument.Contains('\0', StringComparison.Ordinal)))
+        if (argument is null)
+        {
+            return Value;
+        }
+
+        if (argument.Length == 0 || argument.Contains('\0', StringComparison.Ordinal))
         {
             return null;
         }
@@ -43,7 +47,7 @@ public sealed class SessionRoot
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            return argument is null ? Value : null;
+            return null;
         }
     }
 
@@ -120,23 +124,22 @@ public sealed class SessionRoot
     private static string[] Split(string path) =>
         path.Split([Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar], StringSplitOptions.RemoveEmptyEntries);
 
-    private string? Bound(string? argument)
+    private string? Bound(string argument)
     {
         var session = Path.GetFullPath(Value);
-        var bound = Resolve(session, session);
-        if (argument is null)
-        {
-            return bound ?? Value;
-        }
-
-        if (bound is null || Resolve(argument, bound, Path.GetPathRoot(bound)) is not { } named)
+        if (Resolve(session, session) is not { } bound || Resolve(argument, bound, Path.GetPathRoot(bound)) is not { } named)
         {
             return null;
         }
 
         var boundSegments = Segments(bound);
+        var namedSegments = Segments(named);
+        if (!namedSegments.Take(boundSegments.Length).SequenceEqual(boundSegments, StringComparer.Ordinal))
+        {
+            return null;
+        }
 
-        return Segments(named).Take(boundSegments.Length).SequenceEqual(boundSegments, StringComparer.Ordinal) ? named : null;
+        return namedSegments.Length == boundSegments.Length ? Value : named;
     }
 
     private const int MaximumLinks = 40;

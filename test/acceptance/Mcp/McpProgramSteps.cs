@@ -1,3 +1,4 @@
+using System.IO.Abstractions;
 using AwesomeAssertions;
 using Reqnroll;
 using Specht.Mcp.Features.PinnedTool;
@@ -33,7 +34,7 @@ public sealed class McpProgramSteps : IDisposable
 
     [When("the server looks for that program")]
     public void WhenTheServerLooks() =>
-        _found = new ProgramLookup(Path.Combine(_tree!.Root, "own"), string.Join(Path.PathSeparator, _path)).Find(ProgramName);
+        _found = new ProgramLookup(new FileSystem(), Path.Combine(_tree!.Root, "own"), string.Join(Path.PathSeparator, _path)).Find(ProgramName);
 
     [Then("it finds the one in the folder listed by full path")]
     public void ThenTheOneListedInFull() => _found.Should().Be(_listedInFull);

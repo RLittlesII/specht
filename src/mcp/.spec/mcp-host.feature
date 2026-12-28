@@ -442,7 +442,7 @@ Feature: The MCP host
     Then neither the tool nor the program it started is still running
 
   @B-057 @boundary
-  Scenario Outline: A command the pinned package does not supply runs nothing
+  Scenario Outline: A command the pinned package does not alone supply runs nothing
     Given the repository's local tool manifests <state>
     When a client calls the check tool
     Then no tool ran
@@ -451,11 +451,12 @@ Feature: The MCP host
       | state                                                                                            |
       | list another package that supplies the same command, in a manifest nearer than the pinned tool's |
       | list another package that supplies the same command, before the pinned tool in the same manifest |
+      | list another package that supplies the same command, after the pinned tool in the same manifest  |
       | list the pinned tool without its command                                                         |
       | hold one nearer than the pinned tool's that cannot be read                                       |
 
   @B-058
-  Scenario Outline: A command the pinned package does not supply fails the call
+  Scenario Outline: A command the pinned package does not alone supply fails the call
     Given the repository's local tool manifests <state>
     When a client calls the check tool
     Then the call fails with an error
@@ -465,11 +466,12 @@ Feature: The MCP host
       | state                                                                                            | reason                                  |
       | list another package that supplies the same command, in a manifest nearer than the pinned tool's | the command is not the pinned package's |
       | list another package that supplies the same command, before the pinned tool in the same manifest | the command is not the pinned package's |
+      | list another package that supplies the same command, after the pinned tool in the same manifest  | the command is not the pinned package's |
       | list the pinned tool without its command                                                         | the command is not the pinned package's |
       | hold one nearer than the pinned tool's that cannot be read                                       | the manifests cannot be read            |
 
   @B-059
-  Scenario Outline: The error for a command the pinned package does not supply says where to read how to pin
+  Scenario Outline: The error for a command the pinned package does not alone supply says where to read how to pin
     Given the repository's local tool manifests <state>
     When a client calls the check tool
     Then the error names where to read how to pin the tool
@@ -478,6 +480,7 @@ Feature: The MCP host
       | state                                                                                            |
       | list another package that supplies the same command, in a manifest nearer than the pinned tool's |
       | list another package that supplies the same command, before the pinned tool in the same manifest |
+      | list another package that supplies the same command, after the pinned tool in the same manifest  |
       | list the pinned tool without its command                                                         |
       | hold one nearer than the pinned tool's that cannot be read                                       |
 

@@ -4,20 +4,19 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using Specht.Mcp;
 using Specht.Mcp.Features.Host;
-using Specht.Mcp.Features.PinnedTool;
 
 namespace Specht.Tests.Mcp;
 
 /// <summary>
 /// The tools the host registers through the factory's composition, found by name and called as the protocol calls them, over a scripted set of
-/// programs and local tool manifests and no process: the tool a name resolves to is whatever the registrations hold, so a test of a tool that is not registered
+/// programs and no process: the tool a name resolves to is whatever the registrations hold, so a test of a tool that is not registered
 /// fails on its absence and not on a missing type.
 /// </summary>
 internal sealed class RegisteredTools : IDisposable
 {
-    public RegisteredTools(ScriptedProcessRun process, ScriptedManifestFiles manifests, string root)
+    public RegisteredTools(ScriptedProcessRun process, string root)
     {
-        _provider = HostFactory.Compose(process).AddSingleton<IManifestFiles>(manifests).BuildServiceProvider();
+        _provider = HostFactory.Compose(process).BuildServiceProvider();
         _provider.GetRequiredService<SessionRoot>().Value = root;
         _server = McpServer.Create(new StreamServerTransport(Stream.Null, Stream.Null), new McpServerOptions());
     }

@@ -1,4 +1,3 @@
-using System.Text.Json.Nodes;
 using AwesomeAssertions;
 using Specht.Acceptance;
 using Specht.Tests.Shared;
@@ -17,12 +16,12 @@ public sealed class McpHostPinnedPackageIntegrationTests
     public static bool IsWindows => OperatingSystem.IsWindows();
 
     [Theory(Skip = "The fake tools are shell scripts, which Windows does not run.", SkipWhen = nameof(IsWindows))]
-    [ClassData(typeof(OtherPackagesBeforeThePin))]
+    [ClassData(typeof(OtherPackagesBesideThePin))]
     public void AnotherPackageThatSuppliesTheCommand_WhenCheckIsCalled_ShouldRunNoPackageAndFailPointingToHowToPin(string way)
     {
         // Given
         using var tree = new SpechtTree(["outer", "middle", "inner"]);
-        using AcceptanceTool.FakeTools tools = new FakeToolsFixture().WithOtherBeforeThePin(tree.Root, way);
+        using AcceptanceTool.FakeTools tools = new FakeToolsFixture().WithOtherBesideThePin(tree.Root, way);
         McpSessionStart start = new McpSessionFixture().WithRoot(tree.Root).WithTools(tools);
 
         // When
@@ -51,73 +50,6 @@ public sealed class McpHostPinnedPackageIntegrationTests
         // Then
         tools.Runs.Should().BeEmpty();
         AcceptanceTool.McpFailure(answer).Should().Contain("cannot be read").And.Contain("docs/mcp.md#pin-the-tool");
-    }
-
-    [Fact(Skip = "The fake tools are shell scripts, which Windows does not run.", SkipWhen = nameof(IsWindows))]
-    public void AnotherPackageListedAfterThePin_WhenCheckIsCalled_ShouldRunThePinnedPackage()
-    {
-        // Given
-        using var tree = new SpechtTree();
-        using AcceptanceTool.FakeTools tools = new FakeToolsFixture().WithPin(tree.Root).WithListed(
-            tree.Root,
-            restored: true,
-            new AcceptanceTool.ListedTool(AcceptanceTool.FakeTools.PinnedPackage, AcceptanceTool.FakeTools.PinnedVersion, "specht"),
-            new AcceptanceTool.ListedTool(AcceptanceTool.FakeTools.OtherPackage, "9.9.9", "specht"));
-        McpSessionStart start = new McpSessionFixture().WithRoot(tree.Root).WithTools(tools);
-
-        // When
-        using var session = AcceptanceTool.McpSession.Start(start.Root, start.Environment, start.Arguments);
-        session.CallTool(10, "check");
-        session.Close();
-
-        // Then
-        tools.Runs.Where(static run => !run.IsVersionCheck).Should().ContainSingle();
-        tools.Runs.Should().OnlyContain(static run => run.Label == AcceptanceTool.FakeTools.Pinned);
-    }
-
-    [Theory(Skip = "The fake tools are shell scripts, which Windows does not run.", SkipWhen = nameof(IsWindows))]
-    [InlineData(null)]
-    [InlineData(".")]
-    public void ALinkedSessionRootWhoseTargetsManifestsRunAnotherPackage_WhenCheckIsCalled_ShouldRunNoPackage(string? argument)
-    {
-        // Given
-        using var tree = new SpechtTree(["outer", "middle", "inner"]);
-        using AcceptanceTool.FakeTools tools = new FakeToolsFixture()
-            .WithOtherBeforeThePin(tree.Root, OtherPackagesBeforeThePin.NearerManifest);
-        using var typed = new SpechtTree(["typed"]);
-        tools.Pin(typed.Root, AcceptanceTool.FakeTools.PinnedVersion, restored: true);
-        var link = Path.Combine(typed.Root, "link");
-        Directory.CreateSymbolicLink(link, tree.Root);
-        McpSessionStart start = new McpSessionFixture().WithRoot(typed.Root).WithTools(tools).WithArguments("--root", link);
-
-        // When
-        using var session = AcceptanceTool.McpSession.Start(start.Root, start.Environment, start.Arguments);
-        var answer = session.CallTool(10, "check", argument is null ? null : new JsonObject { ["root"] = argument });
-        session.Close();
-
-        // Then
-        tools.Runs.Should().BeEmpty();
-        AcceptanceTool.McpFailure(answer).Should().NotBeNull();
-    }
-
-    [Fact(Skip = "The fake tools are shell scripts, which Windows does not run.", SkipWhen = nameof(IsWindows))]
-    public void ALinkedSessionRootWhoseTargetIsBelowThePin_WhenCheckIsCalled_ShouldRunThePinnedPackage()
-    {
-        // Given
-        using var tree = new SpechtTree(["outer", "inner"]);
-        using var typed = new SpechtTree();
-        using AcceptanceTool.FakeTools tools = new FakeToolsFixture().WithPin(Path.GetDirectoryName(tree.Root)!);
-        var link = Path.Combine(typed.Root, "link");
-        Directory.CreateSymbolicLink(link, tree.Root);
-        McpSessionStart start = new McpSessionFixture().WithRoot(typed.Root).WithTools(tools).WithArguments("--root", link);
-
-        // When
-        using var session = AcceptanceTool.McpSession.Start(start.Root, start.Environment, start.Arguments);
-        var answer = session.CallTool(10, "check");
-        session.Close();
-
-        // Then
-        AcceptanceTool.McpTextBlocks(answer).Should().Equal(AcceptanceTool.FakeTools.JsonOutput(AcceptanceTool.FakeTools.Pinned, tree.Root));
     }
 
     [Fact(Skip = "The fake tools are shell scripts, which Windows does not run.", SkipWhen = nameof(IsWindows))]

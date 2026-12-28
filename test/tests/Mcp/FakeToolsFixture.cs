@@ -19,7 +19,7 @@ internal sealed class FakeToolsFixture : AutoFixtureBase<FakeToolsFixture>
     public FakeToolsFixture WithListed(string directory, bool restored, params AcceptanceTool.ListedTool[] tools) =>
         With(ref _listed, [.. _listed, new ListState(directory, restored, tools)]);
 
-    public FakeToolsFixture WithOtherBeforeThePin(string inner, string way)
+    public FakeToolsFixture WithOtherBesideThePin(string inner, string way)
     {
         var middle = Path.GetDirectoryName(inner)!;
         var outer = Path.GetDirectoryName(middle)!;
@@ -28,11 +28,9 @@ internal sealed class FakeToolsFixture : AutoFixtureBase<FakeToolsFixture>
 
         return way switch
         {
-            OtherPackagesBeforeThePin.NearerManifest => WithPin(outer).WithListed(middle, restored: true, other),
-            OtherPackagesBeforeThePin.SameManifest => WithPin(outer).WithListed(outer, restored: true, other, pin),
-            OtherPackagesBeforeThePin.HiddenByItsNearerEntry => WithPin(outer)
-                .WithListed(middle, restored: true, other)
-                .WithListed(inner, restored: true, other with { Version = "1.0.0", Command = "foo" }),
+            OtherPackagesBesideThePin.NearerManifest => WithPin(outer).WithListed(middle, restored: true, other),
+            OtherPackagesBesideThePin.SameManifest => WithPin(outer).WithListed(outer, restored: true, other, pin),
+            OtherPackagesBesideThePin.AfterThePin => WithPin(outer).WithListed(outer, restored: true, pin, other),
             _ => throw new ArgumentOutOfRangeException(nameof(way), way, "No arrangement is known by that name."),
         };
     }

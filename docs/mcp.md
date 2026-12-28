@@ -145,16 +145,13 @@ dotnet new tool-manifest          # once, if the repository has none
 dotnet tool install specht.tool   # records the version in .config/dotnet-tools.json
 ```
 
-The command `specht` must be the pinned package's. A call fails, and no `specht`
-runs, when a local tool manifest lists another package that supplies `specht`
-before `specht.tool`, when the `specht.tool` entry does not list the command
-`specht`, or when a manifest cannot be read. Manifests are read from the root up,
-each from its first entry down. To fix it, do one of these:
+The command `specht` must be the pinned package's alone. A call fails, and no
+`specht` runs, in each of these cases:
 
-- Remove the other package, or its `specht` command, from the manifest.
-- List `specht.tool`, with the command `specht`, first in that manifest or in one
-  nearer the root.
-- Repair the manifest that cannot be read.
+- Another listed package also supplies `specht`, before or after `specht.tool`.
+  Remove that package or its `specht` command.
+- `specht.tool` does not list the command `specht`. List it.
+- A manifest cannot be read. Repair it.
 
 ## Update the tool
 

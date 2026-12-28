@@ -9,7 +9,7 @@ internal sealed class RegisteredToolsFixture : AutoFixtureBase<RegisteredToolsFi
 
     public RegisteredToolsFixture WithRoot(string root) => With(ref _root, root);
 
-    public static implicit operator RegisteredTools(RegisteredToolsFixture fixture) => new(fixture._process, new ScriptedManifestFilesFixture(), fixture._root);
+    public static implicit operator RegisteredTools(RegisteredToolsFixture fixture) => new(fixture._process, fixture._root);
 
     private ScriptedProcessRun _process = new ScriptedProcessRunFixture();
 

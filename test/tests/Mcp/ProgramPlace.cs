@@ -9,9 +9,6 @@ public enum ProgramPlace
     /// <summary>A link to a program that may be run.</summary>
     LinkToAProgram,
 
-    /// <summary>A folder.</summary>
-    Folder,
-
     /// <summary>A file nobody may execute.</summary>
     FileNobodyMayExecute,
 

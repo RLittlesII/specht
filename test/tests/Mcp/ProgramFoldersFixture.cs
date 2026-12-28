@@ -4,14 +4,12 @@ using Specht.Tests.Shared;
 namespace Specht.Tests.Mcp;
 
 /// <summary>
-/// Builds a tree with the folders <see cref="Own"/>, <see cref="First"/> and <see cref="Second"/>, all empty until a test puts something
+/// Builds a tree on disk with the folders <see cref="First"/> and <see cref="Second"/>, all empty until a test puts something
 /// under the name <see cref="Name"/> in one. The programs are empty files, and none is meant to be started, until a test gives them a body.
 /// </summary>
 internal sealed class ProgramFoldersFixture : AutoFixtureBase<ProgramFoldersFixture>
 {
     public const string Name = "sample-program";
-
-    public const string Own = "own";
 
     public const string First = "first";
 
@@ -26,7 +24,7 @@ internal sealed class ProgramFoldersFixture : AutoFixtureBase<ProgramFoldersFixt
     {
         var tree = new SpechtTree();
         var file = OperatingSystem.IsWindows() ? Name + ".exe" : Name;
-        foreach (var folder in new[] { Own, First, Second, "target" })
+        foreach (var folder in new[] { First, Second, "target" })
         {
             Directory.CreateDirectory(Path.Combine(tree.Root, folder));
         }
@@ -43,9 +41,6 @@ internal sealed class ProgramFoldersFixture : AutoFixtureBase<ProgramFoldersFixt
                 case ProgramPlace.LinkToAProgram:
                     Write(target, executable: true);
                     File.CreateSymbolicLink(path, target);
-                    break;
-                case ProgramPlace.Folder:
-                    Directory.CreateDirectory(path);
                     break;
                 case ProgramPlace.FileNobodyMayExecute:
                     Write(path, executable: false);
