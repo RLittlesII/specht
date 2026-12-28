@@ -20,7 +20,7 @@ depends_on: ["F2"]
 blocks: []
 spikes: []
 created: "2026-10-23"
-updated: "2026-12-23"
+updated: "2026-12-28"
 github_issue: null
 synced_at: null
 ---
@@ -117,7 +117,7 @@ A repository owner who runs Specht for the first time receives a list of diagnos
 
 ## 7. Technical Design
 
-<!-- last written by: implementer, 2026-12-22 (item 0462 built); implementer, 2026-11-29 (item 0386 built); implementer, 2026-11-28 (item 0385 built) -->
+<!-- last written by: implementer, 2026-12-28 (item 0461: step 1); implementer, 2026-12-22 (item 0462 built); implementer, 2026-11-29 (item 0386 built); implementer, 2026-11-28 (item 0385 built) -->
 
 As built by item `0385`, then item `0386`, then item `0462`. Each type below links the file that declares it; the declaration is the authority for its signature.
 
@@ -132,7 +132,7 @@ As built by item `0385`, then item `0386`, then item `0462`. Each type below lin
 
 **The command.** It parses, calls and folds, nothing else (`0001-F2` C-4):
 
-1. `--output` absent: the usage line `specht onboard [--root <dir>] --output <path>` on stderr, nothing on stdout, exit `2` (B-009). `--output` is optional to Spectre and checked first in `ExecuteAsync`, as `frontmatter` checks `--kind` (`0001-F8` B-026), so Spectre's missing-option failure, which exits `-1`, is never reached. Nothing has touched the file system yet, which gives B-013's usage-first order.
+1. `--output` absent: the usage line `specht onboard [--root <dir>] --output <path>` on stderr, nothing on stdout, exit `2` (B-009). `--output` is optional to Spectre and checked first in `ExecuteAsync`, as `frontmatter` checks `--kind` (`0001-F8` B-026), so Spectre's missing-option failure, which exits `2` with the library's message on stdout (`0001-F2` B-060, B-061), is never reached. Nothing has touched the file system yet, which gives B-013's usage-first order.
 2. `run(files.Path.GetFullPath(root), null)`. The model reader raises the root failure before it reads the manifest, so a missing root (B-008, `2`) is reported before a missing (B-011, `2`) or invalid manifest (B-012, `3`), completing B-013's order. Each writes its reason on stderr and nothing on stdout, since rendering happens only after the run returns.
 3. `mapper.Map(report)`, then each of `TerminalLines()` on stdout through `console.Profile.Out.Writer`, then exit `Success` whatever the check found (C-2). Item `0386` writes the Markdown file between the map and the terminal output, so a refused write leaves stdout empty (B-010); its steps are under **Item `0386`** below.
 

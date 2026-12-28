@@ -28,6 +28,7 @@ namespace Specht.Acceptance.Check;
 /// <c>--version</c> alone, inside the root, and compare stdout with the version the launched assembly's metadata states.
 /// The call-site steps (B-010, B-011) run the tool, <c>build.sh Specht</c> and the pre-commit hook as processes, over a root
 /// that copies this repository's files, and compare the lines each carries, after its log prefix, with the tool's own stdout.
+/// The rejected-line steps (B-060 to B-062) launch a line the host refuses inside the root and keep the word it must name.
 /// Scoped to the feature: <c>engine.feature</c> words some of its steps the same way, and its steps are 0001-F1's to bind.
 /// </summary>
 [Binding]
@@ -157,6 +158,31 @@ public sealed partial class CheckSteps
     [When("the tool is asked for its version from inside the root")]
     public void WhenTheToolIsAskedForItsVersion() => Launch(Tree.Root, "--version");
 
+    [When("the tool is given a command it does not have")]
+    public void WhenTheToolIsGivenACommandItDoesNotHave() => Reject("bogus", "bogus");
+
+    [When("the tool is given an option it does not have")]
+    [When("the check runs with an option the tool does not have")]
+    public void WhenTheToolIsGivenAnOptionItDoesNotHave() => Reject("bogus", "--bogus");
+
+    [When("the tool is given an option typed without its value")]
+    public void WhenTheToolIsGivenAnOptionTypedWithoutItsValue() => Reject("root", "--root");
+
+    [When("the tool is given a command typed without its argument")]
+    public void WhenTheToolIsGivenACommandTypedWithoutItsArgument() => Reject("type", "mint");
+
+    [When("the tool is given an option with a value it does not take")]
+    public void WhenTheToolIsGivenAnOptionWithAValueItDoesNotTake() => Reject("schema source", "--schema-source", "nonsense");
+
+    [When("the tool is asked to initialize the root with an option it does not have")]
+    public void WhenTheToolIsAskedToInitializeTheRootWithAnOptionItDoesNotHave() => Reject("bogus", "init", "--bogus");
+
+    [Given("a directory stands where the report file is to be written")]
+    public void GivenADirectoryStandsWhereTheReportFileIsToBeWritten() => Directory.CreateDirectory(Path.Combine(Tree.Root, ReportDirectory));
+
+    [When("the check runs with that report path")]
+    public void WhenTheCheckRunsWithThatReportPath() => Launch(Tree.Root, "--root", ".", "--report", ReportDirectory);
+
     [Then("the standard output carries one line per violation")]
     public void ThenTheStandardOutputCarriesOneLinePerViolation()
     {
@@ -245,6 +271,20 @@ public sealed partial class CheckSteps
     [Then("that line is the version the tool's program file states")]
     public void ThenThatLineIsTheVersionTheToolsProgramFileStates() =>
         _stdout.TrimEnd('\r', '\n').Should().Be(AcceptanceTool.InformationalVersion(), _stderr).And.NotBeEmpty();
+
+    [Then("the standard output says what the tool rejected")]
+    public void ThenTheStandardOutputSaysWhatTheToolRejected() =>
+        _stdout.Should().Contain("Error:").And.Contain(_rejected ?? throw new InvalidOperationException("Nothing was rejected."));
+
+    [Then("the standard error is empty")]
+    public void ThenTheStandardErrorIsEmpty() => _stderr.Should().BeEmpty();
+
+    [Then("the standard output carries no violation line and no summary")]
+    public void ThenTheStandardOutputCarriesNoViolationLineAndNoSummary() =>
+        _stdout.Should().NotContain("SPEC").And.NotContain("rules evaluated");
+
+    [Then("the exit code is not {int}")]
+    public void ThenTheExitCodeIsNot(int exitCode) => _exitCode.Should().NotBe(exitCode, _stdout).And.NotBe(ExitCodes.Success, "the failure happened");
 
     [Then("the exit code is {int}")]
     public void ThenTheExitCodeIs(int code) => _exitCode.Should().Be(code, _stderr);
@@ -383,6 +423,14 @@ public sealed partial class CheckSteps
     private void Launch(string workingDirectory, params string[] args) =>
         (_stdout, _stderr, _exitCode) = AcceptanceTool.Launch(workingDirectory, args);
 
+    private void Reject(string rejected, params string[] args)
+    {
+        _rejected = rejected;
+        Launch(Tree.Root, args);
+    }
+
+    private const string ReportDirectory = "report.json";
+
     private const string TwoClaims =
         "## 3. Acceptance Criteria\n\n| ID | Claim | Source | Status |\n| -- | ----- | ------ | ------ |\n"
             + "| B-001 | It does the thing. | brd | Active |\n| B-002 | It does another thing. | brd | Active |\n";
@@ -391,6 +439,7 @@ public sealed partial class CheckSteps
     private string? _nested;
     private string? _typed;
     private Dictionary<string, string>? _snapshot;
+    private string? _rejected;
     private (string Stdout, string Stderr, int ExitCode)? _without;
     private string _stdout = string.Empty;
     private string _stderr = string.Empty;
