@@ -71,7 +71,7 @@ Schema `0.5.0` also accepts three record keys, each filled from the pinned defau
 - `rootRecordFolders`: the repository-wide record folders, root-relative, default `.spec/adr` and `.spec/lessons`. An absolute path or one leaving the root exits `3`.
 - `recordFile`: the record file shape, default `{id}-*.md`, `{id}` the record number and `*` any text.
 
-Schema `0.5.1` reads every key and reports every rule `0.5.0` does. It also accepts an `ids.item` record, and the `sequence` strategy and `base32-upper` encoding in a record's `mint`, all opt-in, and older pins refuse them; [Id records](#id-records) and [Minted ids](#minted-ids) describe them.
+Schema `0.5.1` reads every key and reports every rule `0.5.0` does. It also accepts an `item`, a `feature` and an `epic` record in `ids`, and the `sequence` strategy and `base32-upper` encoding in a record's `mint`, all opt-in, and older pins refuse them; [Id records](#id-records) and [Minted ids](#minted-ids) describe them.
 
 Under schema `0.3.0`, `markers` also names `done`, default `done`: the delivery `status` at which `SPEC7001` reports a `Missing` cell. An empty one exits `3`. From schema `0.3.0` any marker of white space alone exits `3` too.
 
@@ -219,6 +219,14 @@ without its `plain` or `id` exits `3`. The check reads nothing from it and reads
 work-item ids by `workItemGrammar`. `specht mint item` mints from it; see
 [Work-item numbers](#work-item-numbers).
 
+From schema `0.5.1`, `ids` may also hold a `feature` and an `epic` record. Each
+takes `plain` and `mint` alone; an `id`, a `form` or any other member exits `3`.
+A `plain` left out is the shipped one, `F{id}` for `feature` and `{id}` for
+`epic`. The grammar of the whole id stays `identifiers.feature` and
+`identifiers.epic`, which the check reads as before; it reads nothing from
+either record, and an `epic` record does not declare epics. See
+[Feature and epic ids](#feature-and-epic-ids).
+
 To move a manifest to `0.4.0`, run `specht schema pin 0.4.0`, then
 `specht upgrade`, which moves those settings into `ids` once. An `identifiers`
 entry equal to a shipped default below `0.4.0` is dropped, and the type reads
@@ -279,7 +287,7 @@ and lower-case letters:
 | ----------------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | `strategy`        | None                                                                            | `nanoid`, `snowflake` or, from `0.5.1`, `sequence`. An entry without one mints nothing.                                      |
 | `nanoid.alphabet` | `0123456789abcdefghjkmnpqrstvwxyz`                                              | The characters each one is drawn from. A non-empty string.                                                                   |
-| `nanoid.size`     | `8` for `adr` and `lesson`, `6` for per-Feature types                           | How many characters are drawn. A positive whole number.                                                                      |
+| `nanoid.size`     | `8` for `adr`, `lesson`, `feature` and `epic`, `6` for per-Feature types        | How many characters are drawn. A positive whole number.                                                                      |
 | `snowflake`       | Epoch `2026-01-01`, `datacenterBits` `5`, `workerBits` `5`, `sequenceBits` `12` | `epoch` as `yyyy-MM-dd`, the three widths, and `datacenter`, `worker` and `sequenceStart`, each drawn at random when absent. |
 | `prefix`          | `B-`, `C-`, `OQ-`, `S-` for claims, constraints, open questions, scenarios      | Below `0.4.0`, text written before the draw; empty for any other type. From `0.4.0` it exits `3`: the record gives the head. |
 | `encoding`        | `base32` for Snowflake, `none` otherwise                                        | `base32` and, from `0.5.1`, `base32-upper` are offered to Snowflake alone.                                                   |
@@ -315,7 +323,7 @@ any type; `--feature` with `adr` or `lesson` still exits `2`.
 
 From schema `0.5.1` a record's `mint` may name the strategy `sequence`, which
 counts up in decimal. It numbers `adr`, `lesson` and `item` for now; a request
-for a per-Feature type exits `3`:
+for a per-Feature type or an `epic` exits `3`:
 
 ```json
 "ids": {
@@ -359,7 +367,7 @@ When the reserved number cannot be used the request exits `3` and prints no id:
 A manifest that names `sequence` below `0.5.1`, or beside an `encoding` or
 `attempts`, exits `3` on every mint request, whatever type is asked for. So does
 an `item` record that names another strategy, or names `sequence` with no
-`workItemFiles` declared.
+`workItemFiles` declared, and a `feature` record that names `sequence`.
 
 A setting no id can be made from, such as an empty alphabet or a `width` of
 `0`, exits `3` and prints no id.
@@ -387,6 +395,42 @@ highest work item and epic together. It needs `workItemFiles` and
   writes it, so it falls behind, which `SPEC5006` reports, and a number reserved
   only there can be minted. Name no such file, or raise it by hand and reserve
   no number in it.
+
+### Feature and epic ids
+
+From schema `0.5.1` a `feature` or an `epic` record may opt in to `nanoid` or
+`snowflake`. The whole id, its head included, must match the grammar in
+`identifiers`. The shipped grammars, `^F[0-9]+[a-z]?$` and `^[0-9]{4}$`, are made
+for numbered ids and refuse nearly every drawn one, so widen the grammar when you
+opt in. Keep the ids the tree already holds in it, or the check stops accepting
+them. This manifest mints Features such as `Fk3x9abq2` and epics such as
+`7hm2c0xd`, and still accepts `F12` and `0004`:
+
+```json
+"identifiers": {
+  "feature": "^F([0-9]+[a-z]?|[0-9a-hjkmnp-tv-z]{8})$",
+  "epic": "^([0-9]{4}|[0-9a-hjkmnp-tv-z]{8})$"
+},
+"ids": {
+  "feature": { "mint": { "strategy": "nanoid" } },
+  "epic": { "mint": { "strategy": "nanoid" } }
+}
+```
+
+- **Widen the frontmatter schemas too.** The shipped ones hold the same shapes in
+  the patterns of `id`, `epic`, `parent`, `children` and the edges, and refuse a
+  drawn id in each. Set `"schemaSource": "disk"` and widen the patterns in the
+  copies under `.specht/schema/frontmatter/`. An `identifiers.task` that names an
+  `epic` group needs that group widened the same way.
+- **Unique in the tree.** An id is never one the tree holds, compared whole and in
+  any letter case: a Feature's under any epic, or an epic's or a work item's.
+  Neither type takes `--feature`.
+- **Epics must be declared.** An `epic` record that names a strategy with no
+  `identifiers.epic` exits `3` on every mint request.
+- **An all-digit epic id is left as it is.** An epic draw can be digits alone, by
+  chance or always, as with a digits-only alphabet or Snowflake's `encoding` of
+  `none`. It then counts as an epic number, and the next `item` number in the
+  shared sequence follows it. Do not draw digits-only epic ids beside `sequence`.
 
 ## C# traceability
 

@@ -69,13 +69,14 @@ public sealed class NanoIdStrategy : IIdStrategy
     }
 
     /// <summary>
-    /// The size of a type that names none (ADR-0033): 8 for a repository-wide type, 6 for a per-Feature type, and none for a type
-    /// in neither scope.
+    /// The size of a type that names none (ADR-0033): 8 for a repository-wide type, a <c>feature</c> and an <c>epic</c>, 6 for a
+    /// per-Feature type, and none for any other.
     /// </summary>
     /// <implements epic="0001" feature="F19" claim="B-020" />
     /// <implements epic="0001" feature="F19" claim="B-021" />
+    /// <implements epic="0001" feature="F19" claim="B-111" />
     private static int? DefaultSize(string type) =>
-        IdTypes.RepositoryWide.Contains(type) ? 8
+        IdTypes.RepositoryWide.Contains(type) || type is IdTypes.Feature or IdTypes.Epic ? 8
         : IdTypes.PerFeature.Contains(type) ? 6
         : null;
 

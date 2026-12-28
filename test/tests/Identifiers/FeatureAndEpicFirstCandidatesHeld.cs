@@ -14,7 +14,7 @@ public sealed class FeatureAndEpicFirstCandidatesHeld : TheoryData<string, strin
     /// <summary>Initializes one row per holder and letter case.</summary>
     public FeatureAndEpicFirstCandidatesHeld()
     {
-        const string NanoId = """{ "strategy": "nanoid" }""";
+        const string NanoId = """{ "strategy": "nanoid", "nanoid": { "alphabet": "abcdefghijklmnopqrstuvwxyz" } }""";
         const string Claims = "Feature: it\n\n  Scenario: It is held\n    Given a thing\n";
         foreach (var held in new[] { "Faaaaaaaa", "FAAAAAAAA", "faaaaaaaa" })
         {

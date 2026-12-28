@@ -12,7 +12,7 @@ public sealed class FeatureAndEpicFirstCandidatesNotHeld : TheoryData<string, st
     /// <summary>Initializes one row per place a longer id is held, and the undeclared work-item row.</summary>
     public FeatureAndEpicFirstCandidatesNotHeld()
     {
-        const string NanoId = """{ "strategy": "nanoid" }""";
+        const string NanoId = """{ "strategy": "nanoid", "nanoid": { "alphabet": "abcdefghijklmnopqrstuvwxyz" } }""";
         const string Claims = "Feature: it\n\n  Scenario: It is held\n    Given a thing\n";
         var features = new IdSettingsManifestFixture().WithEntry("feature", NanoId).WithGrammar("feature", "^F[a-z]+$");
         Add(features, "feature", "features/one/.spec/README.md", "---\nid: \"Faaaaaaaab\"\n---\n# Specification: It\n", "Faaaaaaaa");

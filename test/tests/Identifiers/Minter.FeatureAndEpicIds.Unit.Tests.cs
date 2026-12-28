@@ -72,7 +72,7 @@ public sealed class MinterFeatureAndEpicIdsUnitTests
         var before = files.AllNodes.ToList();
         var manifest = EngineServices.Parser().ParseDocument(
             new IdSettingsManifestFixture().WithEntry("epic", """{ "strategy": "sequence" }""").WithGrammar("epic", "^[0-9]{4}$"));
-        Minter minter = new MinterFixture().WithStateFileSystem(files);
+        Minter minter = new MinterFixture().WithFileSystem(files).WithStateFileSystem(files);
 
         // When
         var mint = () => minter.Mint(manifest, "epic", files.Path.GetFullPath("repo"), null);
@@ -112,7 +112,7 @@ public sealed class MinterFeatureAndEpicIdsUnitTests
     {
         // Given
         var manifest = EngineServices.Parser().ParseDocument(
-            new IdSettingsManifestFixture().WithEntry(type, """{ "strategy": "nanoid" }""", plain: plain).WithGrammar(type, grammar));
+            new IdSettingsManifestFixture().WithEntry(type, Letters, plain: plain).WithGrammar(type, grammar));
         Minter minter = new MinterFixture();
 
         // When
@@ -128,7 +128,7 @@ public sealed class MinterFeatureAndEpicIdsUnitTests
     {
         // Given
         var manifest = EngineServices.Parser().ParseDocument(
-            new IdSettingsManifestFixture().WithEntry(type, """{ "strategy": "nanoid" }""").WithGrammar(type, grammar));
+            new IdSettingsManifestFixture().WithEntry(type, Letters).WithGrammar(type, grammar));
         Minter minter = new MinterFixture();
 
         // When
@@ -160,4 +160,6 @@ public sealed class MinterFeatureAndEpicIdsUnitTests
         // Then
         id.Should().Be(expected);
     }
+
+    private const string Letters = """{ "strategy": "nanoid", "nanoid": { "alphabet": "abcdefghijklmnopqrstuvwxyz" } }""";
 }

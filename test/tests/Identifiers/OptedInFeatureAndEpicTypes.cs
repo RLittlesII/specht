@@ -24,7 +24,7 @@ public sealed class OptedInFeatureAndEpicTypes : TheoryData<string, string, stri
             ("epic", "E-{id}", "E-"),
         })
         {
-            Add(new IdSettingsManifestFixture().WithEntry(type, NanoId, plain: plain).WithGrammar(type, "^.+$"), type, head + "aaaaaaaa");
+            Add(new IdSettingsManifestFixture().WithEntry(type, NanoId, plain: plain).WithGrammar(type, "^.+$"), type, head + "00000000");
             Add(new IdSettingsManifestFixture().WithEntry(type, Snowflake, plain: plain).WithGrammar(type, "^.+$"), type, head + "033y1mp000000");
         }
     }
