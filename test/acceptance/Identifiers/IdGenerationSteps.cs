@@ -572,10 +572,12 @@ public sealed partial class IdGenerationSteps
             Tree.Root, "mint", "claim", "--feature", _folder ?? throw new InvalidOperationException("No folder was written."), "--root", "."));
 
     [When("^an ADR number and a lesson number are requested$")]
-    public void WhenAnAdrNumberAndALessonNumberAreRequested()
+    public async Task WhenAnAdrNumberAndALessonNumberAreRequested()
     {
-        _requests["adr"] = Request("adr", forFeature: false).Run;
-        _requests["lesson"] = Request("lesson", forFeature: false).Run;
+        foreach (var type in new[] { "adr", "lesson" })
+        {
+            _requests[type] = (_fixed is null ? Request(type, forFeature: false) : await InProcess(type, _fixed, null)).Run;
+        }
     }
 
     [When("^the request ends$")]
@@ -605,7 +607,14 @@ public sealed partial class IdGenerationSteps
     }
 
     [Then("^nothing is written on standard output$")]
-    public void ThenNothingIsWrittenOnStandardOutput() => LastRequest.Run.Stdout.Should().BeEmpty(LastRequest.Run.Stderr);
+    public void ThenNothingIsWrittenOnStandardOutput()
+    {
+        LastRequest.Run.Stdout.Should().BeEmpty(LastRequest.Run.Stderr);
+        if (_keyAtFault is { } key)
+        {
+            LastRequest.Run.Stderr.Should().Contain(key);
+        }
+    }
 
     [Then("^the request ends with a failure code the check already gives$")]
     [Then("^it ends with a failure code the check already gives$")]
@@ -920,9 +929,10 @@ public sealed partial class IdGenerationSteps
     private long Number(string digits)
     {
         var encoding = Entry(LastRequest.Type)["encoding"]?.GetValue<string>() ?? "base32";
+        var alphabet = encoding == UpperCase ? Base32.ToUpperInvariant() : Base32;
         return encoding == "none"
             ? long.Parse(digits, NumberStyles.None, CultureInfo.InvariantCulture)
-            : digits.Aggregate(0L, static (number, character) => (number << 5) | (long) Base32.IndexOf(character, StringComparison.Ordinal));
+            : digits.Aggregate(0L, (number, character) => (number << 5) | (long) alphabet.IndexOf(character, StringComparison.Ordinal));
     }
 
     private (long Time, long Datacenter, long Worker, long Sequence) Decoded() => Decoded(Number());
