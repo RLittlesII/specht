@@ -68,8 +68,8 @@ acceptance_criteria:
   - "B-017, B-019, B-020 - quoted stamps, no write, both layouts."
   - "If this item is built before 0523: § 6 and § 7 answer OQ-7, and OQ-7 is resolved."
   - "The rule page under `docs/rules/v0.6.0/` and `docs/what-it-checks.md` state the rule."
-  - "`.agents/skills/specht-conventions/references/specs.md` says the check warns on such a stamp, and no longer that the rule is specified and unbuilt."
-  - "`./build.sh Specht` runs the rule on this repository, pinned at `0.6.0`, at the level that would report a finding, and reports none. The self-check runs the working checkout, so no published package is needed."
+  - "`.agents/skills/specht-conventions/references/specs.md` says the check reports such a stamp as an error in this repository, and no longer that the rule is specified and unbuilt."
+  - "This repository's `.specht/manifest.json` sets `SPEC2004` to `error` under `rules`. `./build.sh Specht` runs the rule here, pinned at `0.6.0`, reports none, and would fail on one. The self-check runs the working checkout, so no published package is needed."
   - "§ 9 carries a row naming a test for each id above."
 
 decisions:
@@ -77,6 +77,15 @@ decisions:
     2026-12-29, spec-author: cut on the repository owner's instruction "Cut
     the stamp rule into 0.12.0 in a nested session" (`0101-F9` decision
     0005). The slicing, value and risk are spec-author's.
+  - |
+    2026-12-29, repository owner, recorded by spec-author as the asking
+    session relayed it. Asked: "Should I have the session update pull request
+    1104 so that `0522` and `0523` set both stamp rules to error in this
+    repository, leaving them as warnings for everyone else?" Answered: "Set
+    them to error". The reason is the asking session's, not the owner's: the
+    self-check passes with warnings, so at the default level the history
+    could grow back with CI green. The shipped default stays a warning
+    (`0101-F9` decision 0002).
 
 out_of_scope:
   - "The section-owner rule - item 0523."
