@@ -15,7 +15,8 @@ namespace Specht.Acceptance.Identifiers;
 /// <para>
 /// So do the steps for the epic ids that share the sequence (B-119 to B-122, B-134, B-135; item <c>0513</c>). A step that opts
 /// epic ids in alone declares the work-item files too and writes no <c>item</c> record; the step that says no work-item files are
-/// named takes them away. Both types keep one record of reserved numbers.
+/// named takes them away. Both types keep one record of reserved numbers. Two steps read ids of either type written before its
+/// record took a prefix, with the prefix or without it (B-100, B-119; A-13).
 /// </para>
 /// </summary>
 /// <remarks>
@@ -155,6 +156,15 @@ public sealed partial class IdGenerationSteps
         ReadWorkItemsBy("[0-9]{4}");
         RefusedFor("workItemGrammar");
     }
+
+    [Given("^its work item files are read for an id of four digits, with or without \"WI-\" before them$")]
+    public void GivenItsWorkItemFilesAreReadForAnIdOfFourDigitsWithOrWithoutAPrefix() => ReadWorkItemsBy("(?:WI-)?[0-9]{4}");
+
+    [Given("^its epic record has the plain text \"([^\"]*)\"$")]
+    public void GivenItsEpicRecordHasThePlainText(string plain) => Record("epic", record => record["plain"] = plain);
+
+    [Given("^its epic ids are four digits, with or without \"E-\" before them$")]
+    public void GivenItsEpicIdsAreFourDigitsWithOrWithoutAPrefix() => ReadIdsBy("epic", "^(?:E-)?[0-9]{4}$");
 
     [Given("^a work item numbered (\\d+)$")]
     public void GivenAWorkItemNumbered(int number) => Tree.WriteRaw($".issue/{FourDigits(number)}-highest.yml", "title: Highest\n");

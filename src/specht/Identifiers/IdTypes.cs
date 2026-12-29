@@ -23,8 +23,9 @@ public static class IdTypes
     /// <implements epic="0001" feature="F19" claim="B-109" />
     public const string Feature = "feature";
 
-    /// <summary>The epic type, whose <c>ids</c> record schema 0.5.1 admits: unique in the tree, and matched whole by its
-    /// <c>identifiers</c> grammar (<c>0001-F19</c> C-29).</summary>
+    /// <summary>The epic type, whose <c>ids</c> record schema 0.5.1 admits: unique in the tree, matched whole by its
+    /// <c>identifiers</c> grammar (<c>0001-F19</c> C-29), and numbered by the sequence strategy in one sequence with the work items
+    /// (C-27).</summary>
     /// <implements epic="0001" feature="F5" claim="B-083" />
     /// <implements epic="0001" feature="F5" claim="B-120" />
     /// <implements epic="0001" feature="F19" claim="B-109" />

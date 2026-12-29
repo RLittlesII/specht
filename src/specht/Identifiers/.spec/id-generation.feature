@@ -1076,6 +1076,18 @@ Feature: Id generation
     When a work item number is requested
     Then the number of the minted id is 498
 
+  @B-100
+  Scenario: A work item number passes an epic numbered before epic ids took a prefix
+    Given a manifest pinned to schema 0.5.1
+    And it opts work item numbers and epic ids in to the sequence strategy
+    And its epic record has the plain text "E-{id}"
+    And its epic ids are four digits, with or without "E-" before them
+    And work items numbered up to 497
+    And an epic numbered 500
+    And no work item number has been reserved in the clone
+    When a work item number is requested
+    Then the number of the minted id is 501
+
   @B-102 @boundary
   Scenario: Outside a git repository no id is printed
     Given a manifest that opts ADR numbers in to the sequence strategy
@@ -1368,6 +1380,18 @@ Feature: Id generation
     And no epic number has been reserved in the clone
     When an epic id is requested
     Then the number of the minted id is 498
+
+  @B-119
+  Scenario: An epic number passes a work item numbered before work item ids took a prefix
+    Given a manifest pinned to schema 0.5.1
+    And it opts work item numbers and epic ids in to the sequence strategy
+    And its work item record has the plain text "WI-{id}" and an id that admits four digits
+    And its work item files are read for an id of four digits, with or without "WI-" before them
+    And a work item numbered 600
+    And epics numbered up to 324
+    And no epic number has been reserved in the clone
+    When an epic id is requested
+    Then the number of the minted id is 601
 
   @B-120
   Scenario: An epic number follows the highest epic
