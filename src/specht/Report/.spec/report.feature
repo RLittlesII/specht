@@ -474,7 +474,7 @@ Feature: The report contract
 
   @B-035
   Scenario: A section-owner violation says the owners
-    Given the manifest pins schema version "0.2.0"
+    Given the manifest pins schema version "0.6.0"
     And the manifest names spec-author as the only owner of the acceptance criteria
     And the root holds a specification whose acceptance criteria are stamped "implementer, 2026-10-14"
     When the check runs with JSON output

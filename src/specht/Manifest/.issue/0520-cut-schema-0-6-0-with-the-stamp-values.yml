@@ -1,0 +1,80 @@
+id: "0520"
+type: task
+title: Cut schema 0.6.0 with the stamp values
+
+status: ready-for-architecture
+
+value: 3
+risk: 3
+
+parent: "0010"
+children: []
+
+depends_on: []
+spikes: []
+
+spec: src/specht/Manifest/.spec/README.md
+
+claims:
+  - B-022
+  - B-023
+  - B-127
+  - B-128
+  - B-129
+  - B-130
+  - B-131
+  - B-132
+  - B-133
+
+created: "2026-12-29"
+updated: "2026-12-29"
+closed: null
+
+summary: |
+  As a rule that reads a section stamp, I want the stamp text, the roles and
+  the date form read from the manifest, so that no rule carries any of them
+  as a literal (`0101-F9` C-2, decision 0006).
+
+  The cut follows item 0465: `./build.sh CutSchemaVersion` copies `0.5.1`,
+  then `./build.sh LockSchemaVersion` locks it. `SPEC2004` and `SPEC2005`
+  report without an opt-in key, so they need a `0.minor` (`0001-F7` C-11).
+  Items 0522 and 0523 add them, and 0349 takes the same version. Everything
+  in it lands before a package carries `0.6.0` (`0001-F7` C-1). The key names
+  are the implementer's to propose and spec-author's to ratify (`0001-F5`
+  A-3).
+
+  This repository's live `.specht/` and its pin move to `0.6.0` in the same
+  pull request, because `0001-F4` B-004 fails from the cut until they do. The
+  role list is a consumer setting (`0001-F5` C-13), so this repository's names
+  `benchmarker` beside the shipped four.
+
+  For the owner: item 0502, also in 0.12.0, wants this repository pinned at
+  `0.5.1` with a published `specht.tool` that reads it. Once the pin is
+  `0.6.0`, no published `specht` reads this repository's manifest until 0.12.0
+  ships, so the published `specht mint` and the MCP server refuse it. The
+  self-check runs the working checkout and is unaffected. Which of the two
+  goes first is the owner's to say, and neither depends on the other here.
+
+  Risk 3: a new schema version, three default-filled values and the live pin.
+
+acceptance_criteria:
+  - "B-127 - the stamp text, read, defaulted and named by a repository."
+  - "B-128 - the stamp roles, a declared list replacing the default whole."
+  - "B-129 - the stamp date form, the frontmatter date form by default."
+  - "B-130 to B-132 - a blank text, an empty list or blank role, and a form that does not compile are rejected."
+  - "B-133 - a pin below `0.6.0` rejects each of the three."
+  - "B-022, B-023 - each rejection exits `3`, on stderr alone."
+  - "Schema `0.6.0` is cut and locked, and this repository's live `.specht/` and pin match it, the stamp roles excepted (`0001-F4` B-004)."
+  - "`docs/configuration.md` describes the three keys."
+  - "§ 9 carries a row naming a test for each id above."
+
+decisions:
+  - |
+    2026-12-29, spec-author: cut on the repository owner's instruction "Cut
+    the stamp rule into 0.12.0 in a nested session" (`0101-F9` decision
+    0005). The slicing, value and risk are spec-author's.
+
+out_of_scope:
+  - "The rules that read the values - items 0522 and 0523."
+  - "The case-insensitive rule level - item 0349."
+  - "Which of this item and 0502 goes first - the owner's."

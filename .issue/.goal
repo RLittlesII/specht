@@ -49,6 +49,14 @@
 # Adopts the sequence strategy here; needs a published package with schema
 # 0.5.1, which 0.11.0 is the first to ship.
 0502
+# Schema 0.6.0: the stamp values, the case-insensitive rule level that waited
+# for that step, this repository's stamps collapsed, then the two stamp rules,
+# 0101-F9. Whether 0502 or 0520 goes first is the owner's.
+0520
+0349
+0521
+0522
+0523
 # A by-record value in the traceability matrix, 0001-F5; a specification change
 # first.
 0350

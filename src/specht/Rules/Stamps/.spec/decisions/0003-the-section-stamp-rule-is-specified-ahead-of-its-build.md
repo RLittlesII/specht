@@ -68,4 +68,5 @@ of rejecting: the same wait; `0.1.0`'s rule vocabulary stays as it is
 
 ## Reversal
 
-None.
+2026-12-29, superseded in part by decision 0005: the rule id and the schema
+version are fixed, `SPEC2004` in `0.6.0`, and items `0520` to `0523` are cut.

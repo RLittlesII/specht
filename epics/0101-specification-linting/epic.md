@@ -20,7 +20,7 @@ children:
     "0101-F10",
   ]
 created: "2026-10-08"
-updated: "2026-11-06"
+updated: "2026-12-29"
 github_issue: null
 ---
 
@@ -52,7 +52,7 @@ they bind (`0101-F1` decisions 0001 and 0002, `0101-F5` decision 0001).
 Uniqueness was added by the owner on 2026-10-09 (`0101-F6` decisions 0001
 and 0002; `0101-F7` decisions 0001 and 0002; `0101-F8` decisions 0001 to
 0003). The section stamp rule was added by the owner on 2026-10-11
-(`0101-F9` decisions 0001 to 0003). The comment size rule, off unless the manifest sets its
+(`0101-F9` decisions 0001 to 0007). The comment size rule, off unless the manifest sets its
 key, follows the owner's revision of 2026-10-27 to item `0289` (`0101-F10`
 decision 0001).
 
@@ -109,7 +109,9 @@ Where the invariant changes, the Feature is cut:
   one rule Feature here that runs only where the manifest declares the files
   it reads (`0101-F8` decision 0004).
 - `0101-F9` judges a comment, not a heading or a table: a section stamp
-  that holds more than one date or names more than one role. It warns by
+  that holds more than one date or names more than one role (`SPEC2004`), or
+  names a role the manifest does not list among the section's owners (`SPEC2005`).
+  Both enter schema `0.6.0` (`0101-F9` decision 0005). It warns by
   default (`0101-F9` decision 0002) and, like `0101-F3`, is report-only.
   It is cut from `0101-F3` because it reads what no other rule reads, the
   comment under a heading, and judges a count where `0101-F3` judges

@@ -51,4 +51,6 @@ Recorded by spec-author as what the call rules out:
 
 ## Reversal
 
-None.
+2026-12-29, superseded in part by decision 0005: calls 2 and 4 read `SPEC2005`
+and schema `0.6.0`, and the form rule's id and version are settled. The rest
+stands.
