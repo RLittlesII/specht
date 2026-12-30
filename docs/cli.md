@@ -707,8 +707,9 @@ the record's head: its `form` with the Feature's claim prefix, else its
 record type it names, such as `adr` or `lesson`, needs a grammar in
 `identifiers`; [Configuration](configuration.md) describes both. From schema
 `0.5.1` `feature` and `epic` are types too, whose whole id must match
-[the type's `identifiers` grammar](configuration.md#feature-and-epic-ids). `task`
-ids are not minted, and below `0.4.0` an entry that opts in `epic`, `feature` or
+[the type's `identifiers` grammar](configuration.md#feature-and-epic-ids). `epic`
+takes the `sequence` strategy, in [one sequence with `item`](configuration.md#epic-numbers),
+and `feature` does not. `task` ids are not minted, and below `0.4.0` an entry that opts in `epic`, `feature` or
 `task` refuses every request. An entry for a name that is no id type opts
 nothing in. A `claim` id is also none that a claim of the Feature's claim file
 sets declares where `claim.source` is `gherkin`: the sets of its identity and
@@ -741,7 +742,7 @@ record that names `sequence`, an `epic` record that opts in with no
 `identifiers.epic`, or an entry that
 names a strategy and gives no id: a record type with no grammar, a strategy
 other than `nanoid`, `snowflake` or `sequence`, `sequence` for a per-Feature
-type or an `epic`, which the command does not number yet, settings it cannot use, reserved
+type, which the command does not number yet, settings it cannot use, reserved
 numbers that stay held or cannot be read or written, a Snowflake clock
 that reads earlier than at the draw before it, a candidate its type's
 `identifiers` grammar or record's `id` rejects, an `item` id that `workItemGrammar` does not read back

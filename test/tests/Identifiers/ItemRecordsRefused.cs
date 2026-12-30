@@ -8,6 +8,8 @@ namespace Specht.Tests.Identifiers;
 /// ADRs in to Nano ID, and is requested for an <c>item</c>, for an <c>item</c> in a folder that does not exist, for an
 /// <c>adr</c>, for a <c>lesson</c>, which is not opted in, and for a <c>claim</c>, which is not opted in either. A <c>prefix</c> is
 /// named ahead of another strategy and of undeclared work-item files, and another strategy ahead of undeclared work-item files.
+/// An <c>item</c> opt-in with no work-item files declared refuses an <c>epic</c> request too, though <c>epic</c> is opted in to
+/// <c>sequence</c> beside it (B-134; item <c>0513</c>).
 /// </summary>
 public sealed class ItemRecordsRefused : TheoryData<string, string, string?, string>
 {
@@ -35,5 +37,11 @@ public sealed class ItemRecordsRefused : TheoryData<string, string, string?, str
             Add(manifest, "lesson", null, key);
             Add(manifest, "claim", "absent", key);
         }
+
+        Add(
+            new WorkItemManifestFixture().WithNoWorkItemFiles().WithEpicGrammar("^[0-9]{4}$").WithItem().WithEpic(),
+            "epic",
+            null,
+            "workItemFiles");
     }
 }

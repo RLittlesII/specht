@@ -324,8 +324,8 @@ any type; `--feature` with `adr` or `lesson` still exits `2`.
 ### Numbers in sequence
 
 From schema `0.5.1` a record's `mint` may name the strategy `sequence`, which
-counts up in decimal. It numbers `adr`, `lesson` and `item` for now; a request
-for a per-Feature type or an `epic` exits `3`:
+counts up in decimal. It numbers `adr`, `lesson`, `item` and `epic`; a request
+for a per-Feature type exits `3`:
 
 ```json
 "ids": {
@@ -340,11 +340,13 @@ for a per-Feature type or an `epic` exits `3`:
 
 A request prints the number after the highest one in the tree or reserved in
 the clone, and reserves it before printing it. The record's `id` must accept
-the number: `[0-9]{4}` accepts none after 9999.
+the number, or for an `epic` `identifiers.epic` the whole id: `[0-9]{4}`
+accepts none after 9999.
 
 - **Where.** The last number is kept in `specht/sequence/<type>` under the git
   directory that every worktree of a clone shares, the one
-  `git rev-parse --git-common-dir` prints. Git does not track it. A root in no
+  `git rev-parse --git-common-dir` prints. Git does not track it. `item` and
+  `epic` share one sequence and one file, `specht/sequence/item`. A root in no
   git repository exits `2`.
 - **Gaps are normal.** A number printed and never used is not given again,
   unless a power failure or a system crash brings back an earlier last number.
@@ -393,15 +395,48 @@ highest work item and epic together. It needs `workItemFiles` and
   `[0-9]{4}` reads no id from `WI-0001`, and only `1000` from `10000`. After
   9999, widen `workItemGrammar` and the record's `id`, to `[0-9]+` for
   example.
+- **`epic` shares the sequence.** [Epic numbers](#epic-numbers) says which ids
+  count, prefixed or not.
 - **The `workItemSequence` file is not used.** `specht mint` neither reads nor
   writes it, so it falls behind, which `SPEC5006` reports, and a number reserved
   only there can be minted. Name no such file, or raise it by hand and reserve
   no number in it.
 
+### Epic numbers
+
+An `epic` that takes the strategy `sequence` is numbered above the highest work
+item and epic together, and so is an `item`:
+
+```json
+"identifiers": { "epic": "^[0-9]{4}$" },
+"ids": {
+  "epic": { "mint": { "strategy": "sequence" } }
+}
+```
+
+- **Its own shape.** The id takes the head, `start` and `width` of the `epic`
+  record, not the `item` record's.
+- **`epic` alone.** It needs no `workItemFiles`: without them, the epics alone
+  count. Opting `item` in without them is still refused.
+- **Which epics count.** Those in an epic file, and those only a specification or
+  a claim file set names, for an `item` number too.
+- **Prefixed and unprefixed ids both count.** A work item or an epic counts when
+  its id is digits alone after the head of the `item` or the `epic` record,
+  whichever type it is, in any letter case. With epics at `E-{id}` and work items
+  at `{id}`, an older epic `0500` still counts, and the next id of either type
+  is numbered 501 or higher. With no `item` record its head is empty. Where both
+  records have a prefix, an id with neither does not count, and no new id can
+  equal it. Neither record's prefix may be the other's followed by digits alone,
+  such as `9{id}` beside no prefix: a filed id then counts with the longer
+  number, and the next ids jump.
+- **Keep old epic ids in `identifiers.epic`.** An epic id it does not match, in
+  any letter case, does not count, and its number can be given again.
+
 ### Feature and epic ids
 
 From schema `0.5.1` a `feature` or an `epic` record may opt in to `nanoid` or
-`snowflake`. The whole id, its head included, must match the grammar in
+`snowflake`; an `epic` may take [`sequence`](#epic-numbers) instead, and a
+`feature` may not. The whole id, its head included, must match the grammar in
 `identifiers`. The shipped grammars, `^F[0-9]+[a-z]?$` and `^[0-9]{4}$`, are made
 for numbered ids and refuse nearly every drawn one, so widen the grammar when you
 opt in. Keep the ids the tree already holds in it, or the check stops accepting
