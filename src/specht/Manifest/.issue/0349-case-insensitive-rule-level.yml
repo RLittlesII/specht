@@ -2,14 +2,14 @@ id: "0349"
 type: task
 title: Read a rule level ignoring letter case
 
-status: blocked
+status: ready-for-architecture
 
 risk: 2
 
 parent: "0010"
 children: []
 
-depends_on: []
+depends_on: ["0520"] # 0520 cuts schema 0.6.0
 spikes: []
 
 spec: src/specht/Manifest/.spec/README.md
@@ -17,7 +17,7 @@ spec: src/specht/Manifest/.spec/README.md
 claims: []
 
 created: "2026-11-03"
-updated: "2026-12-21"
+updated: "2026-12-29"
 closed: null
 
 summary: |
@@ -26,18 +26,17 @@ summary: |
   B-045 rejects it. The owner ruled it on OQ-15: "case-insensitive. this
   isn't a breaking change for 0.4.0 so we can add an item to do this later."
   (Manifest decision 0021 call 6).
-  Blocked on a hold: schema 0.5.0 was published without it
-  (`v0.8.1-preview`), so it needs a new 0.minor, 0.6.0. It lands when
-  something else needs that step, and sits under no milestone until then.
-  It holds from a 0.minor step after 0.4.0; 0.4.0 and every older pin
-  keep rejecting `Warning` (OQ-28, "A next
-  0.minor (Recommended)"; call 9). Its claim is written with this item.
+  Schema 0.5.0 was published without it (`v0.8.1-preview`), so it needs a
+  new 0.minor. `0101-F9` needs that step too, so item 0520 cuts 0.6.0, the
+  hold is met and this item is in 0.12.0. It holds from 0.6.0, before a
+  package carries that version; 0.5.1 and every older pin keep rejecting
+  `Warning` (OQ-28, "A next 0.minor (Recommended)"; call 9). Its claim is written with this item.
   Risk 2: it changes how one manifest value is compared, under that one
   new pin.
 
 acceptance_criteria:
-  - "§ 3 gains the claim for the case-insensitive level, from a 0.minor step after 0.4.0, and this item lists it."
-  - "0.4.0 and every older pin keep rejecting a level that differs only in case (B-045)."
+  - "§ 3 gains the claim for the case-insensitive level, from schema 0.6.0, and this item lists it."
+  - "0.5.1 and every older pin keep rejecting a level that differs only in case (B-045)."
   - "§ 9 carries a row naming a test for each id above."
 
 decisions:
@@ -63,6 +62,10 @@ decisions:
     (Recommended)". It leaves milestone 0.11.0, where item 0463 had
     scheduled it, and lands when something else needs schema 0.6.0.
     Recorded by spec-author (item 0508).
+  - |
+    2026-12-29, spec-author: item 0520 needs schema 0.6.0 for `0101-F9`, so
+    the owner's hold of 2026-12-21 is met. Unblocked, waiting on 0520, and
+    scheduled in 0.12.0.
 
 out_of_scope:
   - "Everything in § 5 of the spec."

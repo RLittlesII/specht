@@ -1,0 +1,72 @@
+id: "0523"
+type: task
+title: Report a stamp whose role does not own its section, SPEC2005, in schema 0.6.0
+
+status: ready-for-architecture
+
+value: 3
+risk: 2
+
+parent: "0101"
+children: []
+
+depends_on: ["0520", "0521"] # schema 0.6.0 and the stamp values; the stamps this repository would report
+spikes: []
+
+spec: src/specht/Rules/Stamps/.spec/README.md
+
+claims:
+  - B-024
+  - B-025
+  - B-026
+  - B-028
+
+created: "2026-12-29"
+updated: "2026-12-29"
+closed: null
+
+summary: |
+  As a reader of a specification, I want a warning on a section stamp whose
+  role the manifest's `owners` does not give that section, so that section
+  ownership is not kept by reading.
+
+  `SPEC2005`, formerly the working id `SPEC015`, enters schema `0.6.0` with
+  its rule page. It also delivers `0001-F3` B-035, what its `expected`
+  carries. It reads a stamp as item 0522 does and can be built first: neither
+  rule waits on the other (C-13). Whichever is built first resolves OQ-7, how
+  the model carries a specification's comments.
+
+  ADR-0029 gives this rule its four-digit id "on the owner's approval", and
+  the approval of `SPEC2005` is not yet given. The owner gives it by merging
+  the pull request that cuts this item, or by saying so, and this item does
+  not start before (`0101-F9` decision 0005).
+
+acceptance_criteria:
+  - "B-024, B-025 - a role outside the section's owners, and nothing for a section with no owners or no stamp."
+  - "B-026 - the role before the first comma, a sub-heading's stamp judged by its section."
+  - "B-028 - the section as identifier."
+  - "`0001-F3` B-035 - the owners in `expected`."
+  - "The owner's approval of the id `SPEC2005` is recorded before work starts."
+  - "If this item is built before 0522: § 6 and § 7 answer OQ-7, and OQ-7 is resolved."
+  - "The rule page under `docs/rules/v0.6.0/` and `docs/what-it-checks.md` state the rule, and `docs/configuration.md` says which rule reads `owners`."
+  - "This repository's `.specht/manifest.json` sets `SPEC2005` to `error` under `rules`. `./build.sh Specht` runs the rule here, pinned at `0.6.0`, reports none, and would fail on one. The self-check runs the working checkout, so no published package is needed."
+  - "§ 9 of each specification carries a row naming a test for each id above."
+
+decisions:
+  - |
+    2026-12-29, spec-author: cut on the repository owner's instruction "Cut
+    the stamp rule into 0.12.0 in a nested session" (`0101-F9` decision
+    0005). The slicing, value and risk are spec-author's.
+  - |
+    2026-12-29, repository owner, recorded by spec-author as the asking
+    session relayed it. Asked: "Should I have the session update pull request
+    1104 so that `0522` and `0523` set both stamp rules to error in this
+    repository, leaving them as warnings for everyone else?" Answered: "Set
+    them to error". The reason is the asking session's, not the owner's: the
+    self-check passes with warnings, so at the default level the history
+    could grow back with CI green. The shipped default stays a warning
+    (`0101-F9` decision 0002).
+
+out_of_scope:
+  - "The form rule - item 0522."
+  - "Everything in § 5 of the spec."

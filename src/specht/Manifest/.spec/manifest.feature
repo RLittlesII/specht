@@ -1851,3 +1851,94 @@ Feature: The manifest carries the roles
     And a tree with one work item whose id is four digits and one whose id is three
     When the check runs
     Then the report equals the report for the same tree with that record removed
+
+  @B-127
+  Scenario: The stamp text defaults to the shipped wording
+    Given the manifest pins schema version "0.6.0"
+    And the manifest names no stamp text
+    When the manifest is loaded
+    Then a section stamp begins with "last written by:"
+
+  @B-127
+  Scenario: A repository names its own stamp text
+    Given the manifest pins schema version "0.6.0"
+    And the manifest names the stamp text "section owner:"
+    When the manifest is loaded
+    Then a section stamp begins with "section owner:"
+
+  @B-128
+  Scenario: The stamp roles default to the shipped template's
+    Given the manifest pins schema version "0.6.0"
+    And the manifest lists no stamp roles
+    When the manifest is loaded
+    Then the stamp roles are "spec-author", "implementer", "test-writer" and "spec-reviewer"
+
+  @B-128
+  Scenario: A repository names its own stamp roles
+    Given the manifest pins schema version "0.6.0"
+    And the manifest lists the stamp roles "spec-author" and "benchmarker"
+    When the manifest is loaded
+    Then the stamp roles are "spec-author" and "benchmarker"
+
+  @B-129
+  Scenario: The stamp date form defaults to the frontmatter date form
+    Given the manifest pins schema version "0.6.0"
+    And the manifest names no stamp date form
+    When the manifest is loaded
+    Then a stamp date is four digits, two digits and two digits, joined by hyphens
+
+  @B-129
+  Scenario: A repository names its own stamp date form
+    Given the manifest pins schema version "0.6.0"
+    And the manifest names a stamp date form of two digits, two digits and four digits, joined by dots
+    When the manifest is loaded
+    Then a stamp date is two digits, two digits and four digits, joined by dots
+
+  @B-130 @B-022 @B-023
+  Scenario Outline: A blank stamp text is rejected
+    Given the manifest pins schema version "0.6.0"
+    And the manifest names a stamp text that is <text>
+    When the tool runs as a command on the root
+    Then the exit code is 3
+    And the standard error carries only the rejection naming that key
+
+    Examples:
+      | text        |
+      | empty       |
+      | white space |
+
+  @B-131 @B-022 @B-023
+  Scenario Outline: An empty list of stamp roles, or a blank role in it, is rejected
+    Given the manifest pins schema version "0.6.0"
+    And the manifest lists <roles>
+    When the tool runs as a command on the root
+    Then the exit code is 3
+    And the standard error carries only the rejection naming that key
+
+    Examples:
+      | roles                                 |
+      | no roles in a list of stamp roles     |
+      | an empty role among its stamp roles   |
+      | a white-space role in its stamp roles |
+
+  @B-132 @B-022 @B-023
+  Scenario: A stamp date form that does not compile is rejected
+    Given the manifest pins schema version "0.6.0"
+    And the manifest names a stamp date form with an unclosed group
+    When the tool runs as a command on the root
+    Then the exit code is 3
+    And the standard error carries only the rejection naming that key
+
+  @B-133 @B-022 @B-023 @boundary
+  Scenario Outline: A schema before 0.6.0 rejects the stamp values
+    Given the manifest pins schema version "0.5.1"
+    And the manifest declares <value>
+    When the tool runs as a command on the root
+    Then the exit code is 3
+    And the standard error carries only the rejection naming that key
+
+    Examples:
+      | value             |
+      | a stamp text      |
+      | its stamp roles   |
+      | a stamp date form |

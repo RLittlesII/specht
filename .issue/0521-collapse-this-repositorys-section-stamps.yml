@@ -1,0 +1,69 @@
+id: "0521"
+type: chore
+title: Collapse this repository's section stamps
+
+status: ready-for-architecture
+
+value: 3
+risk: 2
+
+parent: null
+children: []
+
+depends_on: []
+spikes: []
+
+spec: null
+
+claims: []
+
+created: "2026-12-29"
+updated: "2026-12-29"
+closed: null
+
+summary: |
+  Before the stamp rules report here, each section stamp of this repository
+  holds one role, one date and at most one short note, and its role is one
+  `.specht/manifest.json` `owners` gives the section (`0101-F9` OQ-9).
+
+  At `88860520`, 346 of 818 stamps in 46 of 58 Feature specifications hold
+  two or more dates, 213 of them two or more roles. 17 of the 346 are in
+  `src/specht/Identifiers/.spec/README.md`, which pull request #1103
+  collapses, and the change that cut this item collapsed the ones it touched.
+  The counts come from one script run at that commit: recount at the start.
+  49 stamps name a role that does not own the section:
+  44 `spec-author` placeholders in §§ 6, 7, 8 and 12 of draft specifications,
+  3 `implementer` stamps in § 8 and 2 in § 9.
+
+  A placeholder section has no writer yet, so its stamp takes the owning role
+  and the word `pending`, such as `implementer, pending`, and claims no date.
+  That form is valid under both rules: `pending` is no date (`0101-F9` B-023),
+  and the role before the first comma owns the section (B-026).
+
+  The surviving entry is the newest one, and what is removed stays in git. It
+  starts after pull request #1103 merges, and is one pull request with no
+  other specification change open beside it, since it edits nearly every
+  specification.
+
+  It sits in the repository-root `.issue/` because it spans Features.
+
+acceptance_criteria:
+  - "No stamp of a Feature specification holds more than one date or names more than one role, read as `0101-F9` decision 0007 states."
+  - "No stamp names a role that `owners` does not give its section."
+  - "A section nobody has written yet carries its owning role and `pending`, and no date."
+  - "Only stamps change: no claim, constraint, scenario or other text."
+  - "The self-check (`./build.sh Specht`) passes with the counts it had before the change, so no verdict moves."
+  - "Constraints preserved: `0101-F9` C-4, C-12."
+
+decisions:
+  - |
+    2026-12-29, spec-author: cut on the repository owner's instruction "Cut
+    the stamp rule into 0.12.0 in a nested session" (`0101-F9` decision
+    0005). The slicing, value and risk are spec-author's.
+  - |
+    2026-12-29, repository owner, on pull request #1103: "maintenance burden.
+    Maybe we need to run Specht against Specht ..." Recorded by spec-author.
+
+out_of_scope:
+  - "The rules - items 0522 and 0523."
+  - "A comment beside a stamp - item 0311."

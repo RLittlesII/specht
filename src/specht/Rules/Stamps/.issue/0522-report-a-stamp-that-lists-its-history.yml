@@ -1,0 +1,92 @@
+id: "0522"
+type: task
+title: Report a stamp that lists its history, SPEC2004, in schema 0.6.0
+
+status: ready-for-architecture
+
+value: 3
+risk: 3
+
+parent: "0101"
+children: []
+
+depends_on: ["0520", "0521"] # schema 0.6.0 and the stamp values; the stamps this repository would report
+spikes: []
+
+spec: src/specht/Rules/Stamps/.spec/README.md
+
+claims:
+  - B-001
+  - B-002
+  - B-003
+  - B-004
+  - B-005
+  - B-006
+  - B-007
+  - B-008
+  - B-009
+  - B-010
+  - B-011
+  - B-012
+  - B-013
+  - B-014
+  - B-015
+  - B-016
+  - B-017
+  - B-018
+  - B-019
+  - B-020
+  - B-021
+  - B-022
+  - B-023
+  - B-027
+
+created: "2026-12-29"
+updated: "2026-12-29"
+closed: null
+
+summary: |
+  As a reader of a specification, I want a warning on a section stamp that
+  holds more than one date or names more than one role, so that a stamp says
+  who wrote the section last and is not a change log.
+
+  `SPEC2004` enters schema `0.6.0` with its rule page. The stamp text, roles
+  and date form are the values item 0520 adds. OQ-7, how the model carries a
+  specification's comments, is open and blocks no claim. Whichever of this item
+  and 0523 is built first resolves it in its design pass, in § 6 and § 7.
+
+  Spike 0311 is not waited on (§ 5 row 16). Risk 3: the model reads something
+  no rule has read before.
+
+acceptance_criteria:
+  - "B-001 to B-003, B-012 - one finding for a stamp over on dates, on roles or on both, a repeated date counted twice."
+  - "B-004, B-005, B-009, B-021 to B-023 - what is not reported: a valid stamp, a placeholder, text after a note, no stamp, an unreadable date."
+  - "B-006, B-007 - a note is never read."
+  - "B-008 - two stamps in one section, each alone."
+  - "B-010, B-011, B-018, B-027 - the message's counts, the path, no replacement text, the section as identifier."
+  - "B-013 to B-016 - a warning by default, off, error, and nothing below `0.6.0`."
+  - "B-017, B-019, B-020 - quoted stamps, no write, both layouts."
+  - "If this item is built before 0523: § 6 and § 7 answer OQ-7, and OQ-7 is resolved."
+  - "The rule page under `docs/rules/v0.6.0/` and `docs/what-it-checks.md` state the rule."
+  - "`.agents/skills/specht-conventions/references/specs.md` says the check reports such a stamp as an error in this repository, and no longer that the rule is specified and unbuilt."
+  - "This repository's `.specht/manifest.json` sets `SPEC2004` to `error` under `rules`. `./build.sh Specht` runs the rule here, pinned at `0.6.0`, reports none, and would fail on one. The self-check runs the working checkout, so no published package is needed."
+  - "§ 9 carries a row naming a test for each id above."
+
+decisions:
+  - |
+    2026-12-29, spec-author: cut on the repository owner's instruction "Cut
+    the stamp rule into 0.12.0 in a nested session" (`0101-F9` decision
+    0005). The slicing, value and risk are spec-author's.
+  - |
+    2026-12-29, repository owner, recorded by spec-author as the asking
+    session relayed it. Asked: "Should I have the session update pull request
+    1104 so that `0522` and `0523` set both stamp rules to error in this
+    repository, leaving them as warnings for everyone else?" Answered: "Set
+    them to error". The reason is the asking session's, not the owner's: the
+    self-check passes with warnings, so at the default level the history
+    could grow back with CI green. The shipped default stays a warning
+    (`0101-F9` decision 0002).
+
+out_of_scope:
+  - "The section-owner rule - item 0523."
+  - "Everything in § 5 of the spec."

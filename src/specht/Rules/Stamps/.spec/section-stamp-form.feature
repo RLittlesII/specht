@@ -4,7 +4,7 @@ Feature: Section stamp form
   So that I see who wrote the section last without reading who wrote it before
 
   Background:
-    Given a repository whose manifest pins a schema version that carries the section stamp rule
+    Given a repository whose manifest pins schema version 0.6.0
     And the roles the repository's manifest knows are spec-author, implementer, test-writer and spec-reviewer
 
   @B-001
@@ -152,11 +152,16 @@ Feature: Section stamp form
     Then the stamp finding is reported as an error
 
   @B-016 @boundary
-  Scenario: A repository pinned to 0.1.0 is not checked for stamps
-    Given the manifest pins schema version 0.1.0 instead
+  Scenario Outline: A repository pinned below 0.6.0 is not checked for stamps
+    Given the manifest pins schema version <version> instead
     And a specification with a section stamped "spec-author, 2026-10-09, 2026-10-11"
     When the check runs
     Then no stamp finding is reported
+
+    Examples:
+      | version |
+      | 0.1.0   |
+      | 0.5.1   |
 
   @B-017 @boundary
   Scenario Outline: A stamp quoted as code is not a stamp
@@ -230,40 +235,35 @@ Feature: Section stamp form
 
   @B-024
   Scenario: A stamp whose role does not own its section is reported
-    Given the manifest pins schema version 0.2.0
-    And the manifest names spec-author as the only owner of the acceptance criteria
+    Given the manifest names spec-author as the only owner of the acceptance criteria
     And a specification whose acceptance criteria are stamped "implementer, 2026-10-11"
     When the check runs
     Then the section-owner rule reports that stamp, as a warning
 
   @B-024 @boundary
   Scenario: A stamp whose role owns its section is not reported
-    Given the manifest pins schema version 0.2.0
-    And the manifest names spec-author and test-writer as the owners of the acceptance criteria
+    Given the manifest names spec-author and test-writer as the owners of the acceptance criteria
     And a specification whose acceptance criteria are stamped "test-writer, 2026-10-11"
     When the check runs
     Then the section-owner rule reports nothing
 
   @B-025 @boundary
   Scenario: A section the manifest names no owners for is not reported
-    Given the manifest pins schema version 0.2.0
-    And the manifest names spec-author as the only owner of the acceptance criteria
+    Given the manifest names spec-author as the only owner of the acceptance criteria
     And a specification whose constraints are stamped "implementer, 2026-10-11"
     When the check runs
     Then the section-owner rule reports nothing
 
   @B-025 @boundary
   Scenario: An owned section with no stamp is not reported
-    Given the manifest pins schema version 0.2.0
-    And the manifest names spec-author as the only owner of the acceptance criteria
+    Given the manifest names spec-author as the only owner of the acceptance criteria
     And a specification whose acceptance criteria carry no stamp
     When the check runs
     Then the section-owner rule reports nothing
 
   @B-026
   Scenario Outline: The owner check reads the role before the first comma
-    Given the manifest pins schema version 0.2.0
-    And the manifest names spec-author as the only owner of the acceptance criteria
+    Given the manifest names spec-author as the only owner of the acceptance criteria
     And a specification whose acceptance criteria are stamped "<stamp>"
     When the check runs
     Then the section-owner rule reports <findings>
@@ -277,8 +277,7 @@ Feature: Section stamp form
 
   @B-026
   Scenario: A stamp under a sub-heading is judged by its section's owners
-    Given the manifest pins schema version 0.2.0
-    And the manifest names test-writer and spec-author as the owners of the testing strategy
+    Given the manifest names test-writer and spec-author as the owners of the testing strategy
     And a specification whose testing strategy is stamped "test-writer, 2026-10-11"
     And its testing strategy's "Performance" sub-heading is stamped "spec-author, 2026-10-11"
     When the check runs
@@ -286,9 +285,26 @@ Feature: Section stamp form
 
   @B-026
   Scenario: A sub-heading stamp whose role does not own its section is reported
-    Given the manifest pins schema version 0.2.0
-    And the manifest names test-writer and spec-author as the owners of the testing strategy
+    Given the manifest names test-writer and spec-author as the owners of the testing strategy
     And a specification whose testing strategy is stamped "test-writer, 2026-10-11"
     And its testing strategy's "Performance" sub-heading is stamped "implementer, 2026-10-11"
     When the check runs
     Then the section-owner rule reports the "Performance" sub-heading's stamp, as a warning
+
+  @B-027
+  Scenario Outline: A stamp finding names the section the stamp sits in
+    Given a specification whose testing strategy <place> is stamped "test-writer, 2026-10-09, 2026-10-11"
+    When the check runs
+    Then the stamp finding names the testing strategy as the section at fault
+
+    Examples:
+      | place                     |
+      | itself                    |
+      | "Performance" sub-heading |
+
+  @B-028
+  Scenario: A section-owner finding names the section the stamp sits in
+    Given the manifest names spec-author as the only owner of the acceptance criteria
+    And a specification whose acceptance criteria are stamped "implementer, 2026-10-11"
+    When the check runs
+    Then the section-owner finding names the acceptance criteria as the section at fault

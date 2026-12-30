@@ -92,3 +92,5 @@ under one heading both pass.
 a stamp whose role does not own its section is reported, by `SPEC015` and
 from the manifest's `owners` key, not by the form rule. The rest of this
 decision stands; the form rule still reports nothing for that role (C-12).
+
+2026-12-29: the id is now `SPEC2005`, in schema `0.6.0` (decision 0005).
