@@ -2,7 +2,7 @@ id: "0506"
 type: bug
 title: Run the pinned tool by the package the manifest pins, and stop trusting its own --version as the gate
 
-status: ready
+status: done
 
 value: 3
 risk: 3
@@ -18,8 +18,8 @@ spec: src/mcp/.spec/README.md
 claims: [B-017, B-022, B-026, B-027]
 
 created: "2026-12-20"
-updated: "2026-12-20"
-closed: null
+updated: "2026-12-28"
+closed: "2026-12-28"
 
 summary: |
   Found on an adversary review of the agents repository's grant of the MCP read tools, 2026-12-20; not fixed there.
@@ -35,7 +35,8 @@ acceptance_criteria:
   - "The version gate does not rest on the program's own `--version` output alone, or the specification records, with the owner, why it may."
   - "The checked-version cache is keyed so that two roots never share an entry for different binaries."
 
-decisions: []
+decisions:
+  - "Closed without delivery, 2026-12-28, on spec-author's reading of the owner's review of pull request 1102: \"Why are we creating STUFF in the mcp, STUFF is supposed to live in the tool!\" and \"Fix it!\". None of the behaviour shipped. The first two acceptance criteria are not met. The third is held since item 0505 by `TwoRoots_WhenTheToolRunsInEachTwice_ShouldCheckTheVersionOnceInEach`. The cases left unguarded are in the specification, § 5 row 24."
 
 out_of_scope:
   - "The per-call root argument and its bound — items 0504 and 0505."
