@@ -158,7 +158,7 @@ public sealed class HeldIdsUnitTests
         HeldIds heldIds = new HeldIdsFixture().WithFileSystem(tree);
 
         // When
-        var numbers = heldIds.SharedNumbersOf(root, structure, head);
+        var numbers = heldIds.SharedNumbersOf(root, structure, head, string.Empty);
 
         // Then
         numbers.Should().BeEquivalentTo(expected);

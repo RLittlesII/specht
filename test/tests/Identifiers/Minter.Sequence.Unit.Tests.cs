@@ -25,6 +25,11 @@ namespace Specht.Tests.Identifiers;
 /// the work items and epics together (B-100, B-101), and a candidate <c>workItemGrammar</c> does not read back whole is refused
 /// with nothing reserved (B-131, B-132; item <c>0501</c>).
 /// </para>
+/// <para>
+/// An <c>epic</c> is numbered in that same sequence and state, each type by its own record (B-119 to B-122, B-134, B-135; A-13,
+/// C-27), and a candidate <c>identifiers.epic</c> does not match whole is refused with nothing reserved (B-110, C-4; item
+/// <c>0513</c>).
+/// </para>
 /// </summary>
 [Trait("Tier", "Unit")]
 public sealed class MinterSequenceUnitTests
@@ -245,6 +250,96 @@ public sealed class MinterSequenceUnitTests
         // Then
         mint.Should().ThrowExactly<IdRefusedException>().Which.Message
             .Should().ContainAll("ids.item", "workItemGrammar", candidate, "[0-9]{4}");
+        (fileSystem.File.Exists(State) ? fileSystem.File.ReadAllText(State) : null).Should().Be(reserved);
+    }
+
+    [Theory]
+    [ClassData(typeof(SharedSequenceMints))]
+    public void AnEpicTypeOptedInToSequence_WhenAnEpicOrAnItemIsMinted_ShouldGiveTheNumberAboveBothTypesAndReserveItInTheirOneState(
+        string text, string type, string[] files, string id, string reserved)
+    {
+        // Given
+        var manifest = EngineServices.Parser().ParseDocument(text);
+        var fileSystem = new MockFileSystem();
+        fileSystem.AddDirectory("repo/.git/objects");
+        foreach (var file in files.Select(static file => file.Split('|')))
+        {
+            fileSystem.AddFile(file[0], new MockFileData(file[1]));
+        }
+
+        Minter minter = new MinterFixture()
+            .WithFileSystem(fileSystem)
+            .WithChildProcess(new AbsentGit())
+            .WithStateFileSystem(fileSystem);
+
+        // When
+        var minted = minter.Mint(manifest, type, fileSystem.Path.GetFullPath("repo"), null);
+
+        // Then
+        minted.Should().Be(id);
+        fileSystem.File.ReadAllText("repo/.git/specht/sequence/item").Trim().Should().Be(reserved);
+        fileSystem.File.Exists("repo/.git/specht/sequence/epic").Should().BeFalse();
+    }
+
+    [Fact]
+    public void AnItemAnEpicAndAnItemMintedAndNotFiled_WhenMintedInTurn_ShouldTakeConsecutiveNumbers()
+    {
+        // Given
+        var manifest = EngineServices.Parser().ParseDocument(
+            new WorkItemManifestFixture().WithEpicGrammar("^[0-9]{4}$").WithItem().WithEpic());
+        var fileSystem = new MockFileSystem(new Dictionary<string, MockFileData>
+        {
+            ["repo/.issue/0497-title.yml"] = new("title: Held\n"),
+        });
+        fileSystem.AddDirectory("repo/.git/objects");
+        var root = fileSystem.Path.GetFullPath("repo");
+        Minter minter = new MinterFixture()
+            .WithFileSystem(fileSystem)
+            .WithChildProcess(new AbsentGit())
+            .WithStateFileSystem(fileSystem);
+
+        // When
+        string[] minted =
+        [
+            minter.Mint(manifest, "item", root, null),
+            minter.Mint(manifest, "epic", root, null),
+            minter.Mint(manifest, "item", root, null),
+        ];
+
+        // Then
+        minted.Should().Equal("0498", "0499", "0500");
+    }
+
+    [Theory]
+    [InlineData("^[0-9]{4}$", 4, "9999\n")]
+    [InlineData("[0-9]{4}", 4, "9999\n")]
+    [InlineData("^[0-9]{4}$", 6, null)]
+    public void AnEpicCandidateItsGrammarDoesNotMatchWhole_WhenMinted_ShouldBeRefusedNamingTheGrammarWithTheStateUnchanged(
+        string grammar, int width, string? reserved)
+    {
+        // Given
+        const string State = "repo/.git/specht/sequence/item";
+        var manifest = EngineServices.Parser().ParseDocument(
+            new WorkItemManifestFixture()
+                .WithEpicGrammar(grammar)
+                .WithEpic(mint: $$"""{ "strategy": "sequence", "sequence": { "width": {{width}} } }"""));
+        var fileSystem = new MockFileSystem();
+        fileSystem.AddDirectory("repo/.git/objects");
+        if (reserved is not null)
+        {
+            fileSystem.AddFile(State, new MockFileData(reserved));
+        }
+
+        Minter minter = new MinterFixture()
+            .WithFileSystem(fileSystem)
+            .WithChildProcess(new AbsentGit())
+            .WithStateFileSystem(fileSystem);
+
+        // When
+        var mint = () => minter.Mint(manifest, "epic", fileSystem.Path.GetFullPath("repo"), null);
+
+        // Then
+        mint.Should().ThrowExactly<IdRefusedException>().WithMessage("*identifiers.epic*");
         (fileSystem.File.Exists(State) ? fileSystem.File.ReadAllText(State) : null).Should().Be(reserved);
     }
 }

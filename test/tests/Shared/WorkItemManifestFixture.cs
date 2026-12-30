@@ -62,6 +62,13 @@ internal sealed class WorkItemManifestFixture : AutoFixtureBase<WorkItemManifest
         return With(ref _item, item);
     }
 
+    /// <summary>Adds the <c>epic</c> record, opted in to the sequence strategy.</summary>
+    /// <param name="plain">The record's <c>plain</c>.</param>
+    /// <param name="mint">The record's <c>mint</c>, as JSON.</param>
+    /// <returns>The fixture.</returns>
+    public WorkItemManifestFixture WithEpic(string plain = "{id}", string mint = Sequence) =>
+        With(ref _epic, new JsonObject { ["plain"] = plain, ["mint"] = JsonNode.Parse(mint) });
+
     /// <summary>Adds an <c>adr</c> record that holds a <c>mint</c> member alone.</summary>
     /// <param name="mint">The record's <c>mint</c>, as JSON.</param>
     /// <returns>The fixture.</returns>
@@ -109,6 +116,11 @@ internal sealed class WorkItemManifestFixture : AutoFixtureBase<WorkItemManifest
             ids["item"] = _item.DeepClone();
         }
 
+        if (_epic is not null)
+        {
+            ids["epic"] = _epic.DeepClone();
+        }
+
         if (_adr is not null)
         {
             ids["adr"] = _adr.DeepClone();
@@ -135,6 +147,8 @@ internal sealed class WorkItemManifestFixture : AutoFixtureBase<WorkItemManifest
     private string[]? _exclusions;
 
     private JsonObject? _item;
+
+    private JsonObject? _epic;
 
     private JsonObject? _adr;
 }
